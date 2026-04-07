@@ -1,0 +1,19 @@
+<div class="row mx-3">
+  <header class="col-12 mb-3 overflowDropdown">
+    <div class="widget-controls head_btn_group">
+      <button class="btn btn-default  ml-2 mr-2" type="button" (click)="showLog()" *ngIf="logTitle!='' && current_user?.CloudVersion">
+        <span>{{'langSyncLogs' | _translate }}</span>
+      </button>
+        <button  *ngIf="backLink && backText" (click)="navigateTo(backLink)" class="btn btn-default float-right" type="button">
+          <span>{{ backText }}</span>
+        </button>
+    </div>
+    <h2>
+      <span class="fw-semi-bold">
+        <i class="{{ 'fa ' + icon + ' main-credential-icon' }}"></i> {{ title }}
+      </span>
+    </h2>
+    <h3 *ngIf="description" [innerHTML]="description"></h3>
+  </header>
+</div>
+<iframe-modal #iframeModal></iframe-modal>

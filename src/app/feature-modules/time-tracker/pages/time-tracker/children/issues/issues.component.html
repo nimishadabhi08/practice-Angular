@@ -1,0 +1,24 @@
+<div class="d-flex justify-content-between flex-wrap">
+    <h1>{{'langTimeTracker' | _translate }}</h1>
+    <div class="d-flex flex-wrap">
+        <app-tracker-filters-bar class="mr-2"></app-tracker-filters-bar>
+        <button *ngIf="!issueForm.formActive" class="btn btn-success btn-fab outside-abs-btn" (click)="issueForm.formActive = true"><i
+                class="fas fa-plus"></i> {{'langAdd' | _translate }} {{'langIssue' | _translate }}</button>
+    </div>
+</div>
+<br>
+
+<app-issue-form #issueForm></app-issue-form>
+
+<br> 
+<!-- Issues -->
+<app-open-issues></app-open-issues>
+
+<app-closed-issues></app-closed-issues>
+<br>
+
+<app-time-history></app-time-history>
+<br>
+<app-time-totals></app-time-totals>
+<br>
+<app-work-history></app-work-history>

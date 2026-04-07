@@ -1,0 +1,136 @@
+<div class="widget" widget>
+  <div *ngIf="duoModel" class="widget-body">
+
+    <header class="col-12 mb-3 overflowDropdown">
+      <div class="widget-controls head_btn_group d-flex flex-row align-items-center">
+        <button [routerLink]="['/app/admin-settings/site-settings/integrations']" class="btn btn-default float-right" type="button">
+          <span>{{'langBacktoIntegrations' | _translate }}</span>
+        </button>
+        
+      </div>
+      <h2>
+        <span class="fw-semi-bold">
+          <i class="fa fa-cabinet main-credential-icon"></i> {{ duoModel?.Title }}
+        </span>
+      </h2>
+    </header>
+
+    <div class="tabbable tabs-right">
+      <ul class="nav nav-tabs">
+        <li class="nav-item">
+          <a class="nav-link active" href="#tab-setting" data-toggle="tab">{{ duoModel.Tabs[0].Title }}</a>
+        </li>
+      </ul>
+
+      <div class="tab-content space-mobile-remove">
+        <div class="tab-pane btn-eye active show" id="tab-setting">
+          <div class="row">
+            <div class="col-12 mt-4">
+              <div class="col-12 float-right p-0" style="text-align:right">
+                <button (click)="addNew()" class="btn btn-primary btn-fab ml-2" type="button">{{'langAdd' | _translate }} {{'langSettings' | _translate }}</button>
+              </div>
+              <table *ngIf="duoModel" class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>
+                      {{'langName' | _translate }}
+                    </th>
+                    <th style="width:300px">
+                      {{'langOptions' | _translate }}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let record of duoModel.DuoAccountList">
+                    <td>{{ record.Name }}</td>
+                    <td style="width:350px">
+                      <button class="btn btn-primary btn-fab mt-1" (click)="deleteAuthSetting('',record)">{{'langDelete' | _translate }}</button>
+                      <button class="btn btn-primary btn-fab ml-1 mt-1" (click)="getAuthSettingDetails(record)">{{'langSettings' | _translate }}</button>
+                      <!--<button class="btn btn-primary btn-fab ml-1" (click)="testSetting(record)">{{'langtest' | _translate }}</button>-->
+                    </td>
+                  </tr>
+                  <tr *ngIf="duoModel?.DuoAccountList.length == 0">
+                    <td colspan="2" class="text-center">{{'langNoData' | _translate }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<app-confirmation [Show]="isConfirmation" [Id]="confirmationId" [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader" (confirm)="confirmationEvent($event)" (cancel)="closeConfirmation()">
+</app-confirmation>
+
+<div bsModal #authSettingModal="bs-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel"
+     aria-hidden="true">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog modal-xl">
+      <form name="form" (ngSubmit)="onSubmit()" [formGroup]="duoAccountForm">
+        <div class="modal-content" style="min-height: 500px;">
+          <div class="modal-header">
+            <h4 class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span>{{'langAuthSettings' | _translate }}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+
+            <div class="row mt-4">
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langName' | _translate }}</label>
+                  <input formControlName="accountName" type="text" class="form-control" name="accountName">
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langikey' | _translate }}</label>
+                  <input formControlName="ikey" type="text" class="form-control" name="ikey">
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langskey' | _translate }}</label>
+                  <input formControlName="skey" type="password" class="form-control" name="skey">
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langakey' | _translate }}</label>
+                  <input formControlName="akey" type="password" class="form-control" name="akey">
+                  <div>
+                    {{'langakeyhelp' | _translate }}
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langHost' | _translate }}</label>
+                  <input formControlName="host" type="text" class="form-control" name="host">
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-primary btn-fab ml-2" type="submit" [disabled]="!duoAccountForm.valid">{{'langSave' | _translate }} {{'langSettings' | _translate }}</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

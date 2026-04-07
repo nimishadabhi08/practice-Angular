@@ -1,0 +1,182 @@
+<p-sidebar [(visible)]="showDialog" position="right" styleClass="ui-sidebar-lg" showCloseIcon="true" modal="true">
+    <div class="widget" widget>
+        <header class="mb-3 d-flex flex-row flex-wrap justify-content-between">
+            <h4>
+                <span class="fw-semi-bold">
+                    {{'langWidgetsSetting' | _translate }}
+                </span>
+            </h4>
+            <div class="widget-controls float-right d-flex flex-row align-items-center justify-content-between">
+                <button class="btn btn-secondary mb-0" (click)="close()">{{'langBack' | _translate }}</button> &nbsp;
+                <button class="btn btn-success btn-fab mb-0" (click)="save()" >{{'langSave' | _translate }}</button>
+                <app-help-link href="https://kb.siportal.com/?U=jyKOQeBL" tooltipContent="{{ 'langHelpWidgets' | _translate }}"></app-help-link>
+            </div>
+        </header>
+        <div class="widget-body">
+          <div class="row">
+            <div class="col-6 mb-2">
+              <div class="form-check abc-checkbox">
+                <input class="form-check-input" id="notes" [(ngModel)]="layout.notes" type="checkbox">
+                <label class="form-check-label" for="notes">
+                  {{'langNotes' | _translate }}
+                </label>
+              </div>
+            </div>
+            <div class="col-6 mb-2">
+              <div class="form-check abc-checkbox">
+                <input class="form-check-input" id="synopsis" [(ngModel)]="layout.synopsis" type="checkbox">
+                <label class="form-check-label" for="synopsis">
+                  {{'langSynopsis' | _translate }}
+                </label>
+              </div>
+            </div>
+            <div class="col-6 mb-2">
+              <div class="form-check abc-checkbox">
+                <input class="form-check-input" id="criticalObjects" [(ngModel)]="layout.criticalObjects" type="checkbox">
+                <label class="form-check-label" for="criticalObjects">
+                  {{'langFavorites' | _translate }}
+                </label>
+              </div>
+            </div>
+            <div class="col-6 mb-2">
+              <div class="form-check abc-checkbox">
+                <input class="form-check-input" id="expirations" [(ngModel)]="layout.expirations" type="checkbox">
+                <label class="form-check-label" for="expirations">
+                  {{'langExpirations' | _translate }}
+                </label>
+              </div>
+            </div>
+            <div class="col-6 mb-2">
+              <div class="form-check abc-checkbox">
+                <input class="form-check-input" id="changeHistory" [(ngModel)]="layout.changeHistory" type="checkbox">
+                <label class="form-check-label" for="changeHistory">
+                  {{'langHistory' | _translate }}
+                </label>
+              </div>
+            </div>
+            <div class="col-6 mb-2">
+              <div class="form-check abc-checkbox">
+                <input class="form-check-input" id="userActivity" [(ngModel)]="layout.userActivity" type="checkbox">
+                <label class="form-check-label" for="userActivity">
+                  {{'langUserActivity' | _translate }}
+                </label>
+              </div>
+            </div>
+            <div class="col-6 mb-2">
+              <div class="form-check abc-checkbox">
+                <input class="form-check-input" id="recentActivity" [(ngModel)]="layout.recentActivity" type="checkbox">
+                <label class="form-check-label" for="recentActivity">
+                  {{'langRecentActivity' | _translate }}
+                </label>
+              </div>
+            </div>
+            <div class="col-6 mb-2">
+              <div class="form-check abc-checkbox">
+                <input class="form-check-input" id="outOfService" [(ngModel)]="layout.outOfService" type="checkbox">
+                <label class="form-check-label" for="outOfService">
+                  {{'langOutOfService' | _translate }}
+                </label>
+              </div>
+            </div>
+            <div class="col-6 mb-2">
+              <div class="form-check abc-checkbox">
+                <input class="form-check-input" id="interactions" [(ngModel)]="layout.interactions" type="checkbox">
+                <label class="form-check-label" for="interactions">
+                  {{'langInteractions' | _translate }}
+                </label>
+              </div>
+            </div>
+            <div class="col-6 mb-2" *ngIf="!isDisable('WorkHistory')">
+              <div class="form-check abc-checkbox">
+                <input class="form-check-input" id="followUps" [(ngModel)]="layout.followUps" type="checkbox">
+                <label class="form-check-label" for="followUps">
+                  {{'langInReview' | _translate }}
+                </label>
+              </div>
+            </div>
+            <div class="col-6 mb-2">
+              <div class="form-check abc-checkbox">
+                <input class="form-check-input" id="recentLogins" [(ngModel)]="layout.recentLogins" type="checkbox">
+                <label class="form-check-label" for="recentLogins">
+                  {{'langRecentLogins' | _translate }}
+                </label>
+              </div>
+            </div>
+            <div class="col-6 mb-2">
+              <div class="form-check abc-checkbox">
+                <input class="form-check-input" id="pwdChanges" [(ngModel)]="layout.pwdChanges" type="checkbox">
+                <label class="form-check-label" for="pwdChanges">
+                  {{'langPWDChanges' | _translate }}
+                </label>
+              </div>
+            </div>
+            <div class="col-6 mb-2">
+              <div class="form-check abc-checkbox">
+                <input class="form-check-input" id="templates" [(ngModel)]="layout.templates" type="checkbox">
+                <label class="form-check-label" for="templates">
+                  {{'langTemplates' | _translate }}
+                </label>
+              </div>
+            </div>
+            <div class="col-6 mb-2">
+              <div class="form-check abc-checkbox">
+                <input class="form-check-input" id="recentItems" [(ngModel)]="layout.recentItems" type="checkbox">
+                <label class="form-check-label" for="recentItems">
+                  {{'langRecentItems' | _translate }}
+                </label>
+              </div>
+            </div>
+            <div class="col-6 mb-2">
+              <div class="form-check abc-checkbox">
+                <input class="form-check-input" id="logsFeed" [(ngModel)]="layout.logsFeed" type="checkbox">
+                <label class="form-check-label" for="logsFeed">
+                  {{'langLogsFeed' | _translate }}
+                </label>
+              </div>
+            </div>
+            <div class="col-6 mb-2" *ngIf="!isHideScoreboard">
+              <div class="form-check abc-checkbox">
+                <input class="form-check-input" id="scoreboard" [(ngModel)]="layout.scoreboard" type="checkbox">
+                <label class="form-check-label" for="scoreboard">
+                  {{'langScoreboard' | _translate }}
+                </label>
+              </div>
+            </div>
+          </div>
+            <div class="row mt-2">
+                <div class="col-12">
+                    <h3>{{ 'langDefaultCompany' | _translate }}</h3>
+                </div>
+                <div class="col-12">
+                    <div class="form-group search-container position-relative">
+                        <div class="input-group w-100 input-group-no-border search-border">
+                          <input
+                            type="text"
+                            class="sidebar-search-input form-control px-2" 
+                            #searchInput 
+                            placeholder="Search"
+                            [(ngModel)]="searchTerm"
+                            (input)="onInput($event)">
+                            <div class="input-group-append-separate-dashboard" *ngIf="defaultCompany">
+                                <button class="btn btn-outline-warning text-warning" type="button" (click)="removeDefaultCompany()"><i class="fas fa-times"></i></button>
+                            </div>
+                        </div>
+                        <div *ngIf="searchResults?.length > 0">
+                            <ul class="search-results-container">
+                                <li *ngFor="let result of searchResults" class="result-list-item d-flex flex-row align-items-center">
+                                    <a (click)="setDefaultCompany(result)" class="result-list">
+                                        <p class="search-result-item">
+                                            <i class="text-dark" [ngClass]="result.icon"></i>
+                                            {{result?.name}}
+                                        </p>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                      </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <app-loader [Show]="loading"></app-loader> 
+</p-sidebar>

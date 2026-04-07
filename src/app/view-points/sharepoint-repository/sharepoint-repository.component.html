@@ -1,0 +1,13 @@
+
+<div class="widget" widget>
+  <header *ngIf="repositoryResponse" class="d-flex flex-row align-items-center justify-content-between">
+    <h2 *ngIf="repositoryResponse.Repository">
+      <span class="fw-semi-bold d-flex flex-row align-items-center">
+        <i class="mr-1 fas fa-hdd"></i> {{repositoryResponse.Repository.RepositoryName}}
+      </span>
+    </h2>
+  </header>
+  <div class="widget-body">
+    <app-drive-explorer #driveExplorer></app-drive-explorer>
+  </div>
+</div>

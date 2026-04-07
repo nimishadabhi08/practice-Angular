@@ -1,0 +1,816 @@
+<div class="widget" widget>
+  <div *ngIf="connectWiseModel && !showOnlyImportTab" class="widget-body">
+
+    <header class="col-12 mb-3 overflowDropdown">
+      <div class="widget-controls head_btn_group d-flex flex-row align-items-center">
+        <button class="btn btn-default float-right ml-2 mr-2" type="button" (click)="showLog()" *ngIf="current_user?.CloudVersion">
+          <span>{{'langSyncLogs' | _translate }}</span>
+        </button>
+        <button [routerLink]="['/app/admin-settings/site-settings/integrations']" class="btn btn-default float-right" type="button">
+          <span>{{'langBacktoIntegrations' | _translate }}</span>
+        </button>
+        <app-help-link class="float-right" href="https://kb.siportal.com/?U=15692870663761" tooltipContent="{{ 'langHelpConnectWiseIntegration' | _translate }}"></app-help-link>
+      </div>
+      <h2>
+        <span class="fw-semi-bold">
+          <i class="fa fa-cabinet main-credential-icon"></i> {{ connectWiseModel?.Title }}
+        </span>
+      </h2>
+    </header>
+
+    <div class="tabbable tabs-right">
+      <ul class="nav nav-tabs">
+        <li class="nav-item">
+          <a (click)="getSetting()" class="nav-link active" href="#tab-setting" data-toggle="tab">{{ connectWiseModel.Tabs[0].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getOneWaySyncOptions()" [ngClass]="{'disabled': !configurationFilled}" class="nav-link" href="#tab-one-way-sync-options" data-toggle="tab">{{ connectWiseModel.Tabs[2].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getTwoWaySyncOptions()" [ngClass]="{'disabled': !configurationFilled}" class="nav-link" href="#tab-two-way-sync-options" data-toggle="tab">{{ connectWiseModel.Tabs[3].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getContactOptions()" [ngClass]="{'disabled': !configurationFilled}" class="nav-link" href="#tab-contact-options" data-toggle="tab">{{ connectWiseModel.Tabs[4].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getConfigurationMappings()" [ngClass]="{'disabled': !configurationFilled}" class="nav-link" href="#tab-configurations" data-toggle="tab">{{ connectWiseModel.Tabs[5].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getAgreementOptions()" [ngClass]="{'disabled': !configurationFilled}" class="nav-link" href="#tab-agreement-options" data-toggle="tab">{{ connectWiseModel.Tabs[6].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getSiteOptions()" [ngClass]="{'disabled': !configurationFilled}" class="nav-link" href="#tab-site-options" data-toggle="tab">{{ connectWiseModel.Tabs[7].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getKBOptions()" [ngClass]="{'disabled': !configurationFilled}" class="nav-link" href="#tab-kb-options" data-toggle="tab">{{ connectWiseModel.Tabs[8].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getDisplayCompaniesSettings()" [ngClass]="{'disabled': !configurationFilled}" class="nav-link" href="#tab-import" data-toggle="tab">{{ connectWiseModel.Tabs[9].Title }}</a>
+        </li>
+      </ul>
+
+      <div class="tab-content space-mobile-remove">
+
+        <div class="tab-pane btn-eye active show" id="tab-setting">
+          <div *ngIf="!this.configurationFilled" class="row mb-3">
+            <div class="col-12">
+              <p-message severity="info" text="{{'langPleasesavethistabtocontinue' | _translate }}"></p-message>
+            </div>
+          </div>
+          <form name="form" (ngSubmit)="onSubmit()" [formGroup]="connectWiseForm">
+            <div class="row mt-4">
+              <div class="col-12 d-flex justify-content-end align-items-center all-tabs-show mb-3">
+                {{ connectWiseModel.CWEnable.Title }}
+                <div class="d-inline-flex align-items-center checkbox-ios ml-3">
+                  <label class="switch m-0 mr-2" for="checkbox-ios-account">
+                    <input formControlName="CWEnable" class="ios"
+                           type="checkbox" [checked]="connectWiseModel.CWEnable.Value"
+                           id="checkbox-ios-account"><i></i>
+                  </label>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ connectWiseModel.CWWeb.Title }}</label>
+                  <input formControlName="CWWeb"
+                         type="text"
+                         class="form-control"
+                         name="CWWeb"
+                         placeholder="{{ connectWiseModel.CWWeb.Placeholder }}">
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ connectWiseModel.CWCompany.Title }}</label>
+                  <input formControlName="CWCompany"
+                         type="text"
+                         class="form-control"
+                         name="CWCompany"
+                         placeholder="{{ connectWiseModel.CWCompany.Placeholder }}">
+                </div>
+              </div>
+
+              <!--<div class="col-12">
+          <div class="form-group">
+            <label class="label">{{ connectWiseModel.CWUser.Title }}</label>
+            <input formControlName="CWUser"
+                   type="text"
+                   class="form-control"
+                   name="CWUser"
+                   placeholder="{{ connectWiseModel.CWUser.Placeholder }}">
+          </div>
+        </div>
+
+        <div class="col-12">
+          <div class="form-group">
+            <label class="label">{{ connectWiseModel.CWPassword.Title }}</label>
+            <input formControlName="CWPassword"
+                   type="password"
+                   class="form-control"
+                   name="CWPassword"
+                   placeholder="{{ connectWiseModel.CWPassword.Placeholder }}">
+          </div>
+        </div>-->
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ connectWiseModel.CWAuthPublicKey.Title }}</label>
+                  <input formControlName="CWAuthPublicKey"
+                         type="text"
+                         class="form-control"
+                         name="CWAuthPublicKey"
+                         placeholder="{{ connectWiseModel.CWAuthPublicKey.Placeholder }}">
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ connectWiseModel.CWAuthPrivateKey.Title }}</label>
+                  <input formControlName="CWAuthPrivateKey"
+                         type="password"
+                         class="form-control"
+                         name="CWAuthPrivateKey"
+                         placeholder="{{ connectWiseModel.CWAuthPrivateKey.Placeholder }}">
+                </div>
+              </div>
+
+
+            </div>
+
+
+            <div class="row mt-4">
+              <div class="col-12 text-right">
+                <!--<button class="btn btn-primary btn-fab ml-2" type="button"
+                  (click)="testIntegrationURL()"
+                  [disabled]="CWWeb.invalid || CWCompany.invalid || CWUser.invalid || CWPassword.invalid">
+
+            {{'langTestIntegratorID' | _translate }}
+
+
+          </button>-->
+                <button class="btn btn-primary btn-fab ml-2"
+                        type="button"
+                        (click)="testKeyURL()" [disabled]="CWWeb.invalid || CWCompany.invalid || CWAuthPublicKey.invalid || CWAuthPrivateKey.invalid">
+                  {{'langTestKeys' | _translate }}
+                </button>
+                <button class="btn btn-primary btn-fab ml-2" type="submit" [disabled]="!connectWiseForm.valid">{{'langUpdateSettings' | _translate }}</button>
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+        <!--<div class="tab-pane btn-eye active show" id="tab-callback-api-url">
+    <div class="row mt-4" *ngIf="connectwiseCallbackAPIURLsModel">
+      <div class="col-12" *ngIf="connectwiseCallbackAPIURLsModel.CWCompanyURL.Display">
+        <div class="form-group">
+          <label class="label">{{ connectwiseCallbackAPIURLsModel.CWCompanyURL.Title }}</label>
+          <input readonly value="{{ connectwiseCallbackAPIURLsModel.CWCompanyURL.Text }}" type="text" class="form-control">
+        </div>
+      </div>
+
+      <div class="col-12" *ngIf="connectwiseCallbackAPIURLsModel.CWConfigurationURL.Display">
+        <div class="form-group">
+          <label class="label">{{ connectwiseCallbackAPIURLsModel.CWConfigurationURL.Title }}</label>
+          <input readonly value="{{ connectwiseCallbackAPIURLsModel.CWConfigurationURL.Text }}" type="text" class="form-control">
+        </div>
+      </div>
+
+      <div class="col-12" *ngIf="connectwiseCallbackAPIURLsModel.CWContactURL.Display">
+        <div class="form-group">
+          <label class="label">{{ connectwiseCallbackAPIURLsModel.CWContactURL.Title }}</label>
+          <input readonly value="{{ connectwiseCallbackAPIURLsModel.CWContactURL.Text }}" type="text" class="form-control">
+        </div>
+      </div>
+
+      <div class="col-12" *ngIf="connectwiseCallbackAPIURLsModel.CWAgreementURL.Display">
+        <div class="form-group">
+          <label class="label">{{ connectwiseCallbackAPIURLsModel.CWAgreementURL.Title }}</label>
+          <input readonly value="{{ connectwiseCallbackAPIURLsModel.CWAgreementURL.Text }}" type="text" class="form-control">
+        </div>
+      </div>
+
+    </div>
+  </div>-->
+
+        <div class="tab-pane btn-eye" id="tab-one-way-sync-options">
+          <div class="row" *ngIf="connectWiseOneWaySyncModel">
+
+            <h2 class="ml-2 mb-3">{{connectWiseOneWaySyncModel.Header}}</h2>
+            <div class="col-12">
+              <div class="form-group">
+                <label>{{'langOverwriteExistingPortalInformation' | _translate }}</label>
+                <div class="form-group mb-1">
+                  <p-dropdown (onChange)="updateOneWaySyncOptions('CWOverwrite',$event)"
+                              [(ngModel)]="connectWiseOneWaySyncModel.CWOverwrite.Value"
+                              [options]="oneWaySyncOptions"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+                <div>
+                  <p class="text-muted"><small [innerHTML]="connectWiseOneWaySyncModel.CWOverwrite.Note"></small></p>
+                </div>
+              </div>
+            </div>
+            <div class="col-12">
+              <label>{{'langEmptyValuesBehavior' | _translate }}</label>
+              <div class="form-group mb-1">
+                <p-dropdown (onChange)="updateOneWaySyncOptions('CWOverwriteMode',$event)"
+                            [(ngModel)]="connectWiseOneWaySyncModel.CWOverwriteMode.Value"
+                            [options]="emptyValuesBehaviorOptions"
+                            class="form-control-select select-type">
+                </p-dropdown>
+              </div>
+              <div>
+                <p class="text-muted"><small [innerHTML]="connectWiseOneWaySyncModel.CWOverwriteMode.Note"></small></p>
+              </div>
+            </div>
+            <div class="col-12">
+              <label>{{connectWiseOneWaySyncModel.CWCheckBeforeEdit.Title}}</label>
+              <div class="form-group mb-1">
+                <p-dropdown (onChange)="updateOneWaySyncOptions('CWCheckBeforeEdit',$event)"
+                            [(ngModel)]="connectWiseOneWaySyncModel.CWCheckBeforeEdit.Value"
+                            [options]="CWCheckBeforeEditOptions"
+                            class="form-control-select select-type">
+                </p-dropdown>
+              </div>
+              <div>
+                <p class="text-muted"><small [innerHTML]="connectWiseOneWaySyncModel.CWCheckBeforeEdit.Note"></small></p>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="form-group">
+                <p-inputSwitch [(ngModel)]="connectWiseOneWaySyncModel.CWClientCreate.Value" (onChange)="updateOneWaySyncOptions('CWClientCreate',$event)"></p-inputSwitch>
+                <label class="label ml-3" style="position: relative; bottom: 6px;">{{ connectWiseOneWaySyncModel.CWClientCreate.Title }}</label>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <div class="form-group">
+                <button (click)="getResyncCompanyList()" class="btn btn-primary btn-fab ml-2">{{connectWiseOneWaySyncModel.ResyncButtonText}}</button>
+              </div>
+            </div>
+
+            <div class="col-12 ml-0" *ngIf="resyncCompanyListModel ">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>
+                      {{'langCompany' | _translate }}
+                    </th>
+                    <th style="width:300px">
+
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of resyncCompanyListModel.Companies">
+                    <td>
+                      {{ item.ClientName }}
+                      <div class="mt-2" *ngIf="item.Error != ''">
+                        <span class="danger" [innerHTML]="item.Error"></span>
+                      </div>
+                    </td>
+                    <td style="width:300px">
+                      <div *ngIf="item.Available <= 99">
+                        {{item.ProgressTitle}}
+                        <br />
+                        <div class="progress">
+                          <div class="progress-bar" role="progressbar"
+                               attr.aria-valuenow="{{item.Available}}"
+                               aria-valuemin="0"
+                               aria-valuemax="100"
+                               [ngStyle]="{width: item.Available + '%'}">
+                            {{item.Available}}%
+                          </div>
+                        </div>
+                      </div>
+
+                      <i *ngIf="item.Available == 100"
+                         class="fa fa-check success">&nbsp;</i>
+
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-two-way-sync-options">
+          <div class="row" *ngIf="connectWiseTwoWaySyncModel">
+            <div class="col-6">
+              <div class="form-group">
+                <p-inputSwitch (onChange)="updateTwoWaySyncOptions('CWTwoWaySync',$event)"
+                               [(ngModel)]="connectWiseTwoWaySyncModel.CWTwoWaySync.Value"></p-inputSwitch>
+                <label class="label ml-4" style="position: relative; bottom: 6px;">{{'langTwoWaySync' | _translate }}</label>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="form-group">
+                <p-inputSwitch (onChange)="updateTwoWaySyncOptions('CW2WayPushEmpty',$event)"
+                               [(ngModel)]="connectWiseTwoWaySyncModel.CW2WayPushEmpty.Value"></p-inputSwitch>
+                <label class="label ml-4" style="position: relative; bottom: 6px;">{{'langTwoWayPushEmpty' | _translate }} </label>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="form-group">
+                <label>{{'langDefaultActiveStatus' | _translate }} </label>
+                <div class="form-group mb-1">
+                  <p-dropdown (onChange)="updateTwoWaySyncOptions('CWActiveStatus',$event)"
+                              [(ngModel)]="connectWiseTwoWaySyncModel.CWDefaultActiveStatus.Value"
+                              [options]="defaultActiveStatusOptions"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+              </div>
+            </div>
+            <div class="col-6">
+              <label>{{'langDefaultInActiveStatus' | _translate }} </label>
+              <div class="form-group mb-1">
+                <p-dropdown (onChange)="updateTwoWaySyncOptions('CWInActiveStatus',$event)"
+                            [(ngModel)]="connectWiseTwoWaySyncModel.CWDefaultInActiveStatus.Value"
+                            [options]="defaultInActiveStatusOptions"
+                            class="form-control-select select-type">
+                </p-dropdown>
+              </div>
+            </div>
+          </div>
+          <div class="row" *ngIf="connectWiseTwoWaySyncModel">
+            <div class="form-group mb-0">
+              <label>{{'langTwoWayCheckbox' | _translate }} </label>
+            </div>
+            <div class="row ml-1 col-md-12">
+              <div class="form-check">
+                <input (change)="updateTwoWaySyncOptions('CWPushExistingAgreements',$event)"
+                       id="CWPushExistingAgreements"
+                       [(ngModel)]="connectWiseTwoWaySyncModel.CWPushExistingAgreements.Value"
+                       [checked]="connectWiseTwoWaySyncModel.CWPushExistingAgreements.Value"
+                       class="form-check-input"
+                       type="checkbox">
+
+                <label class="form-check-label" for="CWPushExistingAgreements">
+                  {{ connectWiseTwoWaySyncModel.CWPushExistingAgreements.Text}}
+                </label>
+              </div>
+            </div>
+            <div class="row ml-1 col-md-12">
+              <div class="form-check">
+                <input (change)="updateTwoWaySyncOptions('CWPushExistingConfigurations',$event)"
+                       id="CWPushExistingConfigurations"
+                       [(ngModel)]="connectWiseTwoWaySyncModel.CWPushExistingConfigurations.Value"
+                       [checked]="connectWiseTwoWaySyncModel.CWPushExistingConfigurations.Value"
+                       class="form-check-input"
+                       type="checkbox">
+
+                <label class="form-check-label" for="CWPushExistingConfigurations">
+                  {{ connectWiseTwoWaySyncModel.CWPushExistingConfigurations.Text}}
+                </label>
+              </div>
+            </div>
+            <div class="row ml-1 col-md-12">
+              <div class="form-check">
+                <input (change)="updateTwoWaySyncOptions('CWPushExistingContacts',$event)"
+                       id="CWPushExistingContacts"
+                       [(ngModel)]="connectWiseTwoWaySyncModel.CWPushExistingContacts.Value"
+                       [checked]="connectWiseTwoWaySyncModel.CWPushExistingContacts.Value"
+                       class="form-check-input"
+                       type="checkbox">
+
+                <label class="form-check-label" for="CWPushExistingContacts">
+                  {{ connectWiseTwoWaySyncModel.CWPushExistingContacts.Text}}
+                </label>
+              </div>
+            </div>
+            <div class="row ml-1 col-md-12">
+              <div class="form-check">
+                <input (change)="updateTwoWaySyncOptions('CWPushExistingDevices',$event)"
+                       id="CWPushExistingDevices"
+                       [(ngModel)]="connectWiseTwoWaySyncModel.CWPushExistingDevices.Value"
+                       [checked]="connectWiseTwoWaySyncModel.CWPushExistingDevices.Value"
+                       class="form-check-input"
+                       type="checkbox">
+
+                <label class="form-check-label" for="CWPushExistingDevices">
+                  {{ connectWiseTwoWaySyncModel.CWPushExistingDevices.Text}}
+                </label>
+              </div>
+            </div>
+            <div class="row ml-1 col-md-12">
+              <div class="form-check">
+                <input (change)="updateTwoWaySyncOptions('CWPushExistingKBs',$event)"
+                       id="CWPushExistingKBs"
+                       [(ngModel)]="connectWiseTwoWaySyncModel.CWPushExistingKBs.Value"
+                       [checked]="connectWiseTwoWaySyncModel.CWPushExistingKBs.Value"
+                       class="form-check-input"
+                       type="checkbox">
+
+                <label class="form-check-label" for="CWPushExistingKBs">
+                  {{ connectWiseTwoWaySyncModel.CWPushExistingKBs.Text}}
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-contact-options">
+          <div class="row" *ngIf="contactOptionsModel">
+            <div class="form-row col-12">
+              <div class="form-group col-md-5">
+                <label>{{'langDefaultContactType' | _translate }}</label>
+                <p-dropdown [(ngModel)]="contactOptionsModel.CWContactTypeID.Value"
+                            (onChange)="updateContactOptions('CWContactTypeID',$event)"
+                            [options]="defaultContactTypeOptions" filter="true"
+                            class="form-control-select select-type">
+                </p-dropdown>
+                <div>
+                  <p class="text-muted"><small [innerHTML]="contactOptionsModel.CWContactTypeID.Note"></small></p>
+                </div>
+              </div>
+
+              <div class="form-group ml-4 col-md-5">
+                <label>{{'langInactiveContacts' | _translate }}</label>
+                <p-dropdown [(ngModel)]="contactOptionsModel.CWDoNotSyncDisabledContacts.Value"
+                            (onChange)="updateContactOptions('CWDoNotSyncDisabledContacts',$event)"
+                            [options]="inactiveContactOptions" filter="true"
+                            class="form-control-select select-type">
+                </p-dropdown>
+              </div>
+            </div>
+          </div>
+          <div class="row col-12" *ngIf="contactOptionsModel">
+            <h2 class="mb-3">{{contactOptionsModel.MappingHeader}}</h2>
+            <div style="width:100%">
+              <p class="text-muted"><small [innerHTML]="contactOptionsModel.MappingNote"></small></p>
+            </div>
+            <table class="table table-bordered table-striped">
+              <thead>
+                <tr>
+                  <th>
+                    {{'langSIPortal' | _translate }}
+                  </th>
+                  <th>
+                    {{'langConnectWise' | _translate }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of contactOptionsModel.CommunicationTypes">
+                  <td>{{ item.TypeText }}</td>
+                  <td>
+                    <select (change)="updateContactOptions('CWComType',$event,item)"
+                            class="form-control" [(ngModel)]="item.CWTypeValue" [name]="item.CWTypeValue">
+                      <option *ngFor="let d of contactOptionsModel.Dropdowns[0].CWTComypes" [value]="d.Value">{{d.Text}}</option>
+                    </select>
+
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-configurations">
+          <div class="row" *ngIf="configurationMappingsModel">
+            <div class="col-12">
+              <div class="form-row">
+                <div class="form-group col-5">
+                  <p-inputSwitch (onChange)="updateConfigurationMapping('CWSyncConfigurations',$event)"
+                                 [(ngModel)]="configurationMappingsModel.CWSyncConfigurations.Value"></p-inputSwitch>
+                  <label class="label ml-2" style="position: relative; bottom: 6px;">{{configurationMappingsModel.CWSyncConfigurations.Text}}</label>
+                </div>
+                <div class="form-group col-6">
+                  <p-inputSwitch (onChange)="updateConfigurationMapping('CWDoNotSyncConfigurationSite',$event)"
+                                 [(ngModel)]="configurationMappingsModel.CWDoNotSyncConfigurationSite.Value"></p-inputSwitch>
+                  <label class="label ml-2" style="position: relative; bottom: 6px;">{{configurationMappingsModel.CWDoNotSyncConfigurationSite.Text}}</label>
+                </div>
+              </div>
+
+            </div>
+            <div class="col-12">
+              <label>{{'langInactiveConfigurations' | _translate }}</label>
+              <div class="form-group mb-1">
+                <div class="form-row">
+                  <div class="form-group col-md-5">
+                    <p-dropdown (onChange)="updateConfigurationMapping('CWDoNotSyncDisabledConfigurations',$event)"
+                                [(ngModel)]="configurationMappingsModel.CWDoNotSyncDisabledConfigurations.Value"
+                                [options]="inactiveContactOptions" filter="true"
+                                class="form-control-select select-type">
+                    </p-dropdown>
+                  </div>
+                  <div class="form-group col-md-3">
+                    <p-inputSwitch (onChange)="updateConfigurationMapping('CWUpdateFriendlyDeviceName',$event)"
+                                   [(ngModel)]="configurationMappingsModel.CWUpdateFriendlyDeviceName.Value"></p-inputSwitch>
+                    <label class="label ml-2" style="position: relative; bottom: 6px;">{{configurationMappingsModel.CWUpdateFriendlyDeviceName.Text}}</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="row mt-4">
+              <div class="col-12">
+                <h2 class="ml-2 mb-3">{{configurationMappingsModel.MappingHeader}}</h2>
+              </div>
+              <div class="col-12 mt-0">
+                <p class="text-muted"><small [innerHTML]="configurationMappingsModel.MappingNote"></small></p>
+              </div>
+              <table *ngIf="configurationMappingsModel" class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>
+                      {{'langConfigurationType' | _translate }}
+                    </th>
+                    <th>
+                      {{'langObjectType' | _translate }}
+                    </th>
+                    <th>
+                      {{'langType' | _translate }}
+                    </th>
+                    <th>
+                      {{'langDHCP' | _translate }}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody [formGroup]="configurationMappingGroup">
+                  <tr *ngFor="let row of configurationMappingsModel?.ConfigurationTypes" formGroupName="{{ row.ForeignTypeID }}">
+                    <td>{{ row.ForeignTypeName }}</td>
+                    <td>
+                      <p-dropdown [options]="objectTypeList"
+                                  formControlName="objectType"
+                                  (onChange)="onConfigurationObjectTypeChange(row,$event, row.ForeignTypeID)" filter="true" appendTo="body"
+                                  class="form-control-select select-type">
+                      </p-dropdown>
+                    </td>
+                    <td>
+                      <p-dropdown [options]="getObjectOptionsByForeignTypeID(row.ForeignTypeID)"
+                                  formControlName="objectTypeID"
+                                  (onChange)="updateConfigurationMapping('DeviceTypeDHCP',row.ForeignTypeID,row)"
+                                  filter="true" appendTo="body"
+                                  class="form-control-select select-type">
+                      </p-dropdown>
+                    </td>
+                    <td>
+                      <p-dropdown *ngIf="row.DHCPDisplay"
+                                  formControlName="dhcp"
+                                  [options]="dhcpList"
+                                  (onChange)="updateConfigurationMapping('DeviceTypeDHCP',row.ForeignTypeID,row)"
+                                  filter="true" appendTo="body"
+                                  class="form-control-select select-type">
+                      </p-dropdown>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-agreement-options">
+          <div class="row" *ngIf="agreementOptionsModel">
+            <div class="col-12">
+              <div class="form-group">
+                <p-inputSwitch (onChange)="updateAgreementOptions($event, 'CWAgreementsSync')"
+                               [(ngModel)]="agreementOptionsModel.CWAgreementsSync.Value"></p-inputSwitch>
+                <label class="label ml-4" style="position: relative; bottom: 6px;">{{'langSync' | _translate }}</label>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="form-group">
+                <p-inputSwitch (onChange)="updateAgreementOptions($event, 'CWAgreementsSyncExpired')"
+                               [(ngModel)]="agreementOptionsModel.CWAgreementsSyncExpired.Value"></p-inputSwitch>
+                <label class="label ml-4" style="position: relative; bottom: 6px;">{{ 'langSyncExpiredCancelledAgreements' | _translate }}</label>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="form-group">
+                <button (click)="importAgreement()" class="btn btn-primary btn-fab ml-2">{{'langImportAgreements' | _translate }}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-site-options">
+          <div class="row" *ngIf="siteOptionsModel">
+            <div class="form-row col-12">
+              <div class="form-group col-md-5">
+                <label>{{'langSyncInactiveSites' | _translate }}</label>
+                <div class="form-group mb-1">
+                  <p-dropdown (onChange)="updateSiteOptions('CWSitesInactiveSync',$event)"
+                              [(ngModel)]="siteOptionsModel.CWSitesInactiveSync.Value"
+                              [options]="syncInActiveSiteOptions" filter="true"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+              </div>
+
+              <div class="form-group ml-4 col-md-5">
+                <label>{{'langSyncDeletedSites' | _translate }}</label>
+                <div class="form-group mb-1">
+                  <p-dropdown (onChange)="updateSiteOptions('CWSitesDeletedSync',$event)"
+                              [(ngModel)]="siteOptionsModel.CWSitesDeletedSync.Value"
+                              [options]="syncDeletedFilesOptions" filter="true"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-kb-options">
+          <div class="row" *ngIf="kbOptionsModel">
+            <div class="col-12">
+              <div class="form-group">
+                <p-inputSwitch (onChange)="updateKBOptions('CWKBsSync',$event)"
+                               [(ngModel)]="kbOptionsModel?.CWKBsSync.Value"></p-inputSwitch>
+                <label class="label ml-4" style="position: relative; bottom: 6px;">{{ kbOptionsModel.CWKBsSync.Text }}</label>
+              </div>
+            </div>
+            <div class="form-row col-12">
+              <p class="text-muted ml-1">
+                <small>{{'langKBsConnectwise' | _translate }}</small>
+              </p>
+            </div>
+            <div class="form-row col-12">
+              <div class="form-group col-md-5">
+                <label>{{kbOptionsModel?.CWKBCategoryID.Title}}</label>
+                <p-dropdown [(ngModel)]="kbOptionsModel?.CWKBCategoryID.Value"
+                            (onChange)="updateKBOptions('CWKBCategoryID',$event)"
+                            [options]="CWKBCategorys" filter="true"
+                            class="form-control-select select-type">
+                </p-dropdown>
+                <div>
+                  <p class="text-muted"><small [innerHTML]="kbOptionsModel?.CWKBCategoryID.Note"></small></p>
+                </div>
+              </div>
+            </div>
+            <div class="form-row col-12">
+              <div class="form-group col-md-5" *ngIf="CWKBSubCategorys.length>0">
+                <label>{{kbOptionsModel?.CWKBSubCategoryIDTitle}}</label>
+                <p-dropdown [(ngModel)]="CWKBSubCategoryID"
+                            (onChange)="updateKBOptions('CWKBSubCategoryID',$event)"
+                            [options]="CWKBSubCategorys" filter="true"
+                            class="form-control-select select-type">
+                </p-dropdown>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-import">
+          <ng-container *ngTemplateOutlet="importTemplate;"></ng-container>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+  <div *ngIf="connectWiseModel && showOnlyImportTab">
+    <div *ngIf="configurationFilled" class="tabbable tabs-right">
+      <ng-container *ngTemplateOutlet="importTemplate;"></ng-container>
+    </div>
+    <div *ngIf="!configurationFilled" class="tabbable tabs-right">
+      <header class="mb-3 overflowDropdown">
+        <h2 class="text-danger">{{'langAutoTaskNotConfigured' | _translate }}</h2>
+      </header>
+    </div>
+  </div>
+</div>
+
+
+<ng-template #importTemplate>
+  <div class="row" *ngIf="displayCompaniesModel">
+    <div class="col-12 mt-0">
+      <p class="text-muted"><small [innerHTML]="displayCompaniesModel.Note"></small></p>
+    </div>
+    <div class="form-group mt-4 row col-12">
+      <label for="staticEmail" class="col-md-3 col-form-label">{{'langFilterBy' | _translate }}</label>
+      <div class="col-md-4">
+        <p-dropdown (onChange)="searchCompanies($event)"
+                    [(ngModel)]="displayCompaniesModel.CustomerDisplayType.Value"
+                    [options]="companiesFilterByOptions" filter="true"
+                    class="form-control-select select-type">
+        </p-dropdown>
+      </div>
+
+    </div>
+    <div class="form-group row col-12">
+      <label for="staticEmail" class="col-sm-3 col-form-label">{{'langCompanyType' | _translate }}</label>
+      <div class="col-sm-4">
+        <p-dropdown [(ngModel)]="displayCompaniesModel.CompanyTypeFilter.Value"
+                    [options]="companyTypeOptions" filter="true"
+                    class="form-control-select select-type">
+        </p-dropdown>
+      </div>
+      <div class="col-sm-3">
+        <input [(ngModel)]="displayCompaniesModel.CompanyType.Text"
+               type="text"
+               class="form-control"
+               placeholder="{{ displayCompaniesModel.CompanyType.Placeholder }}">
+      </div>
+    </div>
+    <div class="form-group row col-12">
+      <label for="staticEmail" class="col-sm-3 col-form-label">{{'langCompanyStatus' | _translate }}</label>
+      <div class="col-sm-4">
+        <p-dropdown [(ngModel)]="displayCompaniesModel.CompanyStatusFilter.Value"
+                    [options]="companyStatusOptions" filter="true"
+                    class="form-control-select select-type">
+        </p-dropdown>
+      </div>
+      <div class="col-sm-3">
+        <input [(ngModel)]="displayCompaniesModel.CompanyStatus.Text"
+               type="text"
+               class="form-control"
+               placeholder="{{ displayCompaniesModel.CompanyStatus.Placeholder }}">
+      </div>
+    </div>
+    <div class="form-group row col-12">
+      <label for="staticEmail" class="col-sm-3 col-form-label">{{'langCompanyName' | _translate }}</label>
+      <div class="col-sm-4">
+        <p-dropdown [(ngModel)]="displayCompaniesModel.CompanyNameFilter.Value"
+                    [options]="companyNameOptions" filter="true"
+                    class="form-control-select select-type">
+        </p-dropdown>
+      </div>
+      <div class="col-sm-3">
+        <input [(ngModel)]="displayCompaniesModel.CompanyName.Text"
+               type="text"
+               class="form-control"
+               placeholder="{{ displayCompaniesModel.CompanyName.Placeholder }}">
+      </div>
+    </div>
+    <div class="form-group row col-12">
+      <label for="staticEmail" class="col-sm-3 col-form-label">{{'langTerritory' | _translate }}</label>
+      <div class="col-sm-4">
+        <p-dropdown [(ngModel)]="displayCompaniesModel.TeriitoryFilter.Value"
+                    [options]="territoryOptions" filter="true"
+                    class="form-control-select select-type">
+        </p-dropdown>
+      </div>
+      <div class="col-sm-3">
+        <input [(ngModel)]="displayCompaniesModel.Teriitory.Text"
+               type="text"
+               class="form-control"
+               placeholder="{{ displayCompaniesModel.Teriitory.Placeholder }}">
+      </div>
+    </div>
+    <div class="form-group row">
+      <div class="col-sm-4">
+        <button class="btn btn-primary btn-fab ml-2" type="button"
+                (click)="searchCompanies(null)">
+          {{'langSearch' | _translate }}
+        </button>
+      </div>
+    </div>
+    <div class="col-12 ml-0 mt-4 mb-2" *ngIf="customerList.length > 0">
+      <button class="btn btn-primary btn-fab ml-2" type="button" (click)="checkAll()">{{'langCheckAll' | _translate }}</button>
+      <button class="btn btn-primary btn-fab ml-2" type="button" (click)="unCheckAll()">{{'langUncheckAll' | _translate }}</button>
+      <button class="btn btn-danger btn-fab ml-2" type="button" (click)="importCustomers()">{{'langImport' | _translate }} {{'langCWCompanies' | _translate }}</button>
+    </div>
+
+    <div class="col-12 ml-0">
+      <table style="width:100%">
+        <tr *ngFor="let list of customerList;let i=index">
+          <td *ngFor="let item of list;let y=index" style="padding-bottom:8px">
+            <div class="form-check" *ngIf="!item.Exists">
+              <input *ngIf="item.ProcessStatus == ''"
+                     (change)="onCompanyCheck($event,item)"
+                     [checked]="item.Selected"
+                     class="form-check-input"
+                     id="{{item.ID}}"
+                     [ngClass]="{'disabled': item.ProcessStatus == 'COMPLETED'}"
+                     type="checkbox"
+                     value="{{item.ClientID}}">
+
+
+
+              <i *ngIf="item.ProcessStatus == 'COMPLETED' && item.Error == ''" class="fa fa-check form-check-input success">&nbsp;</i>
+              <i *ngIf="item.ProcessStatus == 'COMPLETED' && item.Error != ''" class="fas fa-times form-check-input danger" style="margin-bottom:0px !important">&nbsp;</i>
+
+              <div *ngIf="item.ProcessStatus == 'STARTED'" class="spinner-border spinner-border-sm" style="top:4px !important;left:0px !important" role="status">
+                <span class="sr-only">{{'langLoading' | _translate }}...</span>
+              </div>
+
+              <label class="form-check-label" for="{{item.ID}}">
+                {{item.ClientName}}
+              </label>
+            </div>
+            <div *ngIf="item.Exists">
+              <img src="assets/icon/favicon-32x32.png" width="12" height="12" border="0">
+              <a target="_blank" routerLink="/app/companies/{{item.ClientID}}">
+                {{item.ClientName}}
+              </a>
+            </div>
+          </td>
+        </tr>
+      </table>
+      <div class="alert alert-danger" role="alert" *ngIf="customerList && customerList.length == 0 && displayCompaniesModel.CustomerDisplayType.Value && isProcess == false">
+        {{'langNoCustomerFound' | _translate }}
+      </div>
+    </div>
+  </div>
+</ng-template>
+<iframe-modal #iframeModal></iframe-modal>

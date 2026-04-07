@@ -1,0 +1,38 @@
+@import "../../../scss/helpers";
+
+/***********************************/
+/**           KB            **/
+/***********************************/
+pre{
+    margin-bottom: 0px;
+}
+.widget-footer{
+    border-width:0px;
+    border-top-width: 1px;
+}
+.input-group-text{
+    border:0px
+}
+.rigth-side{
+    left:initial;
+    right: 0px;
+}
+.list-style-none{
+    list-style: none;
+}
+.icon-big i{
+    font-size: 30px;
+}
+.cursor-pointer{
+    cursor: pointer
+}
+.flex-direction-none{
+    flex-direction: unset;
+}
+.line-height-0{
+    line-height: 0px;
+}
+.form-control-crawl :focus {
+  outline-offset: 0 !important;
+  box-shadow: 0 0 0 0.2em #8dcdff !important;
+}

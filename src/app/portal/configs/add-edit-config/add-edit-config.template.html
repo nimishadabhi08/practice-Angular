@@ -1,0 +1,1041 @@
+<div bsModal #addEditConfigModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true" id="EditModal" (onHide)="onHide()"
+     [config]="{backdrop: 'static',  keyboard: false}">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <form name="form" (ngSubmit)="onSubmit()" #f="ngForm" novalidate>
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content" style="min-height: 500px;">
+          <div class="modal-header">
+            <div class="d-flex w-100 flex-row flex-wrap">
+              <button class="btn btn-danger btn-fab mb-0 mr-1 mt-1 white-space-nowrap" type="button" (click)="saveAndClose()">{{'langSaveClose' | _translate}} </button>
+              <app-add-tags *ngIf="configValue"
+                            itemType="Configuration"
+                            [itemId]="configValue?.ConfigObjectID"
+                            [(tags)]="configValue.ObjectTagInstances"
+                            [readonly]="false">
+              </app-add-tags>
+              <h4 id="dialog-events-name"
+                  class="modal-title mt-0 d-flex align-items-center justify-content-between">
+                <span class="word-break-unset w-unset">{{'langEdit' | _translate}} {{configValue?.HTMLTitle}}</span>
+                <!-- <div class="d-flex justify-content-end align-items-center all-tabs-show">
+                  <small>{{'langDisplayAllTabs' | _translate }}</small>
+                  <div class="d-inline-flex align-items-center checkbox-ios ml-3">
+                    <label class="switch m-0 mr-2" for="checkbox-ios-config">
+                      <input class="ios" type="checkbox" (click)="saveTab()" [checked]="isTab"
+                        id="checkbox-ios-config"><i></i>
+                    </label>
+                  </div>
+                </div> -->
+              </h4>
+            </div>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="row">
+              <div class="col-12">
+                <div class="tabbable tabs-right">
+
+                  <mobile-tab-selector [tabs]="configValue?.Tabs"
+                                       [templateTabs]="templateTabs">
+                  </mobile-tab-selector>
+
+                  <ul id="tabs3" class="nav nav-tabs d-none d-lg-flex">
+                    <ng-container *ngFor="let template of configValue?.Tabs">
+                      <ng-container *ngIf="(template.TabName!='Sheets' && template.TabName!='Drawings' && template.TabName!='Relationships' && template.TabName!='Folders' && template.TabName!='Interaction' && template.TabName!='Credentials' && template.TabName!='Security')">
+                        <li (click)="onTabClick(template)" class="nav-item" [ngStyle]="{'display': template?.show ? 'block' : 'none' }"
+                            *ngIf="template.TabType!='CustomFields' && template.TabName!='Notes - Editor'">
+                          <a class="nav-link" [id]="utilities.getTabNameIdentifier(template)"
+                             [ngClass]="{'active': template.TabName=='General'}" [href]="'#' + utilities.getTabContentIdentifier(template)"
+                             data-toggle="tab">{{template.TabName}} <span *ngIf="template.Count > 1">({{ template.Count }})</span></a>
+                        </li>
+                        <ng-container *ngIf="template.TabName === 'General'">
+                          <li *ngFor="let template of templateTabs" [ngStyle]="{'display': template?.show ? 'block' : 'none' }"
+                              class="nav-item"
+                              (click)="templateTab(template.TabID);">
+                            <a class="nav-link"
+                               [id]="utilities.getTabNameIdentifier(template)"
+                               href="#tab-CustomTemplate-{{ template.TabID }}-edit"
+                               data-toggle="tab">
+                              {{template.TabName}}
+                              <span *ngIf="template.Count > 1">({{ template.Count }})</span>
+                            </a>
+                          </li>
+                        </ng-container>
+                        <li class="nav-item" *ngIf="template.TabName=='Notes - Editor'" (click)="onNotesClick()" [ngStyle]="{'display': template?.show ? 'block' : 'none' }">
+                          <a class="nav-link" [id]="utilities.getTabNameIdentifier(template)" [href]="'#' + utilities.getTabContentIdentifier(template)"
+                             data-toggle="tab">{{template.TabName}} <span *ngIf="template.Count > 1">({{ template.Count }})</span></a>
+                        </li>
+                      </ng-container>
+                      <ng-container *ngIf="(template.TabName=='Folders' || template.TabName=='Interaction' || template.TabName=='Credentials' || template.TabName=='Security')">
+                        <li class="nav-item" (click)="onTabClick(template)" [ngStyle]="{'display': template?.show ? 'block' : 'none' }">
+                          <a class="nav-link" [id]="utilities.getTabNameIdentifier(template)"
+                             [ngClass]="{'active': template.TabName=='General'}" [href]="'#' + utilities.getTabContentIdentifier(template)"
+                             data-toggle="tab">{{ template.TabName | tabName }} <span *ngIf="template.Count > 1">({{ template.Count }})</span></a>
+                        </li>
+                      </ng-container>
+                      <ng-container *ngIf="template.TabName=='Relationships'">
+                        <li class="nav-item" (click)="onTabClick(template)" [ngStyle]="{'display': template?.show ? 'block' : 'none' }">
+                          <a class="nav-link" [id]="utilities.getTabNameIdentifier(template)"
+                             [ngClass]="{'active': template.TabName=='General'}" [href]="'#' + utilities.getTabContentIdentifier(template)"
+                             data-toggle="tab">{{ 'langRelationships' | _translate | tabName }} <span *ngIf="template.Count > 1">({{ template.Count }})</span></a>
+                        </li>
+                      </ng-container>
+                      <ng-container *ngIf="template.TabName=='Sheets' || template.TabName=='Drawings'">
+                        <li class="nav-item" (click)="onTabClick(template)" [ngStyle]="{'display': template?.show ? 'block' : 'none' }">
+                          <a class="nav-link" [id]="utilities.getTabNameIdentifier(template)" [href]="'#' + utilities.getTabContentIdentifier(template)"
+                             data-toggle="tab">{{template.TabName}} <span *ngIf="template.Count > 1">({{ template.Count }})</span></a>
+                        </li>
+                      </ng-container>
+                    </ng-container>
+                    <button class="btn btn-info btn-fab m-1 mt-2 rounded-circle ng-star-inserted" type="button"
+                            *ngIf="!showAllTab" (click)="ShowAllTabs(this.configValue?.Tabs)">
+                      <i class="fa fa-arrow-right" aria-hidden="true"></i>
+                    </button>
+                    <button class="btn btn-info btn-fab m-1 mt-2 rounded-circle ng-star-inserted" type="button"
+                            *ngIf="showAllTab" (click)="ShowLessTabs(this.configValue?.Tabs,'Config',this.isNoteThere)">
+                      <i class="fa fa-arrow-left" aria-hidden="true"></i>
+                    </button>
+                  </ul>
+                  <div id="tabs3c" class="tab-content scroll-popupbody">
+                    <div class="tab-pane" id="tab-General-edit">
+                      <div class="row">
+                        <div class="col-12 col-sm-6" *ngIf="!isHiddenField('CIname')">
+                          <div class="form-group">
+                            <label class="label">{{'langConfigurationName' | _translate }}</label>
+                            <input type="text" name="ObjectName" [(ngModel)]="configValue.ciName" class="form-control"
+                                   #name="ngModel"
+                                   [ngClass]="{ 'is-invalid': name.invalid && (name.dirty || name.touched) || nameLength }"
+                                   required maxlength="100" (ngModelChange)="change()">
+                            <div class="form-control-feedback" *ngIf="nameLength">
+                              <small class="text-danger">*{{'lang100CharAllowed' | _translate }}</small>
+                            </div>
+                            <div class="form-control-feedback" *ngIf="name.errors && (name.dirty || name.touched)">
+                              <small *ngIf="name.errors.required" class="text-danger">*{{'langProvideObjectName' | _translate }}</small>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                          <div class="form-group">
+                            <label class="label">{{'langType' | _translate }}</label>
+                            <div class="input-group" *ngIf="isAddConfigType==false">
+                              <p-dropdown [options]="configValueType" name="configValueType" filter="true"
+                                          class="form-control-select" [(ngModel)]="configValue.ConfigObjectTypeID"></p-dropdown>
+                              <div class="input-group-append">
+                                <button type="button" class="btn btn-primary btn-fab"
+                                        *ngIf="accessLevel==100 && current_user.addpermissions"
+                                        (click)="isAddConfigType=true">
+                                  <i class="fa fa-plus" tooltip="{{'langAdd' | _translate }}"></i>
+                                </button>
+                              </div>
+                            </div>
+                            <input type="text" *ngIf="isAddConfigType==true" name="newConfigType" class="form-control"
+                                   [(ngModel)]="newConfigType">
+                          </div>
+                        </div>
+
+                      </div>
+                      <div class="row">
+                        <div class="col-12 col-sm-6">
+                          <div class="form-group">
+                            <label class="label">{{'langCompany' | _translate }}</label>
+                            <company-search-bar name="searchCompanyBar"
+                                                [selectedCompany]="configValue.ClientName"
+                                                (selectedCompanyChange)="$event ? selectcompany($event, 1) : clearCompany()">
+                            </company-search-bar>
+                          </div>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                          <div class="form-group">
+                            <label class="label">{{'langSite' | _translate }}</label>
+                            
+                              <app-entity-search-bar #siteEntitySearch
+                                        [selectedEntity]="configValue.SiteName"
+                                        searchType="site"
+                                        [clientId]="configValue.ClientID ? configValue.ClientID : clientId"
+                                        placeholder="{{ 'langPleaseenterasitename' | _translate }}"
+                                        (selectedEntityChange)="onSiteChange($event)">
+                            </app-entity-search-bar>  
+                            
+                          </div>
+                        </div>
+
+                      </div>
+                      <div class="row">
+
+                        <div class="col-12 col-sm-6" *ngIf="!isHiddenField('ContactID')">
+                          <label class="label">{{'langAssignedContact' | _translate }}</label>
+                          <p-dropdown name="assignedContacts"
+                                      [options]="assignedContacts"
+                                      filter="true"
+                                      class="form-control-select"
+                                      [(ngModel)]="configValue.ContactID">
+                          </p-dropdown>
+                        </div>
+
+                        <div class="col-12 col-sm-6" *ngIf="!isHiddenField('DeviceID')">
+                          <div class="form-group">
+                            <label class="label">
+                              <span *ngIf="!allDevicesShow">{{'langAssignedDevice' | _translate }}</span>
+                              <span *ngIf="allDevicesShow">{{'langAllPortalDevices' | _translate }}</span>
+                              <a href="javascript:void(0)" *ngIf="accessLevel > 0 && !allDevicesShow" (click)="showAllDevices()">
+                                {{ 'langShowAll' | _translate }}
+                              </a>
+                            </label>
+                                    <app-entity-search-bar #devicesEntitySearch
+                                        [selectedEntity]="configValue.DeviceName"
+                                        searchType="device"
+                                        [clientId]="!allDevicesShow ? configValue.ClientID ? configValue.ClientID : clientId : null"
+                                        placeholder="{{ 'langPleaseenteradevicesname' | _translate }}"
+                                        (selectedEntityChange)="onDevicesChange($event)">
+                                    </app-entity-search-bar>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="col-12 col-sm-6" *ngIf="!isHiddenField('Path')">
+                          <div class="form-group">
+                            <label class="label">{{'langURIPath' | _translate }}</label>
+                            <input type="text" name="path" [(ngModel)]="configValue.path" class="form-control"
+                                   #name="ngModel" maxlength="500" (ngModelChange)="pathChange()">
+                            <div class="form-control-feedback" *ngIf="pathLength">
+                              <small class="text-danger">*{{'lang500CharAllowed' | _translate }}</small>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                          <label class="label">
+                            {{'langVendor' | _translate }}
+                          </label>
+                          <div class="input-group" *ngIf="isAddVendor==false">
+                            <p-dropdown [options]="vendorsList" name="Vendor" filter="true" class="form-control-select"
+                                        [(ngModel)]="configValue.Vendor"></p-dropdown>
+                            <div class="input-group-append">
+                              <button type="button" class="btn btn-primary btn-fab"
+                                      *ngIf="current_user.addpermissions"
+                                      (click)="isAddVendor=true">
+                                <i class="fa fa-plus" tooltip="{{'langAdd' | _translate }}"></i>
+                              </button>
+                            </div>
+                          </div>
+                          <input type="text" *ngIf="isAddVendor==true" name="newVendor" class="form-control"
+                                 [(ngModel)]="newVendor">
+                        </div>
+
+                      </div>
+                      <div class="row">
+                        <div class="col-12 col-sm-6" *ngIf="!isHiddenField('installdate') && loadDate === true">
+                          <div class="form-group">
+                            <label class="label">{{'langInstallDate' | _translate }}</label>
+                            <datetime name="datetimeInstall" id="datetimepicker2" [datepicker]="{ icon: 'fa fa-calendar', autoclose:true, placeholder:'Select Date', clearBtn: true, autocomplete:false, format: dateFormatForNg2Datetime, todayHighlight: !configValue.InstallDate}" [timepicker]="false" [(ngModel)]="configValue.InstallDate">
+                            </datetime>
+                          </div>
+
+                        </div>
+                        <div class="col-12 col-sm-6" *ngIf="!isHiddenField('expiredate') && loadDate === true">
+                          <div class="form-group">
+                            <label class="label">{{'langExpiration' | _translate }}</label>
+                            <div class="input-group">
+                              <datetime name="datetime" class="dateTimeMarginCustom" [datepicker]="{ icon: 'fa fa-calendar', autoclose:true, placeholder:'Select Date', clearBtn: true, autocomplete:false, format: dateFormatForNg2Datetime, todayHighlight: !configValue.ExpireDate}" [timepicker]="false" [(ngModel)]="configValue.ExpireDate">
+                              </datetime>
+                              <div class="input-group-append">
+                                <button type="button" class="btn btn-primary btn-fab" (click)="openExpirationModal()">
+                                  <i class="fa fa-clock-o"></i>
+                                </button>
+                              </div>
+                            </div>
+                            <p *ngIf="ExpiringFrequency||exipireNotifValue">
+                              {{exipireNotifValue}}
+                            </p>
+                          </div>
+                        </div>
+
+                      </div>
+
+                      <div class="row">
+                        <div class="col-12 col-sm-12" *ngIf="!isHiddenField('Description')">
+                          <div class="form-group">
+                            <label class="label">{{'langDescription' | _translate }}</label>
+                            <textarea class="form-control" name="Description" row="5"
+                                      [(ngModel)]="configValue.ciDescription" maxlength="250" #desc="ngModel"
+                                      (ngModelChange)="descriptionChange()"></textarea>
+                            <div class="form-control-feedback" *ngIf="descriptionLength">
+                              <small class="text-danger">*{{'lang250CharAllowed' | _translate }}</small>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="tab-pane" id="tab-Relationships-edit">
+                      <div class="row">
+                        <div class="col-12">
+                          <div class="card col-12 border">
+                            <div class="card-header row custom-card-header3rem">
+                              <div class="col-12">
+                                <div class="row justify-content-between m-0 ">
+                                  <h2 class="m-0">{{'langRelationships' | _translate }}</h2>
+                                  <div class="d-flex flex-row align-items-center">
+                                    <button type="button" class="btn btn-default justify-content-end align-items-center mb-0"
+                                            (click)="isAddRelationShip=true" tooltip="{{'langAdd' | _translate }}"
+                                            *ngIf="current_user.addpermissions && !isAddRelationShip">
+                                      <i class="fa fa-plus"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-default justify-content-end align-items-center mb-0"
+                                            (click)="isAddRelationShip=false" tooltip="{{'langDelete' | _translate }}" *ngIf="isAddRelationShip ">
+                                      <i class="fa fa-times"></i>
+                                    </button>
+                                    <app-help-link href="https://kb.siportal.com/?U=15692597884821" tooltipContent="{{ 'langHelpRelationships' | _translate }}"></app-help-link>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            <add-relationship [isAddRelationShip]="isAddRelationShip"
+                                              [(relationshipAdd)]="relationshipAdd"
+                                              [(relationshipType)]="relationshipAdd.relationshiptype"
+                                              [(relationshipNote)]="relationshipAdd.relationshipNote"
+                                              (delayRelationshipTypeChange)="delayAction($event.allObjects, searchAllObjects, $event.event)"
+                                              (relationshipsearchCompanyChange)="delayAction($event.relation, search, $event.event)"
+                                              [(isRelationshipSearch)]="isRelationshipSearch"
+                                              [(isSearchCompany)]="isSearchCompany"
+                                              [(searchResult)]="searchResult"
+                                              [(companySearchResult)]="companySearchResult"
+                                              (selectCompany)="selectCompanyFromSearchList($event.result)"
+                                              (selectRelation)="selectcompany($event.result, $event.val)"
+                                              (addRelation)="addRelation($event)"
+                                              [(objectCompany)]="selectedRelationshipCompany"
+                                              [(searchValue)]="searchValue"
+                                              [select2Options]="select2Options"
+                                              (selectObjectsChanged)="selectObjectsChanged($event)"
+                                              [select2Data]="getselectAllObjectsList()"
+                                              [emptyRelationships]="emptyRelationships"
+                                              [objectList]="objectList"
+                                              [typeSite]="typeSite"
+                                              [typeCompany]="typeCompany"
+                                              [typeDocument]="typeDocument"
+                                              [(objectCompanyName)]="selectedRelationshipCompanyName"
+                                              [(isCompanySearchAll)]="isCompanySearchAll"
+                                              (searchAllCompanyClicked)="searchAllCompanyClicked($event)"
+                                              (changeState)="changeState($event)">
+                            </add-relationship>
+
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="row">
+                        <div class="col-12">
+                          <table class="table table-bordered">
+                            <thead>
+                              <tr>
+                                <th>{{'langRelationship' | _translate}}</th>
+                                <th>{{'langNotes' | _translate }}</th>
+                                <th>{{'langOptions' | _translate }}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr *ngFor="let relation of relationshipInfo; let i = index">
+                                <td>
+                                  <span><i class="fa {{relation?.icon}} mr-1"></i></span>
+                                  <span>{{relation?.ItemType}} {{relation.name? relation.name :"NA"}}</span>
+                                </td>
+                                <td>
+                                  {{relation?.Notes}}
+                                </td>
+                                <td>
+                                  <a href="javascript:void(0)" *ngIf="current_user.editpermissions"
+                                     (click)="editRelation(relation)" tooltip="{{'langEdit' | _translate }}" class="m-1 text-dark">
+                                    <i class="fas fa-edit"></i>
+                                  </a>
+
+                                  <a href="javascript:void(0)" *ngIf="current_user.delpermissions"
+                                     (click)="deleteRelation(relation,i)" tooltip="{{'langDelete' | _translate }}" class="m-1 text-danger">
+                                    <i class="fas fa-trash-alt"></i>
+                                  </a>
+
+                                </td>
+                              </tr>
+                              <tr *ngIf="relationshipInfo?.length == 0">
+                                <td colspan="3" class="text-center">{{'langNoData' | _translate }}</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="tab-pane" id="tab-Notes-edit" *ngIf="!isHiddenField('Notes')">
+                      <edit-note [draftExists]="draftExists"
+                                 [discardDraftText]="discardDraftText"
+                                 [objectId]="configValue.ConfigObjectID"
+                                 [options]="options()"
+                                 [(notes)]="notes"
+                                 [noteBit]="configValue.NoteBit"
+                                 [draftTimeString]="draftTimeString"
+                                 (discardDraftEvent)="discardDraft()"
+                                 (noteBitEvent)="notebit($event)"
+                                 (saveNoteDraftEvent)="saveNoteDraft()">
+                      </edit-note>
+                    </div>
+                    <div class="tab-pane" id="tab-Folders-edit">
+                      <folder-tab *ngIf="editModal === true"
+                                  [id]="config.configID"
+                                  [clientId]="config.clientID"
+                                  type="ConfigObject"
+                                  [isActive]="true"
+                                  (update)="onFolderTabUpdate()">
+                      </folder-tab>
+                    </div>
+
+                    <div class="tab-pane" id="tab-Interaction-edit">
+                      <interaction-edit [dateFormatForMoment]="dateFormatForMoment"
+                                        [dateFormatForNg2Datetime]="dateFormatForNg2Datetime"
+                                        [currentUser]="current_user"
+                                        [interactions]="interactions"
+                                        [userList]="userList"
+                                        [(followUpBy)]="configValue.FollowUpBy"
+                                        [(followUpDate)]="configValue.FollowUpDate"
+                                        [note]="note"
+                                        (noteChange)="onNoteChange($event)"
+                                        (deleteInteractionEvent)="deleteInteraction($event)"
+                                        (followUpDateChange)="followUpDateChange($event)"
+                                        [hiddenFields]="configValue.HiddenFields">
+                      </interaction-edit>
+                    </div>
+
+                    <div class="tab-pane scroll-popupbody" id="tab-Services-edit">
+                      <div class="row">
+                        <div class="col-12 mb-3">
+                          <h2>{{'langServices' | _translate }}</h2>
+                          <hr>
+                          <p>
+                            <small><i>{{'langservicedevicedescription' | _translate }}</i></small>
+                          </p>
+                        </div>
+                        <div class="col-12 table-responsive">
+                          <table class="table table-bordered">
+                            <thead>
+                              <tr>
+                                <th>{{'langService' | _translate }}</th>
+                                <th>{{'langDescription' | _translate }}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr *ngFor="let service of services?.Services; let i=index">
+                                <td>
+                                  <p-checkbox [id]="'Service_'+i"
+                                              [name]="'Service_'+i"
+                                              [binary]="true"
+                                              [(ngModel)]="service.selected">
+                                  </p-checkbox>
+                                  {{service.ServiceName}}
+                                  <i *ngIf="service.ServiceNameDescription" class="fas fa-question-circle text-info cursor-pointer" tooltip="{{ service.ServiceNameDescription }}"></i>
+                                </td>
+                                <td>
+                                  <input type="text" class="form-control" [id]="'ServiceDescription_'+i" [name]="'ServiceDescription_'+i" [(ngModel)]="service.ServiceDescription" [readonly]="!service.selected || service.selected === false">
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="tab-pane" id="tab-Credentials-edit">
+                      <ng-container>
+                        <div class="row">
+                          <div class="col-12">
+                            <div class="card col-12 border">
+                              <div class="card-header row">
+                                <div class="col-12">
+                                  <div class="row justify-content-between m-0 ">
+                                    <h4 class="m-0 interaction-icon">
+                                      <i class="fa fa-lock"></i> {{'langMainCredentials' | _translate }}
+                                    </h4>
+
+                                  </div>
+
+                                </div>
+                              </div>
+
+                              <div class="col-12">
+                                <ng-container>
+                                  <div class="row" style="margin-top: 20px;">
+                                    <!-- Username and Password Section on the Left -->
+                                    <div class="col-12 col-sm-6">
+                                      <!-- Username Section -->
+                                      <div class="form-group" *ngIf="isEditUsernamePassword==true && !isHiddenField('Username')">
+                                        <label class="label">{{'langUsername' | _translate }}</label>
+                                        <input type="text" name="user" [(ngModel)]="newUserName" class="form-control console-font"
+                                               autocomplete="new-password">
+                                      </div>
+
+                                      <!-- Password Section -->
+                                      <!--<div class="form-group" *ngIf="current_user?.PasswordAccess === true || configValue?.CredentialAccess || isEditUsernamePassword==true && !isHiddenField('Password')">-->
+                                      <div class="form-group" *ngIf="isEditUsernamePassword==true && !isHiddenField('Password')">
+                                        <label class="label">{{'langPassword' | _translate }}</label>
+                                        <div class="input-group" *ngIf="isAddConfigType==false">
+                                          <input [type]="showpassword ? 'text' : 'password'" name="pass" [(ngModel)]="newPassword"
+                                                 autocomplete="new-password" class="form-control console-font">
+                                          <div *ngIf="isEditUsernamePassword==true" class="input-group-append">
+                                            <button title="{{'langGeneratePassword' | _translate }}" #pop="bs-popover" type="button" class="btn btn-primary btn-fab" [popover]="popTemplate"
+                                                    data-toggle="popover" [outsideClick]="false"
+                                                    popoverTitle=" Generate Password">
+                                              {{'langGenerate' | _translate }}
+                                            </button>
+                                            <ng-container *ngIf="!showpassword">
+                                              <button title="{{'langshow' | _translate }}" class="btn btn-primary btn-fab" type="button"
+                                                      (click)="showpassword = true" *ngIf="current_user?.PasswordAccess || configValue?.CredentialAccess === 'true' || configValue?.CredentialAccess === true">
+                                                <i class="fas fa-eye"></i>
+                                              </button>
+                                            </ng-container>
+                                            <ng-container *ngIf="showpassword">
+                                              <button title="{{'langshow' | _translate }}" class="btn btn-primary btn-fab" type="button"
+                                                      (click)="showpassword = false" *ngIf="current_user?.PasswordAccess || configValue?.CredentialAccess === 'true' || configValue?.CredentialAccess === true">
+                                                <i class="fas fa-eye-slash"></i>
+                                              </button>
+                                            </ng-container>
+                                            <button title="{{'langPawned' | _translate }}" class="btn btn-primary btn-fab" type="button"
+                                                    (click)="checkHaveIBeenPawned()" *ngIf="current_user?.PasswordAccess || configValue?.CredentialAccess === 'true' || configValue?.CredentialAccess === true">
+                                              <i class="fas fa-chess-pawn"></i>
+                                            </button>
+                                            <ng-template #popTemplate>
+                                              <generate-password (_close)="pop.hide()" (_emitter)="applyGeneratePassword($event)"></generate-password>
+                                            </ng-template>
+                                            <ng-container *ngIf="!clearUsername &&
+								  current_user.delpermissions &&
+								  configValue.credentialID &&
+								  (!current_user.DenyEncryptCode ||current_user?.PasswordAccess || configValue?.CredentialAccess === 'true' || configValue?.CredentialAccess === true)">
+                                              <button title="{{'langClearExistingUserNamePassword' | _translate }}" class="btn btn-primary btn-fab"
+                                                      (click)="clearUsernamePassword()" *ngIf="!clearUsername &&( configValue.UsernameExists || configValue.PasswordExists)">
+                                                <i class="fas fa-trash"></i>
+                                              </button>
+                                            </ng-container>
+                                            <button title="{{'langCopyToClipBoard' | _translate }}" class="btn btn-primary btn-fab" type="button"
+                                                    (click)="copyGeneratedPasswordToClipboard(newPassword)" *ngIf="current_user?.PasswordAccess || configValue?.CredentialAccess === 'true' || configValue?.CredentialAccess === true">
+                                              <i class="fa fa-copy"></i>
+                                            </button>
+                                          </div>
+                                        </div>
+                                      </div>
+
+
+                                      <div class="col-12 col-sm-12" *ngIf="!current_user.DenyEncryptCode || configValue?.CredentialAccess">
+                                        <button type="button" class="btn btn-primary btn-fab mb-2 mr-2 mt-2" name="EditUsername"
+                                                *ngIf="(current_user?.PasswordAccess || configValue?.CredentialAccess === 'true' || configValue?.CredentialAccess === true) && isEditUsernamePassword==false && current_user.editpermissions && this.configValue.credentialID != null && this.configValue.credentialID != ''"
+                                                (click)="getUserNamePassword();isOpenGeneratePassword=true">
+                                          {{ (this.configValue.credentialID ? 'langEditUsernameandPassword' : 'langAddUsernameAndPassword') | _translate }}
+                                        </button>
+
+                                        <ng-container *ngIf="!clearUsername && current_user.delpermissions  && isEditUsernamePassword==false &&    configValue.credentialID &&   (!current_user.DenyEncryptCode || configValue?.CredentialAccess)">
+                                          <button title="{{'langClearExistingUserNamePassword' | _translate }}" class="btn btn-primary btn-fab mb-2 mr-2 mt-2"
+                                                  (click)="clearUsernamePassword()" *ngIf="!clearUsername && current_user.delpermissions &&( configValue.UsernameExists || configValue.PasswordExists)">
+                                            <i class="fas fa-trash"></i>
+                                          </button>
+                                        </ng-container>
+
+
+                                        <a title="Credential Note" *ngIf=" isEditUsernamePassword==false" href="javascript:;" class="btn btn-mobile btn-primary btn-fab mb-2 mr-2 mt-2" (click)="showNote()">
+                                          <i class="fas fa-notes" style="margin-top:3px"></i>
+                                        </a>
+
+                                        <a title="{{'langCopyToClipBoard' | _translate }}" *ngIf=" isEditUsernamePassword==false" href="javascript:;" class="btn btn-mobile btn-primary btn-fab mb-2 mr-2 mt-2" (click)="copyGeneratedPasswordToClipboard(newPassword)">
+                                          <i class="fa fa-copy" style="margin-top:3px"></i>
+                                        </a>
+
+                                      </div>
+
+
+                                    </div>
+
+                                    <!-- Credential Notes Section on the Right -->
+                                    <div class="col-12 col-sm-6" *ngIf="isEditUsernamePassword==true">
+                                      <div class="form-group">
+                                        <label class="label">{{'langCredentialNotes' | _translate }}</label>
+                                        <textarea [ngModelOptions]="{standalone: true}" [(ngModel)]="credentialNotes" class="form-control editconfigValue"></textarea>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </ng-container>
+                              </div>
+
+
+                            </div>
+
+                            <div class="card col-12 border">
+                              <div class="card-header row">
+                                <div class="col-12">
+                                  <div class="row justify-content-between m-0 ">
+                                    <h4 class="m-0 interaction-icon">
+                                      <i class="fa fa-lock"></i> 2FA Code
+                                    </h4>
+
+                                  </div>
+
+                                </div>
+                              </div>
+                              <div class="col-12">
+                                <ng-container>
+                                  <div class="row" style="margin-top: 20px;">
+                                    <div class="col-12 col-sm-6">
+                                      <ng-container>
+                                        <div class="row justify-content-center" *ngIf="is_2fa_qr_code_available">
+                                          <div class="col d-flex justify-content-center greenText">
+                                            <h5>{{ 'lang2FAUploaded' | _translate }}</h5>
+                                          </div>
+                                          <div class="col-md-12 text-center mb-3">
+                                            <button (click)="removeQRCode()" class="btn btn-secondary" type="button">{{ 'langRemove' | _translate }}</button>
+                                          </div>
+                                        </div>
+                                        <div *ngIf="!is_2fa_qr_code_available">
+                                          <div class="d-flex flex-column align-items-center justify-content-center">
+                                            <h4>{{ 'langSelectQrCodeOrEnterCode' | _translate }}</h4>
+                                            <div class="d-flex flex-row align-items-center justify-content-center">
+                                              <div (click)="updateQrCodeStep('image')" class="btn btn-primary btn-fab ml-2">
+                                                <i class="fa fa-qrcode"></i>&nbsp;{{ 'langUploadImage' | _translate }}
+                                              </div>
+                                              <div (click)="updateQrCodeStep('secret')" class="btn btn-info btn-fab ml-2">
+                                                <i class="fa fa-key"></i>&nbsp;{{ 'langEnterSecret' | _translate }}
+                                              </div>
+                                            </div>
+                                          </div>
+                                          <div style="display: none;">
+                                            <div *ngIf="qrCodeStep === 'image'" class="col-12 col-md-6 offset-md-3">
+                                              <div class="d-flex flex-row align-items-center justify-content-between">
+                                                <h2>{{ 'langSelectQrCode' | _translate }}</h2>
+                                                <app-help-link href="https://kb.siportal.com/?U=9YyMsA1k" tooltipContent="{{ 'langHelp2FaQrCodesIntegration' | _translate }}"></app-help-link>
+                                              </div>
+
+                                              <p-fileUpload #form height="100" customUpload="true" styleClass="object-file-upload"
+                                                            [showUploadButton]="false" auto="true" [showCancelButton]="false"
+                                                            accept=".jpg, .jpeg,.png,.svg"
+                                                            (uploadHandler)="addQRCode($event,form)">
+                                                <ng-template let-file pTemplate="file">
+                                                  <div>{{file.name}}</div>
+                                                </ng-template>
+                                              </p-fileUpload>
+                                            </div>
+                                          </div>
+
+                                          <ng-container *ngIf="qrCodeStep === 'secret'">
+                                            <div class="row">
+                                              <div class="col-12 col-md-6 offset-md-3">
+                                                  <!--<h4>{{ 'langOneTimePasswordCode' | _translate }}</h4>-->
+                                                <p>{{ 'langOneTimePasswordCodeDescription' | _translate }}</p>
+                                                <div class="form-group">
+                                                  <div class="form-inline">
+                                                    <div class="form-check abc-radio mr-3">
+                                                      <input name="secretEncodeType" checked="checked" [(ngModel)]="secretEncodeType" class="form-check-input" type="radio"
+                                                             value="base32">
+                                                      <label class="form-check-label">{{ 'lang2FASecretBase32' | _translate }}</label>
+                                                    </div>
+                                                    <div class="form-check abc-radio mr-3">
+                                                      <input name="secretEncodeType" [(ngModel)]="secretEncodeType" class="form-check-input" type="radio"
+                                                             value="text">
+                                                      <label class="form-check-label">{{ 'lang2FASecretText' | _translate }}</label>
+                                                    </div>
+                                                  </div>
+                                                </div>
+                                                <div class="form-group">
+                                                  <input [(ngModel)]="otpCode"
+                                                         name="otpCodeInput"
+                                                         #otpCodeInput="ngModel"
+                                                         type="text"
+                                                         class="form-control"
+                                                         placeholder="{{ 'langOneTimePasswordCodePlaceholder' | _translate }}"
+                                                         [ngClass]="{ 'is-invalid': otpCodeInput.invalid && (otpCodeInput.dirty || otpCodeInput.touched) || otpCodeLengthError }"
+                                                         (ngModelChange)="onOtpCodeChange()">
+                                                  <div class="form-control-feedback" *ngIf="otpCodeLengthError">
+                                                    <small class="text-danger"> *{{ 'langOneTimePasswordCodeError' | _translate }}</small>
+                                                  </div>
+                                                </div>
+                                              </div>
+                                            </div>
+                                          </ng-container>
+
+
+
+
+                                          <div class="row">
+                                            <div class="col-12">
+                                              <b>{{'langUseMSAuthenticatorNote' | _translate }}</b>
+                                              &nbsp;<a href="https://kb.itportal.com/?U=rcBPfx4H" target="_blank">{{'langMsAuthenticatorQrCodeVideoLink' | _translate }}</a>&nbsp;<BR><BR>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </ng-container>
+
+                                    </div>
+                                    <div class="col-12 col-sm-6 mb-2">
+                                      <ng-container>
+                                        <label class="label">   <i class="fa fa-lock"></i> {{ 'lang2faRecoveryCodes' | _translate }}</label>
+                                        <div class="col-12">
+                                          <div class="d-flex flex-row align-items-center justify-content-center" *ngIf="!isTwoFARecoveryCodes">
+                                            <textarea [(ngModel)]="twoFARecoveryCodes" style="height: 139px !important;"
+                                                      name="2faRecoveryCodes"
+                                                      type="text"
+                                                      class="form-control"
+                                                      placeholder="{{ 'lang2faRecoveryCodes' | _translate }}"></textarea>
+                                          </div>
+
+                                          <div class="d-flex flex-row align-items-center justify-content-center">
+                                            <textarea [(ngModel)]="twoFARecoveryCodes" *ngIf="isTwoFARecoveryCodes && twoFARecoveryCodes"
+                                                      name="2faRecoveryCodes" style="height: 100px !important;"
+                                                      type="text"
+                                                      class="form-control"
+                                                      placeholder="{{ 'lang2faRecoveryCodes' | _translate }}"></textarea>
+                                          </div>
+                                          <div *ngIf="isTwoFARecoveryCodes" class="row mt-2">
+                                            <button title="{{'langEdit' | _translate }}" class="btn btn-primary btn-fab " type="button" *ngIf="!twoFARecoveryCodes"
+                                                    (click)="twoFARecoveryCodesView()">
+                                              {{'langEdit' | _translate }}
+                                            </button>
+                                            <button title="{{'langDelete' | _translate }}" class="btn btn-primary btn-fab ml-2" type="button"
+                                                    (click)="twoFARecoveryCodesRemove()">
+                                              {{'langDelete' | _translate }}
+                                            </button>
+                                          </div>
+                                        </div>
+
+                                      </ng-container>
+                                    </div>
+                                  </div>
+                                </ng-container>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                      </ng-container>
+                      <div class="mt-2">
+                        <credentials-tab #credentialsTab
+                                         [credentials]="credentialValue"
+                                         [credentialType]="credentialType"
+                                         [currentUser]="current_user"
+                                         itemType="ConfigObject"
+                                         [itemId]="configValue.ConfigObjectID"
+                                         [clientId]="configValue.ClientID"
+                                         [isActive]="true"
+                                         [response]="configValue"
+                                         (refreshCredentials)="getCredentials({ TabName: 'Credentials' })">
+                        </credentials-tab>
+                      </div>
+                    </div>
+                    <div class="tab-pane" id="tab-Security-edit">
+                      <div class="card col-12 border">
+                        <ng-container *ngFor="let section of securityInfo?.sections">
+                          <div class="card-header row d-flex flex-row align-items-center justify-content-between custom-card-header">
+                            <h4>{{section.caption}}</h4>
+                            <app-help-link href="https://kb.siportal.com/?U=ajzVoJfW" tooltipContent="{{ 'langHelpAcls' | _translate }}"></app-help-link>
+                          </div>
+                          <div class="card-body row">
+                            <p>{{section.description}}</p>
+                            <!-- <div class="row no-margin security mb-4"> -->
+                            <div class="col-12 no-margin security mb-4">
+                              <div class="row" *ngIf="section.name=='general'">
+                                <div class="col-6">
+                                  <div class="input-group">
+                                    <p-dropdown [options]="usersList" [name]="'UserGeneral'+section.name" filter="true"
+                                                class="form-control-select" (ngModelChange)="userGroupChange(-1,section.name)"
+                                                [(ngModel)]="selectUserGeneral">
+                                    </p-dropdown>
+                                    <div class="input-group-append">
+                                      <button class="btn btn-primary btn-fab" *ngIf="current_user.addpermissions"
+                                              type="button" (click)="addUserGroup(section.name, 1)" [disabled]="isUserGroupsAdd">
+                                        {{'langAdd' | _translate }}
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+                                <div class="col-6">
+                                  <div class="input-group">
+                                    <p-dropdown [options]="groupsList" [name]="'GroupGeneral'+section.name" filter="true"
+                                                class="form-control-select" (ngModelChange)="userGroupChange(-2,section.name)"
+                                                [(ngModel)]="selectGroupGeneral">
+                                    </p-dropdown>
+                                    <div class="input-group-append">
+                                      <button class="btn btn-primary btn-fab" *ngIf="current_user.addpermissions"
+                                              type="button" (click)="addUserGroup(section.name, 2)" [disabled]="isUserGroupsAdd">
+                                        {{'langAdd' | _translate }}
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                              <div class="row" *ngIf="section.name=='deny_edit'">
+                                <div class="col-6">
+                                  <div class="input-group">
+                                    <p-dropdown [options]="usersList" [name]="'UserGeneralDeny'+section.name" filter="true"
+                                                class="form-control-select" (ngModelChange)="userGroupChange(-1,section.name)"
+                                                [(ngModel)]="selectUserEdit">
+                                    </p-dropdown>
+                                    <div class="input-group-append">
+                                      <button class="btn btn-primary btn-fab" *ngIf="current_user.addpermissions"
+                                              type="button" (click)="addUserGroup(section.name, 1)" [disabled]="isUserGroupsAdd">
+                                        {{'langAdd' | _translate }}
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+                                <div class="col-6">
+                                  <div class="input-group">
+                                    <p-dropdown [options]="groupsList" [name]="'GroupGeneralDeny'+section.name" filter="true"
+                                                class="form-control-select" (ngModelChange)="userGroupChange(-2,section.name)"
+                                                [(ngModel)]="selectGroupEdit">
+                                    </p-dropdown>
+                                    <div class="input-group-append">
+                                      <button class="btn btn-primary btn-fab" *ngIf="current_user.addpermissions"
+                                              type="button" (click)="addUserGroup(section.name, 2)" [disabled]="isUserGroupsAdd">
+                                        {{'langAdd' | _translate }}
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                              <div class="row" *ngIf="section.name=='deny_delete'">
+                                <div class="col-6">
+                                  <div class="input-group">
+                                    <p-dropdown [options]="usersList" [name]="'UserGeneralDenyDelete'+section.name" filter="true"
+                                                class="form-control-select select-top"
+                                                (ngModelChange)="userGroupChange(-1,section.name)" [(ngModel)]="selectUserDelete">
+                                    </p-dropdown>
+                                    <div class="input-group-append">
+                                      <button class="btn btn-primary btn-fab" *ngIf="current_user.addpermissions"
+                                              type="button" (click)="addUserGroup(section.name, 1)" [disabled]="isUserGroupsAdd">
+                                        {{'langAdd' | _translate }}
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+                                <div class="col-6">
+                                  <div class="input-group">
+                                    <p-dropdown [options]="groupsList" [name]="'GroupGeneralDenyDelete'+section.name" filter="true"
+                                                class="form-control-select select-top"
+                                                (ngModelChange)="userGroupChange(-2,section.name)"
+                                                [(ngModel)]="selectGroupDelete">
+                                    </p-dropdown>
+                                    <div class="input-group-append">
+                                      <button class="btn btn-primary btn-fab" *ngIf="current_user.addpermissions"
+                                              type="button" (click)="addUserGroup(section.name, 2)" [disabled]="isUserGroupsAdd">
+                                        {{'langAdd' | _translate }}
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                            <!-- </div> -->
+                            <div class="col-12">
+                              <table class="table table-bordered">
+                                <thead>
+                                  <tr>
+                                    <th width="45%">{{'langName' | _translate }}</th>
+                                    <th width="45%">{{'langPermission' | _translate }}</th>
+                                    <th width="10%">{{'langOptions' | _translate }}</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  <tr *ngFor="let user of section?.Users ;let i=index">
+                                    <td>
+                                      {{user.UserFullName}}
+                                    </td>
+                                    <td>
+                                      <ng-container *ngIf="section.name=='deny_delete' || section.name=='deny_edit'">
+                                        Denied
+                                      </ng-container>
+
+                                      <ng-container *ngIf="section.name=='general'">
+                                        <span class="mr-2 switch-txt">{{'langDeny' | _translate }}</span>
+                                        <div class="d-inline-flex align-items-center checkbox-ios">
+                                          <label class="switch m-0 mr-2">
+                                            <input class="ios" type="checkbox" [name]="'userPermission'+i"
+                                                   [checked]="user.Allow" (click)="changeACL(user.Allow,user.ACLID,'user')"
+                                                   [disabled]="section.name!='general'"><i></i>
+                                          </label>
+                                        </div>
+                                        <span class="switch-txt">{{'langAllow' | _translate }}</span>
+                                      </ng-container>
+                                    </td>
+                                    <td>
+                                      <a *ngIf="section.name=='general' && current_user.delpermissions"
+                                         href="javascript:void(0);" [name]="'deleteGeneralUser'+ i"
+                                         class="m-1 text-danger" tooltip="{{'langDelete' | _translate }}"
+                                         (click)="deleteACL(section.name,user.ACLID,'','')">
+                                        <i class="fas fa-trash-alt"></i>
+                                      </a>
+                                      <a *ngIf="section.name=='deny_edit' && current_user.delpermissions"
+                                         href="javascript:void(0);" [name]="'deleteEditUser'+ i" class="m-1 text-danger"
+                                         tooltip="{{'langDelete' | _translate }}" (click)="deleteACL(section.name,'',user.ACLEditID,'')">
+                                        <i class="fas fa-trash-alt"></i>
+                                      </a>
+                                      <a *ngIf="section.name=='deny_delete' && current_user.delpermissions"
+                                         href="javascript:void(0);" [name]="'deleteDeleteUser'+ i"
+                                         class="m-1 text-danger" tooltip="{{'langDelete' | _translate }}"
+                                         (click)="deleteACL(section.name,'','',user.ACLDeleteID)">
+                                        <i class="fas fa-trash-alt"></i>
+                                      </a>
+                                    </td>
+                                  </tr>
+                                  <tr *ngFor="let group of section?.Groups ;let i=index">
+                                    <td>
+                                      {{group.GroupName}}
+                                    </td>
+                                    <td>
+                                      <ng-container *ngIf="section.name=='deny_delete' || section.name=='deny_edit'">
+                                        Denied
+                                      </ng-container>
+
+                                      <ng-container *ngIf="section.name=='general'">
+                                        <span class="mr-2 switch-txt">{{'langDeny' | _translate }}</span>
+                                        <div class="d-inline-flex align-items-center checkbox-ios">
+                                          <label class="switch m-0 mr-2">
+                                            <input class="ios" type="checkbox" [name]="'groupPermission'+i"
+                                                   [checked]="group.Allow" (click)="changeACL(group.Allow,group.ACLID,'group')"
+                                                   [disabled]="section.name!='general'"><i></i>
+                                          </label>
+                                        </div>
+                                        <span class="switch-txt">{{'langAllow' | _translate }}</span>
+                                      </ng-container>
+                                    </td>
+                                    <td>
+                                      <a *ngIf="section.name=='general' && current_user.delpermissions"
+                                         href="javascript:void(0);" [name]="'deleteGeneralGroup'+ i"
+                                         class="m-1 text-danger" tooltip="{{'langDelete' | _translate }}"
+                                         (click)="deleteACL(section.name,group.ACLID,'','')">
+                                        <i class="fas fa-trash-alt"></i>
+                                      </a>
+                                      <a *ngIf="section.name=='deny_edit' && current_user.delpermissions"
+                                         href="javascript:void(0);" [name]="'deleteEditGroup'+ i" class="m-1 text-danger"
+                                         tooltip="{{'langDelete' | _translate }}" (click)="deleteACL(section.name,'',group.ACLEditID,'')">
+                                        <i class="fas fa-trash-alt"></i>
+                                      </a>
+                                      <a *ngIf="section.name=='deny_delete' && current_user.delpermissions"
+                                         href="javascript:void(0);" [name]="'deleteDeleteGroup'+ i"
+                                         class="m-1 text-danger" tooltip="{{'langDelete' | _translate }}"
+                                         (click)="deleteACL(section.name,'','',group.ACLDeleteID)">
+                                        <i class="fas fa-trash-alt"></i>
+                                      </a>
+                                    </td>
+                                  </tr>
+                                  <tr *ngIf="section?.Users?.length == 0 && section?.Groups?.length == 0">
+                                    <td colspan="3" class="text-center">{{'langNoData' | _translate }}</td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                            </div>
+                            <ng-container *ngIf="section.name=='general'">
+                              <div class="col-6 pl-0 pr-0">
+                                <div class="form-group">
+                                  <p-checkbox name="blockAllUsersCaption" (click)="blockUsers(section.BlockAllUsers)"
+                                              [(ngModel)]="section.BlockAllUsers" binary="true">
+                                  </p-checkbox>
+                                  &nbsp;
+                                  <label class="securityCheckboxConfig">{{section.BlockAllUsersCaption}}</label>
+                                </div>
+                              </div>
+                              <div class="col-6 pl-0 pr-0">
+                                <div class="form-group">
+                                  <p-checkbox name="blockClientCaption" (click)="blockClient(section.BlockClient)"
+                                              [(ngModel)]="section.BlockClient" binary="true">
+                                  </p-checkbox>
+                                  &nbsp;
+                                  <label class="securityCheckboxConfig">{{section.BlockClientCaption}}</label>
+                                </div>
+                              </div>
+                              <div class="col-6 pl-0 pr-0">
+                                <div class="form-group">
+                                  <p-checkbox name="IgnoreInheritedCompanyGlobalAllowACLsCaption" (click)="ignoreInheritedCompanyGlobalAllowACLs(section.IgnoreInheritedCompanyGlobalAllowACLs)"
+                                                [(ngModel)]="section.IgnoreInheritedCompanyGlobalAllowACLs" binary="true">
+                                  </p-checkbox>
+                                  &nbsp;
+                                  <label class="securityCheckboxConfig">{{section.IgnoreInheritedCompanyGlobalAllowACLsCaption}}</label>
+                                </div>
+                              </div>
+                              <div class="col-6 pl-0 pr-0">
+                                <div class="form-group">
+                                  <p-checkbox name="IgnoreInheritedCompanyGlobalBlockACLsCaption" (click)="ignoreInheritedCompanyGlobalBlockACLs(section.IgnoreInheritedCompanyGlobalBlockACLs)"
+                                              [(ngModel)]="section.IgnoreInheritedCompanyGlobalBlockACLs" binary="true">
+                                  </p-checkbox>
+                                  &nbsp;
+                                  <label class="securityCheckboxConfig">{{section.IgnoreInheritedCompanyGlobalBlockACLsCaption}}</label>
+                                </div>
+                              </div>
+                              <div class="col-6 pl-0 pr-0">
+                                <div class="form-group">
+                                  <p-checkbox name="applyToAllCaption" (click)="applyToAll($event)" binary="true">
+                                  </p-checkbox>
+                                  &nbsp;
+                                  <label class="securityCheckboxConfig">{{section.ApplyToAllCaption}}</label>
+                                </div>
+                              </div>
+                            </ng-container>
+                          </div>
+                        </ng-container>
+                      </div>
+                    </div>
+                    <ng-container *ngFor="let template of templateTabs">
+                      <div class="tab-pane" id="tab-CustomTemplate-{{ template.TabID }}-edit">
+                        <custom-template [templateId]="template.TabID"
+                                         [type]="'ConfigObject'"
+                                         [Id]="configValue.ConfigObjectID"
+                                         [clientId]="clientId"
+                                         [activeTabId]="activeTabId"
+                                         [companyName]="configValue.ClientName"
+                                         (templateFieldsUpdate)="onTemplateFieldsUpdate($event)"
+                                         (templateEmit)="onTemplateEmit($event)">
+                        </custom-template>
+                      </div>
+                    </ng-container>
+                    <div class="tab-pane" id="tab-Sheets-edit">
+                      <app-object-sheets *ngIf="configValue && configValue.ConfigObjectID && editModal === true"
+                                         [item]="configValue"
+                                         [dateFormatForMoment]="dateFormatForMoment"
+                                         [itemId]="configValue.ConfigObjectID"
+                                         itemType="ConfigObject"
+                                         submitType="Object"
+                                         displayType="edit">
+
+                      </app-object-sheets>
+                    </div>
+                    <div class="tab-pane" id="tab-Drawings-edit">
+                      <app-object-drawings *ngIf="configValue && configValue.ConfigObjectID && editModal === true"
+                                           [item]="configValue"
+                                           [dateFormatForMoment]="dateFormatForMoment"
+                                           [itemId]="configValue.ConfigObjectID"
+                                           itemType="ConfigObject"
+                                           submitType="Object"
+                                           displayType="edit">
+
+                      </app-object-drawings>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-success btn-fab save-button" type="submit">{{'langSave' | _translate }}</button>
+            <button class="btn btn-danger btn-fab save-close-button" type="button" (click)="saveAndClose()">{{'langSaveClose' | _translate }}</button>
+            <button class="btn btn-secondary back-button" type="button" (click)="close()">{{'langBack' | _translate }}</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<app-loader [Show]="loading || saving"></app-loader>
+<!-- <add-address #addAddressModal (updateAddress)="updateAddress($event)"></add-address> -->
+<edit-config-relationship #editRelationshipModal (modalSave)="editRelationConfirm($event)"> </edit-config-relationship>
+<app-confirmation [Show]="isConfirmation"
+                  [Id]="confirmationId"
+                  [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader"
+                  (confirm)="confirmationEvent($event)"
+                  (cancel)="closeConfirmation()">
+</app-confirmation>
+<access-denied #accessDeniedModal [accessDeniedResponse]="accessDeniedResponse"
+               [isModal]="true"></access-denied>
+
+<app-expiration-notification #expirationModal [expirationOptions]="expirationOptions" (updateExpirationValue)="updateExpirationValue($event)"></app-expiration-notification>
+<app-duo-auth #duoAuthModal
+              (authCompleted)="duoAuthCompleted($event)"></app-duo-auth>

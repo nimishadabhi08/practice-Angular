@@ -1,0 +1,671 @@
+<div class="widget" widget>
+  <header class="d-flex flex-row align-items-center justify-content-between">
+    <h2>
+      <span class="fw-semi-bold">
+        <i class="fa fa-company"></i> {{'langGlobalACLs' | _translate }}
+      </span>
+    </h2>
+    <app-help-link href="https://kb.siportal.com/?U=ajzVoJfW" tooltipContent="{{ 'langHelpAcls' | _translate }}"></app-help-link>
+  </header>
+  <div class="widget-body">
+    <div class="tabbable tabs-right">
+      <ul id="tabs33" class="nav nav-tabs">
+
+        <li class="nav-item">
+          <a class="nav-link active" href="#tab-GlobalGeneralAccess" (click)="getACLList()" data-toggle="tab">{{'langGlobalGeneralAccess' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#tab-GlobalAddACL" (click)="getAddACLList()" data-toggle="tab">{{'langGlobalAddAccess' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#tab-GlobalEditACL" (click)="getEditACLList()" data-toggle="tab">{{'langGlobalEditAccess' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#tab-GlobalDeleteACL" (click)="getDeleteACLList()" data-toggle="tab">{{'langGlobalDeleteAccess' | _translate }}</a>
+        </li>
+      </ul>
+
+      <div class="tab-content space-mobile-remove">
+        <div class="tab-pane btn-eye  active show" id="tab-GlobalGeneralAccess">
+          <ng-container>
+            <div class="input-group mb-2 grid-gilter-option">
+              <div class="input-group-prepend">
+                <div class="input-group-text"><i class="fa-fw fa fa-search"></i></div>
+              </div>
+              <input #filter *ngIf="config.filtering" [ngTableFiltering]="config.filtering" (tableChanged)="changeFilter(config,'ACL')"
+                     class="form-control input-no-border bg-gray-lighter filter-grid" placeholder="{{'langFilter' | _translate}}" type="text" />
+              <div>
+              </div>&nbsp;
+              <div class="btn-group" dropdown>
+                <button id="button-basic" dropdownToggle type="button"
+                        class="btn btn-sm btn-default dropdown-toggle option-btn actions" aria-controls="dropdown-basic">
+                  {{'langOptions' | _translate }} <i class="fa-fw fa fa-caret-down"></i>
+                </button>
+                <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
+                  <li role="menuitem">
+                    <a class="dropdown-item" href="javascript:void(0)"
+                       (click)="openAddACLModal()">{{'langAdd' | _translate }}</a>
+                  </li>
+                  <li role="menuitem">
+                    <a class="dropdown-item" href="javascript:void(0)"
+                       (click)="openAclItemizedReport()">{{'langAclItemizedReport' | _translate }}</a>
+                  </li>
+                  <li role="menuitem">
+                    <a class="dropdown-item" href="javascript:void(0)" style="white-space:pre-wrap"
+                       (click)="openABEModal()">{{'langAdvancedOptions' | _translate }}</a>
+                  </li>
+                </ul>
+              </div>&nbsp;
+            </div>
+            <div class="primeng-datatable-container mobile-scroll-class">
+              <p-table [lazy]="false" #dataTable selectionMode="multiple" [value]="paginatedObjectList" [paginator]="false"
+                       [responsive]="true" [scrollable]="true" ScrollWidth="100%" rows="itemsPerPage"
+                       [(selection)]="selectedObjects">
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th pSortableColumn="ClientName" (click)="changeSort($event)">
+                      {{'langCompany' | _translate }}
+                      <p-sortIcon field="ClientName"></p-sortIcon>
+                    </th>
+                    <th pSortableColumn="ObjectType" (click)="changeSort($event)">
+                      {{'langApplyTo' | _translate }}
+                      <p-sortIcon field="ObjectType"></p-sortIcon>
+                    </th>
+                    <th pSortableColumn="ObjectName" (click)="changeSort($event)">
+                      {{'langObjectName' | _translate }}
+                      <p-sortIcon field="ObjectName"></p-sortIcon>
+                    </th>
+                    <th pSortableColumn="PermissionTo" (click)="changeSort($event)">
+                      {{'langPermissionTo' | _translate }}
+                      <p-sortIcon field="PermissionTo"></p-sortIcon>
+                    </th>
+                    <th pSortableColumn="ExpireDate" (click)="changeSort($event)">
+                      {{'langExpireDate' | _translate }}
+                      <p-sortIcon field="ExpireDate"></p-sortIcon>
+                    </th>
+                    <th class="width-option">
+                      {{'langOptions' | _translate }}
+                    </th>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-record="$implicit" let-rowIndex="rowIndex">
+                  <tr>
+                    <td>
+                      {{record.ClientName}}
+                    </td>
+                    <td>
+                      {{record.ObjectType}}
+                    </td>
+                    <td>
+                      {{record.ObjectName}}
+                    </td>
+                    <td>
+                      {{record.PermissionTo}}
+                    </td>
+                    <td>
+                      <span *ngIf="record.ExpireDate!=''" [ngClass]="record.Expired ? 'text-danger' : '' ">{{ moment(record?.ExpireDate)?.format(dateFormatForMoment)}}</span>
+                    </td>
+                    <td class="width-option actions">
+                      <span class="d-flex justify-content-center align-items-center">
+                        <a href="javascript:void(0)" *ngIf="current_user.editpermissions" class="m-1"  tooltip="{{'langEdit' | _translate }}" (click)="editACL(record)">
+                          <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="javascript:void(0)" *ngIf="current_user.delpermissions" tooltip="{{'langDelete' | _translate }}" class="m-1 text-danger" (click)="deleteACL(record)">
+                          <i class="fas fa-trash-alt"></i>
+                        </a>
+                        <div class="circle-container" *ngIf="record.Allow || record.Allow==null" (click)="toogleACL(record)" tooltip="{{'langAccessAllowed' | _translate }}" >
+                          <div class="circle_Allow ml-2"></div>
+                        </div>
+                        <div class="circle-container" *ngIf="!record.Allow" (click)="toogleACL(record)" tooltip="{{'langAccessDeniedACLs' | _translate }}" >
+                          <div class="circle_Denied ml-2"></div>
+                        </div>
+
+                      </span>
+                    </td>
+                  </tr>
+                </ng-template>
+              </p-table>
+              <div class="primeng-no-data" *ngIf="paginatedObjectList?.length==0">
+                {{'langNoData' | _translate }}
+              </div>
+              <div class="primeng-paging-container">
+                <p-paginator #paginator [rows]="itemsPerPage" [totalRecords]="filteredObjectList?.length"
+                             (onPageChange)="changePage($event)">
+                </p-paginator>
+                <pre class="card card-block card-header flex-direction-none align-items-center">
+                <span *ngIf="config.paging">{{'langPage' | _translate }}: {{page}} / {{numPages}}</span> &nbsp; 
+                <span>{{'langPer' | _translate }} {{'langPage' | _translate }}:</span> 
+                <select (change)="onPageLengthChange($event)" [value]="this.itemsPerPage">
+                <option *ngFor="let x of perPageList" [ngValue]="x">{{x!}}</option>
+              </select>
+            </pre>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+        <div class="tab-pane btn-eye show" id="tab-GlobalAddACL">
+          <span>{{'langAllowACLReadonlyCompanyUsers'| _translate}}</span>
+          <ng-container>
+            <div class="input-group mb-2 mt-2 grid-gilter-option">
+              <div class="input-group-prepend">
+                <div class="input-group-text"><i class="fa-fw fa fa-search"></i></div>
+              </div>
+              <input *ngIf="config.filtering" [ngTableFiltering]="config.filtering" (tableChanged)="changeFilter(config,'DeleteACL')"
+                     class="form-control input-no-border bg-gray-lighter filter-grid" placeholder="{{'langFilter' | _translate }}" type="text" />
+              <div>
+              </div>&nbsp;
+              <div class="btn-group" dropdown>
+                <button id="button-basic" dropdownToggle type="button"
+                        class="btn btn-sm btn-default dropdown-toggle option-btn actions" aria-controls="dropdown-basic">
+                  {{'langOptions' | _translate }} <i class="fa-fw fa fa-caret-down"></i>
+                </button>
+                <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
+                  <li role="menuitem">
+                    <a class="dropdown-item" href="javascript:void(0)"
+                       (click)="openAddACLModal('Add')">{{'langAdd' | _translate }}</a>
+                  </li>
+                  <li role="menuitem">
+                    <a class="dropdown-item" href="javascript:void(0)"
+                       (click)="openAclItemizedReport()">{{'langAclItemizedReport' | _translate }}</a>
+                  </li>
+                  <li role="menuitem">
+                    <a class="dropdown-item" href="javascript:void(0)" style="white-space:pre-wrap"
+                       (click)="openABEModal()">{{'langAdvancedOptions' | _translate }}</a>
+                  </li>
+                </ul>
+              </div>&nbsp;
+            </div>
+            <div class="primeng-datatable-container mobile-scroll-class">
+              <p-table [lazy]="false" #dataAddTable selectionMode="multiple" [value]="paginatedObjectAddList" [paginator]="false"
+                       [responsive]="true" [scrollable]="true" ScrollWidth="100%" rows="itemsPerPage"
+                       [(selection)]="selectedObjects">
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th pSortableColumn="ClientName" (click)="changeSortAdd($event)">
+                      {{'langCompany' | _translate }}
+                      <p-sortIcon field="ClientName"></p-sortIcon>
+                    </th>
+                    <th pSortableColumn="ObjectType" (click)="changeSortAdd($event)">
+                      {{'langApplyTo' | _translate }}
+                      <p-sortIcon field="ObjectType"></p-sortIcon>
+                    </th>
+                    <th pSortableColumn="ObjectName" (click)="changeSortAdd($event)">
+                      {{'langObjectName' | _translate }}
+                      <p-sortIcon field="ObjectName"></p-sortIcon>
+                    </th>
+                    <th pSortableColumn="PermissionTo" (click)="changeSortAdd($event)">
+                      {{'langPermissionTo' | _translate }}
+                      <p-sortIcon field="PermissionTo"></p-sortIcon>
+                    </th>
+                    <th pSortableColumn="ExpireDate" (click)="changeSortAdd($event)">
+                      {{'langExpireDate' | _translate }}
+                      <p-sortIcon field="ExpireDate"></p-sortIcon>
+                    </th>
+                    <th class="width-option">
+                      {{'langOptions' | _translate }}
+                    </th>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-record="$implicit" let-rowIndex="rowIndex">
+                  <tr>
+                    <td>
+                      {{record.ClientName}}
+                    </td>
+                    <td>
+                      {{record.ObjectType}}
+                    </td>
+                    <td>
+                      {{record.ObjectName}}
+                    </td>
+                    <td>
+                      {{record.PermissionTo}}
+                    </td>
+                    <td>
+                      <span *ngIf="record.ExpireDate!=''" [ngClass]="record.Expired ? 'text-danger' : '' ">{{ record?.ExpireDate?moment(record?.ExpireDate)?.format(dateFormatForMoment):''}}</span>
+                    </td>
+                    <td class="width-option actions">
+                      <span class="d-flex justify-content-center align-items-center">
+                        <a href="javascript:void(0)" *ngIf="current_user.editpermissions" class="m-1" (click)="editACL(record,'Add')">
+                          <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="javascript:void(0)" *ngIf="current_user.delpermissions" class="m-1 text-danger" (click)="deleteACL(record,'Add')">
+                          <i class="fas fa-trash-alt"></i>
+                        </a>
+                        <div class="circle-container" *ngIf="record.Allow || record.Allow==null" (click)="toogleACL(record,'Add')" title="Access Allowed">
+                          <div class="circle_Allow ml-2"></div>
+                        </div>
+                        <div class="circle-container" *ngIf="!record.Allow" (click)="toogleACL(record,'Add')" title="Access Denied">
+                          <div class="circle_Denied ml-2"></div>
+                        </div>
+
+                      </span>
+                    </td>
+                  </tr>
+                </ng-template>
+              </p-table>
+              <div class="primeng-no-data" *ngIf="paginatedObjectDeleteList?.length==0">
+                {{'langNoData' | _translate }}
+              </div>
+              <div class="primeng-paging-container">
+                <p-paginator #paginator [rows]="itemsPerPage" [totalRecords]="filteredObjectDeleteList?.length"
+                             (onPageChange)="changePage($event,'Delete')">
+                </p-paginator>
+                <pre class="card card-block card-header flex-direction-none align-items-center">
+                <span *ngIf="config.paging">{{'langPage' | _translate }}: {{page}} / {{numPages}}</span> &nbsp; 
+                <span>{{'langPer' | _translate }} {{'langPage' | _translate }}:</span> 
+                <select (change)="onPageLengthChange($event,'Delete')" [value]="this.itemsPerPage">
+                <option *ngFor="let x of perPageList" [ngValue]="x">{{x}}</option>
+              </select>
+            </pre>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+        <div class="tab-pane btn-eye show" id="tab-GlobalEditACL">
+          <span>{{'langAllowACLReadonlyCompanyUsers'| _translate}}</span>
+          <ng-container>
+            <div class="input-group mb-2 mt-2 grid-gilter-option">
+              <div class="input-group-prepend">
+                <div class="input-group-text"><i class="fa-fw fa fa-search"></i></div>
+              </div>
+              <input *ngIf="config.filtering" [ngTableFiltering]="config.filtering" (tableChanged)="changeFilter(config,'EditACL')"
+                     class="form-control input-no-border bg-gray-lighter filter-grid" placeholder="{{'langFilter' | _translate }}" type="text" />
+              <div>
+              </div>&nbsp;
+              <div class="btn-group" dropdown>
+                <button id="button-basic" dropdownToggle type="button"
+                        class="btn btn-sm btn-default dropdown-toggle option-btn actions" aria-controls="dropdown-basic">
+                  {{'langOptions' | _translate }} <i class="fa-fw fa fa-caret-down"></i>
+                </button>
+                <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
+                  <li role="menuitem">
+                    <a class="dropdown-item" href="javascript:void(0)"
+                       (click)="openAddACLModal('Edit')">{{'langAdd' | _translate }}</a>
+                  </li>
+                  <li role="menuitem">
+                    <a class="dropdown-item" href="javascript:void(0)"
+                       (click)="openAclItemizedReport()">{{'langAclItemizedReport' | _translate }}</a>
+                  </li>
+                  <li role="menuitem">
+                    <a class="dropdown-item" href="javascript:void(0)" style="white-space:pre-wrap"
+                       (click)="openABEModal()">{{'langAdvancedOptions' | _translate }}</a>
+                  </li>
+                </ul>
+              </div>&nbsp;
+            </div>
+            <div class="primeng-datatable-container mobile-scroll-class">
+              <p-table [lazy]="false" #dataEditTable selectionMode="multiple" [value]="paginatedObjectEditList" [paginator]="false"
+                       [responsive]="true" [scrollable]="true" ScrollWidth="100%" rows="itemsPerPage"
+                       [(selection)]="selectedObjects">
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th pSortableColumn="ClientName" (click)="changeSortEdit($event)">
+                      {{'langCompany' | _translate }}
+                      <p-sortIcon field="ClientName"></p-sortIcon>
+                    </th>
+                    <th pSortableColumn="ObjectType" (click)="changeSortEdit($event)">
+                      {{'langApplyTo' | _translate }}
+                      <p-sortIcon field="ObjectType"></p-sortIcon>
+                    </th>
+                    <th pSortableColumn="ObjectName" (click)="changeSortEdit($event)">
+                      {{'langObjectName' | _translate }}
+                      <p-sortIcon field="ObjectName"></p-sortIcon>
+                    </th>
+                    <th pSortableColumn="PermissionTo" (click)="changeSortEdit($event)">
+                      {{'langPermissionTo' | _translate }}
+                      <p-sortIcon field="PermissionTo"></p-sortIcon>
+                    </th>
+                    <th pSortableColumn="ExpireDate" (click)="changeSortEdit($event)">
+                      {{'langExpireDate' | _translate }}
+                      <p-sortIcon field="ExpireDate"></p-sortIcon>
+                    </th>
+                    <th class="width-option">
+                      {{'langOptions' | _translate }}
+                    </th>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-record="$implicit" let-rowIndex="rowIndex">
+                  <tr>
+                    <td>
+                      {{record.ClientName}}
+                    </td>
+                    <td>
+                      {{record.ObjectType}}
+                    </td>
+                    <td>
+                      {{record.ObjectName}}
+                    </td>
+                    <td>
+                      {{record.PermissionTo}}
+                    </td>
+                    <td>
+                      <span *ngIf="record.ExpireDate!=''" [ngClass]="record.Expired ? 'text-danger' : '' ">{{ record?.ExpireDate?moment(record?.ExpireDate)?.format(dateFormatForMoment):''}}</span>
+                    </td>
+                    <td class="width-option actions">
+                      <span class="d-flex justify-content-center align-items-center">
+                        <a href="javascript:void(0)" *ngIf="current_user.editpermissions" tooltip="{{'langEdit' | _translate }}" class="m-1" (click)="editACL(record,'Edit')">
+                          <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="javascript:void(0)" *ngIf="current_user.delpermissions" tooltip="{{'langDelete' | _translate }}" class="m-1 text-danger" (click)="deleteACL(record,'Edit')">
+                          <i class="fas fa-trash-alt"></i>
+                        </a>
+                        <div class="circle-container" *ngIf="record.Allow || record.Allow==null" (click)="toogleACL(record,'Edit')" tooltip="{{'langAccessAllowed' | _translate }}" >
+                          <div class="circle_Allow ml-2"></div>
+                        </div>
+                        <div class="circle-container" *ngIf="!record.Allow" (click)="toogleACL(record,'Edit')" tooltip="{{'langAccessDeniedACLs' | _translate }}" >
+                          <div class="circle_Denied ml-2"></div>
+                        </div>
+
+                      </span>
+                    </td>
+                  </tr>
+                </ng-template>
+              </p-table>
+              <div class="primeng-no-data" *ngIf="paginatedObjectEditList?.length==0">
+                {{'langNoData' | _translate }}
+              </div>
+              <div class="primeng-paging-container">
+                <p-paginator #paginator [rows]="itemsPerPage" [totalRecords]="filteredObjectEditList?.length"
+                             (onPageChange)="changePage($event,'Edit')">
+                </p-paginator>
+                <pre class="card card-block card-header flex-direction-none align-items-center">
+                <span *ngIf="config.paging">{{'langPage' | _translate }}: {{page}} / {{numPages}}</span> &nbsp; 
+                <span>{{'langPer' | _translate }} {{'langPage' | _translate }}:</span> 
+                <select (change)="onPageLengthChange($event,'Edit')" [value]="itemsPerPage">
+                <option *ngFor="let x of perPageList" [ngValue]="x">{{x}}</option>
+              </select>
+            </pre>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+        <div class="tab-pane btn-eye show" id="tab-GlobalDeleteACL">
+          <span>{{'langAllowACLReadonlyCompanyUsers'| _translate}}</span>
+          <ng-container>
+            <div class="input-group mb-2 mt-2 grid-gilter-option">
+              <div class="input-group-prepend">
+                <div class="input-group-text"><i class="fa-fw fa fa-search"></i></div>
+              </div>
+              <input *ngIf="config.filtering" [ngTableFiltering]="config.filtering" (tableChanged)="changeFilter(config,'DeleteACL')"
+                     class="form-control input-no-border bg-gray-lighter filter-grid" placeholder="{{'langFilter' | _translate }}" type="text" />
+              <div>
+              </div>&nbsp;
+              <div class="btn-group" dropdown>
+                <button id="button-basic" dropdownToggle type="button"
+                        class="btn btn-sm btn-default dropdown-toggle option-btn actions" aria-controls="dropdown-basic">
+                  {{'langOptions' | _translate }} <i class="fa-fw fa fa-caret-down"></i>
+                </button>
+                <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
+                  <li role="menuitem">
+                    <a class="dropdown-item" href="javascript:void(0)"
+                       (click)="openAddACLModal('Delete')">{{'langAdd' | _translate }}</a>
+                  </li>
+                  <li role="menuitem">
+                    <a class="dropdown-item" href="javascript:void(0)"
+                       (click)="openAclItemizedReport()">{{'langAclItemizedReport' | _translate }}</a>
+                  </li>
+                  <li role="menuitem">
+                    <a class="dropdown-item" href="javascript:void(0)" style="white-space:pre-wrap"
+                       (click)="openABEModal()">{{'langAdvancedOptions' | _translate }}</a>
+                  </li>
+                </ul>
+              </div>&nbsp;
+            </div>
+            <div class="primeng-datatable-container mobile-scroll-class">
+              <p-table [lazy]="false" #dataDeleteTable selectionMode="multiple" [value]="paginatedObjectDeleteList" [paginator]="false"
+                       [responsive]="true" [scrollable]="true" ScrollWidth="100%" rows="itemsPerPage"
+                       [(selection)]="selectedObjects">
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th pSortableColumn="ClientName" (click)="changeSortDelete($event)">
+                      {{'langCompany' | _translate }}
+                      <p-sortIcon field="ClientName"></p-sortIcon>
+                    </th>
+                    <th pSortableColumn="ObjectType" (click)="changeSortDelete($event)">
+                      {{'langApplyTo' | _translate }}
+                      <p-sortIcon field="ObjectType"></p-sortIcon>
+                    </th>
+                    <th pSortableColumn="ObjectName" (click)="changeSortDelete($event)">
+                      {{'langObjectName' | _translate }}
+                      <p-sortIcon field="ObjectName"></p-sortIcon>
+                    </th>
+                    <th pSortableColumn="PermissionTo" (click)="changeSortDelete($event)">
+                      {{'langPermissionTo' | _translate }}
+                      <p-sortIcon field="PermissionTo"></p-sortIcon>
+                    </th>
+                    <th pSortableColumn="ExpireDate" (click)="changeSortDelete($event)">
+                      {{'langExpireDate' | _translate }}
+                      <p-sortIcon field="ExpireDate"></p-sortIcon>
+                    </th>
+                    <th class="width-option">
+                      {{'langOptions' | _translate }}
+                    </th>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-record="$implicit" let-rowIndex="rowIndex">
+                  <tr>
+                    <td>
+                      {{record.ClientName}}
+                    </td>
+                    <td>
+                      {{record.ObjectType}}
+                    </td>
+                    <td>
+                      {{record.ObjectName}}
+                    </td>
+                    <td>
+                      {{record.PermissionTo}}
+                    </td>
+                    <td>
+                      <span *ngIf="record.ExpireDate!=''" [ngClass]="record.Expired ? 'text-danger' : '' ">{{ record?.ExpireDate?moment(record?.ExpireDate)?.format(dateFormatForMoment):''}}</span>
+                    </td>
+                    <td class="width-option actions">
+                      <span class="d-flex justify-content-center align-items-center">
+                        <a href="javascript:void(0)" *ngIf="current_user.editpermissions" tooltip="{{'langEdit' | _translate }}" class="m-1" (click)="editACL(record,'Delete')">
+                          <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="javascript:void(0)" *ngIf="current_user.delpermissions" tooltip="{{'langDelete' | _translate }}" class="m-1 text-danger" (click)="deleteACL(record,'Delete')">
+                          <i class="fas fa-trash-alt"></i>
+                        </a>
+                        <div class="circle-container" *ngIf="record.Allow || record.Allow==null" (click)="toogleACL(record,'Delete')" tooltip="{{'langAccessAllowed' | _translate }}" >
+                          <div class="circle_Allow ml-2"></div>
+                        </div>
+                        <div class="circle-container" *ngIf="!record.Allow" (click)="toogleACL(record,'Delete')" tooltip="{{'langAccessDeniedACLs' | _translate }}" >
+                          <div class="circle_Denied ml-2"></div>
+                        </div>
+
+                      </span>
+                    </td>
+                  </tr>
+                </ng-template>
+              </p-table>
+              <div class="primeng-no-data" *ngIf="paginatedObjectDeleteList?.length==0">
+                {{'langNoData' | _translate }}
+              </div>
+              <div class="primeng-paging-container">
+                <p-paginator #paginator [rows]="itemsPerPage" [totalRecords]="filteredObjectDeleteList?.length"
+                             (onPageChange)="changePage($event,'Delete')">
+                </p-paginator>
+                <pre class="card card-block card-header flex-direction-none align-items-center">
+                <span *ngIf="config.paging">{{'langPage' | _translate }}: {{page}} / {{numPages}}</span> &nbsp; 
+                <span>{{'langPer' | _translate }} {{'langPage' | _translate }}:</span> 
+                <select (change)="onPageLengthChange($event,'Delete')" [value]="this.itemsPerPage">
+                <option *ngFor="let x of perPageList" [ngValue]="x">{{x}}</option>
+              </select>
+            </pre>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+
+
+  </div>
+</div>
+
+
+
+<div bsModal #addACLModal="bs-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel"
+     aria-hidden="true" id="addACLModal" (onHidden)="clearForm()">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog modal-xl">
+      <form (ngSubmit)="onSubmit()" [formGroup]="globalACLForm">
+        <div class="modal-content" style="min-height: 500px;">
+          <div class="modal-header">
+            <h4 class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span *ngIf="isEditing === true">{{ 'langEditGlobalACL' | _translate }}</span>
+              <span *ngIf="isEditing === false">{{ 'langAddGlobalACL' | _translate }}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="row mt-3 col-12">
+              <div class="col-12">
+                <div class="form-group">
+                  <label>{{'langSelectObjectTypetoadjustACLfor' | _translate }}</label>
+                  <p-dropdown (onChange)="getApplyToOptions($event)" [options]="objectTypeOptions"
+                              formControlName="objectType" filter="true"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                  <div *ngIf="objectType.invalid && (objectType.dirty || objectType.touched)">
+                    <div class="text-danger"
+                         *ngIf="objectType.errors.required">
+                      {{ 'langObjectTypeRequired' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12" *ngIf="objectType.value !== 'KB'">
+                <div class="form-group">
+                  <label class="label">{{'langCompany' | _translate }}</label>
+                  <company-search-bar name="company"
+                                      [(selectedCompany)]="selectedCompany">
+                  </company-search-bar>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label for="inputEmail4">{{'langApplyTo' | _translate }}</label>
+                  <p-dropdown (onChange)="changeApplyTo($event)" [options]="applyToOptions" formControlName="applyTo" filter="true"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                  <div *ngIf="applyTo.invalid && (applyTo.dirty || applyTo.touched)">
+                    <div class="text-danger"
+                         *ngIf="applyTo.errors.required">
+                      {{ 'langApplyToRequired' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+
+              <div class="col-12" *ngIf="showObjectNameDropdown">
+                <div class="form-group">
+                  <label>{{objectType.value}} {{'langTypes' | _translate }}</label>
+                  <p-dropdown [options]="objectNameList" formControlName="objectName" filter="true"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label>{{'langSelectgrouporusertoaddtotheACL' | _translate }}</label>
+                  <p-dropdown (onChange)="setUserOrGroup($event)" [options]="user_and_group_list" formControlName="user_or_group" filter="true"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                  <div *ngIf="user_or_group.invalid && (user_or_group.dirty || user_or_group.touched)">
+                    <div class="text-danger"
+                         *ngIf="user_or_group.errors.required">
+                      {{ 'langUserOrGroupRequired' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label" style="position: relative; bottom: 6px;">{{'langAllow' | _translate }}</label>
+                  <p-inputSwitch formControlName="allow"></p-inputSwitch>
+                </div>
+              </div>
+              <div class="row col-12">
+                <div class="col-3">
+                  <label class="checkbox">
+                    <input type="checkbox" class="mr-1 mt-1" checked [(ngModel)]="neverExpires"
+                           [ngModelOptions]="{standalone: true}">
+                    {{'langNeverExpires' | _translate }}
+                  </label>
+
+                </div>
+                <div class="col-3" *ngIf="!neverExpires">
+                  <datetime name="datetime" id="datetimepicker2i"
+                            [datepicker]="{ icon: 'fa fa-calendar', autoclose:true, placeholder:'Select Expire Date', clearBtn: true, autocomplete:false, format: dateFormatForNg2Datetime,todayHighlight: !globalACLForm.value.ExpireDate}"
+                            [timepicker]="false" formControlName="ExpireDate">
+                  </datetime>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-primary btn-fab ml-2" type="submit">
+              {{'langSubmit' | _translate }}
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+<div bsModal #ABEModal="bs-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel"
+     aria-hidden="true" id="ABEModal">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content" style="min-height: 300px;">
+        <div class="modal-header">
+          {{ 'langAdvancedOptions' | _translate }} - {{'langABE' | _translate }}
+          <button type="button" class="close pull-right" aria-label="Close" (click)="closeABEModal()">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="input-group mt-2">
+            <div class="d-inline-flex align-items-center checkbox-ios mt-2">
+              <label class="switch m-0 mr-2" for="checkbox-ios-AccessBasedEnumorationAllow">
+                <input class="ios" type="checkbox" *ngIf="globalACLModel" (change)="toogleAccessBasedEnumoration('Allow')"
+                       [(ngModel)]="globalACLModel.AccessBasedEnumorationAllow" id="checkbox-ios-AccessBasedEnumorationAllow"><i></i>
+              </label>
+              <label class="label mt-2" style="position: relative; bottom: 6px;">
+                {{'langHideObjectsUnlessAllowACLisConfigured' | _translate }}
+              </label>
+            </div>
+          </div>
+          <div class="input-group mt-2">
+            <div class="d-inline-flex align-items-center checkbox-ios mt-2">
+              <label class="switch m-0 mr-2" for="checkbox-ios-AccessBasedEnumorationDisallow">
+                <input class="ios" type="checkbox" *ngIf="globalACLModel" (change)="toogleAccessBasedEnumoration('Disallow')"
+                       [(ngModel)]="globalACLModel.AccessBasedEnumorationDisallow" id="checkbox-ios-AccessBasedEnumorationDisallow"><i></i>
+              </label>
+              <label class="label mt-2" style="position: relative; bottom: 6px;">
+                {{'langHideObjectsHaveDeniedACLConfigured' | _translate }}
+              </label>
+            </div>
+          </div>
+		  <label class="label mt-2" style="position: relative; bottom: 6px;">{{'langABEWarning' | _translate }}</label>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-confirmation [Show]="isConfirmation" [Id]="confirmationId" [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader" (confirm)="confirmationEvent($event)"
+                  (cancel)="confirmationEvent($event)"></app-confirmation>

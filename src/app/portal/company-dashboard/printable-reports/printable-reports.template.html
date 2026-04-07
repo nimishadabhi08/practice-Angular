@@ -1,0 +1,54 @@
+<div *ngIf="breadCrumb">
+  <breadcrumb [breadcrumb]="breadCrumb"></breadcrumb>
+</div>
+<div class="widget">
+  <div class="widget-body">
+    <div class="row">
+      <div class="d-flex">
+        <div class="col-12">
+          <h3 class="p-2">
+            <span>  {{'langGenerateSIPortalReports' | translate }}</span>
+            <div (click)="openOptions()" class="cursor-pointer d-inline mb-1">
+              <i class="fal fa-cog ml-2"></i>
+            </div>
+          </h3>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="d-flex">
+        <div class="col-12">
+          <h3 class="p-2">
+            <span>   {{'langGenerateWMIReports' | translate }}</span>
+            <div (click)="openWMIOptions()" class="cursor-pointer d-inline mb-1">
+              <i class="fal fa-cog ml-2"></i>
+            </div>
+          </h3>
+        </div>
+      </div>
+    </div>
+  </div>
+    </div>
+<printer (closeProgressBar)="progressBarClose()"></printer>
+
+<app-modal-progress
+  [max]="maxElements"
+  [progress]="progressReport"
+  title="{{ 'langGeneratingReport' | _translate }}"
+  [description]="currentReportItem"
+  (cancel)="onReportCancel()"
+  cancelTitle="{{ 'langWarning' | _translate }}"
+  cancelText="{{ 'langCancelReportGenerationQuestion' | _translate }}"
+  cancelButton="{{ 'langCancel' | _translate }}"
+  [showCancelButton]="canCancel">
+
+</app-modal-progress>
+<app-printable-report-option (selectPrintableOptionEvent)="onSelectPrintableOptionEvent($event)"
+                             (selectPortalReportOptionsEvent)="onSelectPortalReportOptionsEvent($event)"
+                             (resetPortalReportEvent)="onResetPortalReportEvent()"
+                             (generateReportEvent)="updatePrintableReportSetting()"
+                             (resetWMIPortalReportEvent)="resetWMIReportEvent()"
+                             (classificationEvent)="onclassificationEvent($event)"
+                             (generateWMIReportEvent)="submitWMIReportEvent($event)">
+</app-printable-report-option>
+<report-option #reportOptionModal (printReport)="submitPortalReport($event)" (progressBarClose)="progressBarClose()"></report-option>

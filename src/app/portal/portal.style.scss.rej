@@ -1,0 +1,14 @@
+diff a/src/app/portal/portal.style.scss b/src/app/portal/portal.style.scss	(rejected hunks)
+@@ -954,6 +954,12 @@
+   margin-top: 0px;
+   z-index: 99999999;
+ }
++.hidden-xs {
++  display: inline;
++}
++.visible-xs {
++  display: none;
++}
+ @media only screen and (max-width: 387px)
+ {
+ .overflowDropdown .head_btn_group .dropdown-menu {

@@ -1,0 +1,26 @@
+<!--<header>
+  <h1>
+    <span class="fw-semi-bold">
+      <div class="head-lockicn" style="margin-right:10px;margin-top:5px;">
+        <i class="{{getIcon()}} mr-2" ></i>
+      </div>
+      <span>{{ title }}</span>
+    </span>
+  </h1>
+  <h2 *ngIf="description" class="sub-heading">
+    {{ description }}
+  </h2>
+</header>-->
+<h2 class="mb-0 ">
+  <span class="fw-semi-bold">
+    <div class="head-lockicn mr-10 mt-5" *ngIf="getIcon()">
+      <i class="{{getIcon()}} mr-2"></i>
+    </div>
+    <span>{{getTitle(title) }}</span>
+  </span>
+</h2>
+<span *ngIf="description">
+  {{ description }}
+</span>
+<span *ngIf="!description">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<hr class="hrBorder" />

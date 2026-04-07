@@ -1,0 +1,43 @@
+<div bsModal #vmDetailsModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+    aria-labelledby="vm-details-modal" aria-hidden="true">
+    <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+        <div class="modal-dialog modal-xl" id="full-popup">
+            <div class="modal-content" style="min-height: 500px;">
+                <div class="modal-header">
+                    <h4 class="modal-title pull-left">VM Details</h4>
+                    <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th colspan="2">{{ data && data[0].Name }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let row of data | slice:1">
+                                <td>{{ row.Property }}</td>
+                                <td>
+                                    <a *ngIf="row.Property === vmType.vCenterServer" class="link" (click)="onOptionClick(row)">{{ row.Value }}</a>
+                                    <a *ngIf="row.Property === vmType.Cluster" class="link" (click)="onOptionClick(row)">{{ row.Value }}</a>
+                                    <a *ngIf="row.Property === vmType.Datastore" class="link" (click)="onOptionClick(row)">{{ row.Value }}</a>
+                                    <a *ngIf="row.Property === vmType.NetworkName" class="link" (click)="onOptionClick(row)">{{ row.Value }}</a>
+                                    <a *ngIf="row.Property === vmType.Host" class="link" (click)="onOptionClick(row)">{{ row.Value }}</a>
+                                    <a *ngIf="row.Property === vmType.ResourcePool" class="link" (click)="onOptionClick(row)">{{ row.Value }}</a>
+                                    <ng-container *ngIf="row.Property !== vmType.vCenterServer && row.Property !== vmType.Cluster && row.Property !== vmType.Datastore && row.Property !== vmType.NetworkName && row.Property !== vmType.Host && row.Property !== vmType.ResourcePool">
+                                        {{ row.Value }}
+                                    </ng-container>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" (click)="close()">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

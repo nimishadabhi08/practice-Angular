@@ -1,0 +1,173 @@
+<section class="widget widget-login animated fadeInUp mt-4">
+  <header *ngIf="twoFASetup" class="text-center">
+    <span style="font-weight:bold;font-size:16px">&nbsp;{{'lang2FASetup' | _translate }}</span>
+  </header>
+  <header *ngIf="!twoFASetup" class="text-center">
+    <span style="font-weight:bold;font-size:16px">&nbsp;{{'langOtpHeader' | _translate }}</span>
+  </header>
+  <div class="widget-body">
+    <form *ngIf="twoFASetup"
+          class="login-form mt-lg" name="form" (ngSubmit)="onSubmitSetupAuth()" [formGroup]="setupAuthForm">
+
+      <h6 class="mt-2 mb-2">
+        <b>{{'langUserName' | _translate }} {{userName}} </b>
+      </h6>
+
+      <div class="form-group">
+        <input formControlName="secretQuestion" type="text"
+               class="form-control" name="secretQuestion"
+               placeholder="{{'langSecretQuestion' | _translate }}">
+        <div *ngIf="secretQuestion.invalid && (secretQuestion.dirty || secretQuestion.touched)">
+          <div class="text-danger" *ngIf="secretQuestion.errors.required">
+            {{'langSecretQuestionRequired' | _translate }}.
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <input formControlName="secretAnswer" type="text"
+               class="form-control" name="secretAnswer"
+               placeholder="{{'langSecretAnswer' | _translate }}">
+        <div *ngIf="secretAnswer.invalid && (secretAnswer.dirty || secretAnswer.touched)">
+          <div class="text-danger" *ngIf="secretAnswer.errors.required">
+            {{'langSecretAnswerRequired' | _translate }}.
+          </div>
+        </div>
+      </div>
+
+      <div class="clearfix">
+        <div class="btn-toolbar float-right m-t-1">
+          <button type="submit" class="btn btn-inverse btn-sm">
+            <i *ngIf="loading" class="fa fa-gear fa-1x fa-spin"></i> {{'langSubmit' | _translate }}
+          </button>
+        </div>
+      </div>
+
+      <div class="alert alert-info" role="alert">
+        <strong>Info</strong>  {{'lang2FAAuthInfo' | _translate }}
+      </div>
+
+      <div class="clearfix" *ngIf="authError" #alert>
+        <div class="alert alert-danger animated fadeInDown">
+          <button class="close" data-dismiss="alert" (click)="closeAlert()"><i class="fa-fw fa fa-times"></i></button>
+          <div><b>{{'langError' | _translate | uppercase }}!</b> {{authError}}</div>
+        </div>
+      </div>
+    </form>
+
+    <form *ngIf="!twoFASetup"
+          class="login-form mt-lg" name="form" (ngSubmit)="onSubmitOTP()" [formGroup]="otpForm">
+
+      <div [innerHtml]="sendOTPError" *ngIf="sendOTPError" class="alert alert-danger" role="alert">
+
+      </div>
+
+      <div *ngIf="sendOTPError" class="clearfix">
+        <div class="btn-toolbar float-right m-t-1">
+          <button [disabled]="loading" (click)="logout()" type="button" class="btn btn-inverse btn-sm">
+            <i *ngIf="loading" class="fa fa-gear fa-1x fa-spin"></i> {{'langBack' | _translate }}
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="sendOTPError == ''">
+        <h6 class="mt-2 mb-2">
+          <b>{{'langUserName' | _translate }} {{userName}} </b>
+        </h6>
+
+        <div class="form-group">
+          <input formControlName="secretAnswer" type="password"
+                 class="form-control" name="secretAnswer"
+                 placeholder="{{'langSecretAnswer' | _translate }}">
+          <div *ngIf="otpSecretAnswer.invalid && (otpSecretAnswer.dirty || otpSecretAnswer.touched)">
+            <div class="text-danger" *ngIf="otpSecretAnswer.errors.required">
+              {{'langSecretAnswerRequired' | _translate }}.
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <input (keypress)="numberOnly($event)" formControlName="otp" type="text"
+                 class="form-control" name="otp"
+                 placeholder="{{'langOtpPlaceHolder' | _translate }}">
+          <div *ngIf="otp.invalid && (otp.dirty || otp.touched)">
+            <div class="text-danger" *ngIf="otp.errors.required">
+              {{'langOtpRequired' | _translate }}.
+            </div>
+          </div>
+        </div>
+
+        <!--<div class="row" *ngIf="otpModel?.DisplayTempPasswords">
+          <div class="col-12 d-flex justify-content-between align-items-center">
+            <div class="form-check widget-login-info">
+              <input class="form-check-input" type="checkbox" id="chkGenerateTempPassword" [ngModelOptions]="{standalone: true}"
+                     [(ngModel)]="generateTempPassword"
+                     name="chkGenerateTempPassword">
+              <label class="form-check-label" for="chkGenerateTempPassword">{{'langGeneratefivebackuppasswordsafterlogin' | _translate }}</label>
+            </div>
+          </div>
+        </div>-->
+
+        <!--<div class="form-group time" *ngIf="!otpModel?.DisplayTempPasswords">
+          <span>{{'langYoumayuseoneofyourgeneratedbackuppasswords' | _translate }}</span>
+        </div>-->
+
+        <div class="clearfix">
+          <div class="btn-toolbar float-right m-t-2">
+            <button (click)="logout()" type="button" class="btn btn-inverse btn-sm">
+              {{'langCancel' | _translate }}
+            </button>
+            <button [disabled]="loading" type="submit" class="ml-2 btn btn-inverse btn-sm">
+              <i *ngIf="loading" class="fa fa-gear fa-1x fa-spin"></i> {{'langSignin' | _translate }}
+            </button>
+          </div>
+        </div>
+
+
+
+        <div class="clearfix" *ngIf="authError" #alert>
+          <div class="alert alert-danger animated fadeInDown">
+            <button class="close" data-dismiss="alert" (click)="closeAlert()"><i class="fa-fw fa fa-times"></i></button>
+            <div><b>{{'langError' | _translate | uppercase }}!</b> {{authError}}</div>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <form class="login-form mt-lg" *ngIf="authTemp">
+      <div class="row" *ngIf="backupCodes.length == 0">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+          <div class="form-check widget-login-info">
+            <input (change)="GenerateTP()" class="form-check-input" type="checkbox" [ngModelOptions]="{standalone: true}"
+                   [(ngModel)]="generateTempPasswordConfirm"
+                   name="chkGenerateTempPasswordConfirm">
+            <label style="letter-spacing:1px !important" class="form-check-label"
+                   for="chkGenerateTempPasswordConfirm">{{'langClicktogeneratethefivepasswords' | _translate }}</label>
+          </div>
+        </div>
+      </div>
+      <div class="form-group mt-2" *ngIf="backupCodes.length == 0">
+        <div class="alert alert-warning" role="alert">
+          <strong>{{'langWarning' | _translate }}</strong> {{'langbackupmessage' | _translate }}.
+        </div>
+      </div>
+      <div class="form-group text-center" *ngIf="backupCodes.length > 0">
+        <h4 *ngFor="let code of backupCodes">{{ code }}</h4>
+      </div>
+      <div class="clearfix">
+        <div class="btn-toolbar float-right m-t-1">
+          <button (click)="continue()" type="button" class="btn btn-inverse btn-sm">
+            <i *ngIf="loading" class="fa fa-gear fa-1x fa-spin"></i> {{'langContinue' | _translate }}
+          </button>
+        </div>
+      </div>
+      <div class="clearfix" *ngIf="authError" #alert>
+        <div class="alert alert-danger animated fadeInDown">
+          <button class="close" data-dismiss="alert" (click)="closeAlert()"><i class="fa-fw fa fa-times"></i></button>
+          <div><b>{{'langError' | _translate | uppercase }}!</b> {{authError}}</div>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+
+

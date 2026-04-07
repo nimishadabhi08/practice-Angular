@@ -1,0 +1,104 @@
+<div class="logs-sidebar" *ngIf="isLogFeed && showDialog">
+   <div class="logs-sidebar-content">
+     <header class="logs-sidebar-header">
+       <a class="customizer-close" (click)="closeLogFeed()"><i class="fas fa-times font-medium-3" aria-hidden="true"></i></a>
+       <h4 class="logs-sidebar-title">{{'langNewsFeed' | _translate }}</h4>
+       <hr />
+       <div *ngIf="logsFeed.length==0">
+         <h2 class="ml-3">
+           {{'langNothingToDisplay'| _translate}}
+         </h2>
+</div>
+       <div class="form-group m-0" *ngIf="logsFeed.length>0">
+         <input class="form-control mb-2" [ngModel]="searchResult" (input)="setValue($event)" (keydown.enter)="search()" placeholder="Search..." type="text">
+
+         <!--<div class="input-group mb-3">
+    <div class="input-group-append">
+      <span class="input-group-text" id="basic-addon2" (click)="search()"><i class="fas fa-search font-medium-3" aria-hidden="true"></i></span>
+    </div>
+  </div>-->
+         <p-dropdown [(ngModel)]="userSelected" appendTo="body"  filter="true" [options]="userList" class="form-control-select mt-1 userDropdown">
+         </p-dropdown>
+         <datetime name="userDateTime"  class="userDateTime" 
+                   [datepicker]="{ icon: 'fa fa-calendar',autoclose:true,clearBtn: true,placeholder:'Choose Date (Optional)',
+                   format: dateFormatForNg2Datetime}" [(ngModel)]="selectedDate"
+                   [timepicker]="false">
+         </datetime>
+         <button class="btn btn-primary btn-fab btn-search mt-1 mb-1 mt-2"
+                 (click)="search()">
+           {{'langSearch'| _translate}}
+         </button>
+       </div>
+     </header>
+     <div class="logs-sidebar-contacts logs-sidebar-panel open mt-5 ml-2">
+
+       
+       <ng-container *ngIf="logsFeed && logsFeed.length==0">
+         <h2 class="ml-3">
+           {{'langNothingToDisplay'| _translate}}
+         </h2>
+       </ng-container>
+       <ng-container >
+
+         <div *ngIf="unquieTypes?.length && logsFeed.length>0" class="d-flex mr-2">
+           <ul class="nav nav-tabs float-left col-12 mt-2 px-2"  [ngClass]="{'mt-4': zoom === 'lg'}"  *ngIf="unquieTypes?.length" role="tablist">
+             <li class="nav-item" (click)="tab('')">
+               <a class="nav-link" id="profile-tab" [class.active]="!selectedType" data-toggle="tab" href="#myTabContent" role="tab" tooltip="Filter by All"
+                  aria-controls="assumtion" aria-expanded="false">{{'langAll' | translate }}</a>
+             </li>
+             <li class="nav-item" *ngFor="let type of unquieTypes;let i=index;" (click)="tab(type)">
+               <a class="nav-link" [class.active]="selectedType?.Type === type.Type" id="profile-tab" data-toggle="tab" href="#myTabContent" role="tab" tooltip={{getTypeTooltip(type.Type)}}
+                  aria-controls="assumtion" aria-expanded="false"><i [ngClass]="type.Icon"></i> </a>
+             </li>
+           </ul>
+         </div>
+         <div class="list-group logs-sidebar-user-group mt-3" *ngIf="logsFeed.length>0">
+           <ng-container *ngIf="(tabResultUnviewedFilter && tabResultUnviewedFilter.length==0) && (tabResultViewedFilter && tabResultViewedFilter.length==0)">
+             <h2 class="ml-3">
+               {{'langNothingToDisplay'| _translate}}
+             </h2>
+           </ng-container>
+           <span class="viewLabel" *ngIf="tabResultUnviewedFilter.length>0">{{'langUnviewed' | translate }}</span>
+           <ng-container *ngFor="let log of tabResultUnviewedFilter;let i=index">
+             <a class="list-group-item ng-star-inserted">
+               <span class="thumb-sm mb-3 username_toolip">
+                 <div class="circle" tooltip={{log.tooltip}}>{{getUsernameinitiative(log.UserName)}}</div>
+               </span>
+               <span class="thumb-sm mb-3 mr-1" (click)="objectLink(log.ObjectLink,log.ClientID,log.ObjectType,log.ObjectID)" >
+                 <div class="circle" tooltip={{log.ObjectType}}><i [class]="getLogIcon(log.ObjectType)"></i></div>
+               </span>
+               <div class="mr-auto">
+                 <h6 class="message-sender">
+                   <div class="clientName" (click)="objectLink(log.ObjectLink,log.ClientID,log.ObjectType,log.ObjectID)" *ngIf="log.ClientName && log.ObjectName">{{log.ObjectName }} : {{log.ClientName }}</div>
+                   <div class="clientName" (click)="objectLink(log.ObjectLink,log.ClientID,log.ObjectType,log.ObjectID)" *ngIf="!log.ClientName && !log.ObjectName">{{log.FeedText}}</div>
+                   <p class="type">{{getLogType(log.LogType)}}</p>
+                 </h6>
+               </div>
+             </a>
+           </ng-container>
+
+           <span class="viewLabel" *ngIf="(tabResultViewedFilter && tabResultViewedFilter.length>0)">{{'langViewed' | translate }}</span>
+           <ng-container *ngFor="let log of tabResultViewedFilter;let i=index">
+
+             <a class="list-group-item ng-star-inserted">
+               <span class="thumb-sm mb-3  username_toolip">
+                 <div class="circle" tooltip={{log.tooltip}}>{{getUsernameinitiative(log.UserName)}}</div>
+               </span>
+               <span class="thumb-sm mb-3 mr-1" (click)="objectLink(log.ObjectLink,log.ClientID,log.ObjectType,log.ObjectID)">
+                 <div class="circle" tooltip={{log.ObjectType}}><i [class]="getLogIcon(log.ObjectType)"></i></div>
+               </span>
+               <div class="mr-auto">
+                 <h6 class="message-sender">
+                   <div class="clientName" (click)="objectLink(log.ObjectLink,log.ClientID,log.ObjectType,log.ObjectID)"
+                        *ngIf="log.ClientName && log.ObjectName">{{log.ObjectName }} : {{log.ClientName }}</div>
+                   <div class="clientName" (click)="objectLink(log.ObjectLink,log.ClientID,log.ObjectType,log.ObjectID)"  *ngIf="!log.ClientName && !log.ObjectName">{{log.FeedText}}</div>
+                   <p class="type">{{getLogType(log.LogType)}}</p>
+                 </h6>
+               </div>
+             </a>
+           </ng-container>
+         </div>
+       </ng-container>
+     </div>
+   </div>
+</div>

@@ -1,0 +1,35 @@
+@import '@angular/material/prebuilt-themes/indigo-pink.css';
+
+.multi-select{
+    height: 100px !important;
+}
+
+.label {
+    font-size: 1rem;
+}
+
+legend {
+    font-size: 1.5rem;
+}
+
+.btn.btn-default {
+    float: right;
+    margin: 0;
+}
+
+#input_container {
+    position:relative;
+}
+.input_field {
+    height:20px;
+    margin:0;
+    padding-right: 30px;
+    width: 100%;
+}
+.input_icon {
+    position:absolute;
+    bottom:2px;
+    right:5px;
+    width:24px;
+    height:24px;
+}

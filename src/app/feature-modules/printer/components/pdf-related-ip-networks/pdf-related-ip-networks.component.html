@@ -1,0 +1,27 @@
+<div 
+    *ngIf="relatedIPNetworks?.length > 0" 
+    class="headerMargin">
+    <h3 class="underline">IP Networks</h3>
+    <table class="table customTableBorderMain">
+    <thead>
+        <tr  class="customTableBorder">
+          <th class="customTableBorder">Name</th>
+        <th class="customTableBorder">Network Address</th>
+        <th class="customTableBorder">VLAN</th>
+        <th class="customTableBorder">Devices</th>
+        <th class="customTableBorder">IP Addresses</th>
+        <th class="customTableBorder">Description</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr  class="customTableBorder" *ngFor="let item of relatedIPNetworks">
+        <td class="customTableBorder">{{ item.subnetName }}</td>
+        <td class="customTableBorder">{{ item.network }}</td>
+        <td class="customTableBorder">{{ item.vlanid }}</td>
+        <td class="customTableBorder">{{ item.Devices }}</td>
+        <td class="customTableBorder">{{ item.IPAddresses }}</td>
+        <td class="customTableBorder">{{ item.Description }}</td>
+        </tr>
+    </tbody>
+    </table>
+</div>

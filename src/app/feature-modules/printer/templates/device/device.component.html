@@ -1,0 +1,394 @@
+<div #content
+     class="content d-none">
+  <ng-container *ngIf="object?.AccessDenied==true||object?.AccessDenied=='true'">
+
+    <!-- Wrap content to contain header/footer on every page -->
+    <table class="paging no-borders page-break" cellspacing="0" cellpadding="0">
+      <thead><tr><td>&nbsp;</td></tr></thead>
+      <tbody>
+        <tr>
+          <td>
+            <div class="content-body">
+              <pdf-header [itemType]="'Devices'"
+                          [title]="getTitle(object?.AccessErrorAdminNotes)"
+                          [description]="">
+              </pdf-header>
+              <h3 *ngIf="object?.Message"
+                  [innerHTML]="object?.Message">
+              </h3>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+      <tfoot *ngIf="displayFooter"><tr><td>&nbsp;</td></tr></tfoot>
+    </table>
+
+  </ng-container>
+  <ng-container *ngIf="object?.AccessDenied!=true||object?.AccessDenied!='true'">
+    <!-- Wrap content to contain header/footer on every page -->
+
+    <table class="paging no-borders" cellspacing="0" cellpadding="0"
+           [ngClass]="LinebreakDevice == false ? '' : 'page-break' ">
+      <thead><tr><td>&nbsp;</td></tr></thead>
+      <tbody>
+        <tr>
+          <td>
+            <div [ngClass]="LinebreakDevice == false ? '' : 'content-body' ">
+              <pdf-header [title]="object?.HTMLTitle"
+                          [itemType]="'Devices'"
+                          [description]="object?.Description">
+              </pdf-header>
+
+              <div class="headerMargin">
+                <h3 class="underline">General</h3>
+                <div class="row">
+                  <div class="column" *ngIf="object?.ContactName">
+                    <p>Assigned Contact</p>
+                    <p class="greyText mt-0">{{ object?.ContactName }}</p>
+                  </div>
+                  <div class="column" *ngIf="object?.lastLoggedInUser">
+                    <p class="mb-2">Last Logged In User</p>
+                    <p class="greyText mt-0">{{ object?.lastLoggedInUser }}</p>
+                  </div>
+                  <div class="column" *ngIf="object?.Description">
+                    <p class="mb-2">Description</p>
+                    <p class="greyText mt-0">{{ object?.Description }}</p>
+                  </div>
+                  <div class="column" *ngIf="object?.devicetype">
+                    <p class="mb-2">Device Type</p>
+                    <p class="greyText mt-0">{{ object?.devicetype }}</p>
+                  </div>
+                  <div class="column" *ngIf="object?.sitename">
+                    <p class="mb-2">Site</p>
+                    <p class="greyText mt-0">{{ object?.sitename }}</p>
+                  </div>
+                  <div class="column" *ngIf="object?.facilitytype">
+                    <p class="mb-2">Facility type</p>
+                    <p class="greyText mt-0">{{ object?.facilitytype }}</p>
+                  </div>
+                  <div class="column" *ngIf="object?.cabinetname">
+                    <p class="mb-2">Rack/Cabinet</p>
+                    <p class="greyText mt-0">{{ object?.cabinetname }}</p>
+                  </div>
+                  <div class="column" *ngIf="object?.Location">
+                    <p class="mb-2">Location</p>
+                    <p class="greyText mt-0">{{ object?.Location }}</p>
+                  </div>
+                  <div class="column" *ngIf="object.ibFirstName || object.ibMiddleInitial || object.ibLastName">
+                    <p class="mb-2">Installed By</p>
+                    <p class="greyText mt-0">  {{ object.ibFirstName }} {{ object.ibMiddleInitial }} {{ object.ibLastName }}</p>
+                  </div>
+                  <div class="column" *ngIf="object?.InstallDate">
+                    <p class="mb-2">Install Date</p>
+                    <p class="greyText mt-0">{{moment(object.InstallDate).format(dateFormatForMoment) }}</p>
+                  </div>
+
+                </div>
+              </div>
+
+              <div *ngIf="object?.UserName || object?.UserPassword"
+                   class="headerMargin">
+                <h3 class="underline">Main Local Login Account</h3>
+                <div class="row">
+                  <p class="column" *ngIf="object?.UserName">
+                    <i class="fa fa-user icon bg-dark"></i>&nbsp;&nbsp;&nbsp;Username<br />
+                    <span class="greyText">&nbsp;&nbsp; {{ object.UserName }} </span>
+                  </p>
+                  <p class="column" *ngIf="object?.UserPassword">
+                    <i class="fa fa-key icon bg-dark"></i>&nbsp;&nbsp;&nbsp;Password<br />
+                    <span class="greyText">
+                      &nbsp;&nbsp;{{ object.UserPassword }}
+                    </span>
+                  </p>
+                </div>
+                <div class="row">
+                  <p class="column" *ngIf="object?.twofasecret">
+                    <i class="fa fa-key icon bg-dark"></i>&nbsp;&nbsp;&nbsp;2FA Secret<br />
+                    <span class="greyText">&nbsp;&nbsp; {{ object.twofasecret }} </span>
+                  </p>
+                  
+                </div>
+                <div class="row">
+                  <p class="column" *ngIf="object?.twofarecoverycodes">
+                    <i class="fa fa-key icon bg-dark"></i>&nbsp;&nbsp;&nbsp;2FA Recovery Codes<br />
+                    <span class="greyText">
+                      &nbsp;&nbsp;{{ object.twofarecoverycodes }}
+                    </span>
+                  </p>
+                </div>
+              </div>
+
+              <div class="headerMargin" *ngIf="object?.DMURLs?.length > 0">
+                <h3 class="underline">Management</h3>
+                <div class="table-responsive" *ngIf="object?.DMURLs?.length > 0">
+                  <table class="table customTableBorderMain">
+                    <thead>
+
+                      <tr class="customTableBorder">
+                        <th class="customTableBorder">{{'langManagement' | _translate }} {{'langURL' | _translate }}</th>
+                        <th class="width-option customTableBorder">
+                          {{'langNotes' | _translate }}
+
+
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr class="customTableBorder" *ngFor="let item of getData(object)">
+                        <td class="customTableBorder">
+                          <img *ngIf="item.IPIcon && item.PreferredAccessURL" style="height: 19px;" src="{{ item.IPIcon }}">&nbsp;
+                          <a [href]="sanitizeUrl(item.PreferredAccessURL)"
+                             *ngIf="item.PreferredAccessURL" target="_blank" href="{{ item.PreferredAccessURL }}">{{ item.Title }}</a>
+                        </td>
+                        <td class="width-option customTableBorder">
+                          {{item.Notes}}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div *ngIf="networkInterfaces?.length > 0"
+                   class="headerMargin">
+                <h3 class="underline">Network Interfaces</h3>
+
+                <table class="table customTableBorderMain">
+                  <thead>
+                    <tr class="customTableBorder">
+                      <th class="customTableBorder">IP Addresses</th>
+                      <th class="customTableBorder">IP Network</th>
+                      <th class="customTableBorder">Subnet Mask</th>
+                      <th class="customTableBorder">Description</th>
+                      <th class="customTableBorder">MAC Address</th>
+                      <th class="customTableBorder">Switch Port</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="customTableBorder" *ngFor="let item of networkInterfaces">
+                      <td class="customTableBorder">{{ item.IPAddress }}</td>
+                      <td class="customTableBorder">{{ item.IPNetwork }}</td>
+                      <td class="customTableBorder">{{ item.SubnetMask }}</td>
+                      <td class="customTableBorder">{{ item.Description }}</td>
+                      <td class="customTableBorder">{{ item.MACAddress }}</td>
+                      <td class="customTableBorder">{{ item.SwitchPort }}</td>
+                    </tr>
+                    <tr class="customTableBorder" *ngIf="object.GWDeviceHostName || object.GWIP">
+                      <td class="customTableBorder">Default GW</td>
+                      <td class="customTableBorder" colspan="5">
+                        {{ object?.GWDeviceHostName }} - {{ object?.GWIP }}
+                      </td>
+                    </tr>
+                    <tr class="customTableBorder" *ngIf="object.DefaultGW">
+                      <td class="customTableBorder">Default GW</td>
+                      <td class="customTableBorder" colspan="5">{{ object?.DefaultGW }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="headerMargin">
+                <h3 class="underline">Hardware</h3>
+
+                <table class="table customTableBorderMain">
+                  <tbody>
+                    <tr class="customTableBorder" *ngIf="object?.HostName">
+                      <td class="customTableBorder" width=15%>Hostname</td>
+                      <td class="customTableBorder" width=35% *ngIf="object?.Domain">
+                        {{ object?.HostName }}.{{ object?.Domain }}
+                      </td>
+                      <td class="customTableBorder" width=35% *ngIf="!object?.Domain">{{ object?.HostName }}</td>
+                      <td class="customTableBorder" width=15%></td>
+                      <td class="customTableBorder" width=35%></td>
+                    </tr>
+                    <tr class="customTableBorder" *ngIf="object?.PurchasePrice">
+                      <td class="customTableBorder" width=15%>Purchase Price</td>
+                      <td class="customTableBorder" width=35% *ngIf="object?.PurchasePrice">
+                        {{ utility.getPurchasePrice(object?.PurchasePrice) }}
+                      </td>
+                      <td class="customTableBorder" width=35%></td>
+                      <td class="customTableBorder" width=15%></td>
+                      <td class="customTableBorder" width=35%></td>
+                    </tr>
+                    <tr class="customTableBorder" *ngIf="(object.Make && object.Make !== 'null') || (object.Model && object.Model !== 'null')">
+                      <td class="customTableBorder" width=15%>Manufacturer</td>
+                      <td class="customTableBorder" width=35%>{{ object.Make && object.Make !== 'null' ? object.Make : '&nbsp;' }}</td>
+                      <td class="customTableBorder" width=15%>Make/Model</td>
+                      <td class="customTableBorder" width=35%>{{ object.Model && object.Model !== 'null' ? object.Model : '&nbsp;'}}</td>
+                    </tr>
+                    <tr class="customTableBorder" *ngIf="object.Tag || object.Serial">
+                      <td class="customTableBorder" width=15%>Tag</td>
+                      <td class="customTableBorder" width=35%>{{ object.Tag }}</td>
+                      <td class="customTableBorder" width=15%>Serial</td>
+                      <td class="customTableBorder" width=35%>{{ object.Serial }}</td>
+                    </tr>
+                    <tr class="customTableBorder" *ngIf="object.PurchaseDate || object.LeaseEndDate">
+                      <td class="customTableBorder" width=15%>Purchase Date</td>
+                      <td class="customTableBorder" width=35%>
+                        {{ object.PurchaseDate ? moment(object.PurchaseDate).format(dateFormatForMoment) : '&nbsp;' }}
+                      </td>
+                      <td class="customTableBorder" width=15%>Lease Date</td>
+                      <td class="customTableBorder" [ngClass]="utility.isExpiredIn30Days(this.object.LeaseEndDate) ? 'text-danger' : ''"
+                          width=35%>
+                        {{ object.LeaseEndDate ? moment(object.LeaseEndDate).format(dateFormatForMoment) : '&nbsp;' }}
+                      </td>
+                    </tr>
+                    <tr class="customTableBorder" *ngIf="object.WarrantyExpires || object.RetireDate">
+                      <td class="customTableBorder" width=15%>Warranty Expires</td>
+                      <td class="customTableBorder" [ngClass]="utility.isExpiredIn30Days(this.object.WarrantyExpires) ? 'text-danger' : ''" width=35%>
+                        {{ object.WarrantyExpires ? moment(object.WarrantyExpires).format(dateFormatForMoment) : '&nbsp;' }}
+                      </td>
+                      <td class="customTableBorder" width=15%>Retire Date</td>
+                      <td class="customTableBorder" [ngClass]="utility.isExpiredIn30Days(object.RetireDate) ? 'text-danger' : ''" width=35%>
+                        {{ object.RetireDate ? moment(object.RetireDate).format(dateFormatForMoment) : '&nbsp;' }}
+                      </td>
+                    </tr>
+                    <tr class="customTableBorder" *ngIf="object.os || object.ServicePack">
+                      <td class="customTableBorder" width=15%>OS</td>
+                      <td class="customTableBorder" width=35%>{{ object.os }}</td>
+                      <td class="customTableBorder" width=15%>Service Pack</td>
+                      <td class="customTableBorder" width=35%>{{ object.ServicePack }}</td>
+                    </tr>
+                    <tr class="customTableBorder" *ngIf="object.Version || object.BuildNumber">
+                      <td class="customTableBorder" width=15%>Version</td>
+                      <td class="customTableBorder" width=35%>{{ object.Version }}</td>
+                      <td class="customTableBorder" width=15%>Build Number</td>
+                      <td class="customTableBorder" width=35%>{{ object.BuildNumber }}</td>
+                    </tr>
+                    <tr class="customTableBorder" *ngIf="object.ProductKey || object.IMEI">
+                      <td class="customTableBorder" width=15%>Product Key</td>
+                      <td class="customTableBorder" width=35%>{{ object.ProductKey }}</td>
+                      <td class="customTableBorder" width=15%>IMEI</td>
+                      <td class="customTableBorder" width=35%>{{ object.IMEI }}</td>
+                    </tr>
+                    <tr *ngIf="object.CPU || object.NumberCPU">
+                      <td width=15%>CPU</td>
+                      <td width=35%>{{ object.CPU }}</td>
+                      <td width=15%>Number of Sockets</td>
+                      <td width=35%>{{ object.NumberCPU }}</td>
+                    </tr>
+                    <tr class="customTableBorder" *ngIf="object.Memory || object.HardDiskInfo">
+                      <td class="customTableBorder" width=15%>Memory</td>
+                      <td class="customTableBorder" width=35%>{{ utility.formatMB(object.Memory) }}</td>
+                      <td class="customTableBorder" width=15%>HardDisk Info</td>
+                      <td class="customTableBorder" [innerHTML]="object.HardDiskInfo" width=35%></td>
+                    </tr>
+                    <tr class="customTableBorder" *ngIf="object.RaidController || object.SCSIController">
+                      <td class="customTableBorder" width=15%>Raid Controller</td>
+                      <td class="customTableBorder" width=35%>{{ object.RaidController }}</td>
+                      <td class="customTableBorder" width=15%>SCSI Controller</td>
+                      <td class="customTableBorder" width=35%>{{ object.SCSIController }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <pdf-relationships [relationships]="relationships"></pdf-relationships>
+
+              <pdf-folders [folders]="folders"
+                           [dateFormatForMoment]="dateFormatForMoment">
+              </pdf-folders>
+
+              <!-- Services -->
+              <div *ngIf="services?.length > 0"
+                   class="headerMargin">
+                <h3 class="underline">Services</h3>
+
+                <table class="table customTableBorderMain">
+                  <thead>
+                    <tr class="customTableBorder">
+                      <th class="customTableBorder">Service</th>
+                      <th class="customTableBorder">Description</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="customTableBorder" *ngFor="let item of services">
+                      <td class="customTableBorder">{{ item.ServiceName }}</td>
+                      <td class="customTableBorder">{{ item.ServiceDescription }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Device Configuration -->
+              <div *ngIf="this.object?.DeviceConfiguration?.Files.length > 0"
+                   class="headerMargin">
+                <h3 class="underline">Device Configuration</h3>
+
+                <table class="table customTableBorderMain">
+                  <thead>
+                    <tr class="customTableBorder">
+                      <th class="customTableBorder">Configuration File</th>
+                      <th class="customTableBorder">Date</th>
+                      <th class="customTableBorder">Uploaded by</th>
+                      <th class="customTableBorder">Notes</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="customTableBorder" *ngFor="let item of this.object?.DeviceConfiguration?.Files">
+                      <td class="customTableBorder">{{ item.FileName }}</td>
+                      <td class="customTableBorder">{{ moment(item.SubmitTime).format(dateFormatForMoment) }}</td>
+                      <td class="customTableBorder">{{ item.UploadedBy }}</td>
+                      <td class="customTableBorder">{{ item.Notes }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Configurations -->
+              <div *ngIf="contactConfigurations?.length > 0"
+                   class="headerMargin">
+                <h3 class="underline">Configurations</h3>
+
+                <table class="table customTableBorderMain">
+                  <thead>
+                    <tr class="customTableBorder">
+                      <th class="customTableBorder">Configuration Type</th>
+                      <th class="customTableBorder">Configuration</th>
+                      <th class="customTableBorder">Description</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="customTableBorder" *ngFor="let item of contactConfigurations">
+                      <td class="customTableBorder">{{ item.ConfigObjectType }}</td>
+                      <td class="customTableBorder">{{ item.Name }}</td>
+                      <td class="customTableBorder">{{ item.Description }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <pdf-interactions [interactions]="interactions"
+                                [dateFormatForMoment]="dateFormatForMoment">
+              </pdf-interactions>
+
+              <pdf-credentials [credentials]="credentials"></pdf-credentials>
+
+              <div class="mt-1"></div>
+
+              <!-- Custom templates -->
+              <ng-container *ngFor="let customTemplate of this.customTemplates">
+                <div class="headerMargin" *ngIf="chekedValueExits(customTemplate)">
+                  <h3 class="underline"><b>{{ customTemplate.title }}</b></h3>
+
+                  <printer-custom-template [dateFormatForMoment]="this.dateFormatForMoment"
+                                           [sections]="customTemplate.sections">
+                  </printer-custom-template>
+                </div>
+              </ng-container>
+
+              <pdf-object-notes [objectNotes]="objectNotes"
+                                [dateFormatForMoment]="dateFormatForMoment">
+              </pdf-object-notes>
+
+            </div>
+          </td>
+        </tr>
+      </tbody>
+      <tfoot *ngIf="displayFooter"><tr><td>&nbsp;</td></tr></tfoot>
+    </table>
+  </ng-container>
+    <footer class="footer" *ngIf="displayFooter">
+      <img [src]="footerImg" class="logo" alt="logo" />
+    </footer>
+</div>

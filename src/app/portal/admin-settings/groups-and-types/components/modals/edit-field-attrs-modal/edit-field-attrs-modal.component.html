@@ -1,0 +1,66 @@
+<div bsModal #editFieldAttrsModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="edit-field-attrs-modal" aria-hidden="true" (onHide)="onHide()"
+     [config]="{backdrop: 'static',  keyboard: false}">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <form name="form" #f="ngForm" novalidate>
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content" style="min-height: 500px;">
+          <div class="modal-header">
+            <h4 id="dialog-events-name"
+                class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span>{{'langEdit' | _translate}} {{fieldAttrs?.Title}}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="row">
+              <div class="col-12 table-responsive">
+                <table class="table table-bordered table-striped">
+                  <thead>
+                    <tr>
+                      <th>{{ 'langField' | _translate }}</th>
+                      <th>{{ 'langRequired' | _translate }}</th>
+                      <th>{{ 'langHidden' | _translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <ng-container *ngIf="fieldAttrs?.Fields">
+                      <tr *ngFor="let field of fieldAttrs?.Fields">
+                        <td>{{ field.FieldTitle }}</td>
+                        <td>
+                          <div class="form-group mb-0">
+                            <div class="d-inline-flex align-items-center checkbox-ios bool">
+                              <label class="switch m-0 mr-2">
+                                <input class="ios" type="checkbox" [(ngModel)]="field.Required" name="{{ field.FieldName }}Required" (change)="onFieldRequiredChange(field, $event)">
+                                <i></i>
+                              </label>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <div class="form-group mb-0">
+                            <div class="d-inline-flex align-items-center checkbox-ios bool">
+                              <label class="switch m-0 mr-2">
+                                <input class="ios" type="checkbox" [(ngModel)]="field.Hidden"name="{{ field.FieldName }}Hidden"  (change)="onFieldHiddenChange(field, $event)">
+                                <i></i>
+                              </label>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    </ng-container>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" (click)="close()">{{'langBack' | _translate }}</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

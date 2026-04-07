@@ -1,0 +1,86 @@
+<div class="btn-group" dropdown>
+  <!--<button id="button-basic" dropdownToggle type="button"
+          class="btn btn-sm btn-default dropdown-toggle option-btn actions" aria-controls="dropdown-basic">
+    {{'langOptions' | _translate }} <i class="fa-fw fa fa-caret-down"></i>
+  </button>-->
+
+  <button id="button-basic" dropdownToggle type="button" *ngIf="screensize>766"
+          class="btn btn-sm btn-default dropdown-toggle option-btn actions" aria-controls="dropdown-basic">
+    {{'langOptions' | _translate }} <i class="fa-fw fa fa-caret-down"></i>
+  </button>
+  <span dropdownToggle *ngIf="screensize<=766">
+    <i class="fas fa-ellipsis-v ml-3"></i>
+  </span>
+  <ul id="dropdown-basic" [ngStyle]="{ inset: screensize<=766 ? '0% auto auto 0px' : '100% auto auto 0px' }"
+      *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
+
+    <ng-container *ngFor="let option of (options || [])">
+      <li role="menuitem">
+        <a class="dropdown-item"
+           *ngIf="option.option=='Edit' && option.value=='true' && permissions.editpermissions"
+           href="javascript:void(0)" (click)="edit.emit()">
+          <i class="fa fa-edit"> </i>
+          {{'langEdit' | _translate }}
+        </a>
+      </li>
+
+      <li role="menuitem">
+        <a class="dropdown-item"
+           *ngIf="option.option=='Delete' && option.value=='true' && permissions.delpermissions"
+           href="javascript:void(0)" (click)="delete.emit()">
+          <i class="far fa-trash"> </i>
+          {{'langDelete' | _translate }}
+        </a>
+      </li>
+
+      <li role="menuitem">
+        <a class="dropdown-item"
+           *ngIf="option.option === 'Copy Company' && CloneObjectType =='Company' && permissions.addpermissions"
+           href="javascript:void(0)"
+           (click)="copyCompany.emit()">
+          <i class="{{ option.icon }}"> </i>
+          {{ option.option }}
+        </a>
+      </li>
+
+      <li role="menuitem">
+        <a class="dropdown-item"
+           *ngIf="option.option === 'Printable Reports' && (permissions.AccessLevel==100 || permissions.ReportAdmin==true ||  permissions.ReportAdmin=='true')"
+           href="javascript:void(0)"
+           (click)="accessList.emit(option)">
+          <i class="{{ option.icon }}"> </i>
+          {{ option.option }}
+        </a>
+      </li>
+
+      <li role="menuitem"
+          *ngIf="option.option !== 'Delete' && option.option !== 'Edit' && option.option !== 'Copy Company' && option.option !== 'Printable Reports'">
+        <a class="dropdown-item" href="javascript:void(0)" (click)="accessList.emit(option)">
+          <i class="{{option.icon}}"></i>
+          {{option.option}}
+        </a>
+      </li>
+
+    </ng-container>
+
+    <li *ngIf="CloneObjectID && CloneObjectType !='Company' && CloneObjectType !='Form'" role="menuitem">
+      <a class="dropdown-item"
+         href="javascript:void(0)"
+         (click)="clone()">
+        <i class="fa fa-copy"></i>
+        {{'langClone' | _translate }}
+      </a>
+    </li>
+
+    <li role="menuitem" *ngIf="isReview">
+      <a class="dropdown-item"
+         href="javascript:void(0)"
+         (click)="onReview()">
+        <i class="fa fa-copy"></i>
+        {{'langAddReviewInteraction' | _translate }}
+      </a>
+    </li>
+
+  </ul>
+</div>
+<app-clone-object #CloneObject></app-clone-object>

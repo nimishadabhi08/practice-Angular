@@ -1,0 +1,22 @@
+.tab-pane ul {
+    list-style: disc;
+    padding-left: 20px;
+}
+
+.tab-pane ul li a {
+    color: #007ad9;
+    padding: 0 10px;
+}
+
+.btn-success {
+    color: #fff !important;
+}
+
+.btn-success[disabled] {
+    border-color: #b7b7b7 !important;
+    background: #b7b7b7 !important;
+}
+
+i.danger {
+    cursor: pointer;
+}

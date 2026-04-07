@@ -1,0 +1,25 @@
+<div bsModal #progressBarModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+    aria-labelledby="progress-bar-modal" aria-hidden="true" >
+    <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name" id="modalprogress">
+        <div class="modal-dialog modal-md">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title pull-left">{{ title }}</h4>
+                </div>
+                <div class="modal-body d-flex flex-column align-items-center">
+                    <h4>{{ description }}</h4>
+                    <div class="mb-2 w-100">
+                        <progressbar [max]="max" [value]="progress" [type]="type" [striped]="striped"
+                            [animate]="animate"><i>{{ progress }} / {{ max }}</i></progressbar>
+                    </div>
+                    <h6 *ngIf="showPercentage === true">{{ percentage }}%</h6>
+                </div>
+                <div class="modal-footer">
+                    <button *ngIf="showCancelButton === true" type="button" class="btn btn-default" (click)="close()">
+                        {{ 'langCancel' | _translate }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

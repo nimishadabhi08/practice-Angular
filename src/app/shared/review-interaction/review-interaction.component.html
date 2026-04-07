@@ -1,0 +1,72 @@
+<div bsModal #reviewInteractionModal="bs-modal" class="modal fade sub-child-overlay" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true" [config]="{backdrop: 'static',  keyboard: false}">
+  <div class="model fade in show " role="dialog" aria-labelledby="dialog-auto-name">
+    <form>
+      <div class="modal-dialog modal-xl modal-xxl-width" id="full-popup">
+        <div class="modal-content">
+          <div class="modal-header">
+              <h4>{{'langReview' | _translate }}</h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="row" >
+              <div class="col-12">
+                <form>
+                  <div class="row">
+                    <div class="col-12 col-sm-6">
+                      <div class="form-group adjst-input-width">
+                        <label class="label">{{'langReviewRequiredBy' | _translate }}</label>
+                        <p-dropdown [options]="users"
+                                    name="users"
+                                    filter="true"
+                                    class="form-control-select"
+                                    [(ngModel)]="followUpBy">
+                        </p-dropdown>
+                      </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6">
+                      <div class="form-group expire_date">
+                        <label class="label">{{'langDueDate' | _translate }}</label>
+                        <datetime name="datetime"
+                                  id="datetimepicker2i"
+                                  date-format="MM/DD/YYYY"
+                                  parse-format="MM/DD/YYYY"
+                                  [datepicker]="{ icon: 'fa fa-calendar', autoclose:true, placeholder:'Select Date', autocomplete:false, format: dateFormatForNg2Datetime}"
+                                  [(ngModel)]="followUpDate"
+                                  [timepicker]="false">
+                        </datetime>
+                      </div>
+                    </div>
+
+                    <div class="col-12" *ngIf="followUpBy > 0 && note == '' ">
+                      <p class="w-100 text-center text-danger">{{ 'langInteractionNotifyUser' | _translate }} {{ followUpName }}</p>
+                    </div>
+
+                    <div class="col-12">
+                      <div class="form-group">
+                        <label class="label">{{'langInteractionNotes' | _translate }}</label>
+                        <textarea class="form-control"
+                                  rows="5"
+                                  name="note"
+                                  [(ngModel)]="note">
+                </textarea>
+                      </div>
+                    </div>
+                    <div class="col-12" >
+                      <button class="btn btn-success btn-fab float-right" type="submit" (click)="saveReviewInteraction()">{{'langSave' | _translate }}</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<app-loader [Show]="loading"></app-loader>

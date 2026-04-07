@@ -1,0 +1,423 @@
+<div 
+  class="widget" 
+  widget>
+    <div class="widget-body">
+
+      <widget-header 
+        icon="fa-cabinet" 
+        title="{{ vsaModel?.Title }}"
+        logTitle ="VSA"
+        backLink="/app/admin-settings/site-settings/integrations" 
+        backText="{{'langBacktoIntegrations' | _translate }}">
+      </widget-header>
+
+      <div class="tabbable tabs-right">
+        <ul 
+          id="tabs33" 
+          class="nav nav-tabs">
+            <li class="nav-item">
+              <a 
+                (click)="getSettings()" 
+                class="nav-link active" 
+                href="#tab-Configuration"
+                data-toggle="tab">
+                {{'langConfiguration' | _translate }}
+              </a>
+            </li>
+            <li class="nav-item">
+              <a 
+                (click)="getSiteMappings()" 
+                [ngClass]="{'disabled': !configurationFilled}" 
+                class="nav-link" 
+                href="#tab-SiteMappings" 
+                data-toggle="tab">
+                {{'langSiteMappings' | _translate }}
+              </a>
+            </li>
+            <li class="nav-item">
+              <a 
+                (click)="getDeviceTypeMappings()" 
+                class="nav-link" 
+                [ngClass]="{'disabled': !configurationFilled}" 
+                href="#tab-DeviceTypeMappings" 
+                data-toggle="tab">
+                {{'langDeviceTypeMappings' | _translate }}
+              </a>
+            </li>
+            <li class="nav-item">
+              <a 
+                class="nav-link" 
+                [ngClass]="{'disabled': !configurationFilled}" 
+                href="#tab-ImportDevices" 
+                data-toggle="tab">
+                {{'langImport' | _translate }} {{'langObjectDevices' | _translate }}
+              </a>
+            </li>
+        </ul>
+
+        <div class="tab-content space-mobile-remove">
+
+          <div class="tab-pane btn-eye active show" id="tab-Configuration">
+            <div 
+              *ngIf="!this.configurationFilled" 
+              class="row mb-3">
+                <div class="col-12">
+                  <p-message 
+                    severity="info" 
+                    text="{{'langPleasesavethistabtocontinue' | _translate }}">
+                  </p-message>
+                </div>
+            </div>
+            
+            <form [formGroup]="configurationGroup">
+              <div class="row">
+                <div class="col-12">
+                  <div class="form-group">
+                    <p-inputSwitch formControlName="enableVsa"></p-inputSwitch>
+                    <label 
+                      class="label ml-4" 
+                      style="position: relative; bottom: 6px;">
+                      {{'langEnable' | _translate }} {{'langVSA' | _translate }}
+                    </label>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{'langAPIURL' | _translate }}</label>
+                    <input 
+                      formControlName="apiUrl" 
+                      type="text" 
+                      name="apiUrl" 
+                      class="form-control" 
+                      required>
+                    <div *ngIf="apiUrl.invalid && (apiUrl.dirty || apiUrl.touched)">
+                      <div 
+                        class="text-danger" 
+                        *ngIf="apiUrl.errors.required">
+                        {{'langPleaseprovideAPIURL' | _translate }}.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{'langUsername' | _translate }}</label>
+                    <input 
+                      formControlName="username" 
+                      type="text" 
+                      name="username" 
+                      class="form-control" 
+                      required>
+                    <div *ngIf="username.invalid && (username.dirty || username.touched)">
+                      <div 
+                        class="text-danger" 
+                        *ngIf="username.errors.required">
+                        {{'langProvideUsername' | _translate }}.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{'langPassword' | _translate }}</label>
+                    <input 
+                      formControlName="password" 
+                      type="password"
+                      name="password"
+                      class="form-control" 
+                      required>
+                    <div *ngIf="password.invalid && (password.dirty || password.touched)">
+                      <div 
+                        class="text-danger" 
+                        *ngIf="password.errors.required">
+                        {{'langProvidePassword' | _translate }}.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{'langDefault' | _translate }} {{'langDeviceType' | _translate }}</label>
+                    <p-dropdown 
+                      formControlName="defaultDeviceType" 
+                      [options]="defaultDeviceTypeOptions" 
+                      filter="true"
+                      class="form-control-select select-type">
+                    </p-dropdown>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <button 
+                    (click)="testKey()" 
+                    class="btn btn-primary btn-fab">
+                    {{'langtest' | _translate }} {{'langVSA' | _translate }}
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div 
+            class="tab-pane btn-eye" 
+            id="tab-SiteMappings">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>{{'langConfigurationType' | _translate }}</th>
+                    <th>{{'langCompany' | _translate }}</th>
+                    <th>{{'langSite' | _translate }}</th>
+                  </tr>
+                </thead>
+                <tbody [formGroup]="siteMappingGroup">
+                  <tr *ngFor="let row of siteMappingsModel?.ForeignSites; let i = index" formGroupName="{{ i }}">
+                    <td>{{ row.ForeignSiteName }}</td>
+                    <td style="display: contents;">
+                      <div class="m-2">
+                        <company-search-bar
+                          name="company"
+                          [selectedCompany]="row.MappedClientName"
+                          (selectedCompanyChange)="onCompanyChange($event, i)">
+                        </company-search-bar>
+                      </div>
+                    </td>
+                    <td>
+                      <p-dropdown 
+                        formControlName="site" 
+                        [options]="getSiteOptionsByIdentifier(i)"
+                        (onChange)="onSiteChange($event, i)" 
+                        filter="true" 
+                        appendTo="body"
+                        class="form-control-select select-type">
+                      </p-dropdown>
+                    </td>
+                  </tr>
+                  <tr *ngIf="siteMappingsModel?.ForeignSites.length == 0">
+                    <td 
+                      colspan="3" 
+                      class="text-center">
+                      {{'langNoData' | _translate }}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+          </div>
+
+          <div 
+            class="tab-pane btn-eye" 
+            id="tab-DeviceTypeMappings">
+              <div class="row">
+                <div class="col-12">
+                  <div class="card col-12 border">
+                    <div class="card-header row">
+                      <div class="col-12">
+                        <div class="row justify-content-between m-0 ">
+                          <h2 class="m-0 interaction-icon">
+                            <i class="fa fa-lock"></i>
+                            {{'langAdditionalDeviceTypeRules' | _translate }}
+                          </h2>
+                          <button 
+                            type="button" 
+                            class="btn btn-default justify-content-end align-items-center"
+                            (click)="openAddDeviceTypeMappingBox()"
+                            *ngIf="!addDeviceTypeMappingIsOpen">
+                              <i 
+                                class="fa fa-plus" 
+                                tooltip="{{'langAdd' | _translate }}">
+                              </i>
+                            </button>
+                          <button 
+                            type="button" 
+                            class="btn btn-default justify-content-end align-items-center"
+                            (click)="closeAddDeviceTypeMappingBox(true)" 
+                            *ngIf="addDeviceTypeMappingIsOpen">
+                              <i 
+                                class="fa fa-times" 
+                                tooltip="{{'langClose' | _translate }}">
+                              </i>
+                              </button>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div 
+                      class="card-body row" 
+                      *ngIf="addDeviceTypeMappingIsOpen" 
+                      [formGroup]="deviceTypeMappingGroup">
+                        <div class="col-12">
+                          <div class="form-group">
+                            <label>{{'langForeignField' | _translate }}</label>
+                            <p-dropdown 
+                              formControlName="foreignField" 
+                              [options]="foreignFieldOptions" 
+                              filter="true"
+                              class="form-control-select select-type">
+                            </p-dropdown> 
+                          </div>                      
+                        </div>
+
+                        <div class="col-12">
+                          <div class="form-group">
+                            <label>{{'langFilter' | _translate }}</label>
+                            <p-dropdown 
+                              formControlName="filter" 
+                              [options]="filterOptions" 
+                              filter="true"
+                              class="form-control-select select-type">
+                            </p-dropdown> 
+                          </div>                      
+                        </div>
+
+                        <div class="col-12">
+                          <div class="form-group">
+                            <label>{{'langValue' | _translate }}</label>
+                            <input 
+                              type="text" 
+                              name="value" 
+                              class="form-control" 
+                              formControlName="value" 
+                              required>
+                            <div *ngIf="value.invalid && (value.dirty || value.touched)">
+                              <div 
+                                class="text-danger" 
+                                *ngIf="value.errors.required">
+                                {{'langPleaseprovidevalue' | _translate }}
+                              </div>
+                            </div>  
+                          </div>
+                        </div>
+
+                        <div class="col-12">
+                          <div class="form-group">
+                            <label>{{'langDeviceTypes' | _translate }}</label>
+                            <p-dropdown 
+                              formControlName="deviceTypes" 
+                              [options]="deviceTypeOptions" 
+                              filter="true"
+                              class="form-control-select select-type">
+                            </p-dropdown> 
+                          </div>                      
+                        </div>
+
+                        <div class="col-12">
+                          <button 
+                            class="btn btn-primary btn-fab" 
+                            type="button" 
+                            (click)="addEditDeviceTypeMapping()">{{'langAdd' | _translate }}
+                          </button>
+                        </div>  
+                      </div>
+
+                  </div>
+                </div>
+
+                <div class="col-12 table-responsive">
+                  <table class="table table-bordered table-striped">
+                    <thead>
+                      <tr>
+                        <th>{{'langForeignField' | _translate }}</th>
+                        <th>{{'langFilter' | _translate }}</th>
+                        <th>{{'langValue' | _translate }}</th>
+                        <th>{{'langDeviceTypes' | _translate }}</th>
+                        <th>{{'langOptions' | _translate }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let item of deviceTypeMappingsModel?.MappingRules">
+                        <td>{{ item.ForeignField }}</td>
+                        <td>{{ item.FilterType }}</td>
+                        <td>{{ item.FilterValue }}</td>
+                        <td>{{ item.DeviceTypeName }}</td>
+                        <td class="text-center">
+                          <a 
+                            (click)="editDeviceTypeMapping(item)"
+                            href="javascript:void(0)" 
+                            tooltip="{{'langEdit' | _translate }}" 
+                            class="m-1 text-dark">
+                              <i class="fas fa-edit"></i>
+                          </a>
+                          <a 
+                            (click)="deleteDeviceTypeMapping(item)"
+                            href="javascript:void(0)" 
+                            tooltip="{{'langDelete' | _translate }}" 
+                            class="m-1 text-danger">
+                              <i class="fas fa-trash-alt"></i>
+                          </a>
+                        </td>
+                      </tr>
+                      <tr *ngIf="deviceTypeMappingsModel?.MappingRules.length === 0">
+                        <td 
+                          colspan="5" 
+                          class="text-center">{{'langNoData' | _translate }}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+              </div>
+          </div>
+
+          <div 
+            class="tab-pane btn-eye" 
+            id="tab-ImportDevices">
+              <div class="row">
+                <div class="col-12">
+                  <p 
+                    *ngIf="descriptionLink"  
+                    [innerHTML]="descriptionLink">
+                  </p>
+                  <div class="col-12 d-flex justify-content-start align-items-center all-tabs-show p-0" *ngIf="vsaModel?.Tabs[3].VSADisableSiteSync.Display === true">                    
+                    <form name="formImport" [formGroup]="importGroup">
+                      <div class="d-inline-flex align-items-center checkbox-ios ml-1 align-text-top">                                      
+                          <label class="switch m-0 mr-2" for="checkbox-vsa-disable-site-sync">
+                            <input formControlName="vsaDisableSiteSync" class="ios" type="checkbox" [checked]="vsaModel.Tabs[3].VSADisableSiteSync.Value" (change)="updateDisableSiteSync($event.target.checked ? 'on' : 'off')"
+                                  id="checkbox-vsa-disable-site-sync"><i></i>
+                          </label>                      
+                      </div>
+                      <label class="label">{{ vsaModel.Tabs[3].VSADisableSiteSync.Title }}</label>
+                    </form>
+                  </div>
+                  <button 
+                    (click)="importDevices()" 
+                    class="btn btn-primary btn-fab mt-2">
+                    {{'langImport' | _translate }} {{'langObjectDevices' | _translate }}
+                  </button>
+                </div>
+                <div class="col-12">
+                  <div [innerHTML]="importDeviceResponse"></div>
+                </div>
+              </div>
+          </div>
+
+          <div class="row mt-4">
+            <div class="col-12 text-right">
+              <button 
+                (click)="updateSettings()" 
+                class="btn btn-primary btn-fab">
+                {{'langUpdate' | _translate }} {{'langSettings' | _translate }}
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+</div>
+  
+<app-confirmation 
+  [Show]="isConfirmation" 
+  [Id]="confirmationId" 
+  [Message]="confirmationMessage"
+  [MessageHeader]="confirmationMessageHeader" 
+  (confirm)="confirmationEvent($event)" 
+  (cancel)="closeConfirmation()">
+</app-confirmation>
+<edit-vsa-device-type-mapping-modal 
+  #editDeviceTypeMappingModal
+  (save)="addEditDeviceTypeMapping($event)">
+</edit-vsa-device-type-mapping-modal>

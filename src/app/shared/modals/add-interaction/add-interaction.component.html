@@ -1,0 +1,101 @@
+<div class="modal-header">
+    <h4 class="modal-title pull-left">{{ title }}</h4>
+    <button type="button" class="btn-close close pull-right" aria-label="Close" (click)="modalRef.hide()">
+        <span aria-hidden="true" class="visually-hidden">&times;</span>
+    </button>
+</div>
+<div class="modal-body" [formGroup]="interactionForm">
+    <div class="row">
+        <div class="col-12">
+            <div class="form-group">
+                <label class="label">{{'langCompany' | _translate }}</label>
+                <company-search-bar
+                    name="company"
+                    [selectedCompany]="selectedCompany.clientName"
+                    (selectedCompanyChange)="onCompanyChange($event)">
+                </company-search-bar>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-12">
+            <div class="form-group">
+                <label class="label">{{ 'langObjectType' | _translate }}</label>
+                <p-dropdown 
+                    formControlName="itemType"
+                    [options]="objectTypeOptions"
+                    name="itemType" 
+                    id="itemType" 
+                    filter="true"
+                    class="form-control-select select-type"
+                    [class.ng-invalid]="itemType.dirty && itemType.value.length === 0"
+                    (onChange)="onItemTypeChange()">
+                </p-dropdown>
+            </div>
+        </div>
+        <div class="col-12">
+            <div class="form-group">
+                <label class="label">{{ 'langObject' | _translate }}</label>
+                <p-dropdown 
+                    formControlName="itemId" 
+                    [options]="objectOptions"
+                    name="itemId" 
+                    id="itemId" 
+                    filter="true"
+                    class="form-control-select select-type"
+                    [class.ng-invalid]="itemId.dirty && itemId.value.length === 0">
+                </p-dropdown>
+                
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-12">
+            <div class="form-group">
+                <label class="label">
+                    {{ 'langReviewer' | _translate }}
+                </label>
+                <p-dropdown
+                    [options]="reviewers"
+                    formControlName="reviewer"
+                    optionLabel="User"
+                    optionValue="UserID"
+                    [filter]="true"
+                    class="form-control-select select-type">
+                </p-dropdown>
+            </div>
+        </div>
+        <div class="col-12">
+            <div class="form-group">
+                <label class="label" for="datePickerInteraction">
+                    {{ 'langDate' | _translate }}
+                </label>
+                <datetime name="date"
+                    id="datePickerInteraction"
+                    [datepicker]="{ icon: 'fa fa-calendar', autoclose:true, placeholder:'Select Date', clearBtn: true, autocomplete:false, format: dateFormatForNg2Datetime}"
+                    [timepicker]="false"
+                    formControlName="date">
+                </datetime>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-12">
+            <div class="form-group">
+                <label class="label" for="note">
+                    {{ 'langNote' | _translate }}
+                </label>
+                <textarea
+                    id="note"
+                    formControlName="note"
+                    class="form-control"
+                    rows="3">
+                </textarea>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal-footer">
+    <button type="button" class="btn btn-default" (click)="modalRef.hide()">Close</button>
+    <button type="button" class="btn btn-success text-white" (click)="onSave($event)">Save</button>
+</div>

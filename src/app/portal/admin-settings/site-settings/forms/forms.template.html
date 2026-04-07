@@ -1,0 +1,173 @@
+<div class="widget" widget>
+  <header *ngIf="formResponse" class="d-flex flex-row align-items-center justify-content-between">
+    <h2>
+      <span class="fw-semi-bold">
+        <i [ngClass]="['fa', formResponse.icon ? formResponse.icon : '']"></i> {{'langForms' | _translate }}
+      </span>
+    </h2>
+    <app-help-link href="https://kb.siportal.com/?U=15690934916311" tooltipContent="{{ 'langHelpForms' | _translate }}"></app-help-link>
+  </header>
+  <div class="widget-body">
+    <ng-container>
+      <div style="display: inline-flex;">
+        <a class="hide-description" *ngIf="!hideDescription" href="javascript:void(0)" (click)="hideHelp()">
+          &times;
+        </a>
+        <p *ngIf="!hideDescription" [innerHtml]="formResponse?.description" class="d-block"></p>
+      </div>
+      <div class="input-group mb-2">
+        <div class="input-group-prepend">
+          <div class="input-group-text"><i class="fa-fw fa fa-search"></i></div>
+        </div>
+        <input *ngIf="configF.filtering" [ngTableFiltering]="configF.filtering"
+               (tableChanged)="changeFilter(configF,true)" class="form-control input-no-border bg-gray-lighter"
+               placeholder="{{'langFilter' | _translate }}" type="text" />&nbsp;
+
+        <div class="btn-group" dropdown>
+          <button id="button-basic" dropdownToggle type="button"
+                  class="btn btn-sm btn-default dropdown-toggle option-btn actions" aria-controls="dropdown-basic">
+            {{'langOptions' | _translate }} <i class="fa-fw fa fa-caret-down"></i>
+          </button>
+          <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
+            <li role="menuitem"><a class="dropdown-item" href="javascript:void(0)" (click)="printList(true)">{{'langPrint' | _translate }} {{'langList' | _translate }}</a></li>
+            <li role="menuitem"><a class="dropdown-item" href="javascript:void(0)" (click)="exportTableToCSV(true)">{{'langSave' | _translate }} (csv)</a></li>
+            <li role="menuitem"><a class="dropdown-item" href="javascript:void(0)" (click)="importForms()">{{'langImport' | _translate }} {{'langForms' | _translate }}</a></li>
+            <li role="menuitem" *ngIf="current_user.addpermissions || current_user.FormsAdmin"><a class="dropdown-item" href="javascript:void(0)" (click)="addEditForm()">{{'langAdd' | _translate }} {{'langForm' | _translate }}</a></li>
+            <li *ngIf="publicURL" role="menuitem"><a class="dropdown-item" href="javascript:void(0)" (click)="copyLink(publicURL)">{{'langPublicForms' | _translate }}</a></li>
+          </ul>
+        </div>&nbsp;
+
+        <p-multiSelect [options]="colsF" [(ngModel)]="selectedColumnsF" optionLabel="header"
+                       (onPanelHide)="closed(true)" selectedItemsLabel="{0} 
+					   {{'langColumns' | _translate | lowercase }} 
+					   {{'langSelected' | _translate | lowercase }}" 
+					   [style]="{minWidth: '200px'}"
+                       defaultLabel="{{'langChoose' | _translate }} {{'langColumns' | _translate }}" class="space-moible-type">
+        </p-multiSelect>
+      </div>
+      <div class="primeng-datatable-container mobile-scroll-class">
+        <p-table #dataTable id="tableF" (onLazyLoad)="getFormsList()" [value]="paginatedFormList" [paginator]="false"
+                 [lazy]="true" [responsive]="true" [scrollable]="true" ScrollWidth="100%" rows="itemsPerPage">
+          <ng-template pTemplate="header">
+            <tr>
+              <th pSortableColumn="formname" (click)="changeSort($event)" *ngIf="visibility('formname')">
+                {{'langForm' | _translate }}
+                <p-sortIcon field="formname"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('formtype')" pSortableColumn="formtype" (click)="changeSort($event)">
+                {{'langType' | _translate }}
+                <p-sortIcon field="formtype"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('description')" class="description-td" pSortableColumn="description"
+                  (click)="changeSort($event)">
+                {{'langDescription' | _translate }}
+                <p-sortIcon field="description"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('ClientName')" pSortableColumn="ClientName" (click)="changeSort($event)">
+                {{'langCompany' | _translate }}
+                <p-sortIcon field="ClientName"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('count')" pSortableColumn="count" (click)="changeSort($event)">
+                {{'langCount' | _translate }}
+                <p-sortIcon field="count"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('Public')" pSortableColumn="Public" (click)="changeSort($event)">
+                {{'langPublic' | _translate }}
+                <p-sortIcon field="Public"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('deleted')" pSortableColumn="deleted" (click)="changeSort($event)">
+                {{'langDisabled' | _translate }}
+                <p-sortIcon field="deleted"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('options')" class="width-option" style="width:130px !important">
+                {{'langOptions' | _translate }}
+              </th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-record="$implicit" let-rowIndex="rowIndex">
+            <tr>
+              <td *ngIf="visibility('formname')"  (click)="addEditForm(record)">
+                <span class="d-flex align-items-center">
+                  <i class="fa fa-1_5x icon-form"></i> <span class="ml-3 d-inline-block">
+                    <a href="javascript:void(0);" (click)="addEditForm(record)">
+                      {{record.formname}}
+                    </a>
+                  </span>
+                </span>
+              </td>
+              <td *ngIf="visibility('formtype')"  (click)="addEditForm(record)">
+                {{record.formtype}}
+              </td>
+              <td *ngIf="visibility('description')" class="description-td"  (click)="addEditForm(record)">
+                {{record.description}}
+              </td>
+              <td *ngIf="visibility('ClientName')"  (click)="addEditForm(record)">
+                <a *ngIf="record.ClientID" [routerLink]="['/app', 'companies', record.ClientID]">
+                  {{record.ClientName}}
+                </a>
+              </td>
+              <td *ngIf="visibility('count')"  (click)="addEditForm(record)">
+                {{record.count}}
+              </td>
+              <td *ngIf="visibility('Public')"  (click)="addEditForm(record)">
+                {{record.Public}}
+              </td>
+              <td *ngIf="visibility('deleted')"  (click)="addEditForm(record)">
+                {{record?.InOut&&record?.InOut==true?'No':'Yes'}}
+              </td>
+              <td *ngIf="visibility('options')" class="width-option actions" style="width:130px !important">
+                <a class="m-1 text-dark" (click)="exportSchema('Form', record.formid)"  tooltip="{{'langExportSchema' | _translate }}">
+                  <i class="far fa-file-export" style="font-size: 13px; position:relative; top: 2px; left: -2px"></i>
+                </a>
+
+                <a href="javascript:void(0)" class="m-1 text-dark" (click)="addEditForm(record)" tooltip="{{'langEdit' | _translate }}">
+                  <i class="fas fa-edit"></i>
+                </a>
+                <a *ngIf="record.InOut === true" href="javascript:void(0)" (click)="fillOutform(record)" class="m-1 text-dark" tooltip="{{'langAddForm' | _translate }}">
+                  <i class="fa fa-plus"></i>
+                </a>
+
+
+                <a (click)="deleteForm(record)" tooltip="{{'langDelete' | _translate }}"
+                   *ngIf="current_user.delpermissions && (current_user.AccessLevel == 100 || current_user.FormsAdmin)"
+                   class="m-1 text-danger" href="javascript:void(0)">
+                  <i class="fas fa-trash-alt"></i>
+                </a>
+
+              </td>
+
+            </tr>
+          </ng-template>
+        </p-table>
+        <div class="primeng-no-data text-center py-2" *ngIf="paginatedFormList?.length==0">
+          {{'langNoData' | _translate }}
+        </div>
+        <div class="primeng-paging-container">
+          <p-paginator #paginator [rows]="itemsPerPageF" [totalRecords]="filteredFormList?.length"
+                       (onPageChange)="changePage($event,true)"></p-paginator>
+
+          <pre class="card card-block card-header flex-direction-none align-items-center">
+          <span *ngIf="configF.paging">{{'langPage' | _translate }}: {{pageF}} / {{numPagesF}}</span> &nbsp; <span>{{'langPer' | _translate }} {{'langPage' | _translate }}:</span>&nbsp;  <select (change)="onPageLengthChangeF($event)" [value]="this.itemsPerPageF">
+          <option *ngFor="let x of perPageListF" [ngValue]="x">{{x}}</option>
+                  </select>
+              </pre>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>
+
+<add-edit-form #addEditFormModal (getAllFormEmitter)="this.getFormsList()"></add-edit-form>
+<iframe name="print_frame" width="0" height="0" frameborder="0" src="about:blank"></iframe>
+<app-confirmation [Show]="isConfirmation" [Id]="confirmationId" [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader" (confirm)="confirmationEvent($event)"
+                  (cancel)="closeConfirmation()"></app-confirmation>
+<app-import-forms (_emitter)="onImportForm($event)" (onImported)="onImportedForm($event)" #importFormsModal></app-import-forms>
+<app-confirmation 
+  [Show]="isConfirmation" 
+  [Id]="confirmationId" 
+  [Message]="confirmationMessage"
+  [MessageHeader]="confirmationMessageHeader" 
+  (confirm)="confirmationEvent($event)"
+  (cancel)="closeConfirmation()">
+</app-confirmation>

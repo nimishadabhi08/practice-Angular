@@ -1,0 +1,144 @@
+<!--<div bsModal #addEditFormModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true" (onHide)="onHide()">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <form name="form" (ngSubmit)="onSubmit()" #f="ngForm" novalidate>
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content" style="min-height: 500px;">
+          <div class="modal-header">
+            <h4 id="dialog-events-name"
+                class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span>{{'langEdit' | _translate}} {{'langFormInstance' | _translate }}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body"
+               *ngIf="(isGlobalPublicPasswordRequired || isPublicPasswordRequired || isEncryptionKeyRequired) && forms">
+            <ng-container *ngIf="isPublicPasswordRequired">
+              <app-public-login isPublicPassword="true" (onSubmit)="getObjectDetails(true)"
+                                [response]="forms.PublicPassword">
+
+              </app-public-login>
+            </ng-container>
+            <ng-container *ngIf="isEncryptionKeyRequired">
+              <app-public-login isEncryptionKey="true" (onSubmit)="getObjectDetails(true)"
+                                [response]="forms.EncryptionKey">
+
+              </app-public-login>
+            </ng-container>
+            <ng-container *ngIf="isGlobalPublicPasswordRequired">
+              <app-public-login (onSubmit)="getObjectDetails(true)"
+                                [response]="forms.GlobalPublicPassword">
+
+              </app-public-login>
+            </ng-container>
+          </div>
+          <div class="modal-body" *ngIf="!isError && forms">
+            <div class="row">
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langFormInstance' | _translate }} {{'langDescription' | _translate }}</label>
+                  <input [ngModelOptions]="{standalone: true}" type="text" [(ngModel)]="formsValue.Name" class="form-control"
+                         #name="ngModel" [ngClass]="{ 'is-invalid': name.invalid && (name.dirty || name.touched) || nameLength }" required maxlength="100" (ngModelChange)="change()">
+                  <div class="form-control-feedback" *ngIf="nameLength">
+                    <small class="text-danger"> *{{'lang100CharAllowed' | _translate }}</small>
+                  </div>
+                  <div class="form-control-feedback" *ngIf="name.errors && (name.dirty || name.touched)">
+                    <small *ngIf="name.errors.required" class="text-danger">
+                      *{{'langProvideFormInstanceDescription' | _translate }}
+                    </small>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <custom-template [templates]="templates"
+                             [isPublic]="'true'"
+                             [templateId]="templateTabId"
+                             [type]="'FormInstance'"
+                             [Id]="formsValue.formID"
+                             [clientId]="formsValue.clientID"
+                             [activeTabId]="templateTabId"
+                             (templateFieldsUpdate)="onTemplateFieldsUpdate($event)">
+            </custom-template>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-success btn-fab">{{'langSave' | _translate }}</button>
+            <button class="btn btn-danger btn-fab" type="button" (click)="saveAndClose()">{{'langSaveClose' | _translate }}</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>-->
+
+
+<div class="widget" widget>
+  <header class="overflowDropdown">
+    <h2 class="semi-bold mb-3"><i class="icon-form"></i>{{formsValue.FormName}} - {{formsValue.Name}}</h2>
+    <p>
+    </p>
+  </header>
+  <div class="widget-body"
+       *ngIf="(isGlobalPublicPasswordRequired || isPublicPasswordRequired || isEncryptionKeyRequired) && forms">
+    <ng-container *ngIf="isPublicPasswordRequired">
+      <app-public-login isPublicPassword="true" (onSubmit)="getObjectDetails(true)"
+                        [response]="forms.PublicPassword">
+
+      </app-public-login>
+    </ng-container>
+    <ng-container *ngIf="isEncryptionKeyRequired">
+      <app-public-login isEncryptionKey="true" (onSubmit)="getObjectDetails(true)"
+                        [response]="forms.EncryptionKey">
+
+      </app-public-login>
+    </ng-container>
+    <ng-container *ngIf="isGlobalPublicPasswordRequired">
+      <app-public-login (onSubmit)="getObjectDetails(true)"
+                        [response]="forms.GlobalPublicPassword">
+
+      </app-public-login>
+    </ng-container>
+  </div>
+  <div class="widget-body" *ngIf="!isError && forms">
+    <form name="form" (ngSubmit)="onSubmit(true)" #f="ngForm" novalidate>
+      <div class="row">
+        <div class="col-12  mt-3">
+          <div class="form-group">
+            <label class="label">{{'langFormInstance' | _translate }} {{'langDescription' | _translate }}</label>
+            <input [ngModelOptions]="{standalone: true}" type="text" [(ngModel)]="formsValue.Name" class="form-control"
+                   #name="ngModel" [ngClass]="{ 'is-invalid': name.invalid && (name.dirty || name.touched) || nameLength }" required maxlength="100" (ngModelChange)="change()">
+            <div class="form-control-feedback" *ngIf="nameLength">
+              <small class="text-danger"> *{{'lang100CharAllowed' | _translate }}</small>
+            </div>
+            <div class="form-control-feedback" *ngIf="name.errors && (name.dirty || name.touched)">
+              <small *ngIf="name.errors.required" class="text-danger">
+                *{{'langProvideFormInstanceDescription' | _translate }}
+              </small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <custom-template [templates]="templates"
+                       [isPublic]="'true'"
+                       [templateId]="templateTabId"
+                       [type]="'FormInstance'"
+                       [Id]="formsValue.Data"
+                       [clientId]="formsValue.clientID"
+                       [activeTabId]="templateTabId"
+                       [formID]="formID"
+                       [CustomTemplatePortalObject]="CustomTemplatePortalObject"
+                       (templateFieldsUpdate)="onTemplateFieldsUpdate($event)">
+      </custom-template>
+
+      <div class="row">
+        <div class="col-12 text-right">
+          <button class="btn btn-primary btn-fab">{{'langSubmit' | _translate }}</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<app-loader [Show]="loading"></app-loader>
+

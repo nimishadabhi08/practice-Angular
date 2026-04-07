@@ -1,0 +1,273 @@
+<div class="widget"
+     widget>
+  <div class="widget-body">
+
+    <widget-header icon="fa-cabinet" logTitle="Ninja"
+                   title="{{ ninjaModel?.Title }}"
+                   backLink="/app/admin-settings/site-settings/integrations"
+                   backText="{{'langBacktoIntegrations' | _translate }}">
+    </widget-header>
+
+    <div class="tabbable tabs-right">
+      <ul id="tabs33"
+          class="nav nav-tabs">
+        <ng-container *ngFor="let tab of ninjaModel?.Tabs">
+          <li class="nav-item">
+            <a (click)="getData(tab)"
+               class="nav-link"
+               [class.active]="tab?.Title === 'Settings'"
+               href="#tab-{{ getTabName(tab?.Title) }}"
+               data-toggle="tab">
+              {{ tab?.Title }}
+            </a>
+          </li>
+        </ng-container>
+
+      </ul>
+
+      <div class="tab-content space-mobile-remove">
+
+        <div class="tab-pane btn-eye active show"
+             id="tab-Settings">
+          <div *ngIf="!this.configurationFilled"
+               class="row mb-3">
+            <div class="col-12">
+              <p-message severity="info"
+                         text="{{'langPleasesavethistabtocontinue' | _translate }}">
+              </p-message>
+            </div>
+          </div>
+
+          <form [formGroup]="configurationGroup">
+            <div class="row">
+              <div class="col-12">
+                <div class="form-group">
+                  <p-inputSwitch formControlName="enable"></p-inputSwitch>
+                  <label class="label ml-4"
+                         style="position: relative; bottom: 6px;">
+                    {{'langEnable' | _translate }} {{'langNinjaRMM' | _translate }}
+                  </label>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langAPIURL' | _translate }}</label>
+                  <input formControlName="apiUrl"
+                         type="text"
+                         name="apiUrl"
+                         class="form-control"
+                         required>
+                  <div *ngIf="apiUrl.invalid && (apiUrl.dirty || apiUrl.touched)">
+                    <div class="text-danger"
+                         *ngIf="apiUrl.errors.required">
+                      {{'langPleaseprovideAPIURL' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ ninjaModel?.NinjaKey.Title }}</label>
+                  <input formControlName="apiKey"
+                         type="password"
+                         name="apiKey"
+                         class="form-control"
+                         required>
+                  <div *ngIf="apiKey.invalid && (apiKey.dirty || apiKey.touched)">
+                    <div class="text-danger"
+                         *ngIf="apiKey.errors.required">
+                      {{'langPleaseprovideapikey' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ ninjaModel?.NinjaSecretKey.Title }}</label>
+                  <input formControlName="apiSecretKey"
+                         type="password"
+                         name="apiSecretKey"
+                         class="form-control"
+                         required>
+                  <div *ngIf="apiSecretKey.invalid && (apiSecretKey.dirty || apiSecretKey.touched)">
+                    <div class="text-danger"
+                         *ngIf="apiSecretKey.errors.required">
+                      {{'langPleaseprovideSecretAPIKey' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <button (click)="testKey()"
+                        class="btn btn-primary btn-fab">
+                  {{'langtest' | _translate }} {{'langNinjaRMM' | _translate }}
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="tab-pane btn-eye"
+             id="tab-Site_Mappings">
+          <table class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>{{'langConfigurationType' | _translate }}</th>
+                <th>{{'langCompany' | _translate }}</th>
+                <th>{{'langSite' | _translate }}</th>
+                <th>{{'langFacility' | _translate }}</th>
+              </tr>
+            </thead>
+            <tbody [formGroup]="siteMappingGroup">
+              <tr *ngFor="let row of siteMappingsModel?.ForeignSites"
+                  formGroupName="{{ row.ForeignSiteID }}">
+                <td>{{ row.ForeignSiteName }}</td>
+                <td style="display: contents;">
+                  <div class="m-2">
+                    <company-search-bar
+                      name="company"
+                      [selectedCompany]="row.MappedClientName"
+                      (selectedCompanyChange)="onCompanyChange($event, row.ForeignSiteID)">
+                    </company-search-bar>
+                  </div>
+                </td>
+                <td>
+                  <p-dropdown formControlName="site"
+                              [options]="getSiteOptionsByForeignSiteID(row.ForeignSiteID)"
+                              (onChange)="onSiteChange($event, row.ForeignSiteID)"
+                              filter="true"
+                              appendTo="body"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </td>
+                <td>
+                  <p-dropdown formControlName="facility"
+                              [options]="getFacilityOptionsByForeignSiteID(row.ForeignSiteID)"
+                              (onChange)="onFacilityChange($event, row.ForeignSiteID)"
+                              filter="true"
+                              appendTo="body"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </td>
+              </tr>
+              <tr *ngIf="siteMappingsModel?.ForeignSites.length == 0">
+                <td colspan="4"
+                    class="text-center">
+                  {{'langNoData' | _translate }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tab-pane btn-eye"
+             id="tab-Device_Type_Mappings">
+          <table class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>{{ 'langNinjaType' | _translate }}</th>
+                <th>{{ 'langDeviceType' | _translate }}</th>
+                <th>{{ 'langDHCP' | _translate }}</th>
+              </tr>
+            </thead>
+            <tbody [formGroup]="deviceTypeMappingGroup">
+              <tr *ngFor="let row of deviceTypeMappingsModel?.ForeignTypes"
+                  formGroupName="{{ row.ForeignType }}">
+                <td>{{ row.ForeignType }}</td>
+                <td>
+                  <p-dropdown formControlName="deviceType"
+                              [options]="deviceTypeOptions"
+                              (onChange)="onDeviceTypeChange($event, row.ForeignType)"
+                              filter="true"
+                              appendTo="body"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </td>
+                <td>
+                  <select formControlName="deviceDhcp" (change)="onDeviceDhcpChange($event, row.DeviceTypeID, row.ForeignType)" class="form-control" name="dhcp_{{row.ForeignType}}">
+                    <option *ngFor="let d of dhcpOptions" [value]="d.value">{{d.label}}</option>
+                  </select>
+                </td>
+              </tr>
+              <tr *ngIf="deviceTypeMappingsModel?.ForeignTypes.length == 0">
+                <td colspan="2"
+                    class="text-center">
+                  {{'langNoData' | _translate }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tab-pane btn-eye"
+             id="tab-Import_Devices">
+          <form [formGroup]="importDevicesGroup">
+            <div class="row">
+              <div class="col-12">
+                <div class="form-group">
+                  <p-inputSwitch formControlName="deletePortalDevicesNoLongerInNinja"
+                                 (onChange)="onDeletePortalDevicesNoLongerInNinjaChange($event)">
+                  </p-inputSwitch>
+                  <label class="label ml-4"
+                         style="position: relative; bottom: 6px;">
+                    {{'langDeletePortalDevicesnolongerinNinja' | _translate }}
+                  </label>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <p-inputSwitch formControlName="ninjaDisableSiteSync"
+                                 (onChange)="onUpdatePortalSiteNoLongerInNinjaChange($event)">
+                  </p-inputSwitch>
+                  <label class="label ml-4"
+                         style="position: relative; bottom: 6px;">
+                    {{'langDonotupdatethesiteonsync' | _translate }}
+                  </label>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ importDevicesModel?.NinjaAltURL.Title }}</label>
+                  <p-dropdown (onChange)="onNinjaURLChange($event)"
+                              formControlName="ninjaURLField"
+                              [options]="ninjaURLFieldOptions"
+                              filter="true"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+              </div>
+            </div>
+          </form>
+
+          <div class="row">
+            <div class="col-12">
+              <button (click)="importDevices()"
+                      class="btn btn-primary btn-fab">
+                {{'langImport' | _translate }} {{'langObjectDevices' | _translate }}
+              </button>
+            </div>
+            <div class="col-12">
+              <div [innerHTML]="importDeviceResponse"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row mt-4">
+          <div class="col-12 text-right">
+            <button (click)="updateSettings()"
+                    class="btn btn-primary btn-fab">
+              {{'langUpdate' | _translate }} {{'langSettings' | _translate }}
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+

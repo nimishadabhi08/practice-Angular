@@ -1,0 +1,124 @@
+<div bsModal #modal="bs-modal" class="modal fade" role="dialog" aria-labelledby="mySmallModalLabel" aria-hidden="true"
+  id="EditModal">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <form name="form" (ngSubmit)="onSubmit(false)" #f="ngForm" novalidate>
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content" style="min-height: 500px;">
+          <div class="modal-header">
+            <h4 id="dialog-events-name"
+              class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span *ngIf="this.isView">{{'langView' | _translate }} {{ contactGroup.GroupName }}</span>
+              <span *ngIf="this.isAdd">{{'langAddContactGroup' | _translate}}</span>
+              <span *ngIf="this.isEdit">{{'langManage' | _translate }} {{ contactGroup.GroupName }}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+
+          <div class="modal-body">
+            <div class="row">
+              <div class="col-12">
+                <div class="tabbable tabs-right">
+                  <ul id="tabs3" class="nav nav-tabs">
+                    <li class="nav-item">
+                      <a class="nav-link active" id="tab-name-group-members" href="#tab-group-members"
+                        data-toggle="tab">{{'langGroupMembers' | _translate }}</a>
+                    </li>
+                  </ul>
+
+                  <div *ngIf="addEditContactGroupModel || isAdd" id="tabs3c" class="tab-content scroll-popupbody"
+                    style="max-height: 600px;">
+                    <div class="tab-pane show active" id="tab-group-members">
+                      <div class="row">
+
+                        <div *ngIf="this.isEdit || this.isAdd" class="col-12">
+                          <label class="label">{{'langGroupName' | _translate }}</label>
+                          <input type="text" name="groupName1" class="form-control" [(ngModel)]="groupName" #validationGroupName="ngModel" required maxlength="256">
+                          <div *ngIf="validationGroupName.invalid && (validationGroupName.dirty || validationGroupName.touched)">
+                            <div class="text-danger" *ngIf="validationGroupName.errors.required">
+                              {{'langPleaseprovidegroupname' | _translate }}
+                            </div>
+                            <div class="text-danger" *ngIf="validationGroupName.errors.maxlength">
+                              {{'langMaximumlenghtis256' | _translate }}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="row col-12 mt-3" *ngIf="this.isEdit || this.isAdd">
+                          <div class="col-5">
+                            <div class="form-group search-container">
+                              <div class="input-group w-100 input-group-no-border search-border">
+                                <input autocomplete="off" style="padding-left:10px"
+                                       [ngModelOptions]="{standalone: true}"
+                                       [(ngModel)]="relationshipAdd.FullName"
+                                       type="text"
+                                       class="sidebar-search-input form-control"
+                                       #searchInput
+                                       placeholder="Search Contact"
+                                       (input)="delayAction(searchInput, searchObject, [$event, 'Contact', searchResult])">
+                              </div>
+
+                              <search-result (searchResultClickEvent)="onSearchSuggestionSelected($event)"
+                                             groupSearch="true" #searchResult></search-result>
+                            </div>
+
+                          </div>
+                          <div class="col-4 mt-1">
+                            <button (click)="addMember()" class="btn btn-success btn-fab" type="button">{{'langAdd' | _translate }}</button>
+                            <a (click)="getGroupMembers(contactGroup?.ContactGroupID)" href='javascript:void(0)' style="position:absolute;top:5px" class="ml-2">List All Contacts</a>
+                          </div>
+                        </div>
+
+                        <div class="col-12">
+                          <h4>{{'langGroupMembers' | _translate }}</h4>
+                        </div>
+
+                        <div class="col-12 table-responsive">
+                          <table class="table table-bordered table-striped">
+                            <thead>
+                              <tr>
+                                <th></th>
+                                <th>{{'langName' | _translate }}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr *ngFor="let item of groupMembers">
+                                <td>
+                                  <label class="checkbox my-auto" for="{{ item.ContactID }}">
+                                    <input type="checkbox" name="{{ item.ContactID }}" class="mr-1"
+                                           [(ngModel)]="item.Selected" [disabled]="isView">
+                                    <i></i>
+                                  </label>
+                                </td>
+                                <td>{{ item.FullName }}</td>
+                              </tr>
+                              <tr *ngIf="groupMembers.length == 0">
+                                <td colspan="2">
+                                  No Group Member(s) Found
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" (click)="close()">{{'langBack' | _translate }}</button>
+            <button *ngIf="this.isEdit" class="btn btn-success btn-fab" type="submit">{{'langSave' | _translate }}</button>
+            <button *ngIf="this.isEdit || this.isAdd" class="btn btn-danger btn-fab" type="button" (click)="saveAndClose(true)">{{'langSaveClose' | _translate }}</button>
+          </div>
+
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+

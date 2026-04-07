@@ -1,0 +1,46 @@
+<ng-container *ngIf="(timeTotals$ | async).length">
+
+<button data-toggle="collapse" class="widget panel-header ml-auto" data-target="#collapseTimeTotals">Click here to toggle Time Totals</button>    
+    <div class="widget collapse" id="collapseTimeTotals">                
+
+        <h4> {{'langTimeTotals' | _translate }} </h4>
+
+        <p-table #dataTable selectionMode="multiple" [value]="(timeTotals$ | async)" [scrollable]="true"
+            ScrollWidth="100%" [rowTrackBy]="trackBy">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th>
+                        {{'langCompany' | _translate }}
+                    </th>
+                    <th>
+                        {{'langIssue' | _translate }}
+                    </th>
+                    <th class="description-td" width="150px">
+                        {{'langMinutes' | _translate }}
+                    </th>
+                    <th class="description-td" width="150px">
+                        {{'langBillable' | _translate }}
+                    </th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-record="$implicit" let-rowIndex="rowIndex">
+                <tr>
+                    <td>
+                        {{ record.clientname }}
+                    </td>
+                    <td class="description-td">
+                        {{ record.hostname }}
+                    </td>
+                    <td class="description-td" width="150px">
+                        {{ timeUtil.durationDiffrenceInMinutes(record.StartTime, record.EndTime) }}
+                    </td>
+                    <td class="description-td" width="150px">
+                        0
+                    </td>
+                </tr>
+
+            </ng-template>
+        </p-table>
+    </div>
+
+</ng-container>

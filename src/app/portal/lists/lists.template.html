@@ -1,0 +1,122 @@
+<!-- <h1 class="page-title"><span class="fw-semi-bold">Accounts</span></h1> -->
+<div class="widget" widget>
+  <header>
+    <h2><span class="fw-semi-bold"><i class="fa fa-file"></i>{{'langLists' | _translate }}</span>
+    </h2>
+  </header>
+  <div class="widget-body">
+    <ng-container>
+      <div class="input-group mb-2 grid-gilter-option">
+        <div class="input-group-prepend">
+          <div class="input-group-text"><i class="fa-fw fa fa-search"></i></div>
+        </div>
+        <input #filter *ngIf="config.filtering" [ngTableFiltering]="config.filtering" (tableChanged)="changeFilter(config)"
+          class="form-control input-no-border bg-gray-lighter filter-grid" placeholder="{{'langFilter' | _translate }}" type="text" />&nbsp;
+
+        <!-- <button type="button" class="btn btn-sm btn-default">Print</button>&nbsp; -->
+        <div class="btn-group" dropdown>
+          <button id="button-basic" dropdownToggle type="button" class="btn btn-sm btn-default dropdown-toggle option-btn actions" aria-controls="dropdown-basic">
+            {{'langOptions' | _translate }} <i class="fa-fw fa fa-caret-down"></i>
+          </button>
+          <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
+            <li role="menuitem"><a class="dropdown-item" href="javascript:void(0)" (click)="printList()">{{'langPrint' | _translate }} {{'langList' | _translate }}</a></li>
+            <li role="menuitem"><a class="dropdown-item" href="javascript:void(0)" (click)="exportTableToCSV()">{{'langSave' | _translate }} (csv)</a></li>
+          </ul>
+        </div>&nbsp;
+        <p-multiSelect [options]="cols" [(ngModel)]="selectedColumns" optionLabel="header" (onPanelHide)="closed()"
+          selectedItemsLabel="{0} {{'langColumns' | _translate | lowercase }} {{'langSelected' | _translate | lowercase }}" [style]="{minWidth: '200px'}" 
+		  defaultLabel="{{'langChoose' | _translate }} {{'langColumns' | _translate }}"
+          class="space-moible-type">
+        </p-multiSelect>
+      </div>
+
+      <div class="primeng-datatable-container mobile-scroll-class">
+        <p-table #dataTable (onLazyLoad)="getListsList()" [value]="paginatedList" [paginator]="false" [lazy]="true"
+          [scrollable]="true" [responsive]="true" [showLoader]="loading" loading="true" ScrollWidth="100%" rows="itemsPerPage">
+          <ng-template pTemplate="header">
+            <tr>
+              <th pSortableColumn="ListType" *ngIf="visibility('ListType')" (click)="changeSort($event)">
+                {{'langType' | _translate }}
+                <p-sortIcon field="ListType"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('ListName')">
+               {{'langList' | _translate }}
+              </th>
+              <th *ngIf="visibility('clientname')">
+                {{'langCompany' | _translate }}
+              </th>
+              <th *ngIf="visibility('rgDescription')" class="description-td ">
+                {{'langDescription' | _translate }}
+              </th>
+              <th *ngIf="visibility('mod_date')">
+                {{'langModified' | _translate }}
+              </th>
+              <th *ngIf="visibility('options')" class="width-option">
+                {{'langOptions' | _translate }}
+              </th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-record="$implicit" let-rowIndex="rowIndex">
+            <tr>
+              <td (click)="detail(record)" *ngIf="visibility('ListType')">
+                <span class="d-block align-items-center">
+                  <i class="fa fa-2x mr-3 d-inline-block {{record.itemImage}}"></i> <span
+                    class=" d-inline-block">{{record.ListType}}</span>
+                </span>
+                <!-- <span class="d-flex align-items-center">
+                  <i class="fa fa-2x {{record.itemImage}}"></i> <span
+                    class="ml-3 d-inline-block">{{record.ListType}}</span>
+                </span> -->
+              </td>
+              <td (click)="detail(record)" *ngIf="visibility('ListName')">
+                {{record.ListName}}
+              </td>
+              <td (click)="detail(record)" *ngIf="visibility('clientname')">
+                <a *ngIf="record.clientid" [routerLink]="['/app', 'companies', record.clientid]">
+                  {{record.clientname}}
+                </a>
+              </td>
+              <td style="word-break:break-all" *ngIf="visibility('rgDescription')" class="description-td ">
+                {{record.rgDescription}}
+              </td>
+              <td (click)="detail(record)" *ngIf="visibility('mod_date')">
+                {{ record?.mod_date ? moment(record?.mod_date).format(dateFormatForMoment) : '' }}
+              </td>
+              <td *ngIf="visibility('options')" class="width-option">
+                <span class="d-flex justify-content-center align-items-center">
+                  <a href="javascript:void(0)" (click)="onCellClick(record)" class="m-1 text-dark"><i
+                      class="fas fa-edit"></i></a>
+                  <a href="javascript:void(0)" class="m-1 text-danger"><i class="fas fa-trash-alt"></i></a>
+                  <div class="d-inline-flex align-items-center checkbox-ios" *ngIf="current_user.editpermissions">
+                    <label class="switch m-0 mr-2" for="checkbox-ios-{{rowIndex}}">
+                      <input class="ios" type="checkbox" (change)="toggleUser(record)"
+                        [checked]="record.InOut==null? true : record.InOut" id="checkbox-ios-{{rowIndex}}"><i></i>
+                    </label>
+                  </div>
+                </span>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+        <div class="primeng-no-data" *ngIf="paginatedList?.length==0">
+          {{'langNoData' | _translate }}
+        </div>
+        <div class="primeng-paging-container">
+          <p-paginator #paginator [rows]="itemsPerPage" [totalRecords]="filteredList?.length"
+            (onPageChange)="changePage($event)"></p-paginator>
+          <pre class="card card-block card-header flex-direction-none align-items-center">
+              <span *ngIf="config.paging">{{'langPage' | _translate }}: {{page}} / {{numPages}}</span> &nbsp; <span>{{'langPer' | _translate }} {{'langPage' | _translate }}:</span>&nbsp;  <select (change)="onPageLengthChange($event)" [value]="this.itemsPerPage">
+                <option *ngFor="let x of perPageList" [ngValue]="x" >{{x}}</option>
+              </select>
+          </pre>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- <app-loader [Show]="loading"></app-loader> -->
+
+  </div>
+</div>
+<add-edit-list #addEditListModal (_emitter)="getListsList()"></add-edit-list>
+<iframe name="print_frame" width="0" height="0" frameborder="0" src="about:blank"></iframe>
+<confim-status #confirmStatusModal (modalSave)="updateStatus($event)"></confim-status>

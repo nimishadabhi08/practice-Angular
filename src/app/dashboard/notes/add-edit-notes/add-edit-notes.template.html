@@ -1,0 +1,107 @@
+<div bsModal #addEditNotesModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+    aria-labelledby="mySmallModalLabel" aria-hidden="true">
+    <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 *ngIf="!isAdd" id="dialog-events-name" class="modal-title pull-left">{{'langEditGlobalNoteForm' | _translate }}
+                     </h4>
+                    <h4 *ngIf="isAdd" id="dialog-events-name" class="modal-title pull-left">{{'langAddGlobalNoteForm' | _translate }}
+                    </h4>
+                    <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                      <div class="col-12 col-md-12">
+                        <div class="row">
+                          <div class="col-6 mb-3">
+                            <div class="form-group">
+                              <label class="label">{{'langTitle' | _translate }}</label>
+                              <div>
+                                <input class="form-control" type="text" #notesTitle [(ngModel)]="noteVM.Title">
+
+
+                              </div>
+                            </div>
+                          </div>
+                          <div class="col-6 " *ngIf="noteBit">
+                            <div class="form-group">
+                              <label>{{'langAppliedToUserType' | _translate }}</label>
+                              <p-dropdown [(ngModel)]="noteVM.UserType" [options]="userTypeOptions" filter="true"
+                                          class="form-control-select"></p-dropdown>
+
+                            </div>
+                          </div>
+                        </div>
+                          <div class="row">
+
+                            <div class="col-4">
+                              <div class="input-group align-items-center">
+                                <label class="label mr-3">
+                                  <i class="fa fa-check-square-o"></i> {{'langStartDate' | _translate }}
+                                </label>
+                                <div class="input-group-transparent">
+                                  <datetime [(ngModel)]="noteVM.StartDate"
+                                            [timepicker]="false"
+                                            date-format="MM/DD/YYYY"
+                                            parse-format="MM/DD/YYYY"
+                                            [datepicker]="{ icon: 'fa fa-calendar', autoclose:true, placeholder:'Select Date', autocomplete:false, format: dateFormatForNg2Datetime, todayHighlight: !noteVM.StartDate}">
+                                  </datetime>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="col-4">
+                              <div class="input-group align-items-center">
+                                <label class="label mr-3">
+                                  <i class="fa fa-check-square-o"></i> {{'langEnd' | _translate }} {{'langDate' | _translate }}
+                                </label>
+                                <div class="input-group-transparent">
+
+                                  <datetime [(ngModel)]="noteVM.EndDate"
+                                            [timepicker]="false"
+                                            [datepicker]="{ icon: 'fa fa-calendar', autoclose:true, placeholder:'Select Date', autocomplete:false, format: dateFormatForNg2Datetime}">
+                                  </datetime>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="col-4">
+                              <div class="d-inline-flex align-items-center all-tabs-show">
+                                <label class="switch m-2">
+                                  <input class="ios"
+                                         type="checkbox"
+                                         [checked]="noteBit"
+                                         (change)="notebit($event)">
+                                  <i></i>
+                                </label>
+                              </div>
+                              <label>{{'langPopupNotes' | _translate }}</label>
+                            </div>
+                            
+                            <div class="col-12 mt-3">
+                              <div class="form-group">
+                                <label for="comment" class="label">{{'langComment' | _translate }}:</label>
+                                <div *ngIf="noteId" [froalaEditor]="options()" [(froalaModel)]="noteVM.Notes" name="GlobalNote">
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                </div>
+                <div class="modal-footer">
+                    <div class="col-12 text-right">
+                        <button type="button" class="btn btn-dark m-1 px-3" (click)="editNote($event)"
+                            *ngIf="isAdd">{{'langAdd' | _translate }}</button>
+                        <button type="button" class="btn btn-dark m-1 px-3" (click)="editNote($event)"
+                            *ngIf="!isAdd">{{'langUpdate' | _translate }}</button>
+                        <button type="button" class="btn btn-danger btn-fab m-1 px-3" (click)="close()">{{'langTrimCancel' | _translate }}</button>
+                        <hr />
+                    </div>
+                </div>
+                <app-loader [Show]="loading"></app-loader> 
+            </div>
+        </div>
+    </div>   
+</div>

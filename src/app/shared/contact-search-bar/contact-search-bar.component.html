@@ -1,0 +1,12 @@
+<search-bar
+    name="search"
+    (search)="search($event)"
+    [results]="results"
+    optionLabel="name"
+    (resultSelected)="onResultSelected($event)"
+    (clearResult)="onClear()"
+    placeholder="{{ 'langPleaseenteracontactname' | _translate }}"
+    [(ngModel)]="selectedContact"
+    [readonly]="readonly"
+    [disabled]="disabled">
+</search-bar>

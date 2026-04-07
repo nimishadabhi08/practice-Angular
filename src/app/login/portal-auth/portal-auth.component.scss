@@ -1,0 +1,13 @@
+@import "../../../scss/helpers";
+
+.login-form {
+    .form-control {
+      font-size: $font-size-mini;
+      border: none;
+      background-color: $gray-300;
+  
+      &:focus {
+        background-color: $gray-200;
+      }
+    }
+}

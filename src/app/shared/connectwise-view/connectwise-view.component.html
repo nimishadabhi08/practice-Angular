@@ -1,0 +1,27 @@
+<div class="col-12 table-responsive">
+    <table class="table table-bordered table-striped">
+      <thead>
+        <tr>
+          <th width="10%">{{'langEffective' | _translate }}</th>
+          <th width="10%">{{'langProductId' | _translate }}</th>
+          <th>{{'langDescription' | _translate }}</th>
+          <th width="10%">{{'langQuantity' | _translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let addition of connectWiseInfo?.additions">
+          <td>{{ moment(addition.effectiveDate).format(dateFormatForMoment) }}</td>
+          <td>{{ addition.description }}</td>
+          <td>{{ addition.invoiceDescription }}</td>
+          <td>{{ addition.quantity }}</td>
+        </tr>
+        <tr *ngIf="connectWiseInfo?.additions.length == 0">
+          <td 
+            colspan="4" 
+            class="text-center">
+            {{'langNoData' | _translate }}
+        </td>
+        </tr>
+      </tbody>
+    </table>
+</div>

@@ -1,0 +1,184 @@
+<div class="widget" widget>
+  <div class="widget-body">
+
+    <div class="row mx-3" *ngIf="authenticationModel">
+      <header class="col-12 mb-3 overflowDropdown d-flex flex-row align-items-center justify-content-between">
+        <h2>
+          <span class="fw-semi-bold">
+            <i class="fa fa-account"></i> {{ authenticationModel?.Title }}
+          </span>
+        </h2>
+        <app-help-link href="https://kb.siportal.com/?U=Kw3IdHR7" tooltipContent="{{ 'langHelpAuthentication' | _translate }}"></app-help-link>
+      </header>
+    </div>
+    <div class="col-12" *ngIf="errorMessage">
+      <p-message severity="error" text="{{ errorMessage }}"></p-message>
+    </div>
+    <div class="tabbable tabs-right" *ngIf="authenticationModel">
+      <ul id="tabs33" class="nav nav-tabs">
+        <li class="nav-item">
+          <a class="nav-link active" href="#tab-activeDirectory" data-toggle="tab">{{'langActiveDirectory' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#tab-saml" data-toggle="tab">{{'langSAML' | _translate }}</a>
+        </li>
+      </ul>
+
+      <div class="tab-content space-mobile-remove">
+
+        <div class="tab-pane btn-eye active show" id="tab-activeDirectory">
+          <div class="row">
+            <div class="col-12 mb-3">
+              <h4>{{ authenticationModel?.Tabs[0].Heading }}</h4>
+            </div>
+          </div>
+
+          <form name="form" (ngSubmit)="onSubmit(form)" #form="ngForm" novalidate>
+
+            <!-- Enabled -->
+            <div class="row mt-4">
+              <div class="col-12 col-md-4">
+                <div class="form-group">
+                  <label class="label">{{ authenticationModel?.Tabs[0].ADAuth.Title }}</label>
+                  <div class="form-inline">
+
+                    <div *ngFor="let item of authenticationModel?.Tabs[0].ADAuth.Options[0].RadioOptions"
+                         class="form-check abc-radio mr-3">
+                      <input class="form-check-input" type="radio" name="enabled" value="{{ item.Value }}"
+                             [checked]="item.Selected" (click)="updateADAuth(item.Value)">
+                      <label class="form-check-label">{{ item.Text }}</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 col-md-8 pt-4">
+                <p class="font-weight-light info-text" [innerHTML]="'langactivedirectorytext' | _translate"></p>
+              </div>
+            </div>
+
+            <!-- AD Domain(s) -->
+            <div class="row mt-4">
+              <div class="col-12 col-md-4">
+                <div class="form-group pt-1">
+                  <label class="label">{{ authenticationModel?.Tabs[0]?.ADDomain?.Title }}</label>
+                  <input type="text" name="ad-domain" class="form-control" maxlength="100"
+                         [(ngModel)]="authenticationModel?.Tabs[0]?.ADDomain.Text">
+                </div>
+              </div>
+              <div class="col-12 col-md-8 pt-4">
+                <p class="font-weight-light info-text">
+                  {{ authenticationModel?.Tabs[0]?.ADDomain?.Note }}
+                </p>
+              </div>
+            </div>
+
+            <div class="row mt-4">
+              <div class="col-12 text-right">
+                <button (click)="reset()" type="button" class="btn btn-warning btn-fab">{{'langReset' | _translate }}</button>
+                <button class="btn btn-primary btn-fab ml-2">{{'langSubmit' | _translate }}</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- SAML -->
+        <div class="tab-pane btn-eye show" id="tab-saml">
+          <div class="row">
+            <div class="col-7 mb-3">
+              <h4>{{ authenticationModel?.Tabs[1].Heading }}</h4>
+            </div>
+            <div *ngIf="authenticationModel" class="col-5">
+              <label class="checkbox" for="autoCreateUsers">
+                <input (change)="updateSAMLAutoCreateUsers($event)" type="checkbox" name="autoCreateUsers" class="mr-1"
+                       [ngModelOptions]="{standalone: true}"
+                       [(ngModel)]="authenticationModel.Tabs[0].AutoCreateUsers">
+                {{'langSamlAutoCreateUsers' | _translate }}
+              </label>
+              <button class="btn btn-success btn-fab floatRight"
+                      (click)="copyIdentity()">
+                {{'langCopyIdentity' | _translate }}
+              </button>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-12">
+              <div class="card col-12 border">
+                <div class="card-header row">
+                  <div class="col-12">
+                    <div class="row justify-content-between m-0 mt-1">
+                      <h2 class="m-0 interaction-icon">{{'langAdditionalDomains' | _translate }}</h2>
+                      <button type="button" class="btn btn-default justify-content-end align-items-center"
+                              (click)="openAddInputBox()" *ngIf="!addInputIsOpen">
+                        <i class="fa fa-plus"
+                           tooltip="{{'langAdd' | _translate }}"></i>
+                      </button>
+                      <button type="button" class="btn btn-default justify-content-end align-items-center"
+                              (click)="closeAddInputBox(true)" *ngIf="addInputIsOpen">
+                        <i class="fa fa-times"
+                           tooltip="{{'langClose' | _translate }}"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card-body row" *ngIf="addInputIsOpen" [formGroup]="SAMLForm">
+                  <div class="col-12">
+                    <div class="form-group">
+                      <label>{{'langDomain' | _translate }}</label>
+                      <input type="text" name="domain" class="form-control" required maxlength="100"
+                             formControlName="domainName" required>
+                      <div *ngIf="domainName.invalid && (domainName.dirty || domainName.touched)">
+                        <div class="text-danger" *ngIf="domainName.errors.required">
+                          {{'langEnterDomain' | _translate }}
+                        </div>
+                      </div>
+
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <button class="btn btn-primary btn-fab" type="button" (click)="addDomain()" [disabled]="!domainName.value">{{'langAdd' | _translate }}</button>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <table class="table table-bordered">
+                <thead>
+                  <tr>
+                    <th>{{'langDomain' | _translate }}</th>
+                    <th>{{'langOptions' | _translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of authenticationModel?.Tabs[1]?.Domains | slice:1">
+                    <td>
+                      {{ item.Domain }}
+                    </td>
+                    <td>
+                      <a href="javascript:void(0)" tooltip="{{'langSAMLIDPSettings' | _translate }}" class="m-1 text-dark"
+                         tooltip="{{'langSAMLIDPSettings' | _translate }}"><i class="fas fa-edit" (click)="editSAML(item)"></i></a>
+                      <a href="javascript:void(0)" tooltip="{{'langDelete' | _translate }}" class="m-1 text-danger">
+                        <i class="fas fa-trash-alt" tooltip="{{'langDelete' | _translate }}" (click)="deleteDomain(item)"></i>
+                      </a>
+                    </td>
+                  </tr>
+                  <tr *ngIf="authenticationModel?.Tabs[1]?.Domains?.length === 1">
+                    <td colspan="2" class="text-center">{{'langNoData' | _translate }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<app-confirmation [Show]="isConfirmation" [Id]="confirmationId" [Message]="confirmationMessage"
+    [MessageHeader]="confirmationMessageHeader" (confirm)="confirmationEvent($event)" (cancel)="closeConfirmation()">
+</app-confirmation>
+<edit-saml #editSAMLModal></edit-saml>

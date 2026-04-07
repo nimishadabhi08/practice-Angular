@@ -1,0 +1,34 @@
+<h1 class="page-title">{{'langIntegrations' | _translate }}</h1>
+
+<div class="row">
+    <section class="full-width-ctr">
+
+        <div class="tabbable tabs-right">
+            <ul id="tabs33" class="nav nav-tabs px-3">
+                <li class="nav-item" *ngFor="let group of integrationsList; let i = index">
+                    <a class="nav-link" [ngClass]="{ active: activeTab === i}" href="#tab-integration-{{ group.title }}"
+                        (click)="detectTabSwitch(group, i)" data-toggle="tab">{{ group.title }}</a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="space-mobile-remove full-width-ctr">
+
+            <div *ngFor="let group of integrationsList; let i = index" class="tab-pane btn-eye"
+                id="tab-integration-{{ group.title }}" [ngClass]="{ active: activeTab === i}">
+                <div class="integrations-list" *ngIf="activeTab === i" [@listAnimation]="true">
+                    <div class="col-12 col-md-4 col-lg-3" *ngFor="let item of group.links">
+                        <div class="integration-items">
+                            <a *ngIf="item.externalLink" [href]="item.externalLink" target="_blank"></a>
+                            <a *ngIf="item.url" routerLink="/app/admin-settings/site-settings/integrations/{{item.url}}"></a>
+
+                            <img [src]="item.src" alt="Integration icon">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+</div>

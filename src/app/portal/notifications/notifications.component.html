@@ -1,0 +1,142 @@
+<breadcrumb [breadcrumb]="notificationResponse?.Breadcrumb"></breadcrumb>
+<div class="widget" widget>
+  <header>
+    <h2>
+      <span class="fw-semi-bold d-flex flex-row align-items-center">
+        <i class="fa fa-envelope"></i>
+        <span class="ml-2">{{'langNotifications' | _translate }}</span>
+      </span>
+    </h2>
+  </header>
+  <div class="widget-body">
+    <ng-container>
+      <div style="display: inline-flex;">
+        <a class="hide-description" *ngIf="!hideDescription" href="javascript:void(0)" (click)="hideHelp()">
+          &times;
+        </a>
+        <p *ngIf="!hideDescription" [innerHtml]="notificationResponse?.description" class="d-none d-sm-block">
+        </p>
+      </div>
+      <div class="input-group mb-2 grid-gilter-option">
+        <div class="input-group-prepend">
+          <div class="input-group-text"><i class="fa-fw fa fa-search"></i></div>
+        </div>
+        <input #filter *ngIf="config.filtering" [ngTableFiltering]="config.filtering" (tableChanged)="changeFilter(config)"
+               class="form-control input-no-border bg-gray-lighter filter-grid" placeholder="{{'langFilter' | _translate }}" type="text" />
+
+        <div class="btn-group" dropdown>
+          <button id="button-basic" dropdownToggle type="button" class="btn btn-sm btn-default dropdown-toggle option-btn actions" aria-controls="dropdown-basic">
+            {{'langOptions' | _translate }} <i class="fa-fw fa fa-caret-down"></i>
+          </button>
+          <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
+            <li role="menuitem"><a class="dropdown-item" href="javascript:void(0)" (click)="printList()">{{'langPrint' | _translate }} {{'langList' | _translate }}</a></li>
+            <li role="menuitem"><a class="dropdown-item" href="javascript:void(0)" (click)="exportTableToCSV()">{{'langSave' | _translate }} (csv)</a></li>
+            <li role="menuitem"><a class="dropdown-item" href="javascript:void(0)" (click)="clearNotifi()">{{'langClearNotification' | _translate }}</a></li>
+          </ul>
+
+        </div>&nbsp;
+        <p-multiSelect [options]="columns" [(ngModel)]="selectedColumns" optionLabel="header" (onPanelHide)="closed()"
+                       selectedItemsLabel="{0}
+                       {{'langColumns' | _translate | lowercase }}
+                       {{'langSelected' | _translate | lowercase }}"
+                       [style]="{minWidth: '200px'}"
+                       defaultLabel="{{'langChoose' | _translate }} {{'langColumns' | _translate }}"
+                       class="space-moible-type">
+        </p-multiSelect>
+      </div>
+      <div class="primeng-datatable-container mobile-scroll-class">
+        <p-table
+          #dataTable
+          [columns]="selectedColumns"
+          selectionMode="multiple"
+          (onLazyLoad)="getNotificationList()"
+          [value]="paginatedNotificationList"
+          [paginator]="false"
+          [lazy]="true"
+          [responsive]="true"
+          [scrollable]="true"
+          ScrollWidth="100%"
+          rows="itemsPerPage"
+          [reorderableColumns]="true"
+          [resizableColumns]="true"
+          [autoLayout]="true"
+          columnResizeMode="fit"
+          (onColReorder)="onColumnReorder($event)"
+          [(selection)]="selectedCars">
+          <ng-template pTemplate="header" let-columns>
+            <tr>
+              <th *ngFor="let c of columns" [pSortableColumn]="c.field" (click)="changeSort($event)" pReorderableColumn
+                pResizableColumn>
+                {{ c.langKey | _translate }}
+              </th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-record="$implicit" let-rowIndex="rowIndex">
+            <tr>
+              <td (click)="detail($event, record)" *ngIf="visibility('User')">
+                <span [innerHTML]="record.User"></span>
+              </td>
+              <td (click)="detail($event, record)" *ngIf="visibility('Company')">
+                {{record.Company}}
+              </td>
+              <td (click)="detail($event, record)" *ngIf="visibility('ItemType')">
+                {{record.ItemType}}
+              </td>
+              <td (click)="detail($event, record)" *ngIf="visibility('ItemName')">
+                {{record.ItemName}}
+              </td>
+              <td (click)="detail($event, record)" *ngIf="visibility('DBField')">
+                {{record.DBField}}
+              </td>
+              <td (click)="detail($event, record)" *ngIf="visibility('DateChanged')">
+                {{record.DateChanged}}
+              </td>
+              <td (click)="detail($event, record)" *ngIf="visibility('OldValue')">
+                {{record.OldValue}}
+              </td>
+              <td (click)="detail($event, record)" *ngIf="visibility('NewValue')">
+                {{record.NewValue}}
+              </td>
+              <td (click)="detail($event, record)" *ngIf="visibility('Options')">
+                <span class="d-flex justify-content-center align-items-center">
+                  <a href="javascript:void(0)" class="m-1 text-danger" (click)="deleteNotification(record)">
+                    <i class="fas fa-trash-alt"></i>
+                  </a>
+                </span>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+        <div class="primeng-no-data" *ngIf="paginatedNotificationList?.length==0">
+          {{'langNoData' | _translate }}
+        </div>
+        <div class="primeng-paging-container">
+          <p-paginator #paginator [rows]="itemsPerPage" [totalRecords]="filteredNotificationList?.length"
+                       (onPageChange)="changePage($event)">
+          </p-paginator>
+
+          <p class="card card-block card-header flex-direction-none d-flex justify-content-between align-items-center">
+            <span *ngIf="config.paging">{{'langPage' | _translate }}: {{page}} / {{numPages}}</span>
+            <span>
+              {{'langPer' | _translate }} {{'langPage' | _translate }}:
+              <select (change)="onPageLengthChange($event)" [value]="this.itemsPerPage">
+                <option *ngFor="let x of perPageList" [ngValue]="x">{{x}}</option>
+                <option [value]="notificationList?.length">{{'langAll' | _translate }}</option>
+              </select>
+            </span>
+            <span>
+              {{'langTotalRecords' | _translate }}: {{ notificationList?.length }}
+            </span>
+          </p>
+
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>
+<app-confirmation [Show]="isConfirmation"
+                  [Id]="confirmationId"
+                  [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader"
+                  (confirm)="confirmationEvent($event)"
+                  (cancel)="closeConfirmation()">

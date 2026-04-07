@@ -1,0 +1,271 @@
+<div class="widget"
+     widget>
+  <div class="widget-body">
+
+    <div class="row mx-3">
+      <header class="col-12 mb-3 overflowDropdown d-flex flex-row align-items-center justify-content-between">
+        <h2>
+          <span class="fw-semi-bold">
+            <i class="fa fa-edit main-credential-icon"></i> {{ massRenameInfo?.Title }}
+          </span>
+        </h2>
+        <app-help-link href="https://kb.siportal.com/?U=ut2njEwa" tooltipContent="{{ 'langHelpMassRename' | _translate }}"></app-help-link>
+      </header>
+    </div>
+
+    <div class="widget-body px-3">
+      <form>
+        <div class="tabbable tabs-right">
+          <ul class="nav nav-tabs">
+            <li class="nav-item">
+              <a class="nav-link active" href="#tab-general" data-toggle="tab">{{ 'langGeneral' | _translate }}</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#tab-object-rename" data-toggle="tab">{{ 'langMenuConfiguration' | _translate }}</a>
+            </li>
+          </ul>
+          <div class="tab-content space-mobile-remove">
+            <div class="tab-pane btn-eye active" id="tab-general">
+              <div class="row">
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{ massRenameInfo?.ItemType.Title }}</label>
+                    <div class="form-inline pl-2">
+
+                      <div *ngFor="let item of massRenameInfo?.ItemType.Options[0].RadioOptions; let i = index"
+                           class="form-check abc-radio mr-3">
+                        <input class="form-check-input"
+                               type="radio"
+                               name="objectType" id="{{'objectType' + i}}"
+                               value="{{ item.Value }}"
+                               [checked]="item.Selected ? true : false"
+                               (click)="selectObject(item.Value)">
+                        <label class="form-check-label"
+                               for="{{'objectType' + i}}">
+                          {{ item.Text }}
+                        </label>
+                      </div> &nbsp; &nbsp;
+
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{ massRenameInfo?.Attribute.Title }}</label>
+                    <p-dropdown [options]="attributeOptions" filter="true"
+                                [(ngModel)]="selectedAttribute"
+                                [ngModelOptions]="{ standalone: true }"
+                                name="selectedAttribute"
+                                class="form-control-select select-type">
+                    </p-dropdown>
+                  </div>
+                </div>
+              </div>
+
+              <div *ngIf="selectedObjectType === objectTypes.Agreement"
+                   [formGroup]="renameGroup"
+                   class="row mt-4">
+                <ng-container *ngIf="selectedAttribute === attributes.Vendor">
+                  <div class="col-12">
+                    <label class="label">{{'langRename' | _translate }} {{'langAgreement' | _translate }} {{'langVendor' | _translate }}</label>
+                    <div class="form-group">
+                      <input formControlName="oldValue"
+                             type="text"
+                             name="oldVendorName"
+                             placeholder="Old Vendor Name"
+                             class="form-control">
+                    </div>
+                  </div>
+
+                  <div class="col-12">
+                    <div class="form-group">
+                      <input formControlName="newValue"
+                             type="text"
+                             name="newVendorName"
+                             placeholder="New Vendor Name"
+                             class="form-control">
+                    </div>
+                  </div>
+
+                  <!--<div class="col-12">
+                    <button (click)="rename(objectTypes.Agreement, attributes.Vendor, renameGroup)"
+                            class="btn btn-primary btn-fab"
+                            type="button">
+                      {{'langRename' | _translate }}
+                    </button>
+                  </div>-->
+                </ng-container>
+              </div>
+
+              <div *ngIf="selectedObjectType === objectTypes.Device"
+                   [formGroup]="renameGroup"
+                   class="row mt-4">
+                <ng-container *ngIf="selectedAttribute === attributes.Manufacturer">
+                  <div class="col-12">
+                    <label class="label">{{'langRename' | _translate }} {{'langDevice' | _translate }} {{'langManufacturer' | _translate }}</label>
+                    <div class="form-group">
+                      <input formControlName="oldValue"
+                             type="text"
+                             name="oldManufacturerName"
+                             placeholder="Old Manufacturer Name"
+                             class="form-control">
+                    </div>
+                  </div>
+
+                  <div class="col-12">
+                    <div class="form-group">
+                      <input formControlName="newValue"
+                             type="text"
+                             name="newVManufacturerName"
+                             placeholder="New Manufacturer Name"
+                             class="form-control">
+                    </div>
+                  </div>
+
+                  <div class="col-12">
+                    <button (click)="rename(objectTypes.Device, attributes.Manufacturer, renameGroup)"
+                            class="btn btn-primary btn-fab"
+                            type="button">
+                      {{'langRename' | _translate }}
+                    </button>
+                  </div>
+                </ng-container>
+
+                <ng-container *ngIf="selectedAttribute === attributes.OS">
+                  <div class="col-12">
+                    <label class="label">{{'langRename' | _translate }} {{'langDevice' | _translate }} OS</label>
+                    <div class="form-group">
+                      <input formControlName="oldValue"
+                             type="text"
+                             name="oldOSName"
+                             placeholder="Old OS Name"
+                             class="form-control">
+                    </div>
+                  </div>
+
+                  <div class="col-12">
+                    <div class="form-group">
+                      <input formControlName="newValue"
+                             type="text"
+                             name="newOSName"
+                             placeholder="New OS Name"
+                             class="form-control">
+                    </div>
+                  </div>
+
+                  <!--<div class="col-12">
+                    <button (click)="rename(objectTypes.Device, attributes.OS, renameGroup)"
+                            class="btn btn-primary btn-fab"
+                            type="button">
+                      {{'langRename' | _translate }}
+                    </button>
+                  </div>-->
+                </ng-container>
+              </div>
+
+              <div class="row mt-4">
+                <div class="col-12 col-md-6">
+                  <div *ngIf="massRenameInfo && massRenameInfo.ImportTypeServer" class="form-group">
+                    <label class="label">{{ massRenameInfo.ImportTypeServer?.Title }}</label>
+                    <input type="text" name="{{ massRenameInfo.ImportTypeServer?.Name }}"
+                           [(ngModel)]="massRenameInfo.ImportTypeServer.Text" [ngModelOptions]="{standalone: true}"
+                           placeholder="{{ massRenameInfo.ImportTypeServer?.Placeholder }}" class="form-control"
+                           maxlength="256">
+                  </div>
+                </div>
+
+                <!-- PC Type for Import -->
+                <div class="col-12 col-md-6">
+                  <div *ngIf="massRenameInfo && massRenameInfo.ImportTypePC" class="form-group">
+                    <label class="label">{{ massRenameInfo.ImportTypePC?.Title }}</label>
+                    <input type="text" name="{{ massRenameInfo.ImportTypePC?.Name }}"
+                           [(ngModel)]="massRenameInfo.ImportTypePC.Text" [ngModelOptions]="{standalone: true}"
+                           placeholder="{{ massRenameInfo.ImportTypePC?.Placeholder }}" class="form-control"
+                           maxlength="256">
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <div *ngIf="massRenameInfo && massRenameInfo.Companies" class="form-group">
+                    <label class="label">{{ massRenameInfo.Companies?.Title }}</label>
+                    <input type="text" name="companies" [(ngModel)]="massRenameInfo.Companies.Text" [ngModelOptions]="{standalone: true}"
+                           placeholder="{{ massRenameInfo.Companies?.Placeholder }}" class="form-control"
+                           maxlength="256">
+                  </div>
+                </div>
+              </div>
+
+
+              <div class="col-12 text-right mr-0 pr-0 mt-3">
+                <button (click)="rename()"
+                        class="btn btn-primary btn-fab"
+                        type="button">
+                  {{'langRename' | _translate }}
+                </button>
+              </div>
+            </div>
+
+            <div class="tab-pane btn-eye" id="tab-object-rename">
+              <!-- Portal Version -->
+              <div class="row mt-4" *ngIf="massRenameInfo && massRenameInfo.Tabs[0].Options">
+                <div class="col-12 col-md-12 mt-2 mb-2">
+                  <table class="table table-bordered table-striped">
+                    <thead>
+                      <tr>
+                        <td>
+                          <b>{{'langType' | _translate }}</b>
+                        </td>
+                        <td>
+                          <b>{{'langSingular' | _translate }}</b>
+                        </td>
+                        <td>
+                          <b>{{'langPlural' | _translate }}</b>
+                        </td>
+                      </tr>
+
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let Option of massRenameInfo.Tabs[0].Options">
+                        <td>
+                          {{ Option.Title }}
+                        </td>
+                        <td>
+                          <input type="text" [(ngModel)]="Option.Singular" [ngModelOptions]="{standalone: true}"
+                                 placeholder="{{ Option.Placeholder }}" class="form-control"
+                                 maxlength="256">
+                        </td>
+                        <td>
+                          <input type="text" [(ngModel)]="Option.Plural" [ngModelOptions]="{standalone: true}"
+                                 placeholder="{{getPluralPlaceholder(Option.Placeholder)}}" class="form-control"
+                                 maxlength="256">
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+
+
+                </div>
+              </div>
+              <div class="col-12 text-right mr-0 pr-0 mt-3">
+                <button (click)="rename()"
+                        class="btn btn-primary btn-fab"
+                        type="button">
+                  {{'langRename' | _translate }}
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<app-loader [Show]="this.loading"></app-loader>

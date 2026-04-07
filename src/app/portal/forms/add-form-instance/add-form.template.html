@@ -1,0 +1,97 @@
+<div class="widget" widget>
+	<header class="overflowDropdown">
+		<h2 class="semi-bold mb-3"><i class="icon-form"></i>{{'langAdd' | _translate }} {{'langFormInstance' | _translate }}</h2>
+		<p>
+		</p>
+	</header>
+	<div class="widget-body">
+		<div class="row">
+			<div class="col-12 mb-2">
+				<div class="row mt-3">
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">{{'langFormInstance' | _translate }} {{'langDescription' | _translate }}<span class="required-icon">*</span></label>
+							<input #formDesc type="text" class="form-control" name="desc" #desc="ngModel" required
+										 [(ngModel)]="description" [ngClass]="{'has-error': (((desc.invalid || checkFieldValid(description)) && (desc.dirty || desc.touched || nameError)))}">
+							<div *ngIf="((desc.invalid || checkFieldValid(description)) && (desc.dirty || desc.touched || nameError))">
+								<div class="text-danger">
+									{{'langFieldIsRequired' | _translate }}
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">{{'langCompany' | _translate }} ({{'langOptional' | _translate }})</label>
+							<company-search-bar
+								name="company"
+								(click)="isRelationshipSearch = false"
+								[selectedCompany]="relationshipAdd.relationshiptype"
+								(selectedCompanyChange)="$event ? selectcompany($event,'') : clearCompany()">
+							</company-search-bar>
+							<div class="mtn-14" *ngIf="companyError">
+								<div class="text-danger">
+									{{'langPleasechoosethecompany' | _translate }}
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">{{'langForm' | _translate }} {{'langType' | _translate }}</label>
+
+							<div class="input-group" *ngIf="!isAddFormType">
+								<p-dropdown [options]="formTypes" (onChange)="changeType($event)" name="formTypes" 
+														filter="true" class="form-control-select select-type" [(ngModel)]="currentFormType" [disabled]="!canSelect">
+								</p-dropdown>
+								<!--<div class="input-group-append">
+			<button type="button" class="btn btn-primary btn-fab"
+				*ngIf="(current_user.AccessLevel==100 && current_user.addpermissions) || allowAddingTypes()"
+			(click)="isAddFormType=true"><i class="fa fa-plus" tooltip="{{'langAdd' | _translate }}"></i></button>
+		</div>-->
+							</div>
+
+							<!--<div class="input-group" *ngIf="isAddFormType">
+		<input type="text" name="newFormType" class="form-control" [(ngModel)]="newType">
+
+		<div class="input-group-append">
+			<button type="button" class="btn btn-primary btn-fab" (click)="isAddFormType = false">
+				<i class="fa fa-list" tooltip="Add"></i>
+			</button>
+		</div>
+	</div>-->
+
+						<div *ngIf="typeError">
+							<div class="text-danger">
+								{{'langChooseType' | _translate }}
+							</div>
+						</div>
+						</div>
+					</div>
+					<div class="col-6" *ngIf="isSubDropdownShow && (currentSubFormType)">
+						<div class="form-group">
+							<label class="label">{{'langForm' | _translate }}<span class="required-icon">*</span></label>
+							<p-dropdown [options]="subTypes" (onChange)="changeForm($event)" name="subTypes" filter="true"
+													[ngClass]="{'has-error-dropdown': (currentSubFormType.value == 0 || currentSubFormType == null) && formError}"
+													(click)="onFormTypesChange()"
+													class="form-control-select select-type" [(ngModel)]="currentSubFormType.value" [disabled]="!canSelect">
+							</p-dropdown>
+							<div *ngIf="(currentSubFormType.value == 0 || currentSubFormType == null) && formError">
+								<div class="text-danger">
+									{{'langChooseForm' | _translate}}
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-12 text-right">
+						<button type="button" (click)="onSubmit(true)" [disabled]="submitting || loader.loading"   class="btn btn-primary btn-fab mr-1">{{'langSaveAndAddMore' | _translate }}</button>
+						<button type="button" (click)="onSubmit(false)" [disabled]="submitting || loader.loading"   class="btn btn-primary btn-fab">{{'langSaveAndContinue' | _translate }}</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<add-edit-forms #addEditFormModal (_close)="addEditCloseEvent()"></add-edit-forms>

@@ -1,0 +1,25 @@
+<div *ngIf="relatedDevices?.length > 0" class="headerMargin">
+    <h3 class="underline">Devices</h3>
+    <table class="table customTableBorderMain">
+        <thead>
+            <tr  class="customTableBorder">
+                <th  class="customTableBorder">Device Type</th>
+                <th class="customTableBorder">Name</th>
+                <th  class="customTableBorder">IP Address</th>
+                <th  class="customTableBorder">NIC Description</th>
+                <th  class="customTableBorder">Make</th>
+                <th  class="customTableBorder">Model</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr  class="customTableBorder" *ngFor="let item of relatedDevices">
+                <td  class="customTableBorder">{{ item.deviceType }}</td>
+                <td  class="customTableBorder">{{ item.hostname }}</td>
+                <td  class="customTableBorder">{{ item.ip }}</td>
+                <td  class="customTableBorder">{{ item.Description }}</td>
+                <td  class="customTableBorder">{{ item.Make }}</td>
+                <td  class="customTableBorder">{{ item.Model }}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>

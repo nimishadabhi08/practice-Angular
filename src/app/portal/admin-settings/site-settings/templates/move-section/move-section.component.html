@@ -1,0 +1,64 @@
+<div 
+bsModal 
+#modal="bs-modal" 
+class="modal fade child-overlay" 
+tabindex="-1" 
+role="dialog"
+aria-labelledby="mySmallModalLabel" 
+aria-hidden="true">
+    <div 
+        class="model fade in show sub-child-popup" 
+        role="dialog" 
+        aria-labelledby="dialog-auto-name">
+        <form>
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4>{{ 'langMove' | _translate }} {{ sectionName }}</h4>
+                        <button 
+                            type="button" 
+                            class="close pull-right" 
+                            aria-label="Close" 
+                            (click)="close()">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+
+                    <div class="modal-body scroll-popupbody">
+                        <div class="row">
+                            <div class="col-12 mt-2">
+                                <div class="form-group">
+                                    <label class="label">{{'langChoose' | _translate }} {{'langTemplate' | _translate }}</label>
+                                    <p-dropdown 
+                                        [(ngModel)]="templateIdTo"
+                                        [options]="templateOptions"
+                                        name="templateIdTo"
+                                        filter="true"
+                                        class="form-control-select"
+                                        appendTo="body">
+                                    </p-dropdown>
+                                </div>
+                              </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button 
+                        type="button" 
+                        class="btn btn-secondary" 
+                        (click)="close()">
+                        {{'langBack' | _translate }}
+                    </button>
+                    <button 
+                        type="button" 
+                        class="btn btn-success btn-fab" 
+                        (click)="move()">
+                        {{'langMove' | _translate }}
+                    </button>
+                    </div>
+
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,339 @@
+<div class="widget" widget>
+  <div *ngIf="bmsModel" class="widget-body">
+
+    <widget-header icon="fa-cabinet" title="{{ bmsModel?.Title }}" logTitle="BMS"
+                   backLink="/app/admin-settings/site-settings/integrations" backText="{{'langBacktoIntegrations' | _translate }}">
+    </widget-header>
+
+    <div class="tabbable tabs-right">
+      <ul class="nav nav-tabs">
+        <li class="nav-item">
+          <a (click)="getSetting()" class="nav-link active" href="#tab-setting" data-toggle="tab">{{ bmsModel.Tabs[0].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getSiteMappings()" [ngClass]="{'disabled': !configurationFilled}" class="nav-link" href="#tab-site-mappings" data-toggle="tab">{{ bmsModel.Tabs[1].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getDeviceTypeMappings()" [ngClass]="{'disabled': !configurationFilled}" class="nav-link" href="#tab-device-type-mappings" data-toggle="tab">{{ bmsModel.Tabs[2].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a [ngClass]="{'disabled': !configurationFilled}" class="nav-link" href="#tab-imoprt-devices" data-toggle="tab">{{ bmsModel.Tabs[3].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a [ngClass]="{'disabled': !configurationFilled}" class="nav-link" href="#tab-imoprt-contacts" data-toggle="tab">{{ bmsModel.Tabs[4].Title }}</a>
+        </li>
+      </ul>
+
+      <div class="tab-content space-mobile-remove">
+
+        <div class="tab-pane btn-eye active show" id="tab-setting">
+          <div *ngIf="!this.configurationFilled" class="row mb-3">
+            <div class="col-12">
+              <p-message severity="info" text="{{'langPleasesavethistabtocontinue' | _translate }}"></p-message>
+            </div>
+          </div>
+          <form name="form" (ngSubmit)="onSubmit()" [formGroup]="bmsForm">
+            <div class="row mt-4">
+              <div class="col-12 d-flex justify-content-end align-items-center all-tabs-show">
+                {{ bmsModel.BMSEnable.Title }}
+                <div class="d-inline-flex align-items-center checkbox-ios ml-3">
+                  <label class="switch m-0 mr-2" for="checkbox-ios-account">
+                    <input formControlName="bmsEnable" class="ios" type="checkbox" [checked]="bmsModel.BMSEnable.Value"
+                           id="checkbox-ios-account"><i></i>
+                  </label>
+                </div>
+              </div>
+
+
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ bmsModel.BMSServer.Title }}</label>
+                  <input formControlName="bmsServer" type="text" class="form-control" name="bmsServer" placeholder="{{ bmsModel.BMSServer.Placeholder }}">
+                  <div *ngIf="bmsServer.invalid && (bmsServer.dirty || bmsServer.touched)">
+                    <div class="text-danger" *ngIf="bmsServer.errors.maxlength">
+                      {{'langPleaseprovideserver' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ bmsModel.BMSUsername.Title }}</label>
+                  <input formControlName="bmsUsername" type="text" class="form-control" name="bmsUsername" placeholder="{{ bmsModel.BMSUsername.Placeholder }}">
+                  <div *ngIf="bmsUsername.invalid && (bmsUsername.dirty || bmsUsername.touched)">
+                    <div class="text-danger" *ngIf="bmsUsername.errors.maxlength">
+                      {{'langProvideUsername' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ bmsModel.BMSPassword.Title }}</label>
+                  <input formControlName="bmsPassword" type="text" class="form-control" name="bmsPassword" placeholder="{{ bmsModel.BMSPassword.Placeholder }}">
+                  <div *ngIf="bmsPassword.invalid && (bmsPassword.dirty || bmsPassword.touched)">
+                    <div class="text-danger" *ngIf="bmsPassword.errors.maxlength">
+                      {{'langProvidePassword' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ bmsModel.BMSCompany.Title }}</label>
+                  <input formControlName="bmsCompany" type="text" class="form-control" name="bmsCompany" placeholder="{{ bmsModel.BMSCompany.Placeholder }}">
+                  <div *ngIf="bmsCompany.invalid && (bmsCompany.dirty || bmsCompany.touched)">
+                    <div class="text-danger" *ngIf="bmsCompany.errors.maxlength">
+                      {{'langPleaseprovidecompany' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ bmsModel.BMSDefaultContactType.Title }}</label>
+                  <div class="form-group">
+                    <p-dropdown formControlName="bmsDefaultContactType"
+                                [options]="defaultContactTypeOptions" filter="true"
+                                class="form-control-select select-type">
+                    </p-dropdown>
+                  </div>
+                  <div *ngIf="bmsDefaultContactType.invalid && (bmsDefaultContactType.dirty || bmsDefaultContactType.touched)">
+                    <div class="text-danger" *ngIf="bmsDefaultContactType.errors.maxlength">
+                      {{'langPleaseselectadefaultcontacttype' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ bmsModel.BMSDefaultDeviceType.Title }}</label>
+                  <div class="form-group">
+                    <p-dropdown formControlName="bmsDefaultDeviceType"
+                                [options]="defaultDeviceTypeOptions" filter="true"
+                                class="form-control-select select-type">
+                    </p-dropdown>
+                  </div>
+                  <div *ngIf="bmsDefaultDeviceType.invalid && (bmsDefaultDeviceType.dirty || bmsDefaultDeviceType.touched)">
+                    <div class="text-danger" *ngIf="bmsDefaultDeviceType.errors.maxlength">
+                      {{'langPleaseselectadefaultdevicetype' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row mt-4">
+              <div class="col-12 text-right">
+                <button class="btn btn-primary btn-fab ml-2" type="button" (click)="testSetting()" [disabled]="bmsServer.invalid || bmsUsername.invalid || bmsPassword.invalid || bmsCompany.invalid">{{'langtest' | _translate }} {{'langBMS' | _translate }}</button>
+                <button class="btn btn-primary btn-fab ml-2" type="submit" [disabled]="!bmsForm.valid">{{'langUpdateSettings' | _translate }}</button>
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-site-mappings">
+          <table *ngIf="bmsSiteMappingsModel" class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>
+                {{'langBMS' | _translate }} {{'langSite' | _translate }}
+                </th>
+                <th>
+                 {{'langPortal' | _translate }} {{'langCompany' | _translate }}
+                </th>
+                <th>
+                 {{'langPortal' | _translate }} {{'langSite' | _translate }}
+                </th>
+              </tr>
+            </thead>
+            <tbody [formGroup]="siteMappingGroup">
+              <tr *ngFor="let row of bmsSiteMappingsModel?.ForeignSites" formGroupName="{{ row.ForeignSiteID }}">
+                <td>{{ row.ForeignClientName }} / {{ row.ForeignSiteName }}</td>
+                <td style="display: contents;">
+                  <div class="m-2">
+                    <company-search-bar
+                      name="company"
+                      [selectedCompany]="row.MappedClientName"
+                      (selectedCompanyChange)="onCompanyChange($event, row.ForeignSiteID)">
+                    </company-search-bar>
+                  </div>
+                </td>
+                <td>
+                  <p-dropdown [options]="getSiteOptionsByForeignSiteID(row.ForeignSiteID)"
+                              formControlName="site"
+                              (onChange)="updateSiteMapping(row.ForeignSiteID)"
+                              filter="true" appendTo="body"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-device-type-mappings">
+          <form name="form" (ngSubmit)="submitDeviceTypeMappingRule()" [formGroup]="bmsNewDeviceMappingRuleForm">
+            <table *ngIf="bmsDeviceTypeMappingModel" class="table table-bordered table-striped">
+              <thead>
+                <tr>
+                  <th>
+                    {{'langForeignField' | _translate }}
+                  </th>
+                  <th>
+                   {{'langFilter' | _translate }}
+                  </th>
+                  <th>
+                   {{'langValue' | _translate }}
+                  </th>
+                  <th>
+                   {{'langDeviceTypes' | _translate }}
+                  </th>
+                  <th>
+                   {{'langOptions' | _translate }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <select class="form-control" formControlName="bmsDeviceForeignField" name="bmsDeviceForeignField">
+                      <option *ngFor="let d of bmsDeviceTypeMappingModel.Dropdowns[0].ForeignField" [value]="d.Value">{{d.Text}}</option>
+                    </select>
+                  </td>
+                  <td>
+                    <select class="form-control" formControlName="bmsDeviceTypeMappingFilter" name="bmsDeviceTypeMappingFilter">
+                      <option *ngFor="let d of bmsDeviceTypeMappingModel.Dropdowns[1].FilterType" [value]="d.Value">{{d.Text}}</option>
+                    </select>
+                  </td>
+                  <td>
+                    <input type="text" class="form-control" formControlName="bmsDeviceTypeMappingFilterValue" name="bmsDeviceTypeMappingFilterValue">
+                  </td>
+                  <td>
+                    <select class="form-control" formControlName="bmsDeviceType" name="bmsDeviceType">
+                      <option *ngFor="let d of bmsDeviceTypeMappingModel.Dropdowns[2].DeviceTypes" [value]="d.DeviceTypeID">{{d.DeviceTypeCingular}}</option>
+                    </select>
+                  </td>
+                  <td class="text-center">
+                    <button type="submit" class="btn btn-success btn-fab ml-2" style="margin-top:5px" [disabled]="!bmsNewDeviceMappingRuleForm.valid">{{'langAdd' | _translate }}</button>
+                  </td>
+                </tr>
+                <tr *ngFor="let item of bmsDeviceTypeMappingModel.MappingRules">
+                  <td>{{ item.ForeignField }}</td>
+                  <td>{{ item.FilterType }}</td>
+                  <td>{{ item.FilterValue }}</td>
+                  <td>{{ getDeviceTypeName(item.DeviceTypeID) }}</td>
+                  <td class="text-center">
+                    <a href="javascript:void(0);" class="m-1 text-dark" tooltip="{{'langEdit' | _translate }}" (click)="editDevicTypeMapping(item)">
+                      <i class="fas fa-edit"></i>
+                    </a>
+                    <a href="javascript:void(0);" class="m-1 text-danger" tooltip="{{'langDelete' | _translate }}" (click)="deleteDeviceMappingRule('Delete Device Mapping Rule', item)">
+                      <i class="fas fa-trash-alt"></i>
+                    </a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </form>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-imoprt-devices">
+          <div *ngIf="bmsModel && bmsModel?.BMSServer.Text != ''">
+            <div class="col-12" style="margin-left:-43px">
+              <button class="btn btn-primary btn-fab" type="button" (click)="importDevices()">{{'langImport' | _translate }} {{'langObjectDevices' | _translate }}</button>
+            </div>
+            <div [innerHTML]="importDeviceResponse" class="col-12" style="margin-left:-43px">
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-imoprt-contacts">
+          <div *ngIf="bmsModel && bmsModel?.BMSServer.Text != ''">
+            <div class="col-12" style="margin-left:-43px">
+              <button class="btn btn-primary btn-fab" type="button" (click)="importContacts()">{{'langImportContacts' | _translate }}</button>
+            </div>
+            <div [innerHTML]="importContactResponse" class="col-12" style="margin-left:-43px">
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+<app-confirmation [Show]="isConfirmation" [Id]="confirmationId" [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader" (confirm)="confirmationEvent($event)" (cancel)="closeConfirmation()">
+</app-confirmation>
+
+<div bsModal #deviceMappingRuleModal="bs-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel"
+     aria-hidden="true" id="EditModal">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog modal-xl">
+      <form name="form" (ngSubmit)="updateDeviceTypeMappingRule()" [formGroup]="bmsEditDeviceMappingRuleForm">
+        <div class="modal-content" style="min-height: 500px;">
+          <div class="modal-header">
+            <h4 class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span>{{'langEditDeviceMappingRule' | _translate }}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+
+            <div class="row mt-4">
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langForeignField' | _translate }}</label>
+                  <p-dropdown formControlName="bmsEditDeviceForeignField"
+                              [options]="deviceMappingForeignFieldOptions" filter="true"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langFilter' | _translate }}</label>
+                  <p-dropdown formControlName="bmsEditDeviceTypeMappingFilter"
+                              [options]="deviceMappingFilterOptions" filter="true"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langFilter' | _translate }} {{'langValue' | _translate }}</label>
+                  <input formControlName="bmsEditDeviceTypeMappingFilterValue" type="text" class="form-control" name="bmsEditDeviceTypeMappingFilterValue">
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langDeviceType' | _translate }}</label>
+                  <p-dropdown formControlName="bmsEditDeviceType"
+                              [options]="deviceTypeOptions" filter="true"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-primary btn-fab ml-2" type="submit" [disabled]="!bmsEditDeviceMappingRuleForm.valid">{{'langUpdateMappingRule' | _translate }}</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

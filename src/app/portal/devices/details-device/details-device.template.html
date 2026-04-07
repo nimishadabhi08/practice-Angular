@@ -1,0 +1,1642 @@
+<div class="row">
+  <div class="col-10">
+    <breadcrumb [breadcrumb]="device?.Breadcrumb"
+                [objects]="objectsToBreadcrumb"
+                [selectedObject]="device?.DeviceID.toString()"
+                (changeObjectEvent)="sharedService.onChangeObject('devices', this.ClientID, $event)">
+    </breadcrumb>
+  </div>
+  <div class="col-2">
+    <span *ngIf="device?.ForeignType == 'CW' && current_user?.CW == 'on' && device?.cw_url" class="float-right stting-icn" style="margin-top:-7px">
+      <a target="_blank" href="{{device?.cw_url}}">{{'langConnectWiseManage' | _translate }}</a>
+    </span>
+  </div>
+</div>
+<div class="widget" widget>
+  <header class="mb-3 overflowDropdown" *ngIf="isError && accessDeniedResponse == null">
+    <h2 class="text-danger" [innerHTML]="errorMessage"></h2>
+  </header>
+  <div class="widget-body" *ngIf="isError && accessDeniedResponse != null">
+    <access-denied [accessDeniedResponse]="accessDeniedResponse"></access-denied>
+  </div>
+  <div class="widget-body" *ngIf="!isError">
+    <div class="row" *ngIf="device && device.AlertActive">
+      <div class="col-12">
+        <div class="alert alert-danger bg-red text-white h6" [innerHTML]="device?.AlertActive"></div>
+      </div>
+    </div>
+    <div class="row m-auto">
+      <header class="col-12 mb-3 overflowDropdown">
+        <div class="widget-controls head_btn_group">
+          <button class="btn btn-secondary hide-mb" *ngIf="device?.EditPermissions" (click)="editModal()">
+            <i class="fa fa-edit"></i>
+            {{'langEdit' | _translate }}
+          </button> &nbsp;
+          <button class="btn btn-danger btn-fab hide-mb" *ngIf="device?.DelPermissions"
+                  (click)="deleteDevice(device)">
+            <i class="far fa-trash"></i>
+            {{'langDelete'| _translate }}
+          </button> &nbsp;
+
+          <portal-details-options [permissions]="current_user" [options]="options" [CloneObjectID]="deviceId" [CloneName]="device?.HostName"
+                                  [CloneObjectType]="'Device'" [CloneTypeID]="device?.DeviceTypeID" [isReview]="true" (review)="onReview(deviceId,ClientID,'Device',null,device?.FollowUpBy,device?.FollowUpDate)"
+                                  (edit)="editModal()" (delete)="deleteDevice(device)" (accessList)="accessList(device, $event)">
+          </portal-details-options>
+
+        </div>
+
+        <h2>
+          <span class="fw-semi-bold">
+            <!--<fa-icon icon="faLock"></fa-icon> <i class='fa fa-lock'></i>-->
+            <i [class]="getIcon(device)"></i>
+            {{device?.Title}}
+            <span class="hidden-380">{{device?.FullName}}</span>
+          </span>
+        </h2>
+        <h4 class="sub-heading hidden-380">
+          {{device?.Description | usescapeHTML}}
+        </h4>
+        <app-add-tags *ngIf="device"
+                      itemType="Device"
+                      [itemId]="device?.DeviceID"
+                      [(tags)]="device.ObjectTagInstances">
+        </app-add-tags>
+      </header>
+      <div class="row col-12" *ngIf="device?.Integrations?.length>0" style="text-align: right; display: block; ">
+        <app-integration-state [data]="device"></app-integration-state>
+      </div>
+    </div>
+
+    <div class="tabbable tabs-right">
+      <ng-container *ngIf="device && device.Tabs && templateTabs">
+        <mobile-tab-selector [tabs]="device.Tabs"
+                             [isDetailTab]="true"
+                             [templateTabs]="templateTabs">
+        </mobile-tab-selector>
+      </ng-container>
+      <ul id="tabs33" class="nav nav-tabs  d-none d-lg-flex">
+        <li class="nav-item">
+          <a class="nav-link active" id="tab-General-detail" href="#tab-General" data-toggle="tab">{{'langOverview' | _translate }}</a>
+        </li>
+        <ng-container *ngFor="let template of templateTabs">
+          <li *ngIf="template.ShowInSeperateTab" class="nav-item" (click)="templateTab(template.TabID);">
+            <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-CustomTemplate-{{ template.TabID }}" data-toggle="tab">{{template.TabName}} <span *ngIf="template.Count > 1">({{ template.Count }})</span></a>
+          </li>
+        </ng-container>
+        <ng-container *ngFor="let template of device?.Tabs">
+          <li class="nav-item"
+              *ngIf="template.TabName !== 'LionGard Metrics'&& template.TabName !== 'Harmony Metrics' && template.TabType !== 'RMM' && template.TabName !='Drawings' && template.TabName!='Template Relationships' &&  template.TabName !='Sheets' && template.TabType!='Templates' && template.TabType!='CustomFields' && template.TabName!='Detailed Notes' && template.TabName!='Switch Ports' && template.TabName!='Device Configuration' && template.TabName!='VCenter VMs' && template.TabName!='VM Info' && template.TabName!='Host VMs' && template.TabName != 'Forms' && template.TabName != 'Relationships'" (click)="onTabClick(template)">
+            <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-{{template.TabName}}" data-toggle="tab">{{ template.TabName | tabName }} <span *ngIf="template.Count > 0">({{ template.Count }})</span></a>
+          </li>
+          <ng-container *ngIf="template.TabName=='Relationships'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-{{template.TabName}}" data-toggle="tab">{{ 'langRelationships' | _translate | tabName }}<span *ngIf="template.Count > 0">({{ template.Count }})</span></a>
+            </li>
+          </ng-container>
+          <ng-container *ngIf="template.TabName=='Forms'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-{{template.TabName}}" data-toggle="tab">{{template.TabName}} <span>({{ template.Count }})</span></a>
+            </li>
+          </ng-container>
+          <ng-container *ngIf="template.TabName=='Detailed Notes'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-Notes" data-toggle="tab">{{'langNotes' | _translate }} <span *ngIf="template.Count > 1">({{ template.Count }})</span></a>
+            </li>
+          </ng-container>
+          <ng-container *ngIf="template.TabName=='Template Relationships'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a class="nav-link" href="#tab-template-relationships" data-toggle="tab">{{template.TabName}} <span>({{ template.Count }})</span></a>
+            </li>
+          </ng-container>
+          <ng-container *ngIf="template.TabName=='Switch Ports'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a [id]="utilities.getTabNameIdentifier(template,true)" href="#tab-Ports" data-toggle="tab" class="nav-link">{{ template.TabName }} <span *ngIf="template.Count > 0">({{ template.Count }})</span></a>
+            </li>
+          </ng-container>
+          <ng-container *ngIf="template.TabName=='Device Configuration'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a [id]="utilities.getTabNameIdentifier(template,true)" href="#tab-deviceConfiguration" data-toggle="tab" class="nav-link">{{ template.TabName }} <span *ngIf="template.Count > 0">({{ template.Count }})</span></a>
+            </li>
+          </ng-container>
+          <ng-container *ngIf="template.TabName=='VCenter VMs'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a [id]="utilities.getTabNameIdentifier(template,true)" href="#tab-VCenter" data-toggle="tab" class="nav-link">{{ template.TabName }} <span *ngIf="template.Count > 0">({{ template.Count }})</span></a>
+            </li>
+          </ng-container>
+          <ng-container *ngIf="template.TabName=='VM Info'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a [id]="utilities.getTabNameIdentifier(template,true)" href="#tab-VMInfo" data-toggle="tab" class="nav-link">{{ template.TabName }} <span *ngIf="template.Count > 0">({{ template.Count }})</span></a>
+            </li>
+          </ng-container>
+          <ng-container *ngIf="template.TabName=='Host VMs'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a [id]="utilities.getTabNameIdentifier(template,true)" href="#tab-HostVMs" data-toggle="tab" class="nav-link">{{ template.TabName }} <span *ngIf="template.Count > 0">({{ template.Count }})</span></a>
+            </li>
+          </ng-container>
+          <ng-container *ngIf="template.TabName=='Sheets' || template.TabName=='Drawings'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-{{template.TabName}}" data-toggle="tab">{{template.TabName}}<span *ngIf="template.Count > 0">({{ template.Count }})</span></a>
+
+            </li>
+          </ng-container>
+          <ng-container *ngIf="template.TabName=='LionGard Metrics'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a class="nav-link" href="#tab-LionGardMetrics" data-toggle="tab">{{'langLiongardMetrics' | _translate }}</a>
+            </li>
+          </ng-container>
+          <ng-container *ngIf="template.TabName=='Harmony Metrics'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a class="nav-link" href="#tab-HarmonyMetrics" data-toggle="tab">{{'langHarmonyMetrics' | _translate }}</a>
+            </li>
+          </ng-container>
+        </ng-container>
+      </ul>
+      <div id="tabs34c" class="tab-content space-mobile-remove" *ngIf="device">
+        <div class="tab-pane btn-eye active show" id="tab-General">
+          <div class="row">
+            <div class="col-12">
+              <h4>{{'langGeneral' | _translate }}</h4>
+            </div>
+            <div class="col-md-2 col-sm-12" *ngIf="device.DeviceImage  != null && device.DeviceImage  != '' && device?.FileDeleted === false">
+              <div class="row profile-img ml-2 mb-2">
+                <img class="object-image" [src]="device.DeviceImage | fullscreenObjectImages" alt="">
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="table-responsive">
+                <table class="table table-bordered table-striped hidden-xs">
+                  <tbody>
+                    <tr *ngIf="device?.ContactName || device?.lastLoggedInUser">
+                      <td width=15%>{{ (device?.ContactName ? 'langAssignedContact' : '&nbsp;') | _translate}}</td>
+                      <td width=35%>
+                        <i *ngIf="device?.ContactName" class="fa fa-contact"></i>
+                        <a class="border-0 ml-1" [routerLink]="gotTo('contacts', device.ContactID)">
+                          {{ device?.ContactName }}
+                        </a>
+                      </td>
+                      <td width=15%>{{ (device?.lastLoggedInUser ? 'langLastLoggedInUser' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device?.lastLoggedInUser }}</td>
+                    </tr>
+                    <tr *ngIf="device?.sitename || device?.facilitytype">
+                      <td width=15%>{{ (device?.sitename ? 'langSite' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>
+                        <i *ngIf="device?.sitename" class="fa fa-building"></i>
+                        <a class="border-0 ml-1" [routerLink]="gotTo('sites', device.SiteID)">
+                          {{ device?.sitename }}
+                        </a>
+                      </td>
+                      <td width=15%>{{ device?.facilitytype }}</td>
+                      <td width=35%>
+                        <a class="border-0 ml-1" [routerLink]="gotTo('facilities', device.FacilityID)">
+                          {{ device?.facilityname }}
+                        </a>
+                      </td>
+                    </tr>
+                    <tr *ngIf="device?.SiteTwoID || device?.ClientTwoID">
+                      <td width=15%>{{ 'langSecondarySite'| _translate }}</td>
+                      <td width=35%>
+                        <i *ngIf="device?.sitename" class="fa fa-building"></i>
+                        <a class="border-0 ml-1" [routerLink]="gotToSecondarySite(device.SiteTwoID)">
+                          {{ device?.SiteTWoName }}
+                        </a>
+                      </td>
+                      <td width=15%>{{ 'langSecondaryCompany'| _translate }}</td>
+                      <td width=35%>
+                        <a class="border-0 ml-1" [routerLink]="goToSecondaryCompany()">
+                          {{ device?.ClientTwoName }}
+                        </a>
+                      </td>
+                    </tr>
+                    <tr *ngIf="device?.cabinetname || device?.Location">
+                      <td width=15%>{{ (device?.cabinetname ? 'langRackCabinet' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>
+                        <i *ngIf="device?.cabinetname" class="fa fa-cabinet"></i>
+                        <a class="border-0 ml-1" [routerLink]="gotTo('cabinets', device.CabinetID)">
+                          {{ device?.cabinetname }}
+                        </a>
+                      </td>
+                      <td width=15% style="vertical-align: top;">{{ (device?.Location ? 'langLocation' : '&nbsp;') | _translate }}</td>
+                      <a target="_blank" href="{{getAddressLink(device?.Location)}}">
+                      <td width=35% style="vertical-align: top;" [innerHTML]="device?.Location"></td></a>
+                    </tr>
+                    <tr *ngIf="(device.ibFirstName || device.ibMiddleInitial || device.ibLastName) || device.InstallDate">
+                      <td width=15%>
+                        {{ (device.ibFirstName || device.ibMiddleInitial || device.ibLastName ? 'langInstalledBy' : '&nbsp;') | _translate }}
+                      </td>
+                      <td width=35%>
+                        {{ device.ibFirstName }} {{ device.ibMiddleInitial }} {{ device.ibLastName }}
+                      </td>
+                      <td width=15%>{{ (device.InstallDate ? 'langInstallDate' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ moment(device.InstallDate).format(dateFormatForMoment) }}</td>
+                    </tr>
+                    <tr *ngIf="device?.Description || device?.devicetype">
+                      <td width=15%>{{ (device?.devicetype ? 'langDeviceType' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device?.devicetype }}</td>
+                      <td width=15%></td>
+                      <td width=35%></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <table class="table table-bordered table-striped visible-xs">
+                  <tbody>
+                    <tr *ngIf="device?.ContactName">
+                      <td width=''>{{ (device?.ContactName ? 'langAssignedContact' : '&nbsp;') | _translate }}</td>
+                      <td width=''><i *ngIf="device?.ContactName" class="fa fa-contact"></i>{{ device?.ContactName }}</td>
+                    </tr>
+                    <tr *ngIf="device?.lastLoggedInUser">
+                      <td width>{{ (device?.lastLoggedInUser ? 'langLastLoggedInUser' : '&nbsp;') | _translate }}</td>
+                      <td width>{{ device?.lastLoggedInUser }}</td>
+                    </tr>
+                    <tr *ngIf="device?.devicetype">
+                      <td width=15%>{{ (device?.devicetype ? 'langDeviceType' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device?.devicetype }}</td>
+                    </tr>
+                    <tr *ngIf="device?.sitename">
+                      <td width=15%>{{ (device?.sitename ? 'langSite' : '&nbsp;') | _translate }}</td>
+                      <td width=35%><i *ngIf="device?.sitename" class="fa fa-building"></i> {{ device?.sitename }}</td>
+                    </tr>
+                    <tr *ngIf="device?.facilitytype">
+                      <td width=15%>{{ device?.facilitytype }}</td>
+                      <td width=35%>{{ device?.facilityname }}</td>
+                    </tr>
+                    <tr *ngIf="device?.cabinetname">
+                      <td width=15%>{{ (device?.cabinetname ? 'langRackCabinet' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>
+                        <i *ngIf="device?.cabinetname" class="fa fa-cabinet"></i> {{ device?.cabinetname }}
+                      </td>
+                    </tr>
+                    <tr *ngIf="device?.Location">
+                      <td width=15% style="vertical-align: top;">{{ (device?.Location ? 'langLocation' : '&nbsp;') | _translate }}</td>
+                      <td width=35% style="vertical-align: top;" [innerHTML]="device?.Location"></td>
+                    </tr>
+                    <tr *ngIf="(device.ibFirstName || device.ibMiddleInitial || device.ibLastName)">
+                      <td width=15%>
+                        {{ (device.ibFirstName || device.ibMiddleInitial || device.ibLastName ? 'langInstalledBy' : '&nbsp;') | _translate }}
+                      </td>
+                      <td width=35%>
+                        {{ device.ibFirstName }} {{ device.ibMiddleInitial }} {{ device.ibLastName }}
+                      </td>
+                    </tr>
+                    <tr *ngIf="device.InstallDate">
+                      <td width=15%>{{ (device.InstallDate ? 'langInstallDate' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ moment(device.InstallDate).format(dateFormatForMoment) }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="row mt-2">
+            <div class="col-md-12 col-sm-12 col-12 col-xl-6 col-lg-6" [style.display]="!device.credentialID? 'none' :'block'">
+              <div class="p-0"
+                   *ngIf="device.credentialID">
+                <h4 *ngIf="device.AccountID==null">{{'langMainLocalLogin' | _translate }}</h4>
+                <h4 *ngIf="device.AccountID">{{'langConnectAccount' | _translate }}</h4>
+                <div class="col-12">
+                  <div *ngIf="shouldRequestAccess(device) && device.credentialID">
+                    <button class="btn btn-warning text-white" (click)="requestAccess(ClientID, device)">
+                      <i class="fas fa-lock"></i>&nbsp;{{ 'langRequestAccess' | _translate }}
+                    </button>
+                  </div>
+                </div>
+                <div class="table-responsive table-striped device-detail-table" *ngIf="!shouldRequestAccess(device)">
+                  <table class="table table-bordered table-striped">
+                    <tbody>
+                      <tr class="device-detail-table-row" *ngIf="device.UsernameExists">
+                        <td width="" nowrap="" valign="top">
+                          <i class="fa fa-lock main-credential-icon"
+                             aria-hidden="true"></i><span class="ml-1">{{'langUsername' | _translate }}</span>
+                        </td>
+                        <div class="device-detail-div">
+                          <button type="button" class="btn btn-primary btn-fab ml-1 mr-1 mb-1 mt-1" (click)="displayUser()">
+                            <i class="fa fa-eye"></i>
+                          </button>
+                          <button type="button" class="btn btn-primary btn-fab mr-1 mb-1 mt-1" (click)="copyDeviceUserName()">
+                            <i class="fa fa-copy"></i>
+                          </button>
+                          <button type="button" class="btn btn-primary btn-fab mr-1 mb-1 mt-1" (click)="spellUser()">
+                            <i class="fa fa-sort-alpha-asc"></i>
+                          </button>
+                          <button *ngIf="canShareCredentials && device?.CredentialSharing === true" type="button" class="btn btn-primary btn-fab mr-1 mb-1 mt-1" (click)="shareCredential()">
+                            <i class="fa fa-share"></i>
+                          </button>
+                          <button *ngIf="device?.CredentialNotes" type="button" class="btn btn-primary btn-fab  mr-1 mb-1 mt-1" (click)="showCredentialNotes(device?.CredentialNotes)">
+                            <i class="far fa-sticky-note"></i>
+                          </button>
+                        </div>
+                        <div class="col-9 mb-1" *ngIf="showUsername">
+                          <input type="text" class="form-control console-font" id="username" value="{{device.UserName}}" readonly>
+                        </div>
+                        <div class="col-12 mb-1" *ngIf="spellUserName">
+                          {{ UserSpelling.PasswordEncoded }}
+                          <table class="table">
+                            <tbody>
+                              <tr *ngFor="let spell of UserSpelling.PasswordSpelling">
+                                <ng-container *ngFor="let item of spell | keyvalue">
+                                  <td>{{item.key}} - </td>
+                                  <td>{{item.value}}</td>
+                                </ng-container>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </tr>
+                      <tr class="device-detail-table-row" *ngIf="device.PasswordExists">
+                        <td width=15%>
+                          <i class="fa fa-key main-credential-icon" aria-hidden="true"></i><span class="ml-1">{{'langPassword' | _translate }}</span>
+                        </td>
+                        <div class="device-detail-div">
+                          <button type="button" class="btn btn-primary btn-fab ml-1 mr-1 mb-1 mt-1" (click)="displayPassword()">
+                            <i class="fa fa-eye"></i>
+                          </button>
+                          <button type="button" class="btn btn-primary btn-fab  mr-1 mb-1 mt-1" (click)="copyUserPassword()">
+                            <i class="fa fa-copy"></i>
+                          </button>
+                          <button type="button" class="btn btn-primary btn-fab mr-1 mb-1 mt-1" (click)="spellPassword()">
+                            <i class="fa fa-sort-alpha-asc"></i>
+                          </button>
+                          <button *ngIf="canShareCredentials && device?.CredentialSharing === true" type="button" class="btn btn-primary btn-fab mt-1  mr-1 mb-1" (click)="shareCredential()">
+                            <i class="fa fa-share"></i>
+                          </button>
+                          <button *ngIf="device?.CredentialNotes" type="button" class="btn btn-primary btn-fab mt-1 mr-1 mb-1" (click)="showCredentialNotes(device?.CredentialNotes)">
+                            <i class="far fa-sticky-note"></i>
+                          </button>
+                        </div>
+                        <div class="col-9 mb-1" *ngIf="showPassword">
+                          <input type="text" class="form-control console-font" id="passowrd" value="{{device.UserPassword}}" readonly>
+                        </div>
+                        <div class="col-12 mb-1" *ngIf="spellUserPassword">
+                          {{ PasswordSpelling.PasswordEncoded }}
+                          <table class="table">
+                            <tbody>
+                              <tr *ngFor="let spell of PasswordSpelling.PasswordSpelling">
+                                <ng-container *ngFor="let item of spell | keyvalue">
+                                  <td>{{item.key}} - </td>
+                                  <td>{{item.value}}</td>
+                                </ng-container>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </tr>
+                      <tr *ngIf="(device.is_2fa_qr_code_available || device?.is_2fa_qr_recovery_codes_available) && !shouldRequestAccess(device)">
+                        <td class="p-t-1" valign="top">
+                          <i class="fa fa-key main-credential-icon" aria-hidden="true"></i>
+                          <span class="ml-1 mr-3">2FA</span>
+                        </td>
+                        <td>
+                          <div class="">
+                            <button class="btn btn-primary btn-fab mr-1 mb-1" type="button" *ngIf="device.is_2fa_qr_code_available " (click)="generateOTP()"><i class="fa fa-eye" aria-hidden="true"></i></button>
+                            <button type="button" class="btn btn-primary btn-fab mr-1 mb-1" *ngIf="device.is_2fa_qr_code_available "
+                                    (click)="copy2FACode()">
+                              <i class="fa fa-copy"></i>
+                            </button>
+                            <button type="button" class="btn btn-primary btn-fab mr-1 mb-1" tooltip="{{'lang2faRecoveryCodes' | _translate }}"
+                                    *ngIf="device?.is_2fa_qr_recovery_codes_available"
+                                    (click)="get2faRecoveryCodes()">
+                              <i class="fa fa-undo"></i>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr *ngIf="twoFARecoveryCodes">
+                        <td></td>
+                        <td>
+                          <input style="width: 100px; display: inline-flex" type="text" class="form-control" id="twoFARecoveryCodes" [value]="twoFARecoveryCodes" readonly>
+                        </td>
+                      </tr>
+                      <tr *ngIf="showOTP && device.is_2fa_qr_code_available && !shouldRequestAccess(device) && !twoFARecoveryCodes">
+                        <td>
+                          <input style="width: 100px; display: inline-flex" type="text" class="form-control" id="_2FACode" [value]="_2FACode" readonly>
+                        </td>
+                        <td>
+                          <span style="display:inline-flex" class="ml-3">{{'langExpireIn' | _translate }} : {{timeLeft}} {{'langSeconds' | _translate }}</span>
+                        </td>
+                      </tr>
+                      <tr class="device-detail-table-row" *ngIf="device.credentialID && device.AccountID">
+                        <td width="" nowrap="" valign="top">
+                          <i class="fa fa-lock main-credential-icon"
+                             aria-hidden="true"></i><span class="ml-1">{{'langAccount' | _translate }}</span>
+                        </td>
+                        <td>
+                          <a target="_blank" [routerLink]="['/app/accounts/' + this.ClientID + '/' + this.device.AccountID]">{{account.Name}} </a>
+                        </td>
+
+                      </tr>
+
+
+                      <tr *ngIf="showLastUpdatedPassword" class="device-detail-table-row">
+                        <td *ngIf="device.PasswordAdmin" colspan="2" style="padding-left:5px;padding-bottom:15px">
+                          <a href="javascript:;" (click)="pwdChangeList(device)">
+                            <i>* {{'langLastUpdated' | _translate }} {{ moment(device?.LastPasswordUpdated).format(dateFormatForMoment) }} {{ device?.LastPasswordUpdated | date: "HH:mm:ss a" }}</i>
+                          </a>
+                        </td>
+                        <td *ngIf="!device.PasswordAdmin" colspan="2" style="padding-left:5px;padding-bottom:15px">
+                          <i>* {{'langLastUpdated' | _translate }} {{ moment(device?.LastPasswordUpdated).format(dateFormatForMoment) }} {{ device?.LastPasswordUpdated | date: "HH:mm:ss a" }}</i>
+                        </td>
+                      </tr>
+
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="p-0"
+                   *ngIf="!device.credentialID && device.AccountID">
+                <h4 *ngIf="device.AccountID">{{'langConnectAccount' | _translate }}</h4>
+                <div class="table-responsive table-striped device-detail-table">
+                  <table class="table table-bordered table-striped">
+                    <tbody>
+
+                      <tr class="device-detail-table-row">
+                        <td nowrap="" valign="top">
+                          <i class="fa fa-lock main-credential-icon"
+                             aria-hidden="true"></i><span class="ml-1">{{'langAccount' | _translate }}</span>
+                        </td>
+                        <td>
+                          <a target="_blank" [routerLink]="['/app/accounts/' + this.ClientID + '/' + this.device.AccountID]">{{account.Name}} </a>
+                        </td>
+
+                      </tr>
+
+
+
+
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+            </div>
+            <div class="col-md-12 col-sm-12 col-12 col-xl-6 col-lg-6" [style.display]="device.DMURLs && device.DMURLs.length<=0  ? 'none' :'block'">
+              <div *ngIf="device?.DMURLs?.length > 0">
+                <div>
+                  <h4>{{'langManagement' | _translate }}</h4>
+                  <div class="table-responsive">
+                    <table class="table table-bordered table-striped">
+                      <thead>
+                        <tr>
+                          <th>{{'langManagement' | _translate }} {{'langURL' | _translate }}</th>
+                          <th class="width-option">
+                            {{'langNotes' | _translate }}
+                          </th>
+                          <th style="width:150px;text-align:center">{{'langPreferred' | _translate }}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let item of device.DMURLs">
+
+                          <td>
+                            <img *ngIf="item.IPIcon && item.PreferredAccessURL" style="height: 19px;" src="{{ item.IPIcon }}">&nbsp;
+                            <a [href]="sanitizeUrl(item.PreferredAccessURL)" 
+                               *ngIf="item.PreferredAccessURL" target="_blank" href="{{ item.PreferredAccessURL }}">{{ item.Title }}</a>
+                          </td>
+                          <td class="width-option">
+                            <a *ngIf="item.Notes" href="javascript:void(0)" tooltip="{{'langViewNotes' | _translate }}"
+                               class="m-1 text-dark"
+                               (click)="showNotes(item)">
+                              <i class="fas fa-eye"></i>
+                            </a>
+                          </td>
+                          <td style="text-align:center;width:150px">
+                            <img alt="DefaultURL" title="DefaultURL" *ngIf="item.DefaultURL" src="{{baseURL}}/portal3/img/in.gif" />
+                            <img alt="DefaultURL" title="DefaultURL" *ngIf="!item.DefaultURL" src="{{baseURL}}/portal3/img/out-gray.gif" />
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                    <!--<table class="table table-bordered table-striped hidden-xs">
+                <tbody>
+                  <tr class="device-detail-table2-row">
+                    <td width=20%>{{ (showIPHref ? 'langPreferredAccess' : '&nbsp;') | _translate }}</td>
+                    <td width=35%>
+                      <img *ngIf="showIPHref" style="height: 19px;" src="{{ device?.IPIcon }}">&nbsp;
+                      <a *ngIf="showIPHref" target=3 [href]="sanitizeUrl(device?.IPHref)">
+                        {{ device?.IPLink }}
+                      </a>
+                    </td>
+                  </tr>
+                  <tr class="device-detail-table2-row">
+                    <td width=20%>{{ (device?.altLink ? 'langAlternativeLink' : '&nbsp;') | _translate }}</td>
+                    <td width=35%>
+                      <a *ngIf="device?.altLink" target=4
+                         [href]="sanitizeUrl(device.altLink)">{{ device?.altLinkDescription }}</a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <table class="table table-bordered table-striped visible-xs">
+                <tbody>
+                  <tr>
+                    <td width=15%>{{ (showIPHref ? 'langPreferredAccess' : '&nbsp;') | _translate }}</td>
+                    <td width=35%>
+                      <img *ngIf="showIPHref" style="height: 19px;" src="assets{{ device?.IPIcon }}">&nbsp;
+                      <a *ngIf="showIPHref" target=3 href="{{ device?.IPHref}}">
+                        {{ device?.IPLink }}
+                      </a>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td width=15%>{{ (device?.altLink ? 'langAlternativeLink' : '&nbsp;') | _translate }}</td>
+                    <td width=35%>
+                      <a *ngIf="device?.altLink" target=4
+                         href="{{ device?.altLink }}">{{ device?.altLinkDescription }}</a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>-->
+
+
+
+                  </div>
+                </div>
+
+              </div>
+            </div>
+            <div class="col-md-12 mt-4" *ngIf="current_user?.DisplayAdditionalCredentialsInGeneralTab==true  && (credentialValue && credentialValue.LocalCredentials && credentialValue.LocalCredentials.length>0) || (credentialValue && credentialValue.grouped && credentialValue.grouped.length>0 )">
+              <credentials-view-tab #credentialViewTab
+                                    [objResponse]="device"
+                                    [credentials]="credentialValue"
+                                    [currentUser]="current_user"
+                                    itemType="Device"
+                                    [itemId]="device.DeviceID"
+                                    [clientId]="device.ClientID">
+
+              </credentials-view-tab>
+            </div>
+          </div>
+
+          <!-- Network Interfaces -->
+          <div class="row mt-2" *ngIf="networkInterfaces?.networkInterfaceList?.length > 0">
+            <div class="col-12">
+              <h4><i class="fa fa-ipnetwork"></i> &nbsp; {{'langNetworkInterfaces' | _translate }}</h4>
+              <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+                  <thead>
+                    <tr>
+                      <th>{{'langIPAddresses' | _translate }}</th>
+                      <th>{{'langIPNetwork' | _translate }}</th>
+                      <th>{{'langSubnetMask' | _translate }}</th>
+                      <th>{{'langDescription' | _translate }}</th>
+                      <th>{{'langMacAddress' | _translate }}</th>
+                      <th>{{'langSwitchPort' | _translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let network of networkInterfaces?.networkInterfaceList">
+                      <td>
+                        <img alt="{{'langPrimaryIPAddress' | _translate }}" title="{{'langPrimaryIPAddress' | _translate }}" *ngIf="network.IPID == device.IPID" src="{{baseURL}}/portal3/img/in.gif" />
+                        <img alt="{{'langNotPrimary' | _translate }}" title="{{'langNotPrimary' | _translate }}" *ngIf="network.IPID != device.IPID" src="{{baseURL}}/portal3/img/out-gray.gif" />
+                        {{ network.IPAddress }}
+                      </td>
+                      <td><a [routerLink]="visitSite(network)">{{ network.IPNetwork }}</a></td>
+                      <td>{{ network.SubnetMask }}</td>
+                      <td>{{ network.Description }}</td>
+                      <td>{{ network.MACAddress }}</td>
+                      <td><a [routerLink]="clickPort(ClientID,network)">{{ network.SwitchPort }}</a></td>
+                    </tr>
+                    <tr *ngIf="device.GWDeviceHostName || device.GWIP">
+                      <td>{{'langDefaultGW' | _translate }}</td>
+                      <td colspan="5">
+                        <a [routerLink]="gotToDefaultGW(device)">
+                          <i class="icon-router"></i> {{ device?.GWDeviceHostName }} - {{ device?.GWIP }}
+                        </a>
+                      </td>
+                    </tr>
+                    <tr *ngIf="device.DefaultGW">
+                      <td>{{'langDefaultGW' | _translate }}</td>
+                      <td colspan="5">{{ device?.DefaultGW }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Switch Ports -->
+          <div class="row mt-2" *ngIf="networkInterfaces?.switchPortList?.length > 0">
+            <div class="col-12">
+              <h4><i class="fa fa-ipnetwork"></i> &nbsp; {{'langTrunkPorts' | _translate }}</h4>
+              <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+                  <thead>
+                    <tr>
+                      <th>{{'langDescription' | _translate }}</th>
+                      <th>{{'langSwitchPort' | _translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let network of networkInterfaces?.switchPortList">
+                      <td>{{ network.Description || '-' }}</td>
+                      <td><a [routerLink]="clickPort(ClientID,network)">{{ network.SwitchPort || '-'  }}</a></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mt-2" *ngIf="(device && showHideByHostName(device) || device.PurchasePrice || device.Make || device.Model||device.Tag || device.Serial
+                ||device.PurchaseDate ||device.LeaseEndDate || device.WarrantyExpires || device.RetireDate ||device.os || device.ServicePack
+               || device.Version || device.BuildNumber ||device.ProductKey ||device.IMEI || device.CPU || device.NumberCPU ||device.Memory || device.HardDiskInfo
+               || device.RaidController ||device.SCSIController)">
+            <div class="col-12">
+              <h4>{{'langHardware' | _translate }}</h4>
+              <div class="table-responsive table-striped">
+                <table class="table table-bordered table-striped hidden-xs">
+                  <tbody>
+                    <tr *ngIf="device?.HostName" [style.display]="(!device.Domain && (device.HostName==device.Name)) ? 'none' : ''">
+                      <td width=15%>{{ (device?.HostName ? 'langHostName' : '&nbsp;') | _translate }}</td>
+                      <td width=35% *ngIf="device?.Domain">
+                        <i class="fa fa-contact"></i>
+                        {{ device?.HostName }}.{{ device?.Domain }}
+                      </td>
+                      <td width=35% *ngIf="!device?.Domain">
+                        <i class="fa fa-contact"></i> {{ device?.HostName }}
+                      </td>
+                      <td width=15%></td>
+                      <td width=35%></td>
+                    </tr>
+                    <tr *ngIf="(device.Make && device.Make !== 'null') || (device.Model && device.Model !== 'null')">
+                      <td width=15%>{{ (device.Make && device.Make !== 'null' ? 'langMake' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device.Make && device.Make !== 'null' ? device.Make : '&nbsp;' }}</td>
+                      <td width=15%>{{ (device.Model && device.Model !== 'null' ? 'langMakeModel' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device.Model && device.Model !== 'null' ? device.Model : '&nbsp;'}}</td>
+                    </tr>
+                    <tr *ngIf="device.Tag || device.Serial">
+                      <td width=15%>{{ (device.Tag ? 'langTag' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device.Tag }}</td>
+                      <td width=15%>{{ (device.Serial ? 'langSerial' : '&nbsp;') | _translate }}</td>
+                      <td width=35% *ngIf="!isDellExists">{{ device.Serial }}</td>
+                      <td width=35% *ngIf="isDellExists">
+                        <a href="javascript:void(0)" (click)="openDell(device.Serial)">{{ device.Serial }}</a>
+                      </td>
+                    </tr>
+                    <tr *ngIf="device?.Vendor || device?.PurchaseOrderNumber">
+                      <td *ngIf="device?.Vendor" width=15%>{{ (device.Vendor ? 'langVendor' : '&nbsp;') | _translate }}</td>
+                      <td *ngIf="device?.Vendor" width=35%>
+                        {{ device.Vendor ? device.Vendor: '&nbsp;' }}
+                      </td>
+
+                      <td width=15%>{{ (device.PurchaseOrderNumber ? 'langpurchaseordernumber' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>
+                        {{ device.PurchaseOrderNumber ? device.PurchaseOrderNumber: '&nbsp;' }}
+                      </td>
+                    </tr>
+                    <tr *ngIf="device?.PurchasePrice || device?.InvoiceNumber">
+                      <td width=15%>{{ (device.InvoiceNumber ? 'langinvoicenumber' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>
+                        {{ device.InvoiceNumber ? device.InvoiceNumber: '&nbsp;' }}
+                      </td>
+
+                      <td width=15%>{{ (device?.PurchasePrice ? 'langPurchasePrice' : '&nbsp;') | _translate }}</td>
+                      <td width=35% *ngIf="device?.PurchasePrice">
+                        {{ getPurchasePrice(device?.PurchasePrice) }}
+                      </td>
+                    </tr>
+                    <tr *ngIf="device?.PurchaseDate || device?.LeaseEndDate">
+                      <td width=15%>{{ (device.PurchaseDate ? 'langPurchaseDate' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>
+                        {{ device.PurchaseDate ? moment(device.PurchaseDate).format(dateFormatForMoment) : '&nbsp;' }}
+                      </td>
+
+                      <td width=15%>{{ (device.LeaseEndDate ? 'langLeaseDate' : '&nbsp;') | _translate }}</td>
+                      <td [ngClass]="this.sharedService.isExpired(this.device.LeaseEndDate) ? 'text-danger' : ''"
+                          width=35%>
+                        {{ device.LeaseEndDate ? moment(device.LeaseEndDate).format(dateFormatForMoment) : '&nbsp;' }}
+                      </td>
+                    </tr>
+                    <tr *ngIf="device?.Leased">
+                      <td width=15%>{{ (device?.Leased ? 'langLeased' : '&nbsp;') | _translate }}</td>
+                      <td width=35% *ngIf="device?.Leased">
+                        {{'langYes' | _translate}}
+                      </td>
+                      <td width=35% *ngIf="!device?.Leased">
+                      </td>
+                      <td width=15%></td>
+                      <td width=35%></td>
+                    </tr>
+                    <tr *ngIf="device.WarrantyExpires || device.RetireDate">
+
+                      <td width=15%>{{ (device.WarrantyExpires ? 'langWarrantyExpires' : '&nbsp;') | _translate }}</td>
+                      <td [ngClass]="this.sharedService.isExpiringFrequency(this.device.WarrantyExpires,this.device.ExpiringFrequency,'Device') ? 'text-danger' : ''" width=35%>
+                        {{ device.WarrantyExpires ? moment(device.WarrantyExpires).format(dateFormatForMoment) : '&nbsp;' }}
+                      </td>
+                      <td width=15%>{{ (device.RetireDate ? 'langRetireDate' : '&nbsp;') | _translate }}</td>
+                      <td [ngClass]="this.sharedService.isExpired(device.RetireDate) ? 'text-danger' : ''" width=35%>
+                        {{ device.RetireDate ? moment(device.RetireDate).format(dateFormatForMoment) : '&nbsp;' }}
+                      </td>
+
+                    </tr>
+
+
+                    <tr *ngIf="device.os || device.ServicePack">
+                      <td width=15%>{{ (device.os ? 'langOS' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device.os }}</td>
+                      <td width=15%>{{ (device.ServicePack ? 'langServicePack' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device.ServicePack }}</td>
+                    </tr>
+                    <tr *ngIf="device.Version || device.BuildNumber">
+                      <td width=15%>{{ (device.Version ? 'langVersion' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device.Version }}</td>
+                      <td width=15%>{{ (device.BuildNumber ? 'LangBuildNumber' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device.BuildNumber }}</td>
+                    </tr>
+                    <tr *ngIf="device.ProductKey || device.IMEI">
+                      <td width=15%>{{ (device.ProductKey ? 'langProductKey' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device.ProductKey }}</td>
+                      <td width=15%>{{ (device.IMEI ? 'langIMEI' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device.IMEI }}</td>
+                    </tr>
+                    <tr *ngIf="device.CPU || device.NumberCPU">
+                      <td width=15%>{{ (device.CPU ? 'langCPU' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device.CPU }}</td>
+                      <td width=15%>{{(device.NumberCPU ? 'langNumberofSockets' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device.NumberCPU }}</td>
+                    </tr>
+                    <tr *ngIf="device.Memory || device.HardDiskInfo">
+                      <td width=15%>{{(device.Memory ? 'langMemory' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ getMemory(device.Memory) }}</td>
+                      <td width=15%>{{ (device.HardDiskInfo ? 'langHardDiskInfo' : '&nbsp;') | _translate }}</td>
+                      <td [innerHTML]="device.HardDiskInfo" width=35%></td>
+                    </tr>
+                    <tr *ngIf="device.RaidController || device.SCSIController">
+                      <td width=15%>{{ (device.RaidController ? 'langRaidController' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device.RaidController }}</td>
+                      <td width=15%>{{ (device.SCSIController ? 'langSCSIController' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device.SCSIController }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <table class="table table-bordered table-striped visible-xs">
+                  <tbody>
+                    <tr *ngIf="device?.HostName">
+                      <td width=15%>{{ (device?.HostName ? 'langHostName' : '&nbsp;') | _translate }}</td>
+                      <td width=35%><i class="fa fa-contact"></i> {{ device?.HostName }}.{{ device?.Domain }}</td>
+                    </tr>
+                    <tr *ngIf="device.Make">
+                      <td width=15%>{{ (device.Make ? 'langMake' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device.Make }}</td>
+                    </tr>
+                    <tr *ngIf="device.Model">
+                      <td width=15%>{{ (device.Model ? 'langMakeModel' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device.Model }}</td>
+                    </tr>
+                    <tr *ngIf="device.Tag">
+                      <td width=15%>{{ (device.Tag ? 'langTag' : '&nbsp;') | _translate}}</td>
+                      <td width=35%>{{ device.Tag }}</td>
+                    </tr>
+                    <tr *ngIf="device.Serial">
+                      <td width=15%>{{ (device.Serial ? 'langSerial' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device.Serial }}</td>
+                    </tr>
+                    <tr *ngIf="device.WarrantyExpires">
+                      <td width=15%>{{ (device.WarrantyExpires ? 'langWarrantyExpires' : '&nbsp;') | _translate }}</td>
+                      <td [ngClass]="this.sharedService.isExpired(this.device.WarrantyExpires) ? 'text-danger' : ''" width=35%>{{ moment(device.WarrantyExpires).format(dateFormatForMoment) }}</td>
+                    </tr>
+                    <tr *ngIf="device.PurchaseDate">
+                      <td width=15%>{{ (device.PurchaseDate ? 'langPurchaseDate' : '&nbsp;') | _translate }}</td>
+                      <td [ngClass]="this.sharedService.isExpired(device.PurchaseDate) ? 'text-danger' : ''" width=35%>
+                        {{ device.PurchaseDate | date:'mediumDate' }}
+                      </td>
+                    </tr>
+                    <tr *ngIf="device.RetireDate">
+                      <td width=15%>{{ (device.RetireDate ? 'langRetireDate' : '&nbsp;') | _translate }}</td>
+                      <td [ngClass]="this.sharedService.isExpired(device.RetireDate) ? 'text-danger' : ''" width=35%>{{ moment(device.RetireDate).format(dateFormatForMoment) }}</td>
+                    </tr>
+                    <tr *ngIf="device.LeaseEndDate">
+                      <td width=15%>{{ (device.LeaseEndDate ? 'langLeaseDate' : '&nbsp;') | _translate }}</td>
+                      <td [ngClass]="this.sharedService.isExpired(device.LeaseEndDate) ? 'text-danger' : ''" width=35%>
+                        {{ moment(device.LeaseEndDate).format(dateFormatForMoment) }}
+                      </td>
+                    </tr>
+                    <tr *ngIf="device.os">
+                      <td width=15%>{{ (device.os ? 'langOS' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device.os }}</td>
+                    </tr>
+                    <tr *ngIf="device.ServicePack">
+                      <td width=15%>{{ (device.ServicePack ? 'langServicePack' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device.ServicePack }}</td>
+                    </tr>
+                    <tr *ngIf="device.Version">
+                      <td width=15%>{{ (device.Version ? 'langVersion' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device.Version }}</td>
+                    </tr>
+                    <tr *ngIf="device.BuildNumber">
+                      <td width=15%>{{ (device.BuildNumber ? 'LangBuildNumber' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device.BuildNumber }}</td>
+                    </tr>
+                    <tr *ngIf="device.ProductKey">
+                      <td width=15%>{{ (device.ProductKey ? 'langProductKey' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device.ProductKey }}</td>
+                    </tr>
+                    <tr *ngIf="device.IMEI">
+                      <td width=15%>{{ (device.IMEI ? 'langIMEI' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device.IMEI }}</td>
+                    </tr>
+                    <tr *ngIf="device.CPU">
+                      <td width=15%>{{ (device.CPU ? 'langCPU' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device.CPU }}</td>
+                    </tr>
+                    <tr *ngIf="device.NumberCPU">
+                      <td width=15%>{{ (device.NumberCPU ? 'langNumberofSockets' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device.NumberCPU }}</td>
+                    </tr>
+                    <tr *ngIf="device.Memory">
+                      <td width=15%>{{ (device.Memory ? 'langMemory' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device.Memory }}</td>
+                    </tr>
+                    <tr *ngIf="device.HardDiskInfo">
+                      <td width=15%>{{ (device.HardDiskInfo ? 'langHardDiskInfo' : '&nbsp;') | _translate }}</td>
+                      <td [innerHTML]="device.HardDiskInfo" width=35%></td>
+                    </tr>
+                    <tr *ngIf="device.RaidController">
+                      <td width=15%>{{ (device.RaidController ? 'langRaidController' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device.RaidController }}</td>
+                    </tr>
+                    <tr *ngIf="device.SCSIController">
+                      <td width=15%>{{ (device.SCSIController ? 'langSCSIController' : '&nbsp;') | _translate }}</td>
+                      <td width=35%>{{ device.SCSIController }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <ng-container *ngFor="let template of templateTabs">
+            <div *ngIf="template.ShowInGeneralTab">
+              <custom-template ShowInGeneralTab="true"
+                               [templateId]="template.TabID"
+                               [type]="'Device'"
+                               [Id]="deviceId"
+                               [clientId]="ClientID"
+                               [displayType]="'view'"
+                               (navigateToO365Event)="navigateToO365Event($event)"
+                               (toogleClickEvent)="toogleClickEvent(template)"
+                               [activeTabId]="template.TabID">
+              </custom-template>
+            </div>
+          </ng-container>
+          <ng-container *ngIf="utilities.shouldDisplayRelationships(current_user)">
+            <relationship-table [title]="'Related Accounts'" [relations]="accountRelations"></relationship-table>
+            <relationship-table [title]="'Related Agreements'" [relations]="agreementRelations"></relationship-table>
+            <relationship-table [title]="'Related Companies'" [relations]="companyRelations"></relationship-table>
+            <relationship-table [title]="'Related Contacts'" [relations]="contactRelation"></relationship-table>
+            <relationship-table [title]="'Related Configurations'" [relations]="configObjectRelations"></relationship-table>
+            <relationship-table [title]="'Related Documents'" [relations]="documentRelation"></relationship-table>
+            <relationship-table [title]="'Related KBs'" [relations]="kbRelation"></relationship-table>
+            <relationship-table [title]="'Related Facilities'" [relations]="facilityRelation"></relationship-table>
+            <relationship-table [title]="'Related Networks'" [relations]="ipNetworkRelation"></relationship-table>
+            <relationship-table [title]="'Related Devices'" [relations]="deviceRelation"></relationship-table>
+            <relationship-table [title]="'Related Sites'" [relations]="siteRelation"></relationship-table>
+            <relationship-table [title]="'Related Cabinets'" [relations]="cabinetRelation"></relationship-table>
+          </ng-container>
+
+          <div *ngIf="rmmList.length > 0"
+               class="row mt-2">
+            <h4>{{ 'langIntegrations' | _translate }}</h4>
+
+            <div class="col-12 p-0">
+              <p-accordion (onOpen)="getRMMData($event)">
+                <p-accordionTab *ngFor="let item of rmmList" header="{{item?.tab.TabName}}">
+                  <pre>{{ item.value ? (item.value | json) : '{}' }}</pre>
+                </p-accordionTab>
+              </p-accordion>
+            </div>
+          </div>
+        </div>
+        <div class="tab-pane" id="tab-Relationships">
+          <div class="row text-center" *ngIf="relationshipInfo?.length == 0">
+            {{'langNoData' | _translate }}
+          </div>
+          <div *ngIf="relationshipInfo.length > 0" class="col-12 pl-0 mb-3">
+            <button class="btn btn-primary btn-fab"
+                    (click)="showDiagram()">
+              {{'langViewDiagram' | _translate }}
+            </button>
+          </div>
+          <relationship-table [title]="'Related Accounts'" [relations]="accountRelations"></relationship-table>
+          <relationship-table [title]="'Related Agreements'" [relations]="agreementRelations"></relationship-table>
+          <relationship-table [title]="'Related Companies'" [relations]="companyRelations"></relationship-table>
+          <relationship-table [title]="'Related Contacts'" [relations]="contactRelation"></relationship-table>
+          <relationship-table [title]="'Related Configurations'" [relations]="configObjectRelations"></relationship-table>
+          <relationship-table [title]="'Related Documents'" [relations]="documentRelation"></relationship-table>
+          <relationship-table [title]="'Related KBs'" [relations]="kbRelation"></relationship-table>
+          <relationship-table [title]="'Related Facilities'" [relations]="facilityRelation"></relationship-table>
+          <relationship-table [title]="'Related Networks'" [relations]="ipNetworkRelation"></relationship-table>
+          <relationship-table [title]="'Related Devices'" [relations]="deviceRelation"></relationship-table>
+          <relationship-table [title]="'Related Sites'" [relations]="siteRelation"></relationship-table>
+          <relationship-table [title]="'Related Cabinets'" [relations]="cabinetRelation"></relationship-table>
+        </div>
+        <div class="tab-pane" id="tab-Notes">
+          <div class="row">
+            <div class="col-12 table-responsive">
+              <table class="table table-bordered table-striped">
+                <tbody>
+                  <ng-container *ngFor="let notes of detailedNotes">
+                    <tr>
+                      <td>
+                        <span class="d-flex align-items-center">
+                          <i class="fa fa-user"></i>
+                          <span class="ml-1">{{notes?.Name}}</span>&nbsp;-&nbsp;{{ moment(notes?.SubmitDate).format(dateFormatForMoment) }}&nbsp;-&nbsp;{{notes?.Description}}
+                        </span>
+                      </td>
+                      <!--<td>
+                  <span class="d-flex align-items-center">
+                    <i class="fa fa-calendar"></i>
+                    <span class="ml-1">{{ moment(notes?.SubmitDate).format(dateFormatForMoment) }}</span>
+                  </span>
+                </td>
+                <td>{{notes?.Description}}</td>-->
+                    </tr>
+                    <tr>
+                      <td colspan="3" [innerHTML]="renderMarkdownToHtml(notes?.Notes) | links:'newTab' | safeHtml | codeCopy | fullscreenImages | linksTitle"></td>
+                    </tr>
+                  </ng-container>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="tab-pane" id="tab-Folders">
+          <div class="row">
+            <div class="col-12">
+              <p class="text-right"><a (click)="expandAll()">({{showDiv ? 'Hide' : 'Expand'}} {{'langAll' | _translate }} {{'langFolders' | _translate }})</a></p>
+              <div class="card col-12 border" *ngFor="let folder of folderValue?.Folders; let i = index">
+                <div class="card-header row">
+                  <div class="col-12">
+                    <div class="row justify-content-between m-0 ">
+                      <h4 class="d-inline-block pr-3 col-12">
+                        <a href="javascript:void(0)" (click)="setFolderTab('list')" class="mr-2">
+                          <i class="fa fa-list"></i>
+                        </a>
+                        <a class="mr-2"
+                           href="{{baseURL}}/portal3/ajax-updates/?rID=DownloadFolderObject&ClientID={{ClientID}}&ItemID={{deviceId}}&ItemType=Device&FolderID={{folder.FolderID}}"
+                           target="_blank">
+                          <i class="fa fa-download"></i>
+                        </a>
+                        <a href="javascript:void(0)" (click)="setFolderTab('gallery');fetchFolderGallery(folder)"
+                           class="mr-2" *ngIf="folder.FileCountImage">
+                          <i class="fa fa-picture-o"></i>
+                        </a>
+                        {{folder?.Name}}
+                        &nbsp;
+                        <small>
+                          <a [id]="i" (click)="expandSingle(i)">({{folder?.Files?.length}}) {{'langFiles' | _translate }} </a>
+                        </small>
+                        <span class="pull-right word-break">{{folder?.Description}}</span>
+                      </h4>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div [id]="'name_'+i" class="col-12 folder-list justify-content-between p-3"
+                       [style.display]="(showDiv == true) ? 'block' : 'none'">
+                    <ng-container *ngIf="activeFolderTab === 'list'">
+                      <files-table [folder]="folder"
+                                   [dateFormatForMoment]="dateFormatForMoment"
+                                   (navigateToO365Event)="navigateToO365Event($event)">
+                      </files-table>
+                    </ng-container>
+                    <ng-container *ngIf="activeFolderTab === 'gallery'">
+                      <div class="gallery" *ngIf="folder.gallery">
+                        <app-gallery [gallery]="folder.gallery"></app-gallery>
+                      </div>
+                    </ng-container>
+                    <div class="text-center" *ngIf="folder?.Files?.length==0">{{'langNoData' | _translate }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="tab-Interaction">
+          <interaction-view [interactions]="interactions"
+                            [dateFormatForMoment]="dateFormatForMoment"
+                            [followupByName]="device?.FollowupByName"
+                            [followupByDate]="device?.FollowUpDate">
+          </interaction-view>
+        </div>
+
+        <div *ngIf="canShowCredentialTab(device?.Tabs)"
+             class="tab-pane" id="tab-Credentials">
+          <credentials-view-tab #credentialViewTab
+                                [objResponse]="device"
+                                [credentials]="credentialValue"
+                                [currentUser]="current_user"
+                                itemType="Device"
+                                [itemId]="device.DeviceID"
+                                [clientId]="device.ClientID">
+
+          </credentials-view-tab>
+        </div>
+        <div class="tab-pane" id="tab-Logs">
+          <div class="row">
+            <div class="col-12">
+              <div class="row justify-content-between m-0 mb-3">
+                <h4><i class="fa fa-reorder"></i>{{'langLogs' | _translate }}</h4>
+              </div>
+            </div>
+            <div class="col-12 table-responsive">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>{{'langDateTime'| _translate }}</th>
+                    <th>{{'langChangedBy' | _translate }}</th>
+                    <th>{{'langStatus' | _translate }}</th>
+                    <th>{{'langNotes' | _translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let log of logs?.Logs">
+                    <td>{{ moment(log.InUseDateTime).format(dateFormatForMoment) }} {{ log.InUseDateTime | date: "HH:mm:ss a" }}</td>
+                    <td>{{log.InoutUser}}</td>
+                    <td>{{log.Inout}}</td>
+                    <td>{{log.Notes}}</td>
+                  </tr>
+                  <tr *ngIf="logs?.Logs?.length == 0">
+                    <td colspan="4" class="text-center">{{'langNoData' | _translate }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="tab-pane" id="tab-Ports">
+          <div class="row" *ngIf="switchPorts?.PortRanges?.length > 0">
+            <div class="col-12">
+              <div class="row justify-content-between m-0 mb-3">
+                <h4>
+                  <i class="fa fa-ipnetwork"></i>
+                  &nbsp; {{'langSwitchPortRange' | _translate }}
+                </h4>
+              </div>
+            </div>
+            <div class="col-12 table-responsive">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>{{'langPortRangeName' | _translate }}</th>
+                    <th>{{'langDescription' | _translate }}</th>
+                    <th>{{'langFPCNumber' | _translate }}</th>
+                    <th>{{'langSlotNumber' | _translate}} #</th>
+                    <th>{{'langStartingPort' | _translate }} #</th>
+                    <th>{{'langEndingPort' | _translate }} #</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let port of switchPorts?.PortRanges">
+                    <td>{{ port.PortRangeName }}</td>
+                    <td>{{ port.Description }}</td>
+                    <td>{{ port.FPCNumber }}</td>
+                    <td>{{ port.SlotNumber }}</td>
+                    <td>{{ port.StartingPortNumber }}</td>
+                    <td>{{ port.EndingPortNumber }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <ng-container *ngIf="switchPorts?.PortAssignments?.length > 0">
+            <div class="row" *ngFor="let port of switchPorts?.PortAssignments">
+              <div class="col-12">
+                <div class="row justify-content-between m-0 mb-3">
+                  <h4>
+                    <i class="fa fa-ipnetwork"></i>
+                    &nbsp; {{ port.PortRangeName }}
+                  </h4>
+                </div>
+              </div>
+              <div class="col-12 table-responsive" *ngIf="port?.RangeAssignments?.length > 0">
+                <table class="table table-bordered table-striped">
+                  <thead>
+                    <tr>
+                      <th>{{'langDevice' | _translate }}</th>
+                      <th width="12%">{{'langIPNetwork' | _translate }}</th>
+                      <th width="12%">{{'langIPAddress' | _translate }}</th>
+                      <th>{{'langDescription' | _translate }}</th>
+                      <th width="12%">{{'langPortNumber' | _translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let assignment of port?.RangeAssignments">
+                      <td><a [routerLink]="gotTo('devices', assignment.DeviceID)">{{ assignment.Device }}</a></td>
+                      <td>
+                        <a [routerLink]="gotTo('ipnetworks', assignment.IPNetworkID)">{{ assignment.IPNetwork }}</a>
+                      </td>
+                      <td>{{ assignment.IPAddress }}</td>
+                      <td>
+                        <p *ngIf="assignment.IPDescription" class="mb-0">{{'langIP' | _translate }}: {{ assignment.IPDescription }}</p>
+                        <p *ngIf="assignment.PortDescription" class="mb-0">{{'langPort' | _translate }}: {{ assignment.PortDescription }}</p>
+                        <p *ngIf="assignment.DeviceDescription" class="mb-0">{{'langDevice' | _translate }}: {{ assignment.DeviceDescription }}</p>
+                      </td>
+                      <td>{{ assignment.PortNumber }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+
+        <div class="tab-pane" id="tab-deviceConfiguration">
+          <div class="row" *ngIf="(device?.DeviceConfiguration?.Files && device?.DeviceConfiguration?.Files?.length)">
+            <div class="col-12 table-responsive">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>{{'langConfigurationFile' | _translate }}</th>
+                    <th>{{'langDate' | _translate }}</th>
+                    <th>{{'langUploadedBy' | _translate }}</th>
+                    <th>{{'langNotes' | _translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let config of device?.DeviceConfiguration?.Files">
+                    <ng-container *ngIf="!config?.Deleted">
+                      <td>
+                        <a href="{{ baseURL }}/api/portal4/updates/?rID=DownloadDeviceConfiguration&RevisionID={{ config.RevisionID }}&DeviceID={{ deviceId }}&ClientID={{ ClientID }}"
+                           target="_blank">
+                          <i class="fa {{ config.Icon }}"></i> {{ config.FileName }} &nbsp; ({{ config.FileSize }})
+                        </a>
+                      </td>
+                      <td>{{ moment(config.SubmitDate).format(dateFormatForMoment) }}</td>
+                      <td>{{ config.UploadedBy }}</td>
+                      <td>{{ config.Notes }}</td>
+                    </ng-container>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="row" *ngIf="checkConfig(device?.DeviceConfiguration?.Comparison)">
+            <div class="col-12">
+              <h4>
+                <i>
+                  {{'langConfigurationText' | _translate }} <a *ngIf="device?.DeviceConfiguration?.Comparison?.SelectOptions && device?.DeviceConfiguration?.Comparison?.SelectOptions?.length" href="javascript:void(0)" (click)="compareRevisions()">(Compare Revisions)</a>
+                </i>
+              </h4>
+              <div class="row mb-3" *ngIf="isCompareRevision">
+                <div class="col-5">
+                  <select class="form-control" name="notes" (change)="onChange($event.target.value, 1)">
+                    <option value="">{{'langFirstConfiguration' | _translate }}</option>
+                    <option *ngFor="let config of device?.DeviceConfiguration?.Comparison?.SelectOptions; let i = index"
+                            [value]="config.value">
+                      {{ config.caption }}
+                    </option>
+                  </select>
+                  <p *ngIf="firstComparisionError" class="text-danger">
+                    {{'langSelectConfiguration' | _translate }}
+                  </p>
+                </div>
+                <div class="col-5">
+                  <select class="form-control" name="notes" (change)="onChange($event.target.value, 2)">
+                    <option value="">{{'langSecondConfiguration' | _translate }}</option>
+                    <option *ngFor="let config of device?.DeviceConfiguration?.Comparison?.SelectOptions; let i = index"
+                            [value]="config.value">
+                      {{ config.caption }}
+                    </option>
+                  </select>
+                  <p *ngIf="secondComparisionError" class="text-danger">
+                    {{'langSelectConfiguration' | _translate }}
+                  </p>
+                </div>
+                <div class="col-2">
+                  <button class="btn btn-success btn-fab" type="button" (click)="getComparision()">{{'langCompare' | _translate }}</button>
+                </div>
+                <div class="col-12" *ngIf="comparisionValue">
+                  <div class="row">
+                    <div class="col-6 mt-3">
+                      <code [innerHTML]="comparisionValue?.FirstValue"></code>
+                    </div>
+                    <div class="col-6 mt-3">
+                      <code [innerHTML]="comparisionValue?.SecondValue"></code>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-12 mt-3">
+                      <div class="align-item-center "><b>{{'langCompareValue' | _translate }}</b></div>
+                      <code [innerHTML]="comparisionValue?.afterComparision"></code>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-12">
+              <p>
+                <i>
+                  {{'langLastModifiedBy' | _translate }}: {{ device?.ICFirstName }} {{ device?.ICMiddleInitial }} {{ device?.ICLastName }}
+                </i>
+              </p>
+            </div>
+            <!-- <div class="notes-revision" *ngIf="showRevision">
+        <select name="notes" (change)="onChange($event.target.value)">
+          <option value="">Select a revision</option>
+          <option *ngFor="let revision of notes?.NotesRevisions; let i = index" [value]="revision.RevisionText">
+            {{ revision.SubmitDate }} - {{ revision.SubmitTime }} - {{ revision.Name }} -
+            {{ revision.RevisionType }}
+          </option>
+        </select>
+        <div *ngIf="showRevisedText" class="mt-3" [innerHTML]="device.Configuration"></div>
+      </div> -->
+            <div class="col-12">
+              <pre>{{ device?.Configuration }}</pre>
+
+              <!-- <div [innerHTML]="device?.Configuration"></div> -->
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="tab-Changes">
+          <changes [changeInfo]="changeInfo"></changes>
+        </div>
+
+        <ng-container *ngFor="let template of templateTabs">
+          <div class="tab-pane" id="tab-CustomTemplate-{{ template.TabID }}">
+            <custom-template [templateId]="template.TabID"
+                             [type]="'Device'"
+                             [Id]="deviceId"
+                             [clientId]="ClientID"
+                             [displayType]="'view'"
+                             (navigateToO365Event)="navigateToO365Event($event)"
+                             (toogleClickEvent)="toogleClickEvent(template)"
+                             [activeTabId]="activeTabId">
+            </custom-template>
+          </div>
+        </ng-container>
+        <div class="tab-pane" id="tab-Configurations">
+          <div class="row">
+            <div class="col-12">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>{{'langConfigType' | _translate }}</th>
+                    <th>{{'langConfiguration' | _translate }}</th>
+                    <th>{{'langDescription' | _translate }} </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <ng-container *ngFor="let config of device.Configurations; let i=index">
+                    <tr>
+                      <td>
+                        <a [routerLink]="['/app', 'configurations', config.ConfigObjectTypeID]"
+                           [queryParams]="{ ClientID: config.ClientID ? config.ClientID : 0 }">
+                          {{ config.ConfigObjectType }}
+                        </a>
+                      </td>
+                      <td>
+                        <a [routerLink]="['/app', 'configurations', config.ClientID ? config.ClientID : 0, config.ConfigObjectID]">{{ config.Name }}</a>
+                      </td>
+                      <td>
+                        {{ config.Description }}
+                      </td>
+                    </tr>
+                  </ng-container>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="tab-pane" id="tab-WMI">
+          <div class="row">
+            <div class="col-2">
+              <table class="table table-bordered group">
+                <tbody>
+                  <tr *ngFor="let item of WMI; let i=index">
+                    <td class="col-12 row" [ngStyle]="{ background: wmiObjectType == item.WMIObjectType ? '#e9ecef' : '' }">
+                      <a href="javascript:void(0)" [style.textDecoration]='wmiObjectItem == i ? "underline" : ""' style=" border-bottom: none !important;"
+                         class="text-dark col-11" (click)="wmiObjectDetails(item, i)">{{ item.WMIObjectDisplayName }}</a>
+                      <i class="fa-solid fa-circle col-1" style="padding: 0;float: right;" *ngIf="wmiObjectType == item.WMIObjectType"></i>
+                      <i class="fa fa-circle-o text-black col-1" style="padding: 0;float: right;" *ngIf="wmiObjectType != item.WMIObjectType"></i>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="col-10">
+              <div class="row" *ngIf="wmiObject?.length > 0">
+                <div class="col-12">
+                  <table class="table table-bordered table-striped"
+                         *ngIf="wmiObjectType == 'Memorys' || wmiObjectType == 'DiskDrives' || wmiObjectType == 'OSs' || wmiObjectType == 'Processors' || wmiObjectType=='VideoControllers' || wmiObjectType=='SystemEnclosures'; else else_type">
+                    <ng-container *ngFor="let wmi of wmiObject">
+                      <thead>
+                        <tr *ngIf="wmiObjectType == 'VideoControllers'">
+                          <th>Property</th>
+                          <th>Value</th>
+                        </tr>
+                        <tr *ngIf="wmiObjectType != 'VideoControllers'">
+                          <ng-container *ngFor="let object of objectKeys(wmi[wmiObjectSubType][0])">
+                            <th [innerHTML]="wmi[wmiObjectSubType][0][object]"></th>
+                          </ng-container>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <ng-container *ngFor="let item of wmi[wmiObjectSubType]; let i=index">
+                          <tr *ngIf="i>0 && wmiObjectType != 'VideoControllers'">
+                            <ng-container *ngFor="let keys of objectKeys(wmi[wmiObjectSubType][i])">
+                              <td>
+                                <span *ngIf="keys != 'mod_date'" [innerHTML]="item[keys]"></span>
+                                <span *ngIf="keys == 'mod_date'">
+                                  {{ moment(item[keys]).format(dateFormatForMoment) }}
+                                </span>
+                              </td>
+                            </ng-container>
+                          </tr>
+                          <tr *ngIf="wmiObjectType == 'VideoControllers'">
+                            <ng-container *ngFor="let keys of objectKeys(wmi[wmiObjectSubType][i])">
+                              <td>
+                                <span *ngIf="keys != 'mod_date' && keys != 'InstallDate'" [innerHTML]="item[keys]"></span>
+                                <span *ngIf="(keys == 'mod_date' || keys == 'InstallDate') && item[keys]">
+                                  {{ moment(item[keys]).format(dateFormatForMoment) }}
+                                </span>
+                              </td>
+                            </ng-container>
+                          </tr>
+                        </ng-container>
+                      </tbody>
+                    </ng-container>
+                  </table>
+                  <ng-template #else_type>
+                    <table class="table table-bordered table-striped">
+                      <thead>
+                        <tr>
+                          <ng-container *ngFor="let object of objectKeys(wmiObject[0])">
+                            <th *ngIf="wmiObject[0][object] != 'Page'" [innerHTML]="wmiObject[0][object]"></th>
+                          </ng-container>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <ng-container *ngFor="let item of wmiObject; let i=index">
+                          <tr *ngIf="i > 0">
+                            <ng-container *ngFor="let keys of objectKeys(wmiObject[i])">
+                              <td *ngIf="keys != 'Name-URL' && keys != 'Vendor-URL' && keys != 'Caption-URL' && keys != 'rn'">
+                                <a href="javascript:void(0)"
+                                   *ngIf="(wmiObjectType == 'Processes' && keys == 'Caption') || (wmiObjectType == 'Softwares' && keys == 'Name') || (wmiObjectType == 'Softwares' && keys == 'Vendor'); else else_block"
+                                   (click)="softwareDetails(item, keys)" [innerHTML]="item[keys]"></a>
+                                <ng-template #else_block>
+                                  <span *ngIf="keys != 'mod_date' && keys != 'InstallDate'" [innerHTML]="item[keys]"></span>
+                                  <span *ngIf="(keys == 'mod_date' || keys == 'InstallDate') && item[keys]">
+                                    {{ moment(item[keys]).format(dateFormatForMoment) }}
+                                  </span>
+                                </ng-template>
+                              </td>
+                            </ng-container>
+                          </tr>
+                        </ng-container>
+                      </tbody>
+                    </table>
+                  </ng-template>
+                </div>
+              </div>
+              <div class="row text-center" *ngIf="wmiObject?.length == 0">
+                <b>{{'langNoData' | _translate }}</b>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+        <div class="tab-pane" id="tab-Services">
+          <div class="row">
+            <div class="col-12">
+              <table class="table table-bordered">
+                <thead>
+                  <tr>
+                    <th>{{'langService' | _translate }}</th>
+                    <th>{{'langDescription' | _translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let service of services">
+                    <td>
+                      <i class="fa fa-settings"></i> &nbsp; {{ service.ServiceName }}
+                      &nbsp;<i *ngIf="service.ServiceNameDescription" class="fas fa-question-circle text-info cursor-pointer" tooltip="{{ service.ServiceNameDescription }}"></i>
+                    </td>
+                    <td>
+                      {{ service.ServiceDescription }}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="tab-pane" id="tab-VCenter">
+          <div class="row">
+            <div class="col-12">
+              <table class="table table-bordered table-striped" *ngIf="VCenterVms?.length > 0">
+                <thead>
+                  <tr>
+                    <th>{{'langVMName' | _translate }}</th>
+                    <th>{{'langCluster' | _translate }}</th>
+                    <th>{{'langHost' | _translate }}</th>
+                    <th>{{'langResourcePool' | _translate }}</th>
+                    <th>{{'langState' | _translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of VCenterVms">
+                    <td><a (click)="getVMDetailsByName(item)" class="link">{{ item.VMName }}</a></td>
+                    <td><a (click)="getVMDetails(item, vmType.Cluster)" class="link">{{ item.Cluster }}</a></td>
+                    <td><a (click)="getVMDetails(item, vmType.Host)" class="link">{{ item.Host }}</a></td>
+                    <td><a (click)="getVMDetails(item, vmType.ResourcePool)" class="link">{{ item.ResourcePool }}</a></td>
+                    <td>{{ item.State }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="tab-pane" id="tab-VMInfo">
+          <div class="row">
+            <div class="col-12">
+
+              <table *ngFor="let table of VMInfo" class="table table-bordered table-striped mb-5">
+                <thead>
+                  <tr>
+                    <th colspan="2">{{ table.VM[0].Name }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let row of table.VM | slice:1">
+                    <td>{{ row.Property }}</td>
+                    <td>
+                      <a *ngIf="row.Property === vmType.vCenterServer" (click)="getVMDetails(row)" class="link">{{ row.Value }}</a>
+                      <a *ngIf="row.Property === vmType.Cluster" (click)="getVMDetails(row)" class="link">{{ row.Value }}</a>
+                      <a *ngIf="row.Property === vmType.Datastore" (click)="getVMDetails(row)" class="link">{{ row.Value }}</a>
+                      <a *ngIf="row.Property === vmType.NetworkName" (click)="getVMDetails(row)" class="link">{{ row.Value }}</a>
+                      <a *ngIf="row.Property === vmType.Host" (click)="getVMDetailsByHost(row)" class="link">{{ row.Value }}</a>
+                      <a *ngIf="row.Property === vmType.ResourcePool" (click)="getVMDetails(row)" class="link">{{ row.Value }}</a>
+                      <ng-container *ngIf="row.Property !== vmType.vCenterServer && row.Property !== vmType.Cluster && row.Property !== vmType.Datastore && row.Property !== vmType.NetworkName && row.Property !== vmType.Host && row.Property !== vmType.ResourcePool">
+                        {{ row.Value }}
+                      </ng-container>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+            </div>
+          </div>
+        </div>
+        <div class="tab-pane" id="tab-HostVMs">
+          <div class="row">
+            <div class="col-12">
+              <table class="table table-bordered table-striped" *ngIf="VHostVms?.length > 0">
+                <thead>
+                  <tr>
+                    <ng-container *ngFor="let object of objectKeys(VHostVms[0])">
+                      <th [innerHTML]="VHostVms[0][object]"></th>
+                    </ng-container>
+                  </tr>
+                </thead>
+                <tbody>
+                  <ng-container *ngFor="let item of VHostVms; let i=index">
+                    <tr *ngIf="i>0">
+                      <ng-container *ngFor="let keys of objectKeys(VHostVms[i])">
+                        <td *ngIf="keys != 'vCenterServer-URL' && keys != 'VMName-URL' && keys != 'Host-URL'">
+                          <a [innerHTML]="item[keys]"
+                             *ngIf="keys == 'vCenterServer' || keys == 'VMName' || keys == 'Host'; else vm_else"
+                             (click)="getVM(keys, item)"></a>
+                          <ng-template #vm_else>
+                            <span *ngIf="keys != 'mod_date'" [innerHTML]="item[keys]"></span>
+                            <span *ngIf="keys == 'mod_date'">
+                              {{ moment(item[keys]).format(dateFormatForMoment) }}
+                            </span>
+                          </ng-template>
+                        </td>
+                      </ng-container>
+                    </tr>
+                  </ng-container>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="tab-pane" id="tab-Forms">
+          <div *ngIf="relatedForms && relatedForms?.Forms.length > 0">
+            <related-forms-table [dateFormatForMoment]="dateFormatForMoment"
+                                 [this.ClientID]="this.ClientID"
+                                 [relatedForms]="relatedForms.Forms"></related-forms-table>
+          </div>
+
+        </div>
+        <div class="tab-pane" id="tab-Sheets">
+          <app-object-sheets *ngIf="isSheetTab"
+                             [item]="device"
+                             [itemId]="device.DeviceID"
+                             [dateFormatForMoment]="dateFormatForMoment"
+                             itemType="Device"
+                             submitType="Object"
+                             displayType="view">
+
+          </app-object-sheets>
+        </div>
+        <div class="tab-pane" id="tab-Drawings">
+          <app-object-drawings *ngIf="isDrawTab" [item]="device"
+                               [itemId]="device.DeviceID"
+                               [dateFormatForMoment]="dateFormatForMoment"
+                               itemType="Device"
+                               submitType="Object"
+                               displayType="view">
+          </app-object-drawings>
+        </div>
+
+        <div class="tab-pane" id="tab-template-relationships">
+          <template-relationship-table *ngIf="isTemplateRelationshipTab"
+                                       [itemId]="device.DeviceID"
+                                       itemType="Device">
+          </template-relationship-table>
+        </div>
+
+        <div class="tab-pane" id="tab-LionGardMetrics">
+          <div class="row" *ngIf="lionGardMetrics && lionGardMetrics.length > 0">
+            <p-table [value]="lionGardMetrics" [tableStyle]="{ 'min-width': '50rem' }">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th>Metric Name</th>
+                  <th>Value</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-item>
+                <tr>
+                  <td class="p-2">{{item?.MetricName}}</td>
+                  <td class="p-2">
+                    <span *ngIf="getMetricValueType(item?.Value)=='value'">
+                      {{item?.Value}}
+                    </span>
+                    <span *ngIf="getMetricValueType(item?.Value)=='isArray'">
+                      {{item?.Value?.join(', ') }}
+                    </span>
+                    <span *ngIf="getMetricValueType(item?.Value)=='isObject'">
+                      <button class="btn btn-secondary" (click)="openObjectModel(item)">
+                        {{'langViewMetricValue' | _translate }}
+                      </button>
+                    </span>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+          <div class="primeng-no-data" *ngIf="lionGardMetricsMessage">
+            {{lionGardMetricsMessage}}
+          </div>
+          <div class="primeng-no-data" *ngIf="lionGardMetrics && lionGardMetrics.length == 0">
+            {{'langNoData' | _translate }}
+          </div>
+        </div>
+
+        <div class="tab-pane" id="tab-HarmonyMetrics">
+          <div class="row" *ngIf="harmonyMetrics && harmonyMetrics.length>0">
+            <p-table [value]="harmonyMetrics" [tableStyle]="{ 'min-width': '50rem' }">
+              <ng-template pTemplate="body" let-item>
+                <tr>
+                 <td class="p-2" width="30%">{{ item.key }}</td>
+                 <td class="p-2" width="70%">
+                   <span *ngIf="isHtml(item.value)" [innerHTML]="item.value"></span>
+                   <span *ngIf="!isHtml(item.value)">
+                     {{ item.value }}
+                   </span>
+                 </td>
+               </tr>
+              </ng-template>
+            </p-table>
+          </div>
+          <div class="primeng-no-data" *ngIf="harmonyMetrics && harmonyMetrics.length == 0">
+            {{'langNoData' | _translate }}
+          </div>
+
+        </div>
+        </div>
+      </div>
+
+    <created-modified-footer [dateFormatForMoment]="dateFormatForMoment"
+                             [creatorName]="device?.SubmittedBy"
+                             [creationDateTime]="device?.UserTimezoneCreatedDateTime"
+                             [modifierName]="device?.ChangedBy"
+                             [modificationDateTime]="device?.UserTimezoneModifiedDateTime">
+    </created-modified-footer>
+
+  </div>
+</div>
+<add-edit-device (onChangeConfiguration)="onChangeConfiguration($event)" #addEditDeviceModal (_emitter)="getDevices(true)"></add-edit-device>
+<app-confirmation [Show]="isConfirmation"
+                  [Id]="confirmationId"
+                  [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader"
+                  [WithoutCancel]="this.confirmationWithoutCancel"
+                  (confirm)="confirmationEvent($event)"
+                  (cancel)="closeConfirmation()">
+</app-confirmation>
+<list-info #listInfoModalComponent></list-info>
+<access-list #accessListModalComponent></access-list>
+<pwd-access-list #pwdAccessListModalComponent></pwd-access-list>
+<pwd-change-list #pwdChangeListModalComponent></pwd-change-list>
+<display-passwords-unmasked (startPrintingEvent)="printPDF($event)"></display-passwords-unmasked>
+<printer></printer>
+<vm-listing></vm-listing>
+<vm-details-modal></vm-details-modal>
+<relationship-diagram #relationShipDiagram></relationship-diagram>
+<share-credentials #shareCredentialModal></share-credentials>
+<confim-status #confirmStatusModal (modalSave)="updateStatus($event)"></confim-status>
+<app-review-interaction #reviewInteraction (_emitter)="getDevices(true)"></app-review-interaction>
+<liongard-metrics #lionGardMetricsModal></liongard-metrics>

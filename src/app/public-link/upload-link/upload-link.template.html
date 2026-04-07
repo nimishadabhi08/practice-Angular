@@ -1,0 +1,36 @@
+<div class="js-sidebar-content header">
+  <div class="row">
+    <div class="col-10">
+      <a [routerLink]="['/app/dashboard']">
+        <img src="assets\images\itportal-small-v4.png" class="full-view">
+      </a>
+    </div>
+    <div class="col-2 header-btn">
+      <a class="btn btn-primary btn-fab" [routerLink]="['/app/dashboard']">{{'langBack' | translate }}</a>
+    </div>
+  </div>
+</div>
+<main id="content" class="error-container" role="main">
+  <div class="row">
+    <div class="col-10 m-auto">
+      <h1>Upload</h1>
+      <p-fileUpload #fileUploader name="myfile[]" height="200" customUpload="true" multiple="multiple" [showUploadButton]="false"
+        auto="true" [showCancelButton]="false" (uploadHandler)="onUpload($event)" styleClass="uploader_custom">
+        <ng-template let-file pTemplate="file">
+          <div>{{file.name}}</div>
+        </ng-template>
+        <ng-template pTemplate="content" let-files>
+          <div>
+              <ng-container *ngIf="fileUploader.files.length === 0">
+                  <div class="text-center">
+                      <div class="public-upload-image"></div>
+                  </div>
+              </ng-container>
+          </div>
+      </ng-template>
+      </p-fileUpload>
+    </div>
+  </div>
+</main>
+
+<!-- <app-loader [Show]="loading"></app-loader> -->

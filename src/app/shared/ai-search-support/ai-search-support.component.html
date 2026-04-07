@@ -1,0 +1,21 @@
+<ng-container>
+    <div class="input-group mb-3">
+        <div class="input-group-prepend mt-2">
+            <span class="input-group-text" id="basic-addon1"><i class="fa-solid fa-message-bot ai-icon"></i></span>
+        </div>
+        <input #searchInput type="text" class="form-control inputKb mt-2" [(ngModel)]="searchKey" autofocus
+            placeholder="{{'langAskMeAnything' | _translate}}" (ngModelChange)="onSearchInputChange($event)">
+    </div>
+</ng-container>
+<ng-container *ngIf="aiResult">
+    <p [innerHTML]="aiResult?.Response"></p>
+    <ul *ngIf="aiResult?.Link">
+        <li style="display:block">
+            <i class="fa fa-link mr-1"></i>
+            <a href="{{aiResult?.Link}}" target="_blank">{{aiResult?.LinkText}}</a>
+        </li>
+    </ul>
+</ng-container>
+<div class="col-12 text-danger pl-0" *ngIf="errorMessage">
+    <p>{{ errorMessage }}</p>
+</div>

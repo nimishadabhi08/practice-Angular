@@ -1,0 +1,894 @@
+<div class="widget" widget>
+  <div *ngIf="smtpNotificationsModel" class="widget-body">
+    <div class="row mx-3">
+      <header class="col-12 mb-3 overflowDropdown">
+        <h2>
+          <span class="fw-semi-bold">
+            <i class="fa fa-email"></i> {{ smtpNotificationsModel?.Title }}
+          </span>
+        </h2>
+      </header>
+    </div>
+
+    <div class="tabbable tabs-right">
+      <ul id="tabs33" class="nav nav-tabs">
+        <li class="nav-item">
+          <a class="nav-link active" href="#tab-outboundSmtpServer"
+             data-toggle="tab">{{ smtpNotificationsModel.Tabs[0].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#tab-loginFailure" data-toggle="tab">{{ smtpNotificationsModel.Tabs[1].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#tab-loginSuccessful"
+             data-toggle="tab">{{ smtpNotificationsModel.Tabs[2].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#tab-expiringItems" data-toggle="tab">{{ smtpNotificationsModel.Tabs[3].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#tab-changeControl" data-toggle="tab">{{ smtpNotificationsModel.Tabs[4].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#tab-dns" data-toggle="tab">{{ smtpNotificationsModel.Tabs[5].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#tab-certificates" data-toggle="tab">{{ smtpNotificationsModel.Tabs[6].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#tab-alertingCompanyStatuses"
+             data-toggle="tab">{{ smtpNotificationsModel.Tabs[7].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <!-- The method getSmtopLogs() is written in smtp-logs.component.ts that calls the API api/portal4/admin/views/sitesettings/?rID=SMTPNotificationSettings to fetch all logs-->
+          <a class="nav-link" href="#tab-logs" data-toggle="tab" (click)="smtpLogsComponent.getSmtpLogs()">{{'langSMTPLogs' | _translate }}</a>
+        </li>
+      </ul>
+
+      <div class="tab-content space-mobile-remove">
+
+        <!-- Outbount SMTP Server -->
+        <div class="tab-pane btn-eye active show" id="tab-outboundSmtpServer">
+          <div class="row">
+            <div class="col-9 mb-3">
+              <h4>{{ smtpNotificationsModel.Tabs[0].Title }}</h4>
+            </div>
+            <div class="col-3 mb-3">
+              <p class="d-none d-sm-block">
+                <a href="http://kb.siportal.com/?U=lvGBNsJX" target="_blank">
+                  <i class="fas fa-question"></i>&nbsp;
+                  {{'langKBSMTPSettings' | _translate }}
+                </a>
+              </p>
+              <p class="d-none d-sm-block">
+                <a href="https://kb.siportal.com/?U=15701293116291" target="_blank">
+                  <i class="fas fa-question"></i>&nbsp;
+                  {{'langHelpSubscriptions' | _translate }}
+                </a>
+              </p>
+            </div>
+          </div>
+
+
+
+          <form name="form" (ngSubmit)="onOutboundSMTPServerFormSubmit()">
+            <div [formGroup]="outboundSmtpServerForm" class="row">
+
+              <div class="row col-12">
+                <div class="col-4">
+                  <div class="col-12 ">
+                    <div class="form-group">
+                      <p-inputSwitch formControlName="enableOutboundSmtp" [style]="{'position': 'relative', 'top': '5px'}">
+                      </p-inputSwitch>
+                      <label class="label mr-4">{{ smtpNotificationsModel.Tabs[0].SMTPEnable.Title }}</label>
+                    </div>
+                  </div>
+                </div>
+				
+				<div class="col-4">
+					<!--- NOTHING TO SHOW --->
+				</div>
+				
+                <div class="col-4">
+                  <div class="col-12">
+                    <div class="form-group">
+                      <p-inputSwitch formControlName="useMicrosoft365" [style]="{'position': 'relative', 'top': '5px'}" (click)="isUseMicrosoft365 = !isUseMicrosoft365">
+                      </p-inputSwitch>
+                      <label class="label mr-4"> {{'languseMicrosoft365' | _translate }}</label>
+                    </div>
+                  </div>
+                </div>
+				
+              </div>
+			  
+			  <div class="row col-12">
+               <div class="col-4" *ngIf="!isUseMicrosoft365">
+                <div class="col-12">
+                  <div class="form-group">
+                    <p-inputSwitch formControlName="useAuthentication" [style]="{'position': 'relative', 'top': '5px'}">
+                    </p-inputSwitch>
+                    <label class="label mr-4">{{ smtpNotificationsModel.Tabs[0].SMTPAuthenticate.Title }}</label>
+                  </div>
+                </div>
+               </div>
+
+               <div class="col-4" *ngIf="!isUseMicrosoft365">
+                <div class="col-12">
+                  <div class="form-group">
+                    <p-inputSwitch formControlName="useTLS" [style]="{'position': 'relative', 'top': '5px'}">
+                    </p-inputSwitch>
+                    <label class="label mr-4">{{ smtpNotificationsModel.Tabs[0].SMTPUseTLS.Title }}</label>
+                  </div>
+                </div>
+               </div>
+
+               <div class="col-4" *ngIf="!isUseMicrosoft365">
+                <div class="col-12">
+                  <div class="form-group">
+                    <p-inputSwitch formControlName="useSSL" [style]="{'position': 'relative', 'top': '5px'}">
+                    </p-inputSwitch>
+                    <label class="label mr-4">{{ smtpNotificationsModel.Tabs[0].SMTPUseSSL.Title }}</label>
+                  </div>
+                </div>
+               </div>
+			  </div>
+
+              <div class="row col-12">
+                <div class="col-6" *ngIf="isUseMicrosoft365">
+                  <div class="col-12">
+                    <div class="form-group">
+                      <label class="label">{{ 'langMicrosoft365Application' | _translate }}</label>
+                      <p-dropdown (onChange)="onChangeAuthSetting($event)" formControlName="selectedoffice365AuthSettings" [options]="office365AuthSettings" filter="true"
+                                  class="form-control-select select-type"></p-dropdown>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-6" *ngIf="!isUseMicrosoft365">
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{ smtpNotificationsModel.Tabs[0].SMTPServer.Title }}</label>
+                    <input formControlName="smtpServer" id="smtpServer" name="smtpServer" type="text" class="form-control"
+                           required>
+                    <div *ngIf="smtpServer.invalid && (smtpServer.dirty || smtpServer.touched)">
+                      <div class="text-danger" *ngIf="smtpServer.errors.required">
+                        {{'langPleaseprovideSMTPServer' | _translate }}
+                      </div>
+                      <div class="text-danger" *ngIf="smtpServer.errors.maxlength">
+                        {{'langMaximumlenghtis256' | _translate }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-6" *ngIf="!isUseMicrosoft365">
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{ smtpNotificationsModel.Tabs[0].SMTPPort.Title }}</label>
+                    <input formControlName="smtpPort" id="smtpPort" name="smtpPort" type="text" class="form-control"
+                           required>
+                    <div *ngIf="smtpPort.invalid && (smtpPort.dirty || smtpPort.touched)">
+                      <div class="text-danger" *ngIf="smtpPort.errors.required">
+                        {{'langPleaseprovideSMTPPort' | _translate }}
+                      </div>
+                      <div class="text-danger" *ngIf="smtpPort.errors.maxlength">
+                        {{'langMaximumlenghtis256' | _translate }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-6" *ngIf="!isUseMicrosoft365">
+                <div *ngIf="outboundSmtpServerForm.value.useAuthentication" class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{ smtpNotificationsModel.Tabs[0].SMTPSendUsername.Title }}</label>
+                    <input formControlName="smtpUserName" id="smtpUserName" name="smtpUserName" type="text"
+                           class="form-control">
+                    <div *ngIf="smtpUserName.invalid && (smtpUserName.dirty || smtpUserName.touched)">
+                      <div class="text-danger" *ngIf="smtpUserName.errors.maxlength">
+                        {{'langMaximumlenghtis256' | _translate }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-6" *ngIf="!isUseMicrosoft365">
+                <div *ngIf="outboundSmtpServerForm.value.useAuthentication" class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{ smtpNotificationsModel.Tabs[0].SMTPSendPassword.Title }}</label>
+                    <input formControlName="smtpPassword" id="smtpPassword" name="smtpPassword" type="text"
+                           class="form-control">
+                    <div *ngIf="smtpPassword.invalid && (smtpPassword.dirty || smtpPassword.touched)">
+                      <div class="text-danger" *ngIf="smtpPassword.errors.maxlength">
+                        {{'langMaximumlenghtis256' | _translate }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-6">
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{ smtpNotificationsModel.Tabs[0].ExpirationsEmail.Title }}</label>
+                    <input [readonly]="isUseMicrosoft365" [disabled]="isUseMicrosoft365" formControlName="expirationFromEmailAddress" id="expirationFromEmailAddress"
+                           name="expirationFromEmailAddress" type="text" class="form-control"
+                           placeholder="{{ smtpNotificationsModel.Tabs[0].ExpirationsEmail.Placeholder }}">
+                    <div *ngIf="expirationFromEmailAddress.invalid && (expirationFromEmailAddress.dirty || expirationFromEmailAddress.touched)">
+                      <div class="text-danger" *ngIf="expirationFromEmailAddress.errors.maxlength">
+                        {{'lang100CharAllowed' | _translate }}.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-6">
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{ smtpNotificationsModel.Tabs[0].SMTPFrom.Title }}</label>
+                    <input [readonly]="isUseMicrosoft365" [disabled]="isUseMicrosoft365" formControlName="otherFromEmailAddress" id="otherFromEmailAddress" name="otherFromEmailAddress"
+                           type="text" class="form-control"
+                           placeholder="{{ smtpNotificationsModel.Tabs[0].SMTPFrom.Placeholder }}">
+                    <div *ngIf="otherFromEmailAddress.invalid && (otherFromEmailAddress.dirty || otherFromEmailAddress.touched)">
+                      <div class="text-danger" *ngIf="otherFromEmailAddress.errors.maxlength">
+                        {{'lang100CharAllowed' | _translate }}.
+                      </div>
+                    </div>
+                    <div *ngIf="outboundEmailNotificationsError">
+                      <div class="text-danger">
+                        {{'langSenderEmailNotifications' | _translate }} {{'langFieldIsRequired' | _translate }}.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{ smtpNotificationsModel.Tabs[0].TestEmail.Title }}</label>
+                    <input formControlName="sendToEmailAddress" id="sendToEmailAddress" name="sendToEmailAddress"
+                           type="text" class="form-control">
+                    <div *ngIf="sendToEmailAddress.invalid && (sendToEmailAddress.dirty || sendToEmailAddress.touched)">
+                      <div class="text-danger" *ngIf="sendToEmailAddress.errors.maxlength">
+                        {{'lang100CharAllowed' | _translate }}.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+              <div class="col-12">
+                <button (click)="sendTestEmail()" type="button" class="btn btn-primary btn-fab"
+                        [disabled]="!isUseMicrosoft365 && !outboundSmtpServerForm.valid">
+                  {{'langSendTest' | _translate }}
+                </button>&nbsp;
+                <button type="submit" class="btn btn-primary btn-fab" [disabled]="!isUseMicrosoft365 && !outboundSmtpServerForm.valid">{{'langUpdateSettings' | _translate }}</button>
+              </div>
+
+              <div class="alert alert-danger fade in alert-dismissible show" *ngIf="testEmailError">
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                  <span aria-hidden="true" style="font-size:20px">×</span>
+                </button>    <div [innerHTML]="testEmailError"></div>
+              </div>
+
+
+
+</form>
+
+        </div>
+
+        <!-- Login Failure -->
+        <div class="tab-pane btn-eye show" id="tab-loginFailure">
+          <div class="row">
+            <div class="col-12 mb-3">
+              <h4>{{ smtpNotificationsModel.Tabs[1].Title }}</h4>
+            </div>
+          </div>
+
+          <form name="form" (ngSubmit)="onLoginFailureFormSubmit()">
+            <div [formGroup]="loginFailureForm" class="row">
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ smtpNotificationsModel.Tabs[1].LoginFailureRecipient.Title }}</label>
+                  <input formControlName="loginFailureEmailAddress" id="loginFailureEmailAddress"
+                         name="loginFailureEmailAddress" type="text" class="form-control">
+                  <div *ngIf="loginFailureEmailAddress.invalid && (loginFailureEmailAddress.dirty || loginFailureEmailAddress.touched)">
+                    <div class="text-danger" *ngIf="loginFailureEmailAddress.errors.maxlength">
+                      {{'langMaximumlenghtis256' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ smtpNotificationsModel.Tabs[1].LoginFailureFrequency.Title }}</label>
+                  <p-dropdown formControlName="selectedLoginFailureFrequency" [options]="loginFailureFrequencyOptions" filter="true"
+                              class="form-control-select select-type"></p-dropdown>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="row">
+              <div class="col-12">
+                <button type="submit" class="btn btn-primary btn-fab" [disabled]="!loginFailureForm.valid">
+                  {{'langUpdateSettings' | _translate }}
+                </button>
+              </div>
+            </div>
+          </form>
+
+        </div>
+
+        <!-- Login Successful -->
+        <div class="tab-pane btn-eye show" id="tab-loginSuccessful">
+          <div class="row">
+            <div class="col-12 mb-3">
+              <h4>{{ smtpNotificationsModel.Tabs[2].Title }}</h4>
+            </div>
+          </div>
+
+          <form name="form" (ngSubmit)="onLoginSuccessfulFormSubmit()">
+            <div [formGroup]="loginSuccessfulForm" class="row">
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ smtpNotificationsModel.Tabs[2].LoginSuccessRecipient.Title }}</label>
+                  <input formControlName="loginSuccessfulEmailAddress" id="loginSuccessfulEmailAddress"
+                         name="loginSuccessfulEmailAddress" type="text" class="form-control">
+                  <div *ngIf="loginSuccessfulEmailAddress.invalid && (loginSuccessfulEmailAddress.dirty || loginSuccessfulEmailAddress.touched)">
+                    <div class="text-danger" *ngIf="loginSuccessfulEmailAddress.errors.maxlength">
+                      {{'langMaximumlenghtis256' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ smtpNotificationsModel.Tabs[2].LoginSuccessFrequency.Title }}</label>
+                  <p-dropdown formControlName="selectedLoginSuccessfulFrequency" filter="true"
+                              [options]="loginSuccessfulFrequencyOptions" class="form-control-select select-type"></p-dropdown>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="row">
+              <div class="col-12">
+                <button type="submit" class="btn btn-primary btn-fab" [disabled]="!loginSuccessfulForm.valid">
+                  {{'langUpdateSettings' | _translate }}
+                </button>
+              </div>
+            </div>
+          </form>
+
+        </div>
+
+        <!-- Expiring Items -->
+        <div class="tab-pane btn-eye show" id="tab-expiringItems">
+          <div class="row">
+            <div class="col-12 mb-3">
+              <h4>{{ smtpNotificationsModel.Tabs[3].Title }}</h4>
+            </div>
+          </div>
+
+          <form name="form" (ngSubmit)="onExpiringItemsFormSubmit()">
+            <div [formGroup]="expiringItemsForm" class="row">
+              <div class="col-12 mt-2">
+                <div class="form-group">
+                  <label class="label">{{ smtpNotificationsModel.Tabs[3].ExpiringTopRightFrequencyTitle }}</label>
+                  <p-dropdown formControlName="selectedUIExpiration" [options]="expirationOptions" filter="true"
+                              class="form-control-select select-type"></p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ smtpNotificationsModel.Tabs[3].ExpiringDevices.Title }}</label>
+                  <input formControlName="expiringDeviceEmailsTo" id="expiringDeviceEmailsTo"
+                         name="expiringDeviceEmailsTo" type="text" class="form-control"
+                         placeholder="{{ smtpNotificationsModel.Tabs[3].ExpiringDevices.Placeholder }}">
+                  <div *ngIf="expiringDeviceEmailsTo.invalid && (expiringDeviceEmailsTo.dirty || expiringDeviceEmailsTo.touched)">
+                    <div class="text-danger" *ngIf="expiringDeviceEmailsTo.errors.maxlength">
+                      {{'langMaximumlenghtis256' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <p-dropdown formControlName="selectedDeviceEmailsExpiration" [options]="expirationOptions" filter="true"
+                              class="form-control-select select-type"></p-dropdown>
+                </div>
+              </div>
+
+
+
+              <div class="col-12 mt-2">
+                <div class="form-group">
+                  <label class="label">{{ smtpNotificationsModel.Tabs[3].ExpiringAgreements.Title }}</label>
+                  <input formControlName="expiringAgreementEmailsTo" id="expiringAgreementEmailsTo"
+                         name="expiringAgreementEmailsTo" type="text" class="form-control"
+                         placeholder="{{ smtpNotificationsModel.Tabs[3].ExpiringAgreements.Placeholder }}">
+                  <div *ngIf="expiringAgreementEmailsTo.invalid && (expiringAgreementEmailsTo.dirty || expiringAgreementEmailsTo.touched)">
+                    <div class="text-danger" *ngIf="expiringAgreementEmailsTo.errors.maxlength">
+                      {{'langMaximumlenghtis256' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <p-dropdown formControlName="selectedAgreementEmailsExpiration" [options]="expirationOptions" filter="true"
+                              class="form-control-select select-type"></p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12 mt-2">
+                <div class="form-group">
+                  <label class="label">{{ smtpNotificationsModel.Tabs[3].ExpiringAccounts.Title }}</label>
+                  <input formControlName="expiringAccountEmailsTo" id="expiringAccountEmailsTo"
+                         name="expiringAccountEmailsTo" type="text" class="form-control"
+                         placeholder="{{ smtpNotificationsModel.Tabs[3].ExpiringAccounts.Placeholder }}">
+                  <div *ngIf="expiringAccountEmailsTo.invalid && (expiringAccountEmailsTo.dirty || expiringAccountEmailsTo.touched)">
+                    <div class="text-danger" *ngIf="expiringAccountEmailsTo.errors.maxlength">
+                      {{'langMaximumlenghtis256' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <p-dropdown formControlName="selectedAccountEmailsExpiration" [options]="expirationOptions" filter="true"
+                              class="form-control-select select-type"></p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12 mt-2">
+                <div class="form-group">
+                  <label class="label">{{ smtpNotificationsModel.Tabs[3].ExpiringKBs.Title }}</label>
+                  <input formControlName="expiringKBEmailsTo" id="expiringKBEmailsTo" name="expiringKBEmailsTo"
+                         type="text" class="form-control"
+                         placeholder="{{ smtpNotificationsModel.Tabs[3].ExpiringKBs.Placeholder }}">
+                  <div *ngIf="expiringKBEmailsTo.invalid && (expiringKBEmailsTo.dirty || expiringKBEmailsTo.touched)">
+                    <div class="text-danger" *ngIf="expiringKBEmailsTo.errors.maxlength">
+                      {{'langMaximumlenghtis256' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <p-dropdown formControlName="selectedKBEmailsExpiration" [options]="expirationOptions" filter="true"
+                              class="form-control-select select-type"></p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12 mt-2">
+                <div class="form-group">
+                  <label class="label">{{ smtpNotificationsModel.Tabs[3].ExpiringConfigObjects.Title }}</label>
+                  <input formControlName="expiringConfigurationEmailsTo" id="expiringConfigurationEmailsTo"
+                         name="expiringConfigurationEmailsTo" type="text" class="form-control"
+                         placeholder="{{ smtpNotificationsModel.Tabs[3].ExpiringConfigObjects.Placeholder }}">
+                  <div *ngIf="expiringConfigurationEmailsTo.invalid && (expiringConfigurationEmailsTo.dirty || expiringConfigurationEmailsTo.touched)">
+                    <div class="text-danger" *ngIf="expiringConfigurationEmailsTo.errors.maxlength">
+                      {{'langMaximumlenghtis256' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <p-dropdown formControlName="selectedConfigurationEmailsExpiration" [options]="expirationOptions" filter="true"
+                              class="form-control-select select-type"></p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12 mt-2">
+                <div class="form-group">
+                  <label class="label">{{ smtpNotificationsModel.Tabs[3].ExpiringDocuments.Title }}</label>
+                  <input formControlName="expiringDocumentEmailsTo" id="expiringDocumentEmailsTo"
+                         name="expiringDocumentEmailsTo" type="text" class="form-control"
+                         placeholder="{{ smtpNotificationsModel.Tabs[3].ExpiringDocuments.Placeholder }}">
+                  <div *ngIf="expiringDocumentEmailsTo.invalid && (expiringDocumentEmailsTo.dirty || expiringDocumentEmailsTo.touched)">
+                    <div class="text-danger" *ngIf="expiringDocumentEmailsTo.errors.maxlength">
+                      {{'langMaximumlenghtis256' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <p-dropdown formControlName="selectedDocumentEmailsExpiration" [options]="expirationOptions" filter="true"
+                              class="form-control-select select-type"></p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <label class="checkbox" for="sendIndividualEmailsForEachExpiringItem">
+                  <input formControlName="sendIndividualEmailsForEachExpiringItem" type="checkbox"
+                         name="sendIndividualEmailsForEachExpiringItem" id="sendIndividualEmailsForEachExpiringItem"
+                         class="mr-1" [checked]="smtpNotificationsModel.Tabs[3].ExpiringIndividualNotifications.Value">
+                  <i></i>{{ smtpNotificationsModel.Tabs[3].ExpiringIndividualNotifications.Text }}
+                </label>
+              </div>
+
+              <div class="col-12">
+                <label class="checkbox" for="sendCompanyTeamsEmailsForExpiringItem">
+                  <input formControlName="sendCompanyTeamsEmailsForExpiringItem" type="checkbox"
+                         name="sendCompanyTeamsEmailsForExpiringItem" id="sendCompanyTeamsEmailsForExpiringItem" class="mr-1"
+                         [checked]="smtpNotificationsModel.Tabs[3].ExpiringGroupNotifications.Value">
+                  <i></i>{{ smtpNotificationsModel.Tabs[3].ExpiringGroupNotifications.Text }}
+                </label>
+              </div>
+
+            </div>
+
+            <div class="row mt-2">
+              <div class="col-12">
+                <button type="submit" class="btn btn-primary btn-fab" [disabled]="!expiringItemsForm.valid">
+                  {{'langUpdateSettings' | _translate }}
+                </button>
+              </div>
+            </div>
+          </form>
+
+        </div>
+
+        <!-- Change Control -->
+        <div class="tab-pane btn-eye show" id="tab-changeControl">
+          <div class="row">
+            <div class="col-12 mb-3">
+              <h4>{{ smtpNotificationsModel.Tabs[4].Title }}</h4>
+            </div>
+          </div>
+
+          <form name="form" (ngSubmit)="onChangeControlFormSubmit()">
+            <div [formGroup]="changeControlForm" class="row">
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ smtpNotificationsModel.Tabs[4].EmailRecipient.Title }}</label>
+                  <span>[{{'langNote' | _translate }}: {{ smtpNotificationsModel.Tabs[4].EmailRecipient.Note }}]</span>
+                  <input formControlName="changeControlEmailAddress" id="changeControlEmailAddress"
+                         name="changeControlEmailAddress" type="text" class="form-control">
+                  <div *ngIf="changeControlEmailAddress.invalid && (changeControlEmailAddress.dirty || changeControlEmailAddress.touched)">
+                    <div class="text-danger" *ngIf="changeControlEmailAddress.errors.maxlength">
+                      {{'langMaximumlenghtis256' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ smtpNotificationsModel.Tabs[4].Frequency.Title }}</label>
+                  <p-dropdown formControlName="selectedChangeControlFrequency" [options]="changeControlFrequencyOptions" filter="true"
+                              class="form-control-select select-type"></p-dropdown>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="row">
+              <div class="col-12">
+                <button type="submit" class="btn btn-primary btn-fab" [disabled]="!changeControlForm.valid">
+                  {{'langUpdateSettings' | _translate }}
+                </button>
+              </div>
+            </div>
+          </form>
+
+        </div>
+
+        <!-- DNS -->
+        <div class="tab-pane btn-eye show" id="tab-dns">
+          <div class="row">
+            <div class="col-12 mb-3">
+              <h4>{{ smtpNotificationsModel.Tabs[5].Title }}</h4>
+            </div>
+          </div>
+
+          <form name="form" (ngSubmit)="onDnsFormSubmit()">
+            <div [formGroup]="dnsForm" class="row">
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ smtpNotificationsModel.Tabs[5].DNSRecipient.Title }}</label>
+                  <input formControlName="dnsEmailAddress" id="dnsEmailAddress" name="dnsEmailAddress" type="text"
+                         class="form-control">
+                  <div *ngIf="dnsEmailAddress.invalid && (dnsEmailAddress.dirty || dnsEmailAddress.touched)">
+                    <div class="text-danger" *ngIf="dnsEmailAddress.errors.maxlength">
+                      {{'langMaximumlenghtis256' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="row">
+              <div class="col-12">
+                <button type="submit" class="btn btn-primary btn-fab" [disabled]="!dnsForm.valid">
+                  {{'langUpdateSettings' | _translate }}
+                </button>
+              </div>
+            </div>
+          </form>
+
+        </div>
+
+        <!--START SMTP Logs TAB body-->
+        <div class="tab-pane btn-eye show" id="tab-logs">
+          <smtp-logs #smtpLogsComponent></smtp-logs>
+        </div>
+        <!--END SMTP Logs TAB body-->
+        <!-- Certificates -->
+        <div class="tab-pane btn-eye show" id="tab-certificates">
+          <div class="row">
+            <div class="col-12 mb-3">
+              <h4>{{ smtpNotificationsModel.Tabs[6].Title }}</h4>
+            </div>
+          </div>
+
+          <form name="form" (ngSubmit)="onCertificatesFormSubmit()">
+            <div [formGroup]="certificatesForm" class="row">
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ smtpNotificationsModel.Tabs[6].CertificatesRecipient.Title }}</label>
+                  <input formControlName="certificatesEmailAddress" id="certificatesEmailAddress"
+                         name="certificatesEmailAddress" type="text" class="form-control">
+                  <div *ngIf="certificatesEmailAddress.invalid && (certificatesEmailAddress.dirty || certificatesEmailAddress.touched)">
+                    <div class="text-danger" *ngIf="certificatesEmailAddress.errors.maxlength">
+                      {{'langMaximumlenghtis256' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="row">
+              <div class="col-12">
+                <button type="submit" class="btn btn-primary btn-fab" [disabled]="!certificatesForm.valid">
+                  {{'langUpdateSettings' | _translate }}
+                </button>
+              </div>
+            </div>
+          </form>
+
+        </div>
+
+        <!-- Alerting Company Statuses -->
+        <div class="tab-pane btn-eye show" id="tab-alertingCompanyStatuses">
+          <div class="row">
+            <div class="col-12 mb-3">
+              <h4>{{ smtpNotificationsModel.Tabs[7].Title }}</h4>
+            </div>
+          </div>
+
+          <form name="form" (ngSubmit)="onAlertingCompanyStatusesFormSubmit()">
+            <div [formGroup]="alertingCompanyStatusesForm" class="row">
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ smtpNotificationsModel.Tabs[7].InactiveCompanyStatus.Title }}</label>
+                  <!-- DROPDOWN -->
+                  <div class="input-group" *ngIf="!newType">
+                    <p-dropdown formControlName="companyStatus" [options]="allCompanyStatus" 
+                                class="form-control-select select-type"></p-dropdown>
+                    <!--
+                                        <div class="input-group-append">
+                                          <button type="button" class="btn btn-primary btn-fab"
+                                            (click)="newType = true"><i class="fa fa-plus"
+                                              tooltip="Add"></i></button> -->
+                    <!-- </div> -->
+                  </div>
+
+                  <!-- INPUT -->
+                  <div class="input-group" *ngIf="newType">
+                    <input formControlName="companyStatus" id="companyStatus" name="companyStatus" type="text"
+                           class="form-control">
+
+                    <div class="input-group-append">
+                      <button type="button" class="btn btn-primary btn-fab"
+                              (click)="newType = false">
+                        <i class="fa fa-list"
+                           tooltip="{{'langAdd' | _translate }}"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div *ngIf="companyStatus.invalid && (companyStatus.dirty || companyStatus.touched)">
+                    <div class="text-danger" *ngIf="companyStatus.errors.maxlength">
+                      {{'langMaximumlenghtis256' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="row">
+              <div class="col-12">
+                <button type="submit" class="btn btn-primary btn-fab"
+                        [disabled]="!alertingCompanyStatusesForm.valid">
+                  {{'langUpdateSettings' | _translate }}
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+        <!-- Shared data -->
+      </div>
+    </div>
+    <div class="col-12 mb-3">
+
+      <div *ngIf="loginFailureSubscriptions">
+        <h4>{{'langLoginFailureSubscriptions' | _translate }}</h4>
+
+        <table class="table table-bordered table-striped">
+          <tbody>
+            <tr *ngFor="let notification of loginFailureSubscriptions.Notifications">
+              <td width="70%">{{ notification.Email }}</td>
+              <td width="20%">{{notification.Frequency}}</td>
+              <td class="text-center" width="10%">
+                <a href="javascript:void(0)"
+                   (click)="deleteNotifyEmail(notification.NotifyID, notification.Email)"
+                   tooltip="{{'langDelete' | _translate }}" class="m-1 text-danger"><i class="fas fa-trash-alt"></i></a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div *ngIf="loginSuccessSubscriptions">
+        <h4>{{'langLoginSuccessSubscriptions' | _translate }}</h4>
+
+        <table class="table table-bordered table-striped">
+          <tbody>
+            <tr *ngFor="let notification of loginSuccessSubscriptions.Notifications">
+              <td width="70%">{{ notification.Email }}</td>
+              <td width="20%">{{notification.Frequency}}</td>
+              <td class="text-center" width="10%">
+                <a href="javascript:void(0)"
+                   (click)="deleteNotifyEmail(notification.NotifyID, notification.Email)"
+                   tooltip="{{'langDelete' | _translate }}" class="m-1 text-danger"><i class="fas fa-trash-alt"></i></a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div *ngIf="changeControlSubscription">
+        <h4>{{'langChangeControlSubscriptions' | _translate }}</h4>
+
+        <table class="table table-bordered table-striped">
+          <tbody>
+            <tr *ngFor="let notification of changeControlSubscription.Notifications">
+              <td width="70%">{{ notification.Email }}</td>
+              <td width="20%">{{ notification.Frequency }}</td>
+              <td class="text-center" width="10%">
+                <a href="javascript:void(0)"
+                   (click)="deleteNotifyEmail(notification.NotifyID, notification.Email)"
+                   tooltip="{{'langDelete' | _translate }}" class="m-1 text-danger"><i class="fas fa-trash-alt"></i></a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div *ngIf="dnsNotification">
+        <h4>{{'langDNS' | _translate }}</h4>
+
+        <table class="table table-bordered table-striped">
+          <tbody>
+            <tr *ngFor="let notification of dnsNotification.Notifications">
+              <td>{{ notification.Email }}</td>
+              <td class="text-center" width="10%">
+                <a href="javascript:void(0)"
+                   (click)="deleteNotifyEmail(notification.NotifyID, notification.Email)"
+                   tooltip="{{'langDelete' | _translate }}" class="m-1 text-danger"><i class="fas fa-trash-alt"></i></a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div *ngIf="certificatesNotification">
+        <h4>{{'langCertificates' | _translate }}</h4>
+
+        <table class="table table-bordered table-striped">
+          <tbody>
+            <tr *ngFor="let notification of certificatesNotification.Notifications">
+              <td>{{ notification.Email }}</td>
+              <td class="text-center" width="10%">
+                <a href="javascript:void(0)"
+                   (click)="deleteNotifyEmail(notification.NotifyID, notification.Email)"
+                   tooltip="{{'langDelete' | _translate }}" class="m-1 text-danger"><i class="fas fa-trash-alt"></i></a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div *ngIf="alertingCompanyStatus">
+        <h4>{{'langAlertingCompanyStatuses' | _translate }}</h4>
+
+        <table class="table table-bordered table-striped">
+          <tbody>
+            <tr *ngFor="let notification of alertingCompanyStatus.Notifications">
+              <td>{{ notification.Email }}</td>
+              <td class="text-center" width="10%">
+                <a href="javascript:void(0)"
+                   (click)="deleteNotifyStatus(notification.NotifyID, notification.Email)"
+                   tooltip="{{'langDelete' | _translate }}" class="m-1 text-danger"><i class="fas fa-trash-alt"></i></a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div *ngFor="let item of smtpNotificationsModel?.AllObjectNotifications">
+        <h4>{{ item.Title }}</h4>
+        <table class="table table-bordered table-striped">
+          <tbody>
+            <tr *ngFor="let notification of item.Notifications">
+              <td>{{ notification.Contact }}</td>
+              <td>{{ notification.Company }}</td>
+              <td>{{ notification.Frequency }}</td>
+              <td class="text-center" width="10%">
+                <a href="javascript:void(0)"
+                   (click)="deleteNotification(notification.NotifyID, notification.Frequency)"
+                   tooltip="{{'langDelete' | _translate }}" class="m-1 text-danger"><i class="fas fa-trash-alt"></i></a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div *ngFor="let item of smtpNotificationsModel?.IndividualObjectNotifications">
+        <h4>{{ item.Title }}</h4>
+        <table class="table table-bordered table-striped">
+          <tbody>
+            <tr *ngFor="let notification of item.Notifications">
+              <td>{{ notification.Contact }}</td>
+              <td>{{ notification.Company }}</td>
+              <td>{{ notification.ItemName }}</td>
+              <td>{{ notification.Frequency }}</td>
+              <td class="text-center" width="10%">
+                <a href="javascript:void(0)"
+                   (click)="deleteNotification(notification.NotifyID, notification.Frequency)"
+                   tooltip="{{'langDelete' | _translate }}" class="m-1 text-danger"><i class="fas fa-trash-alt"></i></a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+
+    </div>
+
+  </div>
+
+  <app-confirmation [Show]="isConfirmation" [Id]="confirmationId" [Message]="confirmationMessage"
+                    [MessageHeader]="confirmationMessageHeader" (confirm)="confirmationEvent($event)" (cancel)="closeConfirmation()">
+  </app-confirmation>

@@ -1,0 +1,29 @@
+<form [formGroup]="clearLogsGroup" name="clearLogsGroup">
+
+  <div class="row">
+    <div class="col-12">
+      <div class="form-group expire_date">
+        <label for="clearLogsDate">{{ clearDateInput.Title }}</label>
+        <datetime 
+          formControlName="clearLogsDate" 
+          name="clearLogsDate" 
+          id="clearLogsDate" 
+          [datepicker]="{ icon: 'fa fa-calendar', autoclose:true, placeholder:'Select Date', autocomplete:false, format: dateFormatForNg2Datetime}" 
+          [timepicker]="false">
+        </datetime>
+        <div *ngIf="clearLogsDate.invalid && (clearLogsDate.dirty || clearLogsDate.touched)">
+          <div class="text-danger" *ngIf="clearLogsDate?.errors?.required">
+            {{'langPleaseprovideadate' | _translate }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mt-4">
+    <div class="col-12 text-right">
+      <button [disabled]="!clearLogsGroup.valid" (click)="onClearLogsSubmit()" type="button" class="btn btn-primary btn-fab ml-2">{{'langDelete' | _translate }}</button>
+    </div>
+  </div>
+
+</form>

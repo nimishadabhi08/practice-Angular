@@ -1,0 +1,118 @@
+<!-- Add Contact -->
+<div bsModal #addEditContactModal="bs-modal" class="modal fade child-overlay" tabindex="-1" role="dialog"
+  aria-labelledby="mySmallModalLabel" aria-hidden="true">
+  <div class="model fade in show child-popup" role="dialog" aria-labelledby="dialog-auto-name">
+    <form name="form" (ngSubmit)="f.form.valid && onSubmit()" #f="ngForm">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4 *ngIf="isEdit">{{'langEditContact' | _translate }}</h4>
+            <h4 *ngIf="!isEdit">{{'langAddContact' | _translate }}</h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="row">
+              <div class="col-12 mb-2">
+                <div class="row mt-3">
+                  <div class="col-12">
+                    <div class="form-group">
+                      <label class="label">{{'langContactName' | _translate }}</label>
+                      <div class="row">
+                        <div class="col-12 col-sm-4">
+                          <div class="form-group">
+                            <input #contactFirstName type="text" name="firstname" #firstname="ngModel"
+                              [(ngModel)]="firstName" class="form-control" placeholder="{{'langFirstname' | _translate }}" required>
+                            <div *ngIf="nameError || (firstname.invalid && (firstname.dirty || firstname.touched))">
+                              <div class="text-danger" *ngIf="firstname?.errors?.required">
+                                {{'langPleaseenterthefirstnameforthecontact' | _translate }}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-12 col-sm-4">
+                          <div class="form-group">
+                            <input type="text" name="middlename" #middlename="ngModel" [(ngModel)]="middleName"
+                              class="form-control" placeholder="{{'langMiddleInitial' | _translate }}">
+                          </div>
+                        </div>
+                        <div class="col-12 col-sm-4">
+                          <div class="form-group">
+                            <input type="text" name="lastname" #lastname="ngModel" [(ngModel)]="lastName"
+                              class="form-control" placeholder="{{'langLastname' | _translate }}">
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <div class="form-group">
+                      <label class="label">{{'langEmail' | _translate }}</label>
+                      <input type="text" class="form-control" name="Email" #Email="ngModel" [(ngModel)]="email">
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <div class="form-group">
+                      <label class="label">{{'langCompany' | _translate }}</label>
+                      <div class="input-group w-100  input-group-no-border search-border">
+                        <input type="text" name="relationship" class="form-control" #relation
+                          [(ngModel)]="relationshipAdd.relationshiptype" placeholder="{{'langPleaseenteracompanyname' | _translate }}..."
+                          (ngModelChange)="delayAction(relation, search, [$event])"
+                          (click)="isRelationshipSearch=false">
+                        <span class="input-group-append">
+                          <span class="input-group-text">
+                            <i class="far fa-search"></i>
+                          </span>
+                        </span>
+                        <div *ngIf="isSearchCompany && !isRelationshipSearch" class="spinner-border spinner-border-sm">
+                        </div>
+                      </div>
+                      <div *ngIf="companyError">
+                        <div class="text-danger">
+                          {{'langPleasechoosethecompany' | _translate }}
+                        </div>
+                      </div>
+                      <div *ngIf="searchResult?.length > 0 && !isRelationshipSearch">
+                        <ul class="relation_li search-list dropwodn-style new_search">
+                          <li *ngFor="let result of searchResult">
+                            <a class="result-list" (click)="selectcompany(result,3)">
+                              <i class="fa" [ngClass]="result.icon"> </i>
+                              <p>{{result?.name}} </p>
+                              <p> {{result?.description}} </p>
+                            </a>
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <div class="form-group">
+                      <label class="label">{{'langSite' | _translate }}</label>
+                      <p-dropdown [options]="siteList" name="siteList" filter="true"
+                        class="form-control-select select-type" [(ngModel)]="siteID">
+                      </p-dropdown>
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <div class="form-group">
+                      <label class="label">{{'langType' | _translate }}</label>
+                      <p-dropdown [options]="contactTypes" name="contactTypes" filter="true"
+                        class="form-control-select select-type" [(ngModel)]="contactTypeId">
+                      </p-dropdown>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="close()">{{'langTrimCancel' | _translate }}</button>
+            <button type="submit" class="btn btn-success btn-fab" *ngIf="isEdit">{{'langEditContact' | _translate }}</button>
+            <button type="submit" class="btn btn-success btn-fab" *ngIf="!isEdit">{{'langAddContact' | _translate }}</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

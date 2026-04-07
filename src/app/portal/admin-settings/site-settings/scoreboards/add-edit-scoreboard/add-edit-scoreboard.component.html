@@ -1,0 +1,172 @@
+<div bsModal #addEditScoreboardModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+  aria-labelledby="mySmallModalLabel" aria-hidden="true" id="EditModal">
+  <div *ngIf="this.scoreboardModel" class="model fade in show" role="dialog"
+    aria-labelledby="dialog-auto-name">
+    <form name="form" (ngSubmit)="onSubmit()" #f="ngForm" novalidate>
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content" style="min-height: 500px;">
+          <div class="modal-header">
+            <h4 id="dialog-events-name"
+              class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span>{{ 'langScoreboard' | _translate }}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+
+            <div class="row">
+              <div class="col-12">
+                <div class="tabbable tabs-right">
+                  <ul id="tabs3" class="nav nav-tabs">
+                    <li class="nav-item">
+                      <a class="nav-link active" id="tabName-General" href="#tab-General" data-toggle="tab"
+                        (click)="getScoreboard()">{{'langGeneral' | _translate }}</a>
+                    </li>
+                    <li class="nav-item">
+                      <a class="nav-link" id="tabName-ScoreboardItems" href="#tab-ScoreboardItems" data-toggle="tab" [ngClass]="{'disabled': !scoreboardId}">{{ 'langScoreboardItems' | _translate }}</a>
+                    </li>
+                  </ul>
+
+                  <div id="tabs3c" class="tab-content scroll-popupbody" style="max-height: 600px;">
+
+                    <div *ngIf="scoreboardModel" class="tab-pane show active" id="tab-General">
+                      <div *ngIf="!scoreboardId" class="row mb-3">
+                        <div class="col-12">
+                          <p-message severity="info" text="{{'langPleasesavethistabtocontinue' | _translate }}"></p-message>
+                        </div>
+                      </div>
+                      
+                      <div class="row">
+                        <div class="col-12">
+                          <div class="form-group">
+                            <label class="label">{{ 'langScoreboardName' | _translate }}</label>
+                            <input type="text" name="scoreboardName"
+                              [(ngModel)]="scoreboardModel.name" class="form-control"
+                              #name="ngModel"
+                              [ngClass]="{ 'is-invalid': name.invalid && (name.dirty || name.touched) }"
+                              required maxlength="100">
+                            <div class="form-control-feedback" *ngIf="name.errors && (name.dirty || name.touched)">
+                              <small *ngIf="name.errors.required" class="text-danger">
+                                *{{'langPleaseprovidescoreboardname' | _translate }}
+                              </small>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="col-12 col-sm-12">
+                          <div class="form-group">
+                            <label>{{ 'langDescription' | _translate }}</label>
+                            <textarea class="form-control"
+                              name="scoreboardDescription" row="5"
+                              [(ngModel)]="scoreboardModel.description" #desc="ngModel"
+                              [ngClass]="{ 'is-invalid': descriptionLengthError }"></textarea>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="tab-pane" id="tab-ScoreboardItems">
+                      <div *ngIf="scoreboardItems" class="col-12">
+                        <h4>{{ 'langScoreboardItems' | _translate }}</h4>
+                      </div>
+                        <div class="col-12">
+                          <div class="card col-12 border">
+                            <div class="card-header row">
+                              <div class="col-12">
+                                <div class="row justify-content-end m-0">
+                                  <button class="btn btn-default justify-content-end align-items-center" type="button" (click)="addScoreboardItem()">
+                                    <i class="fa fa-plus" aria-hidden="true"></i>
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="col-12">
+                          <table class="table table-bordered">
+                            <thead>
+                              <tr>
+                                <th>{{'langOrder' | _translate }}</th>
+                                <th>{{'langField' | _translate }}</th>
+                                <th>{{'langDescription' | _translate }}</th>
+                                <th>{{'langField' | _translate }} {{'langType' | _translate }}</th>
+                                <th>{{'langOptions' | _translate }}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr *ngFor="let item of scoreboardItems let i= index">
+                                <td>
+                                  <p>
+                                    <span style="position: relative; top: 0.7rem">
+                                      {{item.Order}}
+                                    </span>
+                                    <span (click)="movePosition(item, directionEnum.Previous)"
+                                      class="float-right clear-right pointer">
+                                      <i class="fas fa-sort-up"></i>
+                                    </span>
+                                    <span (click)="movePosition(item, directionEnum.Next)"
+                                      class="float-right clear-right pointer">
+                                      <i class="fas fa-sort-down"></i>
+                                    </span>
+                                  </p>
+                                </td>
+                                <td>
+                                  <p (click)="editScoreboardItem(item)" class="field-icon pt-2">
+                                    <span *ngIf="item?.Description?.Icon">
+                                      <i class="{{ 'fas ' + item?.Description?.Icon }}"></i>
+                                    </span>
+                                    <span>{{ item?.Description?.Title }}</span>
+                                  </p>
+                                </td>
+                                <td>{{ item.Description.Description }}</td>
+                                <td>
+                                  {{item.Description.ObjectType}}
+                                </td>
+                                <td>
+                                  <a href="javascript:void(0)" tooltip="{{'langEdit' | _translate }}" class="m-1 text-dark"
+                                    *ngIf="current_user.editpermissions"><i class="fas fa-edit"
+                                      (click)="editScoreboardItem(item)"></i></a>
+                                  <a href="javascript:void(0)" *ngIf="current_user.delpermissions" tooltip="{{'langDelete' | _translate }}"
+                                    class="m-1 text-danger"><i class="fas fa-trash-alt"
+                                      (click)="deleteScoreboardItem(item)"></i></a>
+                                </td>
+                              </tr>
+                              <tr *ngIf="scoreboardItems?.length == 0">
+                                <td colspan="6" class="text-center">{{'langNoData' | _translate }}</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" (click)="close()">{{'langBack' | _translate }}</button>
+            <button class="btn btn-success btn-fab">{{'langSave' | _translate }}</button>
+            <button class="btn btn-danger btn-fab" type="button" (click)="saveAndClose()">{{'langSaveClose' | _translate }}
+             </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<app-confirmation 
+  [Show]="isConfirmation" 
+  [Id]="confirmationId" 
+  [Message]="confirmationMessage"
+  [MessageHeader]="confirmationMessageHeader" 
+  [MessageIsHTML]="messageIsHTML"
+  (confirm)="confirmationEvent($event)" 
+  (cancel)="closeConfirmation()"
+  [height]="confirmationHeight">
+</app-confirmation>
+<add-edit-scoreboard-item (submit)="saveScoreboardItem($event)" #addEditScoreboardItemModal></add-edit-scoreboard-item>

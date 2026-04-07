@@ -1,0 +1,19 @@
+.menupopup {
+    background: rgba(0, 0, 0, 0.6);
+    font-weight: 500;
+}
+
+.menupopup .input-group input {
+    border-radius: 0!important;
+}
+
+.cross-custom span {
+    border-radius: 0 4px 4px 0;
+}
+
+#addButton {
+    .close-button {
+      padding-bottom: 0.5rem;
+      cursor: pointer;
+    }
+  } 

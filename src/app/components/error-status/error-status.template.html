@@ -1,0 +1,18 @@
+<!-- Add Address -->
+<div bsModal #confirmActiveModal="bs-modal" class="modal fade sub-child-overlay" tabindex="-1" role="dialog"
+  aria-labelledby="mySmallModalLabel" aria-hidden="true" [config]="{backdrop: 'static',  keyboard: false}">
+  <div class="model fade in show sub-child-popup" role="dialog" aria-labelledby="dialog-auto-name">
+    <form>
+      <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3 class="label" [innerHTML]="errorMessage"></h3>
+          </div>
+          <div class="modal-footer" style="padding: 0 20px 20px 0; border-top: 0px;">
+            <button class="btn btn-success btn-fab" (click)="close()">{{'langOk' | translate }}</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

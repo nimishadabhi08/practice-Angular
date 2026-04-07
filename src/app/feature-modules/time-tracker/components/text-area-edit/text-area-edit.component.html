@@ -1,0 +1,11 @@
+<ng-container *ngIf="edit || keepOpen">
+    <div class="form-group mt-2" [formGroup]="form">
+        <textarea #textArea class="form-control" name="Description" row="10" formControlName="value" maxlength="250"
+            [ngClass]="{ 'is-invalid': form.invalid && form.touched }"></textarea>
+
+        <div class="row pull-right p-3">
+            <button class="btn btn-success btn-fab" [disabled]="disabled || !form.dirty" (click)="save()">{{'langSave' | _translate }}</button>
+            <button class="btn btn-secondary ml-2" [disabled]="disabled" (click)="cancel()">{{'langTrimCancel' | _translate }}</button>
+        </div>
+    </div>
+</ng-container>

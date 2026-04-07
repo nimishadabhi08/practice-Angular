@@ -1,0 +1,134 @@
+
+<div bsModal #noteRevisionModal="bs-modal"
+     class="modal modal-fullscreen fade child-overlay"
+     tabindex="-1"
+     role="dialog"
+     [config]="{backdrop: 'static',keyboard: false}"
+     aria-labelledby="mySmallModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog animated zoomInLeft">
+    <div class="modal-content" style="overflow-y: auto;">
+      <div class="modal-header revisions">
+        <div class="row">
+          <div class="col-3">
+            <h4>
+              {{'langNote' | _translate }} {{'langRevisions' | _translate }}
+              <a (click)="compareRevisions()">(Compare Revisions)</a>
+            </h4>
+          </div>
+          <div class="col-3 mt-2">
+            <select class="form-control" [(ngModel)]="selectedRevision" name="notes" (change)="onChange($event.target.value)">
+              <option value="">{{'langSelectRevision' | _translate }}</option>
+              <option *ngFor="let revision of notes?.NotesRevisions; let i = index" [value]="revision.RevisionValue">
+                {{ moment(revision.SubmitDate).format(dateFormatForMoment) }} - {{ revision.SubmitTime }} - {{ revision.Name }} -
+                {{ revision.RevisionType }}
+              </option>
+            </select>
+
+          </div>
+          <div class="col-6">
+            <button class="btn btn-default ml-2 mt-2" (click)="copyTextToClipboard($event, revisedText)" *ngIf="selectedRevision">
+              {{'langClickToCopytoClipboard' | _translate}}
+            </button>
+        <button type="button"
+                    class="btn btn-primary btn-fab ml-2 mt-2"
+                    *ngIf="selectedRevision && current_user.addpermissions"
+                    (click)="restoreRevision()" style="cursor:pointer">
+              {{'langRestore' | _translate }}
+            </button>
+            <button type="button"
+                    class="btn btn-success btn-fab ml-2 mt-2"
+                    (click)="close()" style="cursor:pointer">
+              {{'langClose' | _translate }}
+            </button>
+            <span class="copySuccessMessage ml-3 text-success d-none">{{'langCopied' | _translate }}!</span>
+          </div>
+        </div>
+        
+          <button type="button"
+                  class="close pull-right"
+                  aria-label="Close"
+                  (click)="close()">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+      <div class="modal-body" *ngIf="notes">
+        <div *ngIf="showRevisedText" class="mt-3" [innerHTML]="revisedText"></div>
+        <hr *ngIf="showRevisedText && firstCompareValue && secondCompareValue"/>
+        <div class="row" *ngIf="compareRevision">
+          <div class="row ml-2">
+            <h4> {{'langCompareRevisions' | _translate }}</h4>
+          </div>
+          <div class="col-3 mt-2">
+            <select class="form-control" name="firstCompareValue" (change)="onChange($event.target.value,'firstCompareValue')">
+              <option value="">{{'langSelectRevision' | _translate }}</option>
+              <option *ngFor="let revision of notes?.NotesRevisions; let i = index" [value]="revision.RevisionValue">
+                {{ moment(revision.SubmitDate).format(dateFormatForMoment) }} - {{ revision.SubmitTime }} - {{ revision.Name }} -
+                {{ revision.RevisionType }}
+              </option>
+            </select>
+          </div>
+          <div class="col-3 mt-2">
+            <select class="form-control" name="secondCompareValue" (change)="onChange($event.target.value,'secondCompareValue')">
+              <option value="">{{'langSelectRevision' | _translate }}</option>
+              <option *ngFor="let revision of notes?.NotesRevisions; let i = index" [value]="revision.RevisionValue">
+                {{ moment(revision.SubmitDate).format(dateFormatForMoment) }} - {{ revision.SubmitTime }} - {{ revision.Name }} -
+                {{ revision.RevisionType }}
+              </option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-fab btn-success ml-2 mt-2"
+                  (click)="compare()"
+                  style="cursor:pointer">
+            {{'langCompare' | _translate }}
+          </button>
+          <button type="button" class="btn btn-fab btn-success  ml-2 mt-2"
+                  (click)="closeCompare()" style="cursor:pointer">
+            {{'langClose' | _translate }}  {{'langCompare' | _translate }}
+          </button>
+          <div class="col-12">
+            <div class="row">
+              <div class="col-6 mt-3">
+                <code [innerHTML]="firstCompareValue"></code>
+              </div>
+              <div class="col-6 mt-3">
+                <code [innerHTML]="secondCompareValue"></code>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-12 mt-3">
+                <div class="align-item-center " *ngIf="comparisionValue"><b>{{'langCompareValue' | _translate }}</b></div>
+                <code [innerHTML]="comparisionValue"></code>
+              </div>
+            </div>
+          </div>
+        </div>
+          <!-- <div class="col-12">
+    <select [(ngModel)]="selectedRevision" name="notes" (change)="onChange($event.target.value)">
+      <option value="">{{'langSelectRevision' | _translate }}</option>
+      <option *ngFor="let revision of notes?.NotesRevisions; let i = index" [value]="revision.RevisionValue">
+        {{ moment(revision.SubmitDate).format(dateFormatForMoment) }} - {{ revision.SubmitTime }} - {{ revision.Name }} -
+        {{ revision.RevisionType }}
+      </option>
+    </select>
+    <span *ngIf="selectedRevision" (click)="restoreRevision()" style="cursor:pointer" class="icon ml-3">
+      <i title="Restore" class="fa fa-undo"></i>
+    </span>
+  </div> -->
+          <!-- <div *ngIf="revisedText" class="mt-3">
+    <h3>{{'langValueBeforeChange' | _translate }}</h3>
+    <p>
+      <button class="btn btn-default" (click)="copyTextToClipboard($event, revisedText)">
+        {{'langClickToCopytoClipboard' | _translate}}
+      </button>
+      <span class="copySuccessMessage ml-3 text-success d-none">{{'langCopied' | _translate }}!</span>
+    </p>
+  </div> -->
+        </div>
+
+      </div>
+    <!-- /.modal-content -->
+  </div>
+  <!-- /.modal-dialog -->
+</div>
+

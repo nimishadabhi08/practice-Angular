@@ -1,0 +1,1035 @@
+<breadcrumb [breadcrumb]="account?.Breadcrumb"
+            [objects]="objectsToBreadcrumb"
+            [selectedObject]="account?.AccountID?.toString()"
+            (changeObjectEvent)="onChangeObject($event)">
+</breadcrumb>
+<div class="widget" widget>
+  <header class="mb-3 overflowDropdown" *ngIf="isError && accessDeniedResponse == null">
+    <h2 class="text-danger" [innerHTML]="errorMessage"></h2>
+  </header>
+  <div class="widget-body" *ngIf="isError && accessDeniedResponse != null">
+    <access-denied [accessDeniedResponse]="accessDeniedResponse"></access-denied>
+  </div>
+  <div class="widget-body" *ngIf="!isError">
+    <div class="row" *ngIf="account && account.AlertActive">
+      <div class="col-12">
+        <div class="alert alert-danger bg-red text-white h6" [innerHTML]="account?.AlertActive"></div>
+      </div>
+    </div>
+    <div class="row m-auto">
+      <header class="col-12 mb-3 overflowDropdown">
+        <div class="widget-controls head_btn_group">
+          <button class="btn btn-secondary hide-mb" *ngIf="account?.EditPermissions" (click)="editModal()">
+            <i class="fa fa-edit"></i>
+            {{'langEdit' | _translate }}
+          </button> &nbsp;
+          <button class="btn btn-danger btn-fab hide-mb" *ngIf="account?.DelPermissions"
+                  (click)="deleteAccount(account)">
+            <i class="far fa-trash"></i>
+            {{'langDelete' | _translate }}
+          </button> &nbsp;
+
+          <portal-details-options [CloneObjectID]="AccountID" [CloneObjectType]="'Account'" [CloneName]="account?.Name"
+                                  [CloneTypeID]="account?.AccountTypeID" [isReview]="true" (review)="onReview(AccountID,ClientId,'Account',null,account?.FollowUpBy,account?.FollowUpDate)"
+                                  [permissions]="current_user" [options]="options" 
+                                  (edit)="editModal()" (delete)="deleteAccount(account)" (accessList)="accessList(account, $event)">
+          </portal-details-options>
+
+
+        </div>
+        <h2>
+          <div class="fw-semi-bold">
+            <div class="head-lockicn">
+              <i class='fa fa-lock'></i>
+            </div>
+            {{account?.Title}}
+          </div>
+        </h2>
+        <h3>
+          {{account?.Description | usescapeHTML}}
+        </h3>
+        <app-add-tags *ngIf="account"
+                      itemType="Account"
+                      [itemId]="account?.AccountID"
+                      [(tags)]="account.ObjectTagInstances">
+        </app-add-tags>
+      </header>
+    </div>
+
+    <div class="tabbable tabs-right">
+      <ng-container *ngIf="account && account.Tabs && templateTabs">
+
+        <mobile-tab-selector [tabs]="account.Tabs"
+                             [isDetailTab]="true"
+                             [templateTabs]="templateTabs">
+        </mobile-tab-selector>
+      </ng-container>
+      <ul id="tabs33" class="nav nav-tabs d-none d-lg-flex">
+        <li class="nav-item">
+          <a class="nav-link active" id="tab-General-detail" href="#tab-General" data-toggle="tab">{{'langGeneral' | _translate }}</a>
+        </li>
+        <ng-container *ngFor="let template of templateTabs">
+          <li *ngIf="template.ShowInSeperateTab" class="nav-item" (click)="templateTab(template.TabID);">
+            <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-CustomTemplate-{{ template.TabID }}" data-toggle="tab">{{template.TabName}} <span *ngIf="template.Count > 1">({{ template.Count }})</span></a>
+          </li>
+        </ng-container>
+        <ng-container *ngFor="let template of account?.Tabs">
+          <li class="nav-item"
+              *ngIf="template.TabType!='Templates' && template.TabName !='Drawings' && template.TabName!='Template Relationships' && template.TabName !='Sheets' && template.TabName !='Map' && template.TabType!='CustomFields' && template.TabName != 'Forms' && template.TabName != 'Relationships' && template.TabName != 'Contact Info' && template.TabName !='Linked Devices'"
+              (click)="onTabClick(template)">
+            <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-{{template.TabName}}" data-toggle="tab">{{ template.TabName | tabName }} <span *ngIf="template.Count > 0">({{ template.Count }})</span></a>
+          </li>
+          <ng-container *ngIf="template.TabName=='Forms'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-{{template.TabName}}" data-toggle="tab">{{template.TabName}} <span>({{ template.Count }})</span></a>
+            </li>
+          </ng-container>
+          <ng-container *ngIf="template.TabName=='Map'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-Map" data-toggle="tab">{{template.TabName}} <span *ngIf="template.Count > 1">({{ template.Count }})</span></a>
+            </li>
+          </ng-container>
+          <ng-container *ngIf="template.TabName=='Relationships'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-{{template.TabName}}" data-toggle="tab">{{ 'langRelationships' | _translate | tabName }}<span *ngIf="template.Count > 0">({{ template.Count }})</span></a>
+            </li>
+          </ng-container>
+          <ng-container *ngIf="template.TabName=='Sheets' || template.TabName=='Drawings'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-{{template.TabName}}" data-toggle="tab">{{template.TabName}}<span *ngIf="template.Count > 1">({{ template.Count }})</span></a>
+
+            </li>
+          </ng-container>
+          <ng-container *ngIf="template.TabName=='Detailed Notes'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-detailed-notes" data-toggle="tab">{{template.TabName}} <span>({{ template.Count }})</span></a>
+            </li>
+          </ng-container>
+          <ng-container *ngIf="template.TabName=='Template Relationships'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a class="nav-link" href="#tab-template-relationships" data-toggle="tab">{{template.TabName}} <span>({{ template.Count }})</span></a>
+            </li>
+          </ng-container>
+
+          <ng-container *ngIf="template.TabName=='Linked Devices'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-Linked-Devices" data-toggle="tab">{{template.TabName}} <span *ngIf="template.Count > 1">({{ template.Count }})</span></a>
+            </li>
+          </ng-container>
+        </ng-container>
+      </ul>
+      <div id="tabs34c" class="tab-content space-mobile-remove" *ngIf="account">
+        <div class="tab-pane" id="tab-General">
+          <div class="row">
+            <div class="col-12">
+              <div *ngIf="shouldRequestAccess(accountValue) && account.credentialID">
+                <button class="btn btn-warning text-white" (click)="requestAccess(ClientID, accountValue)">
+                  <i class="fas fa-lock"></i>&nbsp;{{ 'langRequestAccess' | _translate }}
+                </button>
+              </div>
+            </div>
+            <div class="col-12 width-320only">
+              <div *ngIf="!current_user.DenyEncryptCode || account?.CredentialAccess" class="row">
+                <div class="table-responsive table-striped">
+                  <table *ngIf="(account.PasswordExists || account.UsernameExists) || account.credentialID" class="table table-bordered table-striped">
+                    <tbody>
+                      <tr *ngIf="account.UsernameExists">
+                        <td width="130" nowrap="" valign="top" class="p-t-1">
+                          <i class="fa fa-lock main-credential-icon" aria-hidden="true"></i>
+
+                          <span class="ml-1 mr-3" for="username">
+                            {{'langUsername' | _translate }}
+                          </span>
+
+                        </td>
+                        <td>
+                          <div class="">
+                            <button type="button" class="btn btn-primary btn-fab mr-1 mb-1" (click)="displayUser()">
+                              <i class="fa fa-eye"></i>
+                            </button>
+                            <button *ngIf="userAgent == false" type="button" class="btn btn-primary btn-fab mr-1 mb-1"
+                                    (click)="copyAccountUserName()">
+                              <i class="fa fa-copy"></i>
+                            </button>
+                            <button type="button" class="btn btn-primary btn-fab mr-1 mb-1" (click)="spellUser()">
+                              <i class="fa fa-sort-alpha-asc"></i>
+                            </button>
+                            <button *ngIf="canShareCredentials && account?.CredentialSharing === true" type="button" class="btn btn-primary btn-fab mr-1 mb-1" (click)="shareCredential()">
+                              <i class="fa fa-share"></i>
+                            </button>
+                            <button *ngIf="account?.CredentialNotes" type="button" class="btn btn-primary btn-fab mr-1 mb-1" (click)="showCredentialNotes(account?.CredentialNotes)">
+                              <i class="far fa-sticky-note"></i>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr *ngIf="showUsername && account.UserName">
+                        <td></td>
+                        <td>
+                          <input type="text" class="form-control w-75 console-font" [class.prevent-copy]="account?.CredentialSharing !== true" id="username" value="{{account.UserName}}" readonly>
+                        </td>
+                      </tr>
+                      <tr *ngIf="spellUserName">
+                        <td colspan="2">
+                          <div>
+                            {{ UserSpelling.PasswordEncoded }}
+                            <table class="table">
+                              <tbody>
+                                <tr *ngFor="let spell of UserSpelling.PasswordSpelling">
+                                  <ng-container *ngFor="let item of spell | keyvalue">
+                                    <td>{{item.key}} - </td>
+                                    <td>{{item.value}}</td>
+                                  </ng-container>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr *ngIf="account.PasswordExists">
+                        <td width="130" nowrap="" valign="top" class="p-t-1">
+                          <i class="fa fa-key main-credential-icon" aria-hidden="true"></i><span class="ml-1 mr-3">{{'langPassword' | _translate }} </span>
+                        </td>
+                        <td>
+                          <div class="">
+                            <button type="button" class="btn btn-primary btn-fab mr-1 mb-1" (click)="displayPassword()">
+                              <i class="fa fa-eye"></i>
+                            </button>
+                            <button *ngIf="userAgent == false" type="button" class="btn btn-primary btn-fab mr-1 mb-1"
+                                    (click)="copyUserPassword()">
+                              <i class="fa fa-copy"></i>
+                            </button>
+                            <button type="button" class="btn btn-primary btn-fab mr-1 mb-1" (click)="spellPassword()">
+                              <i class="fa fa-sort-alpha-asc"></i>
+                            </button>
+                            <button *ngIf="canShareCredentials && account?.CredentialSharing === true" type="button" class="btn btn-primary btn-fab mr-1 mb-1" (click)="shareCredential()">
+                              <i class="fa fa-share"></i>
+                            </button>
+                            <button *ngIf="account?.CredentialNotes" type="button" class="btn btn-primary btn-fab mr-1 mb-1" (click)="showCredentialNotes(account?.CredentialNotes)">
+                              <i class="far fa-sticky-note"></i>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr *ngIf="showPassword">
+                        <td></td>
+                        <td>
+                          <input type="text" class="form-control w-75 console-font" [class.prevent-copy]="account?.CredentialSharing !== true" id="passowrd" value="{{account.UserPassword}}" readonly>
+                        </td>
+                      </tr>
+                      <tr *ngIf="spellUserPassword">
+                        <td colspan="2">
+                          <div>
+                            {{ PasswordSpelling.PasswordEncoded }}
+                            <table class="table">
+                              <tbody>
+                                <tr *ngFor="let spell of PasswordSpelling.PasswordSpelling">
+                                  <ng-container *ngFor="let item of spell | keyvalue">
+                                    <td>{{item.key}} - </td>
+                                    <td>{{item.value}}</td>
+                                  </ng-container>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr *ngIf="showLastUpdatedPassword && (account.PasswordExists || account.CredentialAccess)">
+                        <td *ngIf="account.PasswordAdmin" colspan="2" style="padding-left:5px;padding-bottom:15px">
+                          <a href="javascript:;" (click)="pwdChangeList(account)">
+                            <i>* {{'langLastUpdated' | _translate }} {{ moment(account?.LastPasswordUpdated).format(dateFormatForMoment) }}</i>
+                          </a>
+                        </td>
+                        <td *ngIf="!account.PasswordAdmin" colspan="2" style="padding-left:5px;padding-bottom:15px">
+                          <i>* {{'langLastUpdated' | _translate }} {{ moment(account?.LastPasswordUpdated).format(dateFormatForMoment) }}</i>
+                        </td>
+                      </tr>
+
+                    </tbody>
+                  </table>
+                </div>
+                <table class="mb-2" *ngIf="account.MSPppAccountID != null && displayPPUserPasswordContainer">
+                  <tbody>
+                    <tr *ngIf="!displayPPUserPasswordSection">
+                      <td>
+                        <button (click)="getPpTokenPrompt()" class="btn btn-primary btn-fab">{{'langAccessPassportalCred' | _translate }}</button>
+                      </td>
+                    </tr>
+                    <tr *ngIf="displayPPUserPasswordSection">
+                      <td nowrap="" valign="top" class="p-t-1">
+                        <img src="{{baseURL}}/portal3/img/pp.png" />
+                        <span class="ml-1 mr-3" for="username">{{'langUsername' | _translate }} </span>
+                      </td>
+                      <td>
+                        <div class="">
+                          <button type="button" class="btn btn-primary btn-fab mr-1 mb-1" (click)="displayPPUsername()">
+                            <i class="fa fa-eye"></i>
+                          </button>
+                          <button *ngIf="userAgent == false && account?.CredentialSharing === true" type="button" class="btn btn-primary btn-fab mr-1 mb-1"
+                                  (click)="copyAccountPPUserName()">
+                            <i class="fa fa-copy"></i>
+                          </button>
+                          <button type="button" class="btn btn-primary btn-fab mr-1 mb-1" (click)="spellPPUser()" *ngIf="account?.CredentialSharing === true">
+                            <i class="fa fa-sort-alpha-asc"></i>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr *ngIf="showPPUsername">
+                      <td></td>
+                      <td>
+                        <input type="text" class="form-control"
+                               id="username" value="{{account.PPUserName}}" readonly>
+                      </td>
+                    </tr>
+                    <tr *ngIf="spellUserName">
+                      <td colspan="2">
+                        <div>
+                          {{ UserSpelling.PasswordEncoded }}
+                          <table class="table">
+                            <tbody>
+                              <tr *ngFor="let spell of UserSpelling.PasswordSpelling">
+                                <ng-container *ngFor="let item of spell | keyvalue">
+                                  <td>{{item.key}} - </td>
+                                  <td>{{item.value}}</td>
+                                </ng-container>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr *ngIf="displayPPUserPasswordSection">
+                      <td>
+                        <div style="height: 10px;"></div>
+                      </td>
+                    </tr>
+                    <tr *ngIf="displayPPUserPasswordSection">
+                      <td nowrap="" valign="top" class="p-t-1">
+                        <img src="{{baseURL}}/portal3/img/pp.png" /><span class="ml-1 mr-3">{{'langPassword' | _translate }} </span>
+                      </td>
+                      <td>
+                        <div class="">
+                          <button type="button" class="btn btn-primary btn-fab mr-1 mb-1" (click)="displayPPPassword()">
+                            <i class="fa fa-eye"></i>
+                          </button>
+                          <button *ngIf="userAgent == false && account?.CredentialSharing === true" type="button" class="btn btn-primary btn-fab mr-1 mb-1"
+                                  (click)="copyAccountPPPassword()">
+                            <i class="fa fa-copy"></i>
+                          </button>
+                          <button type="button" class="btn btn-primary btn-fab mr-1 mb-1" (click)="spellPPPassword()" *ngIf="account?.CredentialSharing === true">
+                            <i class="fa fa-sort-alpha-asc"></i>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr *ngIf="showPPPassword">
+                      <td></td>
+                      <td>
+                        <input type="text" class="form-control" id="passowrd" value="{{account.PPPassword}}" readonly>
+                      </td>
+                    </tr>
+                    <tr *ngIf="spellUserPassword">
+                      <td colspan="2">
+                        <div>
+                          {{ PasswordSpelling.PasswordEncoded }}
+                          <table class="table">
+                            <tbody>
+                              <tr *ngFor="let spell of PasswordSpelling.PasswordSpelling">
+                                <ng-container *ngFor="let item of spell | keyvalue">
+                                  <td>{{item.key}} - </td>
+                                  <td>{{item.value}}</td>
+                                </ng-container>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <table style="width:100%" *ngIf="(is_2fa_qr_code_available|| account?.is_2fa_qr_recovery_codes_available) && !shouldRequestAccess(accountValue)">
+                  <tr>
+                    <td>
+                      <table>
+                        <tbody>
+                          <tr>
+                            <td class="p-t-1" valign="top">
+                              <i class="fa fa-key main-credential-icon" aria-hidden="true"></i>
+                              <span class="ml-1 mr-3">2FA Code</span>
+                            </td>
+                            <td>
+                              <div class="">
+                                <button class="btn btn-primary ml-3 btn-fab mr-1 mb-1" type="button" *ngIf="is_2fa_qr_code_available" (click)="generateOTP()"><i class="fa fa-eye" aria-hidden="true"></i></button>
+                                <button type="button" class="btn btn-primary btn-fab mr-1 mb-1"  *ngIf="is_2fa_qr_code_available" 
+                                        (click)="copyAccount2FACode()">
+                                  <i class="fa fa-copy"></i>
+                                </button>
+                                <button class="btn btn-primary btn-fab mr-1 mb-1" tooltip="{{'lang2faRecoveryCodes' | _translate }}" *ngIf="account?.is_2fa_qr_recovery_codes_available"
+                                        type="button" (click)="get2faRecoveryCodes()">
+                                  <i class="fas fa-undo" aria-hidden="true"></i>
+                                </button>
+
+                              </div>
+                            </td>
+                          </tr>
+                          <tr *ngIf="showOTP">
+                            <td>
+                              <input style="width: 100px; display: inline-flex" type="text" class="form-control" id="_2FACode" [value]="_2FACode" readonly>
+                            </td>
+                            <td>
+                              <span style="display:inline-flex" class="ml-3">{{'langExpireIn' | _translate }} : {{timeLeft}} {{'langSeconds' | _translate }}</span>
+                            </td>
+                          </tr>
+                          <tr *ngIf="twoFARecoveryCodes">
+                            <td>
+                              <input style=" display: inline-flex" type="text" class="form-control" id="_twoFARecoveryCodes" [value]="twoFARecoveryCodes" readonly>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </td>
+                  </tr>
+
+                </table>
+
+              </div>
+
+            </div>
+            <!--<div *ngIf="!canRequestPasswordAccess && passwordAccessDeniedResponse" class="row">
+        <access-denied [accessDeniedResponse]="passwordAccessDeniedResponse"></access-denied>
+      </div>-->
+          </div>
+
+          <div class="col-12 width-320only">
+            <ul class="row news-list stretchable" style="display:flex;">
+              <li class="col-md-4 col-sm-12" *ngIf="account.Representative">
+                <span class="icon bg-dark text-white">
+                  <i class="fa fa-user"></i>
+                </span>
+                <div class="news-item-info">
+                  <h6 class="name m0 mb-1">
+                    {{'langRepresentative' | _translate }}
+                  </h6>
+                  <p class="fs-mini">
+                    {{account?.Representative}}
+                  </p>
+                </div>
+              </li>
+              <li class="col-md-4 col-sm-12" *ngIf="account.URLs && account.URLs.length > 0">
+                <span class="icon bg-dark text-white">
+                  <i class="fa fa-globe">
+                  </i>
+                </span>
+                <div class="news-item-info">
+                  <h6 class="name m-0 mb-1">{{'langURL' | _translate }}</h6>
+                  <ng-container *ngFor="let url of account.URLs">
+                    <p class="fs-mini mb-0">
+                      <!-- <a [href]="openNewSite(true)" target="_blank">{{account?.WebSite}}</a> -->
+                      <app-link [URLMetaData]="url.URLMetaData" [link]="url.URL"></app-link>
+                    </p>
+                    </ng-container>
+                </div>
+              </li>
+              <li class="col-md-4 col-sm-12" *ngIf="account.Address1 || account.Address2 || account.City">
+                <span class="icon bg-dark text-white">
+                  <i class="fa fa-home">
+                  </i>
+                </span>
+                <a target="_blank" href="{{getAddressLink(account?.Address1,account?.Address2,account?.City,account?.State,account?.Zip)}}">
+                  <div class="news-item-info">
+                    <h6 class="name m-0 mb-1">{{'langAddress' | _translate }}</h6>
+                    <p class="fs-mini mb-0" *ngIf="account.Address1"> {{account?.Address1}}</p>
+                    <p class="fs-mini mb-0" *ngIf="account.Address2"> {{account?.Address2}}</p>
+                    <p class="fs-mini" *ngIf="account.City || account.State || account.Zip ">
+                      {{account?.City}}, {{account?.State}} {{account?.Zip}}
+                    </p>
+                  </div>
+                </a>
+              </li>
+              <li class="col-md-4 col-sm-12" *ngIf="account.SalesTel">
+                <span class="icon bg-dark text-white">
+                  <i class="fa fa-phone"></i>
+                </span>
+                <div class="news-item-info">
+                  <h6 class="name m0 mb-1 mt-0">
+                    {{'langSalesPhone' | _translate }}
+                  </h6>
+                  <p class="fs-mini">
+                    <a href="tel:{{account?.SalesTel}}">{{account?.SalesTel | phone}}</a>
+                  </p>
+                </div>
+              </li>
+              <li class="col-md-4 col-sm-12" *ngIf="account.EmailAddress">
+                <span class="icon bg-dark text-white">
+                  <i class="fa fa-email"></i>
+                </span>
+                <div class="news-item-info">
+                  <h6 class="name m0 mb-1 mt-0">
+                    {{'langEmail' | _translate }}
+                  </h6>
+                  <p class="fs-mini">
+                    <a href="mailto:{{account?.EmailAddress}}">{{account?.EmailAddress}}</a>
+                  </p>
+                </div>
+              </li>
+
+              <li class="col-md-4 col-sm-12" *ngIf="account.TechTel">
+                <span class="icon bg-dark text-white">
+                  <i class="fa fa-phone"></i>
+                </span>
+                <div class="news-item-info">
+                  <h6 class="name m0 mb-1 mt-0">
+                    {{'langTechSupport' | _translate }}
+                  </h6>
+                  <p class="fs-mini">
+                    <a href="tel:{{account?.TechTel}}">{{account?.TechTel | phone}}</a>
+                  </p>
+                </div>
+              </li>
+              <li class="col-md-4 col-sm-12" *ngIf="account.SiteID">
+                <span class="icon bg-dark text-white">
+                  <i class="fa fa-building"></i>
+                </span>
+                <div class="news-item-info">
+                  <h6 class="name m0 mb-1 mt-0">
+                    {{'langSite' | _translate }}
+                  </h6>
+                  <p class="fs-mini">
+                    <a [routerLink]="['/app', 'sites', ClientID, account?.SiteID]">{{account?.SiteName}}</a>
+                  </p>
+                </div>
+              </li>
+              <li *ngIf="account?.DeviceName">
+                <span class="icon bg-dark text-white">
+                  <i class="fa fa-globe">
+                  </i>
+                </span>
+                <div class="news-item-info">
+                  <h6 class="name m-0 mb-1">{{'langDevice' | _translate }}</h6>
+                  <p class="fs-mini mb-0" *ngIf="account.DeviceName">
+                    <a [routerLink]="['/app/','devices',(account.DeviceClientID  == ClientID) ? ClientID : account.DeviceClientID,account?.DeviceID]">{{account?.DeviceName}}</a>
+                  </p>
+                </div>
+              </li>
+              <li class="col-md-4 col-sm-12" *ngIf="account.account">
+                <span class="icon bg-dark text-white">
+                  <i class="fa fa-unlock-alt"></i>
+                </span>
+                <div class="news-item-info">
+                  <h6 class="name m0 mb-1 mt-0">
+                    {{'langAccountNumber' | _translate }}
+                  </h6>
+                  <p class="fs-mini">
+                    {{account?.account}}
+                  </p>
+                </div>
+              </li>
+              <li class="col-md-4 col-sm-12" *ngIf="account.ExpireDate">
+                <span class="icon bg-dark text-white">
+                  <i class="fa fa-exclamation-triangle"></i>
+                </span>
+                <div class="news-item-info">
+                  <h6 class="name m0 mb-1 mt-0">
+                    {{'langExpires' | _translate }}
+                  </h6>
+                  <p [ngClass]="this.sharedService.isExpiringFrequency(this.account.ExpireDate,this.account.ExpiringFrequency,'Account') ? 'fs-mini text-danger' : 'fs-mini'">
+                    {{ moment(account?.ExpireDate).format(dateFormatForMoment) }}
+                  </p>
+                </div>
+              </li>
+              <li class="col-md-4 col-sm-12" *ngIf="account.Telephone">
+                <span class="icon bg-dark text-white">
+                  <i class="fa fa-phone"></i>
+                </span>
+                <div class="news-item-info">
+                  <h6 class="name m-0 mb-1">{{'langAddressPhone' | _translate }}</h6>
+                  <p class="fs-mini"><a href="tel:{{account?.Telephone}}">{{account?.Telephone | phone}}</a></p>
+                </div>
+              </li>
+              <li class="col-md-4 col-sm-12" *ngIf="account.fax">
+                <span class="icon bg-dark text-white">
+                  <i class="fa fa-print"></i>
+                </span>
+                <div class="news-item-info">
+                  <h6 class="name m-0 mb-1">Business Fax</h6>
+                  <p class="fs-mini"><a href="tel:{{account?.fax}}">{{account?.fax}}</a></p>
+                </div>
+              </li>
+            </ul>
+            <div class="col-12 mt-2">
+              <ng-container *ngIf="utilities.shouldDisplayRelationships(current_user)">
+                <relationship-table [title]="'Related Accounts'" [relations]="accountRelations"></relationship-table>
+                <relationship-table [title]="'Related Agreements'" [relations]="agreementRelations"></relationship-table>
+                <relationship-table [title]="'Related Companies'" [relations]="companyRelations"></relationship-table>
+                <relationship-table [title]="'Related Contacts'" [relations]="contactRelation"></relationship-table>
+                <relationship-table [title]="'Related Configurations'" [relations]="configObjectRelations"></relationship-table>
+                <relationship-table [title]="'Related Documents'" [relations]="documentRelation"></relationship-table>
+                <relationship-table [title]="'Related KBs'" [relations]="kbRelation"></relationship-table>
+                <relationship-table [title]="'Related Facilities'" [relations]="facilityRelation"></relationship-table>
+                <relationship-table [title]="'Related Networks'" [relations]="ipNetworkRelation"></relationship-table>
+                <relationship-table [title]="'Related Devices'" [relations]="deviceRelation"></relationship-table>
+                <relationship-table [title]="'Related Sites'" [relations]="siteRelation"></relationship-table>
+                <relationship-table [title]="'Related Cabinets'" [relations]="cabinetRelation"></relationship-table>
+              </ng-container>
+            </div>
+            <div class="col-lg-12 mt-5 fr-view" *ngIf="account?.Notes">
+              <h3>
+                <i>
+                  {{'langNotes' | _translate }}
+                </i>
+              </h3>
+              <div class="mt-3" [innerHTML]="renderMarkdownToHtml(account?.Notes) | links:'newTab' | safeHtml | codeCopy | fullscreenImages | linksTitle"></div>
+              <div class="notes-revision" *ngIf="showRevision">
+                <!--<hr>
+          <select name="notes" (change)="onChange($event.target.value)">
+            <option value="">{{'langSelectRevision' | _translate }}</option>
+            <option *ngFor="let revision of notes?.NotesRevisions; let i = index" [value]="revision.RevisionText">
+              {{ revision.SubmitDate }} - {{ revision.SubmitTime }} - {{ revision.Name }} -
+              {{ revision.RevisionType }}
+            </option>
+          </select>
+          <div *ngIf="showRevisedText" class="mt-3" [innerHTML]="revisedText"></div>-->
+                <note-revisions (_emitter)="refreshRestoredNote($event)" [notes]="notes"
+                                [dateFormatForMoment]="dateFormatForMoment"
+                                [itemId]="account.AccountID"
+                                [itemType]="'Account'" #noteRevisions></note-revisions>
+              </div>
+
+            </div>
+            <div class="col-md-12 mt-4" *ngIf="current_user?.DisplayAdditionalCredentialsInGeneralTab==true && (credentialValue && credentialValue.LocalCredentials && credentialValue.LocalCredentials.length>0) || (credentialValue && credentialValue.grouped && credentialValue.grouped.length>0 )">
+              <credentials-view-tab #credentialViewTab
+                                    [objResponse]="account"
+                                    [credentials]="credentialValue"
+                                    [currentUser]="current_user"
+                                    itemType="Account"
+                                    [itemId]="account.AccountID"
+                                    [clientId]="account.ClientID">
+              </credentials-view-tab>
+            </div>
+            <div class="col-md-12" style="text-align:right">
+              <a *ngIf="account?.NotesRevisionCount > 0" (click)="getRevisions()" href="javascript:void(0)">
+                <i class="fa fa-lg fa-fw fa-history" aria-hidden="true"></i>
+                <i>{{'langRevisions' | _translate }}</i>
+              </a>
+            </div>
+
+            <ng-container *ngFor="let template of templateTabs">
+              <div *ngIf="template.ShowInGeneralTab">
+                <custom-template ShowInGeneralTab="true"
+                                 [templateId]="template.TabID"
+                                 [type]="'Account'"
+                                 [Id]="account.AccountID"
+                                 [clientId]="ClientID"
+                                 [displayType]="'view'"
+                                 (navigateToO365Event)="navigateToO365Event($event)"
+                                 (toogleClickEvent)="toogleClickEvent(template)"
+                                 [activeTabId]="template.TabID">
+                </custom-template>
+              </div>
+            </ng-container>
+           </div>
+
+
+        </div>
+        <div class="tab-pane" id="tab-Relationships">
+          <div class="row text-center" *ngIf="relationshipInfo.length == 0">
+            {{'langNoData' | _translate }}
+          </div>
+          <div *ngIf="relationshipInfo.length > 0" class="col-12 pl-0 mb-3">
+            <button class="btn btn-primary btn-fab"
+                    (click)="showDiagram()">
+              {{'langViewDiagram' | _translate }}
+            </button>
+          </div>
+          <relationship-table [title]="'Related Accounts'" [relations]="accountRelations"></relationship-table>
+          <relationship-table [title]="'Related Agreements'" [relations]="agreementRelations"></relationship-table>
+          <relationship-table [title]="'Related Companies'" [relations]="companyRelations"></relationship-table>
+          <relationship-table [title]="'Related Contacts'" [relations]="contactRelation"></relationship-table>
+          <relationship-table [title]="'Related Configurations'" [relations]="configObjectRelations"></relationship-table>
+          <relationship-table [title]="'Related Documents'" [relations]="documentRelation"></relationship-table>
+          <relationship-table [title]="'Related KBs'" [relations]="kbRelation"></relationship-table>
+          <relationship-table [title]="'Related Facilities'" [relations]="facilityRelation"></relationship-table>
+          <relationship-table [title]="'Related Networks'" [relations]="ipNetworkRelation"></relationship-table>
+          <relationship-table [title]="'Related Devices'" [relations]="deviceRelation"></relationship-table>
+          <relationship-table [title]="'Related Sites'" [relations]="siteRelation"></relationship-table>
+          <relationship-table [title]="'Related Cabinets'" [relations]="cabinetRelation"></relationship-table>
+        </div>
+        <div class="tab-pane" id="tab-Notes">
+          <div class="col-12 border p-4 m-1 mb-3" *ngIf="account.Notes">
+            <h2>{{'langNotes' | _translate }}</h2>
+            <div [innerHTML]="renderMarkdownToHtml(account?.Notes) | links:'newTab' | safeHtml | codeCopy | fullscreenImages | linksTitle">
+            </div>
+          </div>
+        </div>
+
+
+
+        <div class="tab-pane" id="tab-Folders">
+          <div class="row">
+            <div class="col-12">
+              <p class="text-right"><a (click)="expandAll()">({{showDiv ? 'Hide' : 'Expand'}} {{'langAll' | _translate }} {{'langFolders' | _translate}})</a></p>
+              <div class="card col-12 border" *ngFor="let folder of folderValue?.Folders; let i = index">
+                <div class="card-header row">
+                  <div class="col-12">
+                    <div class="row justify-content-between m-0 ">
+                      <h3 class="d-inline-block pr-3 col-12">
+                        <a href="javascript:void(0)" (click)="setFolderTab('list')" class="mr-2">
+                          <i class="fa fa-list"></i>
+                        </a>
+                        <a class="mr-2"
+                           href="{{baseURL}}/portal3/ajax-updates/?rID=DownloadFolderObject&ClientID={{ClientID}}&ItemID={{AccountID}}&ItemType=Config&FolderID={{folder.FolderID}}"
+                           target="_blank">
+                          <i class="fa fa-download"></i>
+                        </a>
+                        <a href="javascript:void(0)" (click)="setFolderTab('gallery');fetchFolderGallery(folder)" class="mr-2" *ngIf="folder.FileCountImage">
+                          <i class="fa fa-picture-o"></i>
+                        </a>
+                        {{folder.Name}}
+                        &nbsp;
+                        <small>
+                          <a [id]="i" (click)="expandSingle(i)">({{folder.Files.length}}) {{'langFiles' | _translate }} </a>
+                        </small>
+                        <span class="pull-right word-break">{{folder.Description}}</span>
+                      </h3>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div [id]="'name_'+i" class="col-12 folder-list justify-content-between p-3"
+                       [style.display]="(showDiv == true) ? 'block' : 'none'">
+                    <ng-container *ngIf="activeFolderTab === 'list'">
+                      <files-table [folder]="folder"
+                                   [dateFormatForMoment]="dateFormatForMoment"
+                                   (navigateToO365Event)="navigateToO365Event($event)">
+                      </files-table>
+                    </ng-container>
+                    <ng-container *ngIf="activeFolderTab === 'gallery'">
+                      <div class="gallery" *ngIf="folder.gallery">
+                        <app-gallery [gallery]="folder.gallery"></app-gallery>
+                      </div>
+                    </ng-container>
+                    <div class="text-center" *ngIf="folder?.Files?.length==0">{{'langNoData' | _translate }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="tab-Interaction">
+          <interaction-view [interactions]="interactions"
+                            [dateFormatForMoment]="dateFormatForMoment"
+                            [followupByName]="account?.FollowupByName"
+                            [followupByDate]="account?.FollowUpDate">
+          </interaction-view>
+        </div>
+
+
+        <div *ngIf="canShowCredentialTab(account?.Tabs)" class="tab-pane" id="tab-Credentials">
+          <credentials-view-tab #credentialViewTab
+                                [objResponse]="account"
+                                [credentials]="credentialValue"
+                                [currentUser]="current_user"
+                                itemType="Account"
+                                [itemId]="account.AccountID"
+                                [clientId]="account.ClientID">
+          </credentials-view-tab>
+        </div>
+        <div class="tab-pane" id="tab-Logs">
+          <div class="row">
+            <div class="col-12">
+              <div class="row justify-content-between m-0 mb-3">
+                <h2><i class="fa fa-reorder"></i>{{'langLogs' | _translate }}</h2>
+              </div>
+            </div>
+            <div class="col-12 table-responsive">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>{{'langDateTime' | _translate }}</th>
+                    <th>{{'langChangedBy' | _translate }}</th>
+                    <th>{{'langStatus' | _translate }}</th>
+                    <th>{{'langNotes' | _translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let log of logs?.Logs">
+                    <td>
+                      {{ moment(log?.InUseDateTime).format(dateFormatForMoment) }} {{ log?.InUseDateTime | date: "HH:mm:ss a" }}
+                    </td>
+                    <td>
+                      {{log.InoutUser}}
+                    </td>
+                    <td>{{log.Inout}}</td>
+                    <td>{{log.Notes}}</td>
+                  </tr>
+                  <tr *ngIf="logs?.Logs.length == 0">
+                    <td colspan="4" class="text-center">{{'langNoData' | _translate }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="canShowMap" class="tab-pane" id="tab-Map">
+          <agm-map style="height: 400px;"
+                   (mapReady)="mapReady($event)"
+                   [zoom]="zoom"
+                   [fullscreenControl]="true"
+                   [fullscreenControlOptions]="screenOptions"
+                   [mapTypeControl]="true"
+                   [latitude]="this.lat"
+                   [longitude]="this.lng"
+                   [center]="this.lat">
+            <agm-marker *ngFor="let m of locations; let i = index"
+                        [title]="title"
+                        [latitude]="m.latitude"
+                        [longitude]="m.longitude"
+                        [agmFitBounds]="fitbound"
+                        (mouseOver)="onMouseOver(m.address, $event)">
+              <agm-info-window>
+                <strong>{{ m.objectname }}</strong>
+                <br>
+                <span>
+                  {{ m.address }}
+                </span>
+              </agm-info-window>
+            </agm-marker>
+          </agm-map>
+        </div>
+
+        <div class="tab-pane" id="tab-Changes">
+          <changes *ngIf="changeInfo" [changeInfo]="changeInfo"></changes>
+        </div>
+
+        <ng-container *ngFor="let template of templateTabs">
+          <div class="tab-pane" id="tab-CustomTemplate-{{ template.TabID }}">
+            <custom-template [templateId]="template.TabID"
+                             [type]="'Account'"
+                             [Id]="account.AccountID"
+                             [clientId]="ClientID"
+                             [displayType]="'view'"
+                             [activeTabId]="activeTabId"
+                             (toogleClickEvent)="toogleClickEvent(template)"
+                             (navigateToO365Event)="navigateToO365Event($event)">
+            </custom-template>
+          </div>
+        </ng-container>
+
+        <div class="tab-pane" id="tab-Forms">
+          <div *ngIf="relatedForms && relatedForms?.Forms.length > 0">
+            <related-forms-table [dateFormatForMoment]="dateFormatForMoment"
+                                 [this.ClientID]="this.ClientID"
+                                 [relatedForms]="relatedForms.Forms"></related-forms-table>
+          </div>
+
+        </div>
+        <div class="tab-pane" id="tab-Sheets">
+          <app-object-sheets *ngIf="isSheetTab"
+                             [item]="account"
+                             [itemId]="account.AccountID"
+                             [dateFormatForMoment]="dateFormatForMoment"
+                             itemType="Account"
+                             submitType="Object"
+                             displayType="view">
+
+          </app-object-sheets>
+        </div>
+        <div class="tab-pane" id="tab-Drawings">
+          <app-object-drawings *ngIf="isDrawTab" [item]="account"
+                               [itemId]="account.AccountID"
+                               [dateFormatForMoment]="dateFormatForMoment"
+                               itemType="Account"
+                               submitType="Object"
+                               displayType="view">
+          </app-object-drawings>
+        </div>
+        <div class="tab-pane" id="tab-detailed-notes">
+          <detailed-notes #detailedNotes></detailed-notes>
+        </div>
+
+        <div class="tab-pane" id="tab-template-relationships">
+          <template-relationship-table *ngIf="isTemplateRelationshipTab"
+                                       [itemId]="account.AccountID"
+                                       itemType="Account">
+          </template-relationship-table>
+        </div>
+        <div class="tab-pane" id="tab-Linked-Devices">
+          <div class="row">
+            <div class="col-12">
+              <div class="row justify-content-between m-0 mb-3">
+                <h2><i class="fa fa-reorder"></i>{{accountLinkDevice?.Title}}</h2>
+              </div>
+            </div>
+            <div class="col-12 table-responsive">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>{{'langCompany' | _translate }}</th>
+                    <th>{{'langDevice' | _translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let log of accountLinkDevice?.Devices | slice:1">
+                    <td>
+                      {{log.ClientName}}
+                    </td>
+                    <td>
+                      <a  [routerLink]="['/app', 'devices', log.ClientID, log.DeviceID]" class="font-weight" >
+                        {{log.DeviceName}}
+                      </a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
+
+      <created-modified-footer [dateFormatForMoment]="dateFormatForMoment"
+                               [creatorName]="account?.SubmittedBy"
+                               [creationDateTime]="account?.UserTimezoneCreatedDateTime"
+                               [modifierName]="account?.ChangedBy"
+                               [modificationDateTime]="account?.UserTimezoneModifiedDateTime">
+      </created-modified-footer>
+
+    </div>
+  </div>
+
+
+
+
+  <add-edit-credentials #addEditCredentialModal></add-edit-credentials>
+  <add-edit-account #addEditAccountModal
+                    (_emitter)="getAccount(true)"
+                    (removeAddress)="removeAddress($event)"></add-edit-account>
+  <share-credentials #shareCredentialModal></share-credentials>
+
+  <app-confirmation [Show]="isConfirmation"
+                    [Id]="confirmationId"
+                    [Message]="confirmationMessage"
+                    [MessageHeader]="confirmationMessageHeader"
+                    [WithoutCancel]="this.confirmationWithoutCancel"
+                    [MessageIsHTML]="this.confirmationMessageIsHTML"
+                    [NoteCreator]="noteCreator"
+                    [ShowUpOnceADay]="showUpOnceADay"
+                    [NoteDate]="noteDate"
+                    (confirm)="confirmationEvent($event)"
+                    (cancel)="closeConfirmation()">
+  </app-confirmation>
+  <access-list #accessListModalComponent></access-list>
+  <pwd-access-list #pwdAccessListModalComponent></pwd-access-list>
+  <pwd-change-list #pwdChangeListModalComponent></pwd-change-list>
+
+
+  <div bsModal #PPCredentialModal="bs-modal"
+       class="modal fade" tabindex="-1"
+       role="dialog" aria-labelledby="mySmallModalLabel"
+       aria-hidden="true" id="PPCredentialModal">
+    <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+      <div class="modal-dialog modal-xl" *ngIf="PPTokenPromptModel">
+        <form name="form" (ngSubmit)="savePPSetting(true)" [formGroup]="passportalMSPForm">
+          <div class="modal-content" style="min-height: 500px;">
+            <div class="modal-header">
+              <h4 class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+                <span>{{'langPassportalSetting' | _translate }}</span>
+              </h4>
+              <button type="button" class="close pull-right" aria-label="Close" (click)="closePPSettingModel()">
+                <span aria-hidden="true">&times;</span>
+              </button>
+            </div>
+            <div class="modal-body">
+
+              <div class="row mt-4">
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{ PPTokenPromptModel.ppEmail.Title }}</label>
+                    <input formControlName="ppEmail" type="text" class="form-control" name="ppEmail" placeholder="{{ PPTokenPromptModel.ppEmail.Placeholder }}">
+                    <div *ngIf="ppEmail.invalid && (ppEmail.dirty || ppEmail.touched)">
+                      <div class="text-danger" *ngIf="ppEmail.errors.maxlength">
+                        {{'langProvideEmail' | _translate }}.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{ PPTokenPromptModel.ppPass.Title }}</label>
+                    <input formControlName="ppPass" type="password" class="form-control" name="ppPass" placeholder="{{ PPTokenPromptModel.ppPass.Placeholder }}">
+                    <div *ngIf="ppPass.invalid && (ppPass.dirty || ppPass.touched)">
+                      <div class="text-danger" *ngIf="ppPass.errors.maxlength">
+                        {{'langProvidePassword' | _translate }}.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{ PPTokenPromptModel.ppPassphrase.Title }}</label>
+                    <input maxlength="256" formControlName="ppPassphrase" type="password" class="form-control" name="ppPassphrase" placeholder="{{ PPTokenPromptModel.ppPassphrase.Placeholder }}">
+                    <div *ngIf="ppPassphrase.invalid && (ppPassphrase.dirty || ppPassphrase.touched)">
+                      <div class="text-danger" *ngIf="ppPassphrase.errors.maxlength">
+                        {{'langProvideOrgKey' | _translate }}.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+
+                <div class="col-12" *ngIf="testPassportalMSPModel">
+                  <div class="form-group mb-0">
+                    <label for="user" class="label">{{ testPassportalMSPModel.TwoFACode.Title }}</label>
+                    <div class="form-inline">
+                      <div class="form-group mb-1">
+                        <input type="text"
+                               class="form-control"
+                               [(ngModel)]="testPassportalMSPModel.TwoFACode.Text"
+                               [ngModelOptions]="{standalone: true}"
+                               placeholder="2FA {{ testPassportalMSPModel.TwoFAMethod }}">
+                      </div>
+                      <button *ngIf="isTestPP" type="button" class="btn btn-primary btn-fab ml-2 mb-2" (click)="verifyPush(true)">{{testPassportalMSPModel.VerfyText}}</button>
+                      <button *ngIf="isTestPP" type="button" class="btn btn-primary btn-fab mb-2 ml-1" (click)="verifyPush(false)">{{testPassportalMSPModel.PushText}}</button>
+                    </div>
+
+                  </div>
+                  <div class="form-group">
+                    <span class="text-danger">{{'langEnterTwoFactorAuthCode' | _translate }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="modal-footer">
+              <div class="row mt-4">
+                <div class="col-12 text-right">
+                  <button class="btn btn-primary btn-fab ml-2" type="button" (click)="savePPSetting(false)"
+                          [disabled]="ppEmail.invalid || ppPass.invalid || ppPassphrase.invalid">
+                    {{PPTokenPromptModel.TestCredentialButtonText}}
+                  </button>
+                  <button class="btn btn-primary btn-fab ml-2" type="submit"
+                          [disabled]="!passportalMSPForm.valid">
+                    {{PPTokenPromptModel.SaveButtonText}}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <display-passwords-unmasked (startPrintingEvent)="printPDF($event)"></display-passwords-unmasked>
+  <printer></printer>
+  <relationship-diagram #relationShipDiagram></relationship-diagram>
+  <confim-status #confirmStatusModal (modalSave)="updateStatus($event)"></confim-status>
+  <app-duo-auth #duoAuthModal
+                (authCompleted)="duoAuthCompleted($event)"></app-duo-auth>
+
+  <app-review-interaction #reviewInteraction  (_emitter)="getAccount(true)"></app-review-interaction>

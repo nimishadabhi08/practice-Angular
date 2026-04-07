@@ -1,0 +1,75 @@
+<router-outlet></router-outlet>
+<ngx-loading-bar></ngx-loading-bar>
+<error-status #errorMessage></error-status>
+<loader></loader>
+
+<div bsModal #unusedtypeModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true" id="unusedtypeModal" (onHide)="onHide()"
+     [config]="{backdrop: 'static',  keyboard: false}">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <form name="form" #f="ngForm" novalidate>
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content" style="min-height: 500px;">
+          <div class="modal-header">
+            <div class="d-flex w-100 flex-row flex-wrap">
+              <h4 id="dialog-events-name" class="modal-title mt-0 d-flex align-items-center justify-content-between">
+                <span class="word-break-unset w-unset">{{unusedTypeResponse?.Title}} ({{unusedTypeResponse?.Description}})</span>
+              </h4>
+            </div>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="row">
+              <div class="col-12">
+                <div class="tabbable tabs-right">
+                  <ul id="tabs3" class="nav nav-tabs d-none d-lg-flex">
+                    <li class="nav-item">
+                      <a (click)="selectedItemType=null" class="nav-link" [ngClass]="{'active': !selectedItemType}" href="#tab-overview"
+                         data-toggle="tab"><span>{{'langOverview' | translate }}</span></a>
+                    </li>
+                    <ng-container *ngFor="let item of unusedTypes;let i = index">
+                      <ng-container>
+                        <li class="nav-item">
+                          <a [ngClass]="{'active': selectedItemType == item.ItemType}" (click)="selectedItemType=item.ItemType" class="nav-link" href="#tab-unused-{{item.ItemType}}"
+                             data-toggle="tab">{{item.ItemType}} <span *ngIf="item.Count > 0">({{ item.Count }})</span></a>
+                        </li>
+                      </ng-container>
+                    </ng-container>
+                  </ul>
+                  <div id="tabs3c" class="tab-content scroll-popupbody" style="max-height: 600px;">
+                    <div class="tab-pane" [ngClass]="{'active': !selectedItemType,'show': !selectedItemType}" id="tab-overview">
+                      <div class="col-12">
+                        <span [innerHTML]="'langUnusedTypesOverview' | translate"></span>
+                      </div>
+                    </div>
+                    <ng-container *ngFor="let item of unusedTypes;let i = index">
+                      <div [ngClass]="{'active': selectedItemType == item.ItemType,'show': selectedItemType == item.ItemType}" class="tab-pane" id="tab-unused-{{item.ItemType}}">
+                        <div class="row synopsis_row_color m-0" *ngFor="let type of item.newItems" style="margin-bottom:unset">
+                          <ng-container *ngFor="let elem of type">
+                            <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border">
+                              <span *ngIf="elem">{{elem.TypeName}}</span>
+                              <i (click)="removeObjectType(elem,item.ItemType)" *ngIf="elem" style="cursor:pointer;float:right" class="fas fa-trash-alt text-danger mr-2" aria-hidden="true"></i>
+                            </div>
+                          </ng-container>
+                        </div>
+
+                      </div>
+                    </ng-container>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button (click)="onHide()" class="btn btn-success btn-fab">{{'langClose' | translate }}</button>
+            <button class="btn btn-danger btn-fab" type="button" (click)="deleteAllUnUsedTypes()">{{'langDeleteAllUnUsedTypes' | translate }} </button>
+            <button class="btn btn-danger btn-fab" type="button" (click)="doNotShowMeAgain()">{{'langDoNotShowMeAgain' | translate }} </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

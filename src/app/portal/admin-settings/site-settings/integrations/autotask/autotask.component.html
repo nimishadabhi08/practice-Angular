@@ -1,0 +1,854 @@
+<div class="widget" widget>
+  <div *ngIf="autoTaskModel && !showOnlyImportTab" class="widget-body">
+
+    <header class="col-12 mb-3 overflowDropdown">
+      <div class="widget-controls head_btn_group d-flex flex-row align-items-center">
+        <button class="btn btn-default float-right ml-2 mr-2" type="button" (click)="showLog()" *ngIf="current_user?.CloudVersion">
+          <span>{{'langSyncLogs' | _translate }}</span>
+        </button>
+        <button [routerLink]="['/app/admin-settings/site-settings/integrations']" class="btn btn-default float-right" type="button">
+          <span>{{'langBacktoIntegrations' | _translate }}</span>
+        </button>
+        <app-help-link class="float-right" href="https://kb.siportal.com/?U=u9b33yYE" tooltipContent="{{ 'langHelpAutotaskIntegration' | _translate }}"></app-help-link>
+      </div>
+      <h2>
+        <span class="fw-semi-bold">
+          <i class="fa fa-cabinet main-credential-icon"></i> {{ autoTaskModel?.Title }}
+        </span>
+      </h2>
+    </header>
+
+    <div class="tabbable tabs-right">
+      <ul class="nav nav-tabs">
+        <li class="nav-item">
+          <a (click)="getSetting()" class="nav-link active" href="#tab-setting" data-toggle="tab">{{ autoTaskModel.Tabs[0].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="getConfigurationMappings()" [ngClass]="{'disabled': !configurationFilled}" href="#tab-configuration-mapping" data-toggle="tab">{{ autoTaskModel.Tabs[1].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="getOneWaySyncOptions()" [ngClass]="{'disabled': !configurationFilled}" href="#tab-one-way-sync-options" data-toggle="tab">{{ autoTaskModel.Tabs[2].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="getTwoWaySyncOptions()" [ngClass]="{'disabled': !configurationFilled}" href="#tab-two-way-sync-options" data-toggle="tab">{{ autoTaskModel.Tabs[3].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="getContactOptions()" [ngClass]="{'disabled': !configurationFilled}" href="#tab-contacts" data-toggle="tab">{{ autoTaskModel.Tabs[4].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="getAutoTaskSiteOptions()" [ngClass]="{'disabled': !configurationFilled}" href="#tab-site-options" data-toggle="tab">{{ autoTaskModel.Tabs[5].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="getKBOptions()" [ngClass]="{'disabled': !configurationFilled}" href="#tab-kbs" data-toggle="tab">{{ autoTaskModel.Tabs[6].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="getAutotaskImportCustomerSetting()" [ngClass]="{'disabled': !configurationFilled}" href="#tab-import-companies" data-toggle="tab">{{ autoTaskModel.Tabs[7].Title }}</a>
+        </li>
+        <li class="nav-item" *ngIf="autoTaskModel.Tabs.length >= 8">
+          <a class="nav-link" (click)="getAutoTaskLiveLinks()" [ngClass]="{'disabled': !configurationFilled}" href="#tab-live-links" data-toggle="tab">{{ autoTaskModel.Tabs[8].Title }}</a>
+        </li>
+      </ul>
+
+      <div class="tab-content space-mobile-remove">
+
+        <div class="tab-pane btn-eye active show" id="tab-setting">
+          <div *ngIf="!this.configurationFilled" class="row mb-3">
+            <div class="col-12">
+              <p-message severity="info" text="{{'langPleasesavethistabtocontinue' | _translate }}"></p-message>
+            </div>
+          </div>
+          <form name="form" (ngSubmit)="onSubmit()" [formGroup]="autoTaskForm">
+            <div class="row mt-4">
+              <div class="col-12 d-flex justify-content-end align-items-center all-tabs-show">
+                {{'langEnable' | _translate }} {{'langAutotask' | _translate }}
+                <div class="d-inline-flex align-items-center checkbox-ios ml-3">
+                  <label class="switch m-0 mr-2" for="checkbox-ios-account">
+                    <input formControlName="autoTaskEnable" class="ios" type="checkbox" [checked]="autoTaskModel.AutotaskEnable.Value"
+                           id="checkbox-ios-account"><i></i>
+                  </label>
+
+                </div>
+                <div style="position:absolute;left:0;padding-left:15px">
+                  <p class="d-none d-sm-block">
+                    <img src="./assets/icon/favicon-16x16.png">&nbsp;
+                    <a href="{{ autoTaskModel.KBURL }}" target="_blank">{{ autoTaskModel.KBText }}</a>
+                  </p>
+                </div>
+              </div>
+
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label for="user" class="label">{{ autoTaskModel.AutotaskAPIVersion.Title }}</label>
+                  &nbsp;&nbsp;
+                  <label class="text-danger" *ngIf="autoTaskForm.get('autoTaskAPIVersion').value=='v1_5'">
+                    <a target="_blank" href=" http://kb.siportal.com/portal3/kb/#article/?rID=KB&KBID=27&Method=View&Permalink=3F28241D477E7F5D415B535C627C705B484758566271703F3F4FDAEB92C4086EBC4E898E38CA436C885DB7F92191C945DC115AC2A431F21007361AE08F3FC1126960B9A9D6">V1.6 is now required</a>
+                  </label>
+                  <div class="form-group mb-1">
+                    <p-dropdown [options]="apiVersionOptions" formControlName="autoTaskAPIVersion"
+                                class="form-control-select select-type">
+                    </p-dropdown>
+                  </div>
+                  <div *ngIf="autoTaskAPIVersion.invalid && (autoTaskAPIVersion.dirty || autoTaskAPIVersion.touched)">
+                    <div class="text-danger" *ngIf="autoTaskAPIVersion.errors.maxlength">
+                      {{'langPleaseselectaapiversion' | _translate }}
+                    </div>
+                  </div>
+                  <div>
+                    {{autoTaskModel.AutotaskAPIVersion.Note}}
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ autoTaskModel.AutotaskURL.Title }}</label>
+                  <input formControlName="autoTaskURL" type="text" class="form-control" name="autoTaskURL" placeholder="{{ autoTaskModel.AutotaskURL.Placeholder }}">
+                  <div *ngIf="autoTaskURL.invalid && (autoTaskURL.dirty || autoTaskURL.touched)">
+                    <div class="text-danger" *ngIf="autoTaskURL.errors.maxlength">
+                      {{'langPleaseprovideaurl' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ autoTaskModel.AutotaskUser.Title }}</label>
+                  <input formControlName="autoTaskUser" type="text" class="form-control" name="autoTaskUser" placeholder="{{ autoTaskModel.AutotaskUser.Placeholder }}">
+                  <div *ngIf="autoTaskUser.invalid && (autoTaskUser.dirty || autoTaskUser.touched)">
+                    <div class="text-danger" *ngIf="autoTaskUser.errors.maxlength">
+                      {{'langPleaseprovideauser' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ autoTaskModel.AutotaskPassword.Title }}</label>
+                  <input formControlName="autoTaskPassword" type="text" class="form-control" name="autoTaskPassword" placeholder="{{ autoTaskModel.AutotaskPassword.Placeholder }}">
+                  <div *ngIf="autoTaskPassword.invalid && (autoTaskPassword.dirty || autoTaskPassword.touched)">
+                    <div class="text-danger" *ngIf="autoTaskPassword.errors.maxlength">
+                      {{'langPleaseprovideauser' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ autoTaskModel.AutotaskUpdateCompanyType.Title }}</label>
+                  <div class="d-inline-flex align-items-center checkbox-ios ml-3">
+                    <label class="switch m-0 mr-2" for="checkbox-at-company-type">
+                      <input formControlName="AutotaskUpdateCompanyType" class="ios" type="checkbox" [checked]="autoTaskModel.AutotaskUpdateCompanyType.Value"
+                             id="checkbox-at-company-type"><i></i>
+                    </label>
+
+                  </div>
+                </div>
+              </div>
+              <!--<div class="col-12">
+          <div class="form-group">
+            <label for="user" class="label">{{ autoTaskModel.AutotaskDefaultContactType.Title }}</label>
+            <div class="form-group mb-1">
+              <p-dropdown formControlName="autoTaskDefaultContactType"
+                          [options]="defaultContactTypeOptions" filter="true"
+                          class="form-control-select select-type">
+              </p-dropdown>
+            </div>
+            <div *ngIf="autoTaskDefaultContactType.invalid && (autoTaskDefaultContactType.dirty || autoTaskDefaultContactType.touched)">
+              <div class="text-danger" *ngIf="autoTaskDefaultContactType.errors.maxlength">
+                {{'langPleaseselectadefaultcontacttype' | _translate }}
+              </div>
+            </div>
+            <div>
+              {{autoTaskModel.AutotaskDefaultContactType.Note}}
+            </div>
+          </div>
+        </div>-->
+
+              <div class="col-12">
+                <div class="form-group mb-1">
+                  <label class="label">{{ autoTaskModel.AutotaskTestText.Title }} ({{autoTaskModel.AutotaskTestText.Note}})</label>
+                  <input formControlName="autoTaskTestText" type="text" class="form-control" name="autoTaskTestText" placeholder="{{ autoTaskModel.AutotaskTestText.Placeholder }}">
+                </div>
+                <div>
+                  {{autoTaskModel.AutotaskTestText.Note}}
+                </div>
+              </div>
+            </div>
+
+            <div class="row mt-4">
+              <div class="col-12 text-right">
+                <button class="btn btn-primary btn-fab ml-2" type="button" (click)="testSetting()"
+                        [disabled]="autoTaskAPIVersion.invalid || autoTaskURL.invalid || autoTaskUser.invalid || autoTaskPassword.invalid">
+                  {{'langtest' | _translate }} {{'langAutotask' | _translate }}
+                </button>
+                <button class="btn btn-primary btn-fab ml-2" type="submit" [disabled]="!autoTaskForm.valid">{{'langUpdateSettings' | _translate }}</button>
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-contacts">
+          <div *ngIf="contactOptionsModel">
+            <div class="col-12">
+              <div class="form-group">
+                <label for="user" class="label">{{ contactOptionsModel.AutotaskDefaultContactType.Title }}</label>
+                <div class="form-group mb-1">
+                  <p-dropdown (onChange)="updateContactOptions('AutotaskDefaultContactType',$event)"
+                              [(ngModel)]="autoTaskDefaultContactType"
+                              [options]="defaultContactTypeOptions" filter="true"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+                <div>
+                  {{contactOptionsModel.AutotaskDefaultContactType.Note}}
+                </div>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="form-group">
+                <label for="user" class="label">{{ contactOptionsModel.ATDoNotSyncDisabledContacts.Title }}</label>
+                <div class="form-group mb-1">
+                  <p-dropdown (onChange)="updateContactOptions('ATDoNotSyncDisabledContacts',$event)"
+                              [(ngModel)]="atDoNotSyncDisabledContacts"
+                              [options]="atDoNotSyncDisabledContactOptions" filter="true"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+                <div>
+                  {{contactOptionsModel.ATDoNotSyncDisabledContacts.Note}}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-configuration-mapping">
+          <p class="text-muted mb-2"><small [innerHTML]="configurationMappingsModel?.Note"></small></p>
+          <table *ngIf="configurationMappingsModel" class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>
+                  {{'langConfigurationType' | _translate }}
+                </th>
+                <th>
+                  {{'langObjectType' | _translate }}
+                </th>
+                <th>
+                  {{'langType' | _translate }}
+                </th>
+              </tr>
+            </thead>
+            <tbody [formGroup]="configurationMappingGroup">
+              <tr *ngFor="let row of configurationMappingsModel?.ForeignTypes" formGroupName="{{ row.ForeignTypeID }}">
+                <td>{{ row.ForeignTypeName }}</td>
+                <td>
+                  <p-dropdown [options]="objectTypeList"
+                              formControlName="objectType"
+                              (onChange)="onConfigurationObjectTypeChange($event, row.ForeignTypeID)" filter="true" appendTo="body"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </td>
+                <td>
+                  <p-dropdown [options]="getObjectOptionsByForeignTypeID(row.ForeignTypeID)"
+                              formControlName="objectTypeID"
+                              (onChange)="updateConfigurationMapping('ATConfigObject',row.ForeignTypeID)"
+                              filter="true" appendTo="body"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="row mt-4 col-md-12" *ngIf="configurationMappingsModel">
+            <div class="form-row">
+              <div class="form-group col-md-6">
+                <label>{{configurationMappingsModel.DefaultMaterialCode.Title}}</label>
+                <p-dropdown (onChange)="updateConfigurationMapping('ATConfigDefaultMaterial',$event)" [options]="defaultMaterialCodeList"
+                            [(ngModel)]="configurationMappingsModel.DefaultMaterialCode.Value"
+                            filter="true"
+                            class="form-control-select select-type">
+                </p-dropdown>
+                <p class="text-muted"><small [innerHTML]="configurationMappingsModel.DefaultMaterialCode.Note"></small></p>
+              </div>
+              <div class="form-group col-md-6">
+                <label>{{configurationMappingsModel.DefaultProductCategory.Title}}</label>
+                <p-dropdown (onChange)="updateConfigurationMapping('ATConfigDefaultCategory',$event)" [options]="defautlProductCategoryList"
+                            [(ngModel)]="configurationMappingsModel.DefaultProductCategory.Value"
+                            filter="true"
+                            class="form-control-select select-type">
+                </p-dropdown>
+                <p class="text-muted"><small [innerHTML]="configurationMappingsModel.DefaultProductCategory.Note"></small></p>
+              </div>
+            </div>
+          </div>
+          <div class="row mt-1 col-md-12" *ngIf="configurationMappingsModel">
+            <div class="form-check">
+              <input (change)="updateConfigurationMapping('ATTagField',$event)" id="chkAtUpdateTagField" [(ngModel)]="configurationMappingsModel.ATUpdateTagField.Value" [checked]="atUpdateTagField" class="form-check-input" type="checkbox">
+              <label class="form-check-label" for="chkAtUpdateTagField">
+                {{configurationMappingsModel.ATUpdateTagField.Title}}
+              </label>
+            </div>
+          </div>
+          <div class="row mt-2 col-md-12" *ngIf="configurationMappingsModel">
+            <div class="form-check">
+              <input (change)="updateConfigurationMapping('ATFriendlyDeviceName',$event)" id="chkATUpdateFriendlyDeviceName" [(ngModel)]="configurationMappingsModel.ATUpdateFriendlyDeviceName.Value" [checked]="aTUpdateFriendlyDeviceName" class="form-check-input" type="checkbox">
+              <label class="form-check-label" for="chkATUpdateFriendlyDeviceName">
+                {{configurationMappingsModel.ATUpdateFriendlyDeviceName.Title}}
+              </label>
+            </div>
+          </div>
+          <div class="row mt-2 col-md-12" *ngIf="configurationMappingsModel">
+            <div class="form-check">
+              <input (change)="updateConfigurationMapping('ATUseRmmFieldsForEmpty',$event)" id="chkATUpdateATUseRmmFieldsForEmpty" [(ngModel)]="configurationMappingsModel.ATUpdateATUseRmmFieldsForEmpty.Value" [checked]="aTUpdateATUseRmmFieldsForEmpty" class="form-check-input" type="checkbox">
+              <label class="form-check-label" for="chkATUpdateATUseRmmFieldsForEmpty">
+                {{configurationMappingsModel.ATUpdateATUseRmmFieldsForEmpty.Title}}
+              </label>
+            </div>
+          </div>
+          <div class="row mt-2 col-md-12" *ngIf="configurationMappingsModel">
+            <div class="form-check">
+              <input (change)="updateConfigurationMapping('ATSyncInactiveAssets',$event)" id="chkATUpdateATUseRmmFieldsForEmpty"
+                     [(ngModel)]="configurationMappingsModel.ATUpdateATSyncInactiveAssets.Value"
+                     [checked]="aTUpdateATUseRmmFieldsForEmpty" class="form-check-input" type="checkbox">
+              <label class="form-check-label" for="chkATUpdateATUseRmmFieldsForEmpty">
+                {{configurationMappingsModel.ATUpdateATSyncInactiveAssets.Title}}
+              </label>
+            </div>
+          </div>
+          <div class="row mt-2 col-md-12" *ngIf="configurationMappingsModel">
+            <div class="form-check">
+              <input (change)="updateConfigurationMapping('ATUseRawDescription',$event)" id="chkATUseRawDescriptionUpdate" [(ngModel)]="configurationMappingsModel.ATUseRawDescriptionUpdate.Value" [checked]="aTUseRawDescriptionUpdate" class="form-check-input" type="checkbox">
+              <label class="form-check-label" for="chkATUseRawDescriptionUpdate">
+                {{configurationMappingsModel.ATUseRawDescriptionUpdate.Title}}
+              </label>
+            </div>
+          </div>
+
+        </div>
+        <div class="tab-pane btn-eye" id="tab-one-way-sync-options">
+          <div class="row mt-2" *ngIf="oneWaySyncOptionsModel">
+            <div class="col-6">
+              <div class="form-group">
+                <label>{{ oneWaySyncOptionsModel.ATConfigOverwrite.Title }}</label>
+                <div class="form-group mb-1">
+                  <p-dropdown (onChange)="updateAutoTaskOneSyncOption('ATConfigOverwrite',$event)"
+                              [(ngModel)]="oneWaySyncOptionsModel.ATConfigOverwrite.Value"
+                              [options]="oneWaySyncOptions"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+                <div>
+                  <p class="text-muted"><small [innerHTML]="oneWaySyncOptionsModel.ATConfigOverwrite.Note"></small></p>
+                </div>
+                <div *ngIf="oneWaySyncOptionsModel.LinkDisplay">
+                  <p class="d-none d-sm-block">
+                    <img src="./assets/icon/favicon-16x16.png">&nbsp;
+                    <a href="{{ oneWaySyncOptionsModel.LinkURL }}" target="_blank">{{ oneWaySyncOptionsModel.LinkText }}</a>
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="form-group">
+                <label>{{ oneWaySyncOptionsModel.ATOverwriteMode.Title }}</label>
+                <div class="form-group mb-1">
+                  <p-dropdown (onChange)="updateAutoTaskOneSyncOption('ATOverwriteMode',$event)"
+                              [(ngModel)]="oneWaySyncOptionsModel.ATOverwriteMode.Value"
+                              [options]="OverWriteModeOptions"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+                <div>
+                  <p class="text-muted"><small [innerHTML]="oneWaySyncOptionsModel.ATOverwriteMode.Note"></small></p>
+                </div>
+              </div>
+            </div>
+            <!--<div class="col-12">
+        <div class="form-group">
+          <p-inputSwitch [(ngModel)]="oneWaySyncOptionsModel.ATSyncNewCompanies.Value" (onChange)="updateAutoTaskOneSyncOption('ATSyncNewCompanies',$event)"></p-inputSwitch>
+          <label class="label ml-3" style="position: relative; bottom: 6px;">{{ oneWaySyncOptionsModel.ATSyncNewCompanies.Title }}</label>
+        </div>
+      </div>-->
+            <div class="col-6">
+              <div class="form-group">
+                <label>{{ oneWaySyncOptionsModel.TwowaySelect.Title }}</label>
+                <div class="form-group mb-1">
+                  <p-dropdown (onChange)="updateTwoWaySyncOptions('ATImportCompaniesTW',$event)"
+                              [(ngModel)]="oneWaySyncOptionsModel.TwowaySelect.Value"
+                              [options]="twoWaySyncAutoTaskCompaniesOptions"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 d-flex flex-row align-items-center">
+              <span>{{ oneWaySyncOptionsModel.ATDeleteUnexistingObjects.Title }}</span>
+              <div class="d-inline-flex flex-row align-items-center checkbox-ios ml-3">
+                <label class="switch m-0 mr-2" for="checkbox-delete-unexisting">
+                  <input class="ios" type="checkbox" [(ngModel)]="oneWaySyncOptionsModel.ATDeleteUnexistingObjects.Value"
+                         (change)="updateAutoTaskOneSyncOption('ATDeleteUnexistingObjects', $event)"
+                         id="checkbox-delete-unexisting"><i></i>
+                </label>
+
+              </div>
+            </div>
+
+            <div class="col-12">
+              <div class="form-group">
+                <button (click)="getResyncCompanyList()" class="btn btn-primary btn-fab mt-2">{{'langtResyncCompanies'| _translate }}</button>
+              </div>
+            </div>
+            <div class="col-12 ml-0" *ngIf="resyncCompanyListModel ">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>
+                      {{'langCompany' | _translate }}
+                    </th>
+                    <th style="width:300px">
+
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of resyncCompanyListModel.Companies">
+                    <td>
+                      {{ item.ClientName }}
+                      <div class="mt-2" *ngIf="item.Error != ''">
+                        <span class="danger" [innerHTML]="item.Error"></span>
+                      </div>
+                    </td>
+                    <td style="width:300px">
+                      <div *ngIf="item.Available <= 99">
+                        {{item.ProgressTitle}}
+                        <br />
+                        <div class="progress">
+                          <div class="progress-bar" role="progressbar"
+                               attr.aria-valuenow="{{item.Available}}"
+                               aria-valuemin="0"
+                               aria-valuemax="100"
+                               [ngStyle]="{width: item.Available + '%'}">
+                            {{item.Available}}%
+                          </div>
+                        </div>
+                      </div>
+
+                      <i *ngIf="item.Available == 100"
+                         class="fa fa-check success">&nbsp;</i>
+
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+            </div>
+          </div>
+        </div>
+        <div class="tab-pane btn-eye" id="tab-two-way-sync-options">
+          <div class="row mt-2" *ngIf="twoWaySyncOptionsModel">
+            <div class="col-12 d-flex justify-content-end align-items-center all-tabs-show">
+              {{'langTwoWaySync' | _translate }}
+              <div class="d-inline-flex align-items-center checkbox-ios ml-3">
+                <label class="switch m-0 mr-2" for="checkbox-twoway-sync">
+                  <input (change)="updateTwoWaySyncOptions('ATTwoWaySync',$event)" class="ios" type="checkbox" [checked]="twoWaySyncOptionsModel.ATTwoWaySync.Value"
+                         id="checkbox-twoway-sync"><i></i>
+                </label>
+
+              </div>
+            </div>
+
+            <div class="col-12">
+              <div *ngIf="twoWaySyncOptionsModel.LinkDisplay">
+                <p class="d-none d-sm-block">
+                  <img src="./assets/icon/favicon-16x16.png">&nbsp;
+                  <a href="{{ twoWaySyncOptionsModel.LinkURL }}" target="_blank">{{ twoWaySyncOptionsModel.LinkText }}</a>
+                </p>
+              </div>
+            </div>
+
+            <div class="col-12 mb-0">
+              <div class="form-group mb-0">
+                <label>{{ twoWaySyncOptionsModel.ATPushExistingContacts.Title }}</label>
+              </div>
+            </div>
+            <div class="row ml-1 col-md-12">
+              <div class="form-check">
+                <input (change)="updateTwoWaySyncOptions('ATPushExistingContacts',$event)"
+                       id="chkATPushExistingContacts"
+                       [(ngModel)]="twoWaySyncOptionsModel.ATPushExistingContacts.Value"
+                       [checked]="twoWaySyncOptionsModel.ATPushExistingContacts.Value"
+                       class="form-check-input"
+                       type="checkbox">
+
+                <label class="form-check-label" for="chkATPushExistingContacts">
+                  {{'langContacts' | _translate }}
+                </label>
+              </div>
+            </div>
+            <div class="row ml-1 col-md-12">
+              <div class="form-check">
+                <input (change)="updateTwoWaySyncOptions('ATPushExistingConfigurations',$event)"
+                       id="chkATPushExistingConfigurations"
+                       [(ngModel)]="twoWaySyncOptionsModel.ATPushExistingConfigurations.Value"
+                       [checked]="twoWaySyncOptionsModel.ATPushExistingConfigurations.Value"
+                       class="form-check-input"
+                       type="checkbox">
+
+                <label class="form-check-label" for="chkATPushExistingConfigurations">
+                  {{'langObjectConfigurations' | _translate }}
+                </label>
+              </div>
+            </div>
+            <div class="row ml-1 col-md-12">
+              <div class="form-check">
+                <input (change)="updateTwoWaySyncOptions('ATPushExistingDevices',$event)"
+                       id="chkATPushExistingDevices"
+                       [(ngModel)]="twoWaySyncOptionsModel.ATPushExistingDevices.Value"
+                       [checked]="twoWaySyncOptionsModel.ATPushExistingDevices.Value"
+                       class="form-check-input"
+                       type="checkbox">
+
+                <label class="form-check-label" for="chkATPushExistingDevices">
+                  {{'langObjectDevices' | _translate }}
+                </label>
+              </div>
+            </div>
+            <div class="row ml-1 col-md-12">
+              <div class="form-check">
+                <input (change)="updateTwoWaySyncOptions('ATPushExistingKBs',$event)"
+                       id="chkATPushExistingKBs"
+                       [(ngModel)]="twoWaySyncOptionsModel.ATPushExistingKBs.Value"
+                       [checked]="twoWaySyncOptionsModel.ATPushExistingKBs.Value"
+                       class="form-check-input"
+                       type="checkbox">
+
+                <label class="form-check-label" for="chkATPushExistingKBs">
+                  {{'langObjectKB' | _translate }}
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tab-pane btn-eye" id="tab-import-companies">
+          <div *ngIf="autotaskImportCustomerSettingsModel">
+            <div class="row mt-4">
+              <div class="col-12">
+                <button class="btn btn-primary btn-fab" type="button" (click)="loadCustomerList()">{{'langRefreshAutotaskaccountlist' | _translate }}</button>
+                <button class="btn btn-primary btn-fab ml-2" type="button" [disabled]="importCustomerDisabled" (click)="checkAll()">{{'langCheckAll' | _translate }}</button>
+                <button class="btn btn-primary btn-fab ml-2" type="button" [disabled]="importCustomerDisabled" (click)="unCheckAll()">{{'langUncheckAll' | _translate }}</button>
+                <button class="btn btn-danger btn-fab ml-2" type="button" [disabled]="importCustomerDisabled" (click)="importCustomers()">{{'langImport' | _translate }} {{'langATCompanies' | _translate }}</button>
+                <div class="col-12 ml-0" style="padding-left:0px">
+                  <i [innerHTML]="loadCustomerListResponse"></i>
+                </div>
+
+              </div>
+            </div>
+            <div class="row mt-4">
+              <div class="col-12 ml-0">
+                <i><b>{{'langThisprocesswillimportCustomerscontactsaddresses' | _translate }}</b></i>
+              </div>
+            </div>
+            <div class="row mt-4" *ngIf="autotaskImportCustomerSettingsModel">
+              <div class="form-row col-12">
+                <div class="form-group col-md-5">
+                  <label>{{autotaskImportCustomerSettingsModel.CustomerDisplayType.Title}}</label>
+                  <select (change)="displayCustomer($event,false)" [(ngModel)]="autotaskImportCustomerSettingsModel.CustomerDisplayType.Value" class="form-control">
+                    <option *ngFor="let d of autotaskImportCustomerSettingsModel.CustomerDisplayType.Options[0].RadioOptions"
+                            [value]="d.Value">
+                      {{d.Text}}
+                    </option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="row" *ngIf="autotaskImportCustomerSettingsModel">
+              <div *ngIf="displayCustomerResponse?.Description" class="col-md-12 mb-3">
+                <b>{{displayCustomerResponse?.Description}}</b>
+              </div>
+              <div class="col-12 ml-0">
+                <table style="width:100%">
+                  <tr *ngFor="let list of customerList;let i=index">
+                    <td *ngFor="let item of list;let y=index" style="padding-bottom:8px">
+                      <div class="form-check" *ngIf="!item.ClientMapped">
+                        <input *ngIf="item.ProcessStatus == '' && !importCustomerDisabled"
+                               (change)="onCompanyCheck($event,item)"
+                               [checked]="item.Selected"
+                               class="form-check-input"
+                               id="{{item.ID}}"
+                               [ngClass]="{'disabled': item.ProcessStatus == 'COMPLETED'}"
+                               type="checkbox"
+                               value="{{item.ClientID}}">
+
+
+
+                        <i *ngIf="item.ProcessStatus == 'COMPLETED' && item.Error == ''" class="fa fa-check form-check-input success">&nbsp;</i>
+                        <i *ngIf="item.ProcessStatus == 'COMPLETED' && item.Error != ''" class="fas fa-times form-check-input danger" style="margin-bottom:0px !important">&nbsp;</i>
+
+                        <div *ngIf="item.ProcessStatus == 'STARTED'" class="spinner-border spinner-border-sm" style="top:4px !important;left:0px !important" role="status">
+                          <span class="sr-only">{{'langLoading' | _translate }}...</span>
+                        </div>
+
+                        <label class="form-check-label" for="{{item.ID}}">
+                          {{item.ClientName}}
+                        </label>
+                      </div>
+                      <div *ngIf="item.ClientMapped">
+                        <img src="assets/icon/favicon-32x32.png" width="12" height="12" border="0">
+                        <a target="_blank" routerLink="/app/companies/{{item.ClientID}}">
+                          {{item.ClientName}}
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                </table>
+
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tab-pane btn-eye" id="tab-site-options">
+          <div class="row mt-2" *ngIf="siteOptionsModel">
+            <div class="col-6">
+              <label for="user" class="label">{{ siteOptionsModel.ATSitesSync.Title }}</label>
+              <div class="form-group mb-1">
+                <p-dropdown (onChange)="updateSiteSyncOptions('ATSitesSync',$event)"
+                            [(ngModel)]="siteOptionsModel.ATSitesSync.Value"
+                            [options]="atSiteSyncOptions"
+                            class="form-control-select select-type">
+                </p-dropdown>
+              </div>
+              <div>
+                {{siteOptionsModel.ATSitesSync.Note}}
+              </div>
+            </div>
+
+            <div class="col-6">
+              <label for="user" class="label">{{ siteOptionsModel.ATSitesInactiveSync.Title }}</label>
+              <div class="form-group mb-1">
+                <p-dropdown (onChange)="updateSiteSyncOptions('ATSitesInactiveSync',$event)"
+                            [(ngModel)]="siteOptionsModel.ATSitesInactiveSync.Value"
+                            [options]="atSiteInactiveSyncOptions"
+                            class="form-control-select select-type">
+                </p-dropdown>
+              </div>
+
+            </div>
+
+            <div class="col-12 mt-3">
+
+              <div class="d-inline-flex align-items-center checkbox-ios">
+                <label class="switch m-0 mr-2" for="checkbox-ios-atsinglesitesmerging">
+                  <input (change)="updateSiteSyncOptions('ATSingleSitesMerging',$event)"
+                         [(ngModel)]="siteOptionsModel.ATSingleSitesMerging.Value"
+                         class="ios" type="checkbox"
+                         [checked]="siteOptionsModel.ATSingleSitesMerging.Value"
+                         id="checkbox-ios-atsinglesitesmerging"><i></i>
+                </label>
+
+              </div>
+              <b>{{siteOptionsModel.ATSingleSitesMerging.Note}}</b>
+
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-kbs">
+          <div class="row mt-2">
+            <div class="col-12 mt-3" *ngIf="kbOptionsModel && kbOptionsModel.ATKBsSync">
+              <div class="d-inline-flex align-items-center checkbox-ios">
+                <label class="switch m-0 mr-2" for="checkbox-ios-ATKBsSync">
+                  <input (change)="updateKBSyncOptions('ATKBsSync',$event)"
+                         [(ngModel)]="kbOptionsModel.ATKBsSync.Value"
+                         class="ios" type="checkbox"
+                         [checked]="kbOptionsModel.ATKBsSync.Value"
+                         id="checkbox-ios-ATKBsSync"><i></i>
+                </label>
+                <span> {{kbOptionsModel.ATKBsSync.Title}}</span>
+              </div>
+            </div>
+
+            <div class="col-12  mt-3" *ngIf="kbOptionsModel && kbOptionsModel.ATKBDefaultCategory">
+              <label for="user" class="label">{{ kbOptionsModel.ATKBDefaultCategory.Title }}</label>
+              <div class="form-group mb-1">
+                <p-dropdown (onChange)="updateKBSyncOptions('ATKBDefaultCategory',$event)"
+                            [(ngModel)]="kbOptionsModel.ATKBDefaultCategory.Value"
+                            [options]="ATKBDefaultCategoryOptions"
+                            class="form-control-select select-type">
+                </p-dropdown>
+              </div>
+            </div>
+
+            <div class="col-12  mt-3" *ngIf="kbOptionsModel && kbOptionsModel.ATKBDefaultPublish">
+              <label for="user" class="label">{{ kbOptionsModel.ATKBDefaultPublish.Title }}</label>
+              <div class="form-group mb-1">
+                <p-dropdown (onChange)="updateKBSyncOptions('ATKBDefaultPublish',$event)"
+                            [(ngModel)]="kbOptionsModel.ATKBDefaultPublish.Value"
+                            [options]="ATKBDefaultPublishOptions"
+                            class="form-control-select select-type">
+                </p-dropdown>
+              </div>
+            </div>
+
+            <div class="col-12  mt-3" *ngIf="kbOptionsModel && kbOptionsModel.ATDoNotSyncDisabledKBs">
+              <label for="user" class="label">{{ kbOptionsModel.ATDoNotSyncDisabledKBs.Title }}</label>
+              <div class="form-group mb-1">
+                <p-dropdown (onChange)="updateKBSyncOptions('ATDoNotSyncDisabledKBs',$event)"
+                            [(ngModel)]="kbOptionsModel.ATDoNotSyncDisabledKBs.Value"
+                            [options]="ATDoNotSyncDisabledKBsOptions"
+                            class="form-control-select select-type">
+                </p-dropdown>
+              </div>
+            </div>
+
+            <div class="col-12  mt-3" *ngIf="kbOptionsModel && kbOptionsModel.ATKBDefaultPortalCategory">
+              <label for="user" class="label">{{ kbOptionsModel.ATKBDefaultPortalCategory.Title }}</label>
+              <div class="form-group mb-1">
+                <p-dropdown (onChange)="updateKBSyncOptions('ATKBDefaultPortalCategory',$event)"
+                            [(ngModel)]="kbOptionsModel.ATKBDefaultPortalCategory.Value"
+                            [options]="ATKBDefaultPortalCategoryOptions"
+                            class="form-control-select select-type">
+                </p-dropdown>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-live-links">
+          <div class="row mt-4" *ngIf="autoTaskLiveLinkModel">
+            <div class="col-12">
+              <p class="d-none d-sm-block mb-2">
+                <img src="./assets/icon/favicon-16x16.png">&nbsp;
+                <a href="http://kb.siportal.com/?U=U9QDjRh9" target="_blank">{{'langKBtoLiveLinkSetup' | _translate }}</a>
+              </p>
+              <div class="form-group">
+                <label class="label">{{ autoTaskLiveLinkModel.ATLN_company.Title }}</label>
+                <div class="input-group">
+                  <input value="{{ autoTaskLiveLinkModel.ATLN_company.Text }}" disabled="disabled" type="text"
+                         class="form-control"
+                         placeholder="{{ autoTaskLiveLinkModel.ATLN_company.Placeholder }}">
+
+                  <span (click)="copyToClipBoard(autoTaskLiveLinkModel.ATLN_company.Text)" style="cursor:pointer" class="input-group-append">
+                    <span class="input-group-text">
+                      <i class="fa fa-copy"></i>
+                    </span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <div class="form-group">
+                <label class="label">{{ autoTaskLiveLinkModel.ATLN_configuration.Title }}</label>
+                <div class="input-group">
+                  <input value="{{ autoTaskLiveLinkModel.ATLN_configuration.Text }}" disabled="disabled" type="text"
+                         class="form-control"
+                         placeholder="{{ autoTaskLiveLinkModel.ATLN_configuration.Placeholder }}">
+
+                  <span (click)="copyToClipBoard(autoTaskLiveLinkModel.ATLN_configuration.Text)" style="cursor:pointer" class="input-group-append">
+                    <span class="input-group-text">
+                      <i class="fa fa-copy"></i>
+                    </span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div *ngIf="autoTaskModel && showOnlyImportTab">
+    <div *ngIf="configurationFilled" class="tabbable tabs-right">
+      <div class="tab-content space-mobile-remove">
+        <div *ngIf="autotaskImportCustomerSettingsModel">
+          <div class="row mt-4">
+            <div class="col-12">
+              <button class="btn btn-primary btn-fab" type="button" (click)="loadCustomerList()">{{'langRefreshAutotaskaccountlist' | _translate }}</button>
+              <button class="btn btn-primary btn-fab ml-2" type="button" [disabled]="importCustomerDisabled" (click)="checkAll()">{{'langCheckAll' | _translate }}</button>
+              <button class="btn btn-primary btn-fab ml-2" type="button" [disabled]="importCustomerDisabled" (click)="unCheckAll()">{{'langUncheckAll' | _translate }}</button>
+              <button class="btn btn-danger btn-fab ml-2" type="button" [disabled]="importCustomerDisabled" (click)="importCustomers()">{{'langImport' | _translate }} {{'langATCompanies' | _translate }}</button>
+              <div class="col-12 ml-0" style="padding-left:0px">
+                <i [innerHTML]="loadCustomerListResponse"></i>
+              </div>
+
+            </div>
+          </div>
+          <div class="row mt-4">
+            <div class="col-12 ml-0">
+              <i><b>{{'langThisprocesswillimportCustomerscontactsaddresses' | _translate }}</b></i>
+            </div>
+          </div>
+          <div class="row mt-4" *ngIf="autotaskImportCustomerSettingsModel">
+            <div class="form-row col-12">
+              <div class="form-group col-md-5">
+                <label>{{autotaskImportCustomerSettingsModel.CustomerDisplayType.Title}}</label>
+                <select (change)="displayCustomer($event,false)" [(ngModel)]="autotaskImportCustomerSettingsModel.CustomerDisplayType.Value" class="form-control">
+                  <option *ngFor="let d of autotaskImportCustomerSettingsModel.CustomerDisplayType.Options[0].RadioOptions"
+                          [value]="d.Value">
+                    {{d.Text}}
+                  </option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="row" *ngIf="autotaskImportCustomerSettingsModel">
+            <div *ngIf="displayCustomerResponse?.Description" class="col-md-12 mb-3">
+              <b>{{displayCustomerResponse?.Description}}</b>
+            </div>
+            <div class="col-12 ml-0">
+              <table style="width:100%">
+                <tr *ngFor="let list of customerList;let i=index">
+                  <td *ngFor="let item of list;let y=index" style="padding-bottom:8px">
+                    <div class="form-check" *ngIf="!item.ClientMapped">
+                      <input *ngIf="item.ProcessStatus == '' && !importCustomerDisabled"
+                             (change)="onCompanyCheck($event,item)"
+                             [checked]="item.Selected"
+                             class="form-check-input"
+                             id="{{item.ID}}"
+                             [ngClass]="{'disabled': item.ProcessStatus == 'COMPLETED'}"
+                             type="checkbox"
+                             value="{{item.ClientID}}">
+
+
+
+                      <i *ngIf="item.ProcessStatus == 'COMPLETED' && item.Error == ''" class="fa fa-check form-check-input success">&nbsp;</i>
+                      <i *ngIf="item.ProcessStatus == 'COMPLETED' && item.Error != ''" class="fas fa-times form-check-input danger" style="margin-bottom:0px !important">&nbsp;</i>
+
+                      <div *ngIf="item.ProcessStatus == 'STARTED'" class="spinner-border spinner-border-sm" style="top:4px !important;left:0px !important" role="status">
+                        <span class="sr-only">{{'langLoading' | _translate }}...</span>
+                      </div>
+
+                      <label class="form-check-label" for="{{item.ID}}">
+                        {{item.ClientName}}
+                      </label>
+                    </div>
+                    <div *ngIf="item.ClientMapped">
+                      <img src="assets/icon/favicon-32x32.png" width="12" height="12" border="0">
+                      <a target="_blank" routerLink="/app/companies/{{item.ClientID}}">
+                        {{item.ClientName}}
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="!configurationFilled" class="tabbable tabs-right">
+      <header class="mb-3 overflowDropdown">
+        <h2 class="text-danger">{{'langAutoTaskNotConfigured' | _translate }}</h2>
+      </header>
+    </div>
+  </div>
+</div>
+
+<iframe-modal #iframeModal></iframe-modal>

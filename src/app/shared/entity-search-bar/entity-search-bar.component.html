@@ -1,0 +1,15 @@
+<search-bar
+  name="search"
+  (search)="search($event)"
+  [results]="results"
+  [optionLabel]="optionLabel"
+  (resultSelected)="onResultSelected($event)"
+  (clearResult)="onClear()"
+  [placeholder]="placeholder"
+  [(ngModel)]="selectedEntity"
+  [readonly]="readonly"
+  [searchValue]="searchValue"
+  [companyError]="error"
+  [noMargin]="noMargin"
+  [disabled]="disabled">
+</search-bar>

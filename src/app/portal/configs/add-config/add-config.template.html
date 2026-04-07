@@ -1,0 +1,130 @@
+<div class="widget" widget>
+	<header class="overflowDropdown d-flex flex-row align-items-center justify-content-between">
+		<div class="flex-1">
+			<h2 class="semi-bold mb-3 d-flex flex-row text-nowrap">
+				<i class="fa fa-configitem"></i>
+				<span class="ml-1">{{'langAddConfigItem' | _translate }}</span>
+			</h2>
+			<div style="display: inline-flex" *ngIf="!hideDescription">
+				<a class="hide-description" href="javascript:void(0)" (click)="hideHelp()">
+					&times;
+				</a>
+					<p class="d-none d-sm-block" [innerHTML]="'langconfigobjectdescription' | translate">
+				</p>
+			</div>
+		</div>
+		<app-help-link href="https://kb.siportal.com/?U=Yeixf7Dy" tooltipContent="{{ 'langHelpAddConfig' | _translate }}"></app-help-link>
+	</header>
+	<div class="widget-body">
+		<div class="row">
+			<div class="col-12 mb-2">
+				<div class="row mt-3">
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">{{'langConfigObjectName' | _translate }}<span class="required-icon">*</span></label>
+							<input #configurationName type="text" class="form-control" name="objectName" #objectName="ngModel"
+										 [(ngModel)]="configName" required maxlength="100" (ngModelChange)="checkLength('configName',configName)"
+										 [ngClass]="{'has-error': (((objectName.invalid || checkFieldValid(configName)) && (objectName.dirty || objectName.touched || nameError)) || configNameLength)}">
+							<div class="form-control-feedback" *ngIf="configNameLength">
+								<small class="text-danger">*{{'lang100CharAllowed' | _translate }}</small>
+							</div>
+							<div *ngIf="((objectName.invalid || checkFieldValid(configName)) && (objectName.dirty || objectName.touched || nameError))">
+								<div class="text-danger">
+									{{'langPleaseenteraConfigItemName' | _translate }}
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">{{'langType' | _translate }}<span class="required-icon">*</span></label>
+
+							<div class="input-group mb-0" *ngIf="!isAddConfigType">
+								<p-dropdown [options]="configTypes" name="configTypes" filter="true"
+														class="form-control-select select-type" [(ngModel)]="configTypeId"
+														required (click)="onConfigTypeChange()" [ngClass]="{'has-error-dropdown': (configTypeId == 0 || configTypeId == null) && typeError}">
+								</p-dropdown>
+								<div class="input-group-append">
+									<button type="button" class="btn btn-primary btn-fab"
+													*ngIf="(current_user.AccessLevel==100 && current_user.addpermissions) || allowAddingTypes()"
+													(click)="isAddConfigType=true">
+										<i class="fa fa-plus" tooltip="{{'langAdd' | _translate }}"></i>
+									</button>
+								</div>
+							</div>
+
+							<div class="input-group mb-0" *ngIf="isAddConfigType">
+								<input type="text" name="newConfigType" class="form-control" [(ngModel)]="newType"
+											 required [ngClass]="{'has-error': (newType == ''|| checkFieldValid(newType))}">
+
+								<div class="input-group-append">
+									<button type="button" class="btn btn-primary btn-fab" (click)="isAddConfigType = false; onConfigTypeChange()">
+										<i class="fa fa-list" tooltip="Add"></i>
+									</button>
+								</div>
+							</div>
+
+							<div *ngIf="((configTypeId == 0||configTypeId == null) && typeError) && !isAddConfigType">
+								<div class="text-danger">
+									{{'langChooseType' | _translate }}
+								</div>
+							</div>
+
+							<div *ngIf="((newType == ''|| checkFieldValid(newType)) && isAddConfigType)">
+								<div class="text-danger">
+									{{'langProvideType' | _translate }}
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">{{'langCompany' | _translate }}<span class="required-icon">*</span></label>
+							<company-search-bar name="company" [companyError]="companyError"   [isValidationRequired]="true"
+																	(click)="isRelationshipSearch = false"
+																	[selectedCompany]="relationshipAdd.relationshiptype"
+																	(selectedCompanyChange)="$event ? selectcompany($event,'') : clearCompany()">
+							</company-search-bar>
+							<div class="mtn-14" *ngIf="companyError">
+								<div class="text-danger">
+									{{'langPleasechoosethecompany' | _translate }}
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">{{'langDevice' | _translate }}</label>
+							<app-entity-search-bar #devicesEntitySearch
+                                        [selectedEntity]="DeviceName"
+                                        searchType="device"
+                                        [clientId]="selectedRelation?.clientId || null"
+                                        placeholder="{{ 'langPleaseenteradevicesname' | _translate }}"
+                                        (selectedEntityChange)="onDevicesChange($event)">
+                        	</app-entity-search-bar>
+						</div>
+					</div>
+					<div class="col-12">
+						<div class="form-group">
+							<label class="label">{{'langDescription' | _translate }}</label>
+							<textarea class="form-control" name="Description" row="5"
+												[(ngModel)]="ciDescription" maxlength="250" #desc="ngModel"
+												(ngModelChange)="descriptionChange()"
+												></textarea>
+							<div class="form-control-feedback" *ngIf="descriptionLength">
+								<small class="text-danger">*{{'lang250CharAllowed' | _translate }}</small>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-12 text-right">
+						<button type="button" (click)="onSubmit(true)" [disabled]="submitting || loader.loading"  class="btn btn-primary btn-fab mr-1">{{'langSaveAndAddMore' | _translate }}</button>
+						<button type="button" (click)="onSubmit(false)" [disabled]="submitting || loader.loading"  class="btn btn-primary btn-fab">{{'langSaveAndContinue' | _translate }}</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<add-edit-config #addEditConfigModal (_close)="addEditCloseEvent()"></add-edit-config>

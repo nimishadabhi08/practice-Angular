@@ -1,0 +1,259 @@
+<breadcrumb [breadcrumb]="forms?.Breadcrumb"></breadcrumb>
+<div class="widget" widget>
+  <header class="mb-3 overflowDropdown" *ngIf="isError && accessDeniedResponse == null">
+    <h2 class="text-danger" [innerHTML]="errorMessage"></h2>
+  </header>
+  <div class="widget-body" *ngIf="isError && accessDeniedResponse != null">
+    <access-denied [accessDeniedResponse]="accessDeniedResponse"></access-denied>
+  </div>
+  <div class="widget-body" *ngIf="!isError">
+    <div class="tabbable tabs-right">
+      <ul id="tabs33" class="nav nav-tabs">
+        <li class="nav-item">
+          <a class="nav-link active" id="tab-General-detail" href="#tab-General" data-toggle="tab">General</a>
+        </li>
+        <ng-container *ngFor="let template of forms?.Tabs">
+          <li class="nav-item" (click)="onTabClick(template)" *ngIf="template.TabName!='Form' && template.TabType!='CustomFields' && template.TabName != 'Relationships'">
+            <a class="nav-link" href="#tab-{{template.TabName}}" data-toggle="tab">{{ template.TabName | tabName }} <span *ngIf="template.Count > 0">({{ template.Count }})</span></a>
+          </li>
+          <ng-container *ngIf="template.TabName=='Relationships'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a class="nav-link" href="#tab-{{template.TabName}}" data-toggle="tab">{{ 'langRelationships' | _translate | tabName }}<span *ngIf="template.Count > 0">({{ template.Count }})</span></a>
+            </li>
+          </ng-container>
+        </ng-container>
+      </ul>
+      <div id="tabs34c" class="tab-content space-mobile-remove" *ngIf="forms">
+
+        <div class="tab-pane btn-eye active show" id="tab-General">
+          <div class="row">
+            <header class="col-12 mb-3 overflowDropdown">
+              <div class="widget-controls head_btn_group">
+                <button class="btn btn-secondary hide-mb" *ngIf="forms?.EditPermissions" (click)="editModal()">
+                  <i class="fa fa-edit"></i>
+
+                  {{'langEdit' | _translate }}
+                </button> &nbsp;
+
+                <button class="btn btn-danger btn-fab hide-mb" *ngIf="forms?.DelPermissions"
+                        (click)="deleteForm(forms)">
+                  <i class="far fa-trash"></i>
+
+                  {{'langDelete' | _translate }}
+                </button> &nbsp;
+
+
+                <portal-details-options [permissions]="current_user" [options]="options" [CloneObjectID]="FormID" [CloneName]="forms?.Name"
+                                        [CloneObjectType]="'Form'" [CloneTypeID]="account?.AccountTypeID" [isReview]="true" (review)="onReview(FormID,ClientID,'FormInstance',null,forms?.FollowUpBy,forms?.FollowUpDate)"
+                                        (edit)="editModal()" (delete)="deleteForm(forms)" (accessList)="accessList(forms, $event)">
+                </portal-details-options>
+
+              </div>
+              <h2>
+                <span class="fw-semi-bold">
+                  <div class="head-lockicn">
+                    <fa-icon icon="faLock"></fa-icon> <i class='fa fa-lock'></i>
+                  </div>
+                  {{forms?.Title}}
+                  <span class="hidden-380"> - {{forms?.Name}}</span>
+                </span>
+              </h2>
+              <h4 *ngIf="forms?.FormTimeTotal">
+                {{transformTimeDiff(forms?.FormTimeTotal)}}
+              </h4>
+              <h4 class="hidden-380 sub-heading">
+                {{forms?.Description | usescapeHTML }}
+              </h4>
+              <app-add-tags *ngIf="forms"
+                            itemType="FormInstance"
+                            [itemId]="forms?.FormInstanceID"
+                            [(tags)]="forms.ObjectTagInstances">
+              </app-add-tags>
+            </header>
+          </div>
+          <div class="row">
+            <div class="col-6 fr-view" *ngIf="forms?.notes || forms?.NotesRevisionCount > 0">
+              <h3>
+                <i>
+
+                  {{'langNotes' | _translate }} <a href="javascript:void(0)" *ngIf="forms?.NotesRevisionCount > 0"
+                                                   (click)="getRevisions()">({{'langRevisions' | _translate}})</a>
+
+                </i>
+              </h3>
+              <div class="notes-revision" *ngIf="showRevision">
+                <!--<select name="notes" (change)="onChange($event.target.value)">
+                  <option value="">{{'langSelectRevision' | _translate }}</option>
+                  <option *ngFor="let revision of notes?.NotesRevisions; let i = index" [value]="revision.RevisionText">
+                    {{ moment(revision.SubmitDate).format(dateFormatForMoment) }} - {{ revision.SubmitTime }} - {{ revision.Name }} -
+                    {{ revision.RevisionType }}
+                  </option>
+                </select>
+                <div *ngIf="showRevisedText" class="mt-3" [innerHTML]="revisedText"></div>-->
+                <note-revisions (_emitter)="refreshRestoredNote($event)" [notes]="notes"
+                                [dateFormatForMoment]="dateFormatForMoment"
+                                [itemId]="forms.FormInstanceID"
+                                [itemType]="'FormInstance'" #noteRevisions></note-revisions>
+              </div>
+              <div class="mt-3" [innerHTML]="renderMarkdownToHtml(forms?.notes) | links:'newTab' | safeHtml | codeCopy | fullscreenImages | linksTitle"></div>
+            </div>
+          </div>
+          <div class="row mt-3" *ngIf="isDisplayFormSection">
+            <div class="col-12">
+              <div id="tab-CustomTemplate">
+
+                <custom-template [templates]="templates"
+                                 [templateId]="templateTabId"
+                                 [type]="'FormInstance'"
+                                 [Id]="forms?.FormInstanceID"
+                                 [clientId]="ClientID"
+                                 [displayType]="'view'"
+                                 (navigateToO365Event)="navigateToO365Event($event)"
+                                 (toogleClickEvent)="toogleClickEvent(template)"
+                                 [activeTabId]="templateTabId">
+                </custom-template>
+
+                <!--<custom-template [templates]="templates"
+                                 [templateId]="templateTabId"
+                                 *ngIf="isTemplateTab"
+                                 [type]="'FormInstance'"
+                                 [Id]="forms.FormInstanceID"
+                                 [clientId]="ClientID"
+                                 [displayType]="'view'"
+                                 (navigateToO365Event)="navigateToO365Event($event)">
+                </custom-template>-->
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tab-pane" id="tab-Relationships">
+          <div class="row text-center" *ngIf="relationshipInfo.length == 0">
+            {{'langNoData' | _translate }}
+          </div>
+          <div *ngIf="relationshipInfo.length > 0" class="col-12 pl-0 mb-3">
+            <button class="btn btn-primary btn-fab"
+                    (click)="showDiagram()">
+              {{'langViewDiagram' | _translate }}
+            </button>
+          </div>
+          <relationship-table [title]="'Related Accounts'" [relations]="accountRelations"></relationship-table>
+          <relationship-table [title]="'Related Agreements'" [relations]="agreementRelations"></relationship-table>
+          <relationship-table [title]="'Related Companies'" [relations]="companyRelations"></relationship-table>
+          <relationship-table [title]="'Related Contacts'" [relations]="contactRelation"></relationship-table>
+          <relationship-table [title]="'Related Configurations'" [relations]="configObjectRelations"></relationship-table>
+          <relationship-table [title]="'Related Documents'" [relations]="documentRelation"></relationship-table>
+          <relationship-table [title]="'Related KBs'" [relations]="kbRelation"></relationship-table>
+          <relationship-table [title]="'Related Facilities'" [relations]="facilityRelation"></relationship-table>
+          <relationship-table [title]="'Related Networks'" [relations]="ipNetworkRelation"></relationship-table>
+          <relationship-table [title]="'Related Devices'" [relations]="deviceRelation"></relationship-table>
+          <relationship-table [title]="'Related Sites'" [relations]="siteRelation"></relationship-table>
+          <relationship-table [title]="'Related Cabinets'" [relations]="cabinetRelation"></relationship-table>
+        </div>
+        <div class="tab-pane" id="tab-Folders">
+          <div class="row">
+            <div class="col-12">
+              <p class="text-right"><a (click)="expandAll()">({{showDiv ? 'Hide' : 'Expand'}} {{'langAll' | _translate }} {{'langFolders' | _translate}})</a></p>
+              <div class="card col-12 border" *ngFor="let folder of folderValue?.Folders; let i = index">
+                <div class="card-header row">
+                  <div class="col-12">
+                    <div class="row justify-content-between m-0 ">
+                      <h3 class="d-inline-block pr-3 col-12">
+                        <a href="javascript:void(0)" (click)="setFolderTab('list')" class="mr-2">
+                          <i class="fa fa-list"></i>
+                        </a>
+                        <a class="mr-2"
+                           href="{{baseURL}}/portal3/ajax-updates/?rID=DownloadFolderObject&ClientID={{ClientID}}&ItemID={{ConfigID}}&ItemType=Config&FolderID={{folder.FolderID}}"
+                           target="_blank">
+                          <i class="fa fa-download"></i>
+                        </a>
+                        <a href="javascript:void(0)" (click)="setFolderTab('gallery');fetchFolderGallery(folder)" class="mr-2" *ngIf="folder.FileCountImage">
+                          <i class="fa fa-picture-o"></i>
+                        </a>
+                        {{folder.Name}}
+                        &nbsp;
+
+                        <small>
+                          <a [id]="i" (click)="expandSingle(i)">({{folder.Files.length}}) {{'langFiles' | _translate }} </a>
+
+                        </small>
+                        <span class="pull-right word-break">{{folder.Description}}</span>
+                      </h3>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div [id]="'name_'+i" class="col-12 folder-list justify-content-between p-3"
+                       [style.display]="(showDiv == true) ? 'block' : 'none'">
+                    <ng-container *ngIf="activeFolderTab === 'list'">
+                      <files-table [folder]="folder"
+                                   [dateFormatForMoment]="dateFormatForMoment"
+                                   (navigateToO365Event)="navigateToO365Event($event)">
+                      </files-table>
+                    </ng-container>
+                    <ng-container *ngIf="activeFolderTab === 'gallery'">
+                      <div class="gallery" *ngIf="folder.gallery">
+                        <app-gallery [gallery]="folder.gallery"></app-gallery>
+                      </div>
+                    </ng-container>
+                    <div class="text-center" *ngIf="folder?.Files?.length==0">{{'langNoData' | _translate }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="tab-Interaction">
+          <interaction-view [interactions]="interactions"
+                            [dateFormatForMoment]="dateFormatForMoment"
+                            [followupByName]="forms?.FollowupByName"
+                            [followupByDate]="forms?.FollowUpDate">
+          </interaction-view>
+        </div>
+
+        <div class="tab-pane" id="tab-Changes">
+          <changes [changeInfo]="changeInfo"></changes>
+        </div>
+
+        <!-- <div class="tab-pane" id="tab-CustomTemplate">
+          <custom-template
+            [templates]="templates"
+            [templateId]="templateTabId"
+            *ngIf="isTemplateTab"
+            [type]="'FormInstance'"
+            [Id]="forms.FormInstanceID"
+            [clientId]="ClientID"
+            [displayType]="'view'"
+            (navigateToO365Event)="navigateToO365Event($event)">
+          </custom-template>
+        </div> -->
+      </div>
+    </div>
+
+    <created-modified-footer [dateFormatForMoment]="dateFormatForMoment"
+                             [creatorName]="forms?.SubmittedBy"
+                             [creationDateTime]="forms?.UserTimezoneCreatedDateTime"
+                             [modifierName]="forms?.ChangedBy"
+                             [modificationDateTime]="forms?.UserTimezoneModifiedDateTime">
+    </created-modified-footer>
+
+  </div>
+</div>
+<add-edit-forms #addEditFormModal (_emitter)="getForm(true)"></add-edit-forms>
+<app-confirmation [Show]="isConfirmation"
+                  [Id]="confirmationId"
+                  [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader"
+                  [WithoutCancel]="this.confirmationWithoutCancel"
+                  [MessageIsHTML]="this.confirmationMessageIsHTML"
+                  [NoteCreator]="noteCreator"
+                  [ShowUpOnceADay]="showUpOnceADay"
+                  [NoteDate]="noteDate"
+                  (confirm)="confirmationEvent($event)"
+                  (cancel)="closeConfirmation()"
+                  [isDelete]="isDelete">
+</app-confirmation>
+<printer></printer>
+<relationship-diagram #relationShipDiagram></relationship-diagram>
+<display-passwords-unmasked (startPrintingEvent)="printPDF()"></display-passwords-unmasked>
+<app-review-interaction #reviewInteraction (_emitter)="getForm(true)"></app-review-interaction>

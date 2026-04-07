@@ -1,0 +1,139 @@
+<div *ngIf="typeListModel" class="widget" widget>
+  <div class="widget-body">
+
+    <div class="row mx-3">
+      <header class="col-12 mb-3 overflowDropdown">
+        <div class="widget-controls head_btn_group">
+          <portal-details-options *ngIf="options.length"
+                                  [options]="options"
+                                  (accessList)="onOptionClick($event)"
+                                  class="float-right">
+          </portal-details-options>
+        </div>
+        <h2>
+          <span class="fw-semi-bold">
+            <i class="{{ 'fa ' + icon  }}"></i> {{ typeListModel.Title }}
+          </span>
+        </h2>
+      </header>
+    </div>
+
+    <div class="tabbable tabs-right">
+      <ul id="tabs33" class="nav nav-tabs">
+        <li class="nav-item">
+          <a (click)="getTypes()" class="nav-link active" href="#tab-types" data-toggle="tab">{{'langTypes' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getFieldAttributes()" class="nav-link" href="#tab-field-attrs" data-toggle="tab">{{'langFieldOptions' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getTabs()" class="nav-link" href="#tab-tabs" data-toggle="tab">{{'langTabs' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getStatuses()" class="nav-link" href="#tab-status" data-toggle="tab">{{'langStatus' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="isGroupTab=true" class="nav-link" href="#tab-groups" data-toggle="tab">{{'langGroups' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="isAssignmentTab=true" class="nav-link" href="#tab-assignments" data-toggle="tab">{{'langAssignments' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="credentialTypesSection.getCredentials()" id="tab-credential_type-detail" class="nav-link" href="#tab-credential-types" data-toggle="tab">{{ 'langCredentialTypes' | _translate }}</a>
+        </li>
+      </ul>
+
+      <div class="tab-content space-mobile-remove">
+
+        <div class="tab-pane btn-eye active show" id="tab-types">
+          <type-list [headers]="typeHeaders" [types]="types" [icon]="icon" (editType)="editType($event)"
+                     (deleteType)="deleteType($event)"></type-list>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-field-attrs">
+          <field-options *ngIf="fieldAttributes" [attributes]="fieldAttributes" (editFields)="onEditFields($event)"></field-options>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-status">
+          <type-list [headers]="['Company Statuses','Options']"
+                     [types]="statuses"
+                     [icon]="IconList.COMPANY"
+                     (deleteType)="deleteCompanyStatus($event)"
+                     (editType)="openEditStatusModal($event)">
+          </type-list>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-groups" *ngIf="isGroupTab">
+          <app-company-groups-table></app-company-groups-table>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-assignments" *ngIf="isAssignmentTab">
+          <app-company-assignments-table></app-company-assignments-table>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-credential-types">
+          <app-credential-types-section #credentialTypesSection itemType="Company"></app-credential-types-section>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-tabs">
+          <tab-list *ngIf="companyTypeTabsModel" [headers]="tabHeaders" [types]="companyTypeTabsModel.CompanyTypes" (submit)="switchTab($event)"></tab-list>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div bsModal #companyStatusMoveModal="bs-modal" class="modal fade" tabindex="-1"
+     role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true" id="companyStatusErrorModal">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <form>
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content" style="min-height: 300px;">
+          <div class="modal-header">
+            <h4 id="dialog-events-name"
+                class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span> {{'langMoveToCompanyStatus' | _translate }}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="closecompanyStatus()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="row">
+              <div class="col-12">
+                <div class="form-group">
+                  <p-dropdown [ngModelOptions]="{standalone: true}" [(ngModel)]="companyStatusToMove"
+                              [options]="companyStatusToMoveArray"
+                              class="form-control-select"
+                              (onChange)="changeCompanyStatus($event)">
+                  </p-dropdown>
+                  <div *ngIf="selectCompanyStatusError">
+                    <div class="text-danger">
+                      {{'langPleaseSelectCompanyStatus' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" (click)="deleteCompanyStatus(selectedCompanyStatus,true)">{{'langSubmit' | _translate }}</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+
+<add-edit-type #addEditTypeModal (submit)="onAddEditType($event)"></add-edit-type>
+<app-confirmation [Show]="isConfirmation" [Id]="confirmationId" [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader" (confirm)="confirmationEvent($event)" (cancel)="closeConfirmation()">
+</app-confirmation>
+<type-to-move #typeToMoveModal (submit)="onSelectedTypeToMove($event)"></type-to-move>
+<app-edit-field-attrs-modal #editFieldAttrs (fieldChange)="onFieldChange($event)"></app-edit-field-attrs-modal>
+<edit-status #editStatusComponent
+             (saveEvent)="saveStatus($event)">
+</edit-status>

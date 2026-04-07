@@ -1,0 +1,30 @@
+<div class="row">
+  <div class="col-12 table-responsive">
+    <table class="table table-bordered table-striped">
+      <tbody>
+        <ng-container *ngFor="let notes of detailedNotes">
+          <tr>
+            <td>
+              <span class="d-flex align-items-center">
+                <i class="fa fa-user"></i>
+                <span class="ml-1">{{notes?.Name}}</span>
+              </span>
+            </td>
+            <td>
+              <span class="d-flex align-items-center">
+                <i class="fa fa-calendar"></i>
+                <span class="ml-1">{{ moment(notes?.SubmitDate).format(dateFormatForMoment) }}</span>
+              </span>
+            </td>
+            <td>{{notes?.Description}}</td>
+          </tr>
+          <tr>
+
+            <td colspan="3" [innerHTML]="renderMarkdownToHtml(notes?.Notes) | safeHtml"></td>
+
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+</div>

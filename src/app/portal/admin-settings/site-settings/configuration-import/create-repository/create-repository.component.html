@@ -1,0 +1,104 @@
+<div bsModal #createRepositoryModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+  aria-labelledby="mySmallModalLabel" aria-hidden="true" id="EditModal">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <form [formGroup]="createRepositoryGroup" name="form">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content" style="min-height: 500px;">
+
+          <div class="modal-header">
+            <h4 id="dialog-events-name"
+              class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span>{{'langCreateNewRepo' | _translate }}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+
+          <div class="modal-body px-4">
+            <div class="row">
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ nameModel?.Name }}</label>
+                  <input formControlName="name" type="text" class="form-control" required [tooltip]="nameTooltip" triggers="focus" containerClass="tooltip-md">
+                  <ng-template #nameTooltip>
+                    <p>{{ nameModel?.Note }}</p>
+                  </ng-template>
+                  <div *ngIf="name.invalid && (name.dirty || name.touched)">
+                    <div class="text-danger" *ngIf="name.errors.required">
+                      {{'langProvideName' | _translate }}
+                    </div>
+                    <div class="text-danger" *ngIf="name.errors.maxlength">
+                      {{'langMaximumlenghtis256' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ descriptionModel?.Name }}</label>
+                  <input formControlName="description" type="text" class="form-control" [tooltip]="descriptionTooltip" triggers="focus" containerClass="tooltip-md">
+                  <ng-template #descriptionTooltip>
+                    <p>{{ descriptionModel?.Note }}</p>
+                  </ng-template>
+                  <div *ngIf="description.invalid && (description.dirty || description.touched)">
+                    <div class="text-danger" *ngIf="description.errors.maxlength">
+                      {{'langMaximumlenghtis256' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ pathModel?.Name }}</label>
+                  <input formControlName="path" type="text" class="form-control" required [tooltip]="pathTooltip" triggers="focus" containerClass="tooltip-md">
+                  <ng-template #pathTooltip>
+                    <p>{{ pathModel?.Note }}</p>
+                  </ng-template>
+                  <div *ngIf="path.invalid && (path.dirty || path.touched)">
+                    <div class="text-danger" *ngIf="path.errors.required">
+                      {{'langPleaseprovideaPath' | _translate }}
+                    </div>
+                    <div class="text-danger" *ngIf="path.errors.maxlength">
+                      {{'langMaximumlenghtis256' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label>{{ folderTypeModel?.Name }}</label>
+                  <p-dropdown formControlName="folderType" [options]="folderTypeOptions" filter="true" class="form-control-select"></p-dropdown>
+                </div>
+              </div>
+
+              <div *ngIf="createRepositoryGroup.get('folderType').value !== '0'" class="col-12">
+                <div class="form-group">
+                  <label>{{ accountModel?.Name }}</label>
+                  <p-dropdown formControlName="account" [options]="accountOptions" filter="true" class="form-control-select"></p-dropdown>
+                </div> 
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label>{{ accessLevelModel?.Name }}</label>
+                  <p-dropdown formControlName="access" [options]="accessLevelOptions" filter="true" class="form-control-select"></p-dropdown>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" (click)="close()">{{'langTrimCancel' | _translate }}</button>
+            <button class="btn btn-primary btn-fab" type="button" (click)="testRepository()">{{'langTestRepository' | _translate }}</button>
+            <button class="btn btn-success btn-fab" type="button" (click)="addRepository()">{{'langAddRepository' | _translate }}</button>
+          </div>
+
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

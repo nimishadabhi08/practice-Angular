@@ -1,0 +1,14 @@
+image: node:14.20.0
+
+pipelines:
+  default:
+    - step: 
+        name: Install, Build
+        size: 2x
+        caches:
+          - node
+        script:
+          - git config --global url."https://".insteadOf git://
+          - npm install -g @angular/cli@15.2.10
+          - npm install --unsafe-perm --force
+          - node --max_old_space_size=8192 node_modules/@angular/cli/bin/ng build --build-optimizer=false

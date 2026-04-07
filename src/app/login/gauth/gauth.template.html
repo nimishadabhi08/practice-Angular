@@ -1,0 +1,103 @@
+<section class="widget widget-login animated fadeInUp mt-4">
+  <header class="text-center">
+    <img src="/portal3/img/gauth.png" width="64" height="64">
+    <span style="font-weight:bold;font-size:16px">&nbsp;{{'langGoogleAuthenticator' | _translate }}</span>
+    <h4 *ngIf="GAuthAttempts" class="mt-2">
+      {{'langAttempt' | _translate }} {{GAuthAttempts}} of 4
+    </h4>
+  </header>
+  <div class="widget-body">
+    <form *ngIf="gAuthModel && !GAUTHTemp" class="login-form mt-lg" name="form" (ngSubmit)="onSubmit()" [formGroup]="gAuthForm">
+
+      <div *ngIf="gAuthModel.QRCode" class="form-group text-center">
+        <!--<img src="{{gAuthModel.QRCode}}" />-->
+        <qrcode [qrdata]="gAuthModel.QRCode" [width]="200" [errorCorrectionLevel]="'M'"></qrcode>
+      </div>
+      <div *ngIf="gAuthModel.ManualCode" class="form-group">
+        <b>{{'langKey' | _translate }}: {{gAuthModel.ManualCode}} ({{'langNewSetup' | _translate }})</b>
+      </div>
+      <div class="form-group">
+        <input formControlName="otp" type="text"
+               class="form-control" name="otp"
+               placeholder="{{ gAuthModel.OTP.Title }}"
+               [autofocus]="gAuthModel">
+        <div *ngIf="otp.invalid && (otp.dirty || otp.touched)">
+          <div class="text-danger" *ngIf="otp.errors.required">
+            {{'langPleaseprovideonetimepassword' | _translate }}.
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group time" *ngIf="gAuthModel?.DisplayRememberGOTP">
+        <select tabindex="4" class="form-control" [ngModelOptions]="{standalone: true}"
+                [(ngModel)]="gAuthModel.RememberGOTP.Value" name="rememberGOTP">
+          <option *ngFor="let t of rememberGOTPOptions" [value]="t.value">{{t.label}}</option>
+        </select>
+      </div>
+
+      <div class="row" *ngIf="gAuthModel?.DisplayTempPasswords">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+          <div class="form-check widget-login-info">
+            <input class="form-check-input" type="checkbox" id="chkGenerateTempPassword" [ngModelOptions]="{standalone: true}"
+                   [(ngModel)]="generateTempPassword"
+                   name="chkGenerateTempPassword">
+            <label class="form-check-label" for="chkGenerateTempPassword">{{'langGeneratefivebackuppasswordsafterlogin' | _translate }}</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group time" *ngIf="!gAuthModel.DisplayTempPasswords">
+        <span>{{'langYoumayuseoneofyourgeneratedbackuppasswords' | _translate }}</span>
+      </div>
+
+      <div class="clearfix">
+        <div class="btn-toolbar float-right m-t-1">
+          <button type="submit" class="btn btn-inverse btn-sm">
+            <i *ngIf="loading" class="fa fa-gear fa-1x fa-spin"></i> {{'langSignin' | _translate }}
+          </button>
+        </div>
+      </div>
+
+      <div class="alert alert-info" *ngIf="!gAuthModel.DisplayTempPasswords" role="alert">
+        <strong>Info</strong>  {{'langBackuppasswordscanbeusedabove' | _translate }}
+      </div>
+
+      <div class="clearfix" *ngIf="googleAuthError" #alert>
+        <div class="alert alert-danger animated fadeInDown">
+          <button class="close" data-dismiss="alert" (click)="closeAlert()"><i class="fa-fw fa fa-times"></i></button>
+          <div><b>{{'langError' | _translate | uppercase }}!</b> {{googleAuthError}}</div>
+        </div>
+      </div>
+    </form>
+    <form class="login-form mt-lg" *ngIf="GAUTHTemp">
+      <div class="row" *ngIf="backupCodes.length == 0">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+          <div class="form-check widget-login-info">
+            <input (change)="GenerateTP()" class="form-check-input" type="checkbox" [ngModelOptions]="{standalone: true}"
+                   [(ngModel)]="generateTempPasswordConfirm"
+                   name="chkGenerateTempPasswordConfirm">
+            <label style="letter-spacing:1px !important" class="form-check-label"
+                   for="chkGenerateTempPasswordConfirm">{{'langClicktogeneratethefivepasswords' | _translate }}</label>
+          </div>
+        </div>
+      </div>
+      <div class="form-group mt-2" *ngIf="backupCodes.length == 0">
+        <div class="alert alert-warning" role="alert">
+          <strong>{{'langWarning' | _translate }}</strong> {{'langbackupmessage' | _translate }}.
+        </div>
+      </div>
+      <div class="form-group text-center" *ngIf="backupCodes.length > 0">
+        <h4 *ngFor="let code of backupCodes">{{ code }}</h4>
+      </div>
+      <div class="clearfix">
+        <div class="btn-toolbar float-right m-t-1">
+          <button (click)="continue()" type="button" class="btn btn-inverse btn-sm">
+            {{'langContinue' | _translate }}
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+
+

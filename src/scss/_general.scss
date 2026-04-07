@@ -1,0 +1,71 @@
+
+/**
+* if set to device-width ie10 built-in scrollbar overflows content. Fix it as of here
+* http://stackoverflow.com/questions/17045132/scrollbar-overlay-in-ie10-how-do-you-stop-that-might-be-bootstrap
+*/
+@-ms-viewport{
+  width: auto;
+}
+
+html, body{
+  height: 100%;
+}
+
+html {
+  font-size: $font-size-initial;
+}
+
+body{
+  font-weight: $font-weight-base;
+  overflow-x: hidden;
+  
+}
+
+th{
+  font-weight: $font-weight-semi-bold;
+}
+
+td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+a {
+  cursor: pointer;
+}
+
+svg {
+  width: 100%;
+}
+
+strong, b {
+  font-weight: bold;
+}
+
+abbr[title] {
+  text-decoration: none;
+  border-bottom: 1px dotted #999;
+}
+
+button {
+  cursor: pointer;
+}
+
+@media (max-width: 767px) {
+  p-table .ui-table-scrollable-wrapper {
+      min-width: 670px;
+  }
+
+  body .ui-widget {
+    overflow: unset;
+  }
+}
+
+tr.in-progress, body .ui-table .ui-table-tbody > tr.in-progress:nth-child(even), body .ui-table .ui-table-tbody > tr.in-progress:hover {
+  background: #ffff4c !important;
+}
+
+/*.modal-backdrop{
+    width : 125vw !important;
+    height : 125vh !important;
+}*/

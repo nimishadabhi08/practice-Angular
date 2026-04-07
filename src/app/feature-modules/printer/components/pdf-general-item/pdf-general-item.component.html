@@ -1,0 +1,72 @@
+<h3 *ngIf="type==''" class="underline">General</h3>
+<div class="row">
+  <div class="column" *ngIf="Classification">
+    <div>
+      <i class="fa fa-book icon bg-dark" style="margin-right: 10px;"></i>
+      <p>{{'langClassification' | _translate}}</p>
+      <p style="padding-left: 30px;" class="greyText itemPadding">{{ Classification }}</p>
+    </div>
+  </div>
+    <ng-container *ngFor="let i of item;">
+      <div class="column" *ngIf="i.value">
+        <div>
+          <i class="{{i.icon}} icon bg-dark" style="margin-right: 10px;" *ngIf="i.icon"></i>
+          <p>{{ i.title }}</p>
+          <ng-container *ngIf="!i.isDate && !i.isAddress && !i.isPhone">
+            <p style="padding-left: 30px;" class="greyText itemPadding" *ngIf="i.value">{{ i.value }}</p>
+          </ng-container>
+          <ng-container *ngIf="i.isDate">
+            <p style="padding-left: 30px;" class="greyText itemPadding" [ngClass]="i.isExpire && utility.isExpiredIn30Days(i.value) ? 'text-danger' : ''">{{ i.value | date:'mediumDate' }}</p>
+          </ng-container>
+
+          <ng-container *ngIf="i.isPhone">
+            <p class="greyText itemPadding" *ngIf="i.value">{{ i.value | phone }} <span *ngIf="i?.ext">{{ i.ext | extension }}</span></p>
+          </ng-container>
+        </div>
+        <div *ngIf="i.isAddress">
+          <p style="padding-left: 30px; " class="greyText itemPadding" *ngIf="i.address?.address1"> {{i.address.address1}}</p>
+          <p style="padding-left: 30px;" class="greyText itemPadding" *ngIf="i.address?.address2"> {{i.address.address2}}</p>
+          <p style="padding-left: 30px;" class="greyText itemPadding" *ngIf="i.address?.city || i.address?.state || i.address?.zip ">
+          <p style="padding-left: 30px;" class="greyText itemPadding" *ngIf="i.address?.city || i.address?.state || i.address?.zip ">
+            <br />
+            {{i.address?.city}}, {{i.address?.state}} {{i.address?.zip}} {{i.address?.countryidiso3}}
+          </p>
+        </div>
+      </div>
+
+    </ng-container>
+  </div>
+
+
+<!--<div
+    *ngIf="i && i.value || i && i.address"
+    class="general-i">
+    <div class="news-list">
+        <span class="icon bg-dark text-white">
+            <i class="{{ i.icon }}"></i>
+        </span>
+        <div class="news-i-info">
+            <h3 class="name m-0 mb-1">{{ i.title }}</h3>
+
+            <ng-container *ngIf="!i.isDate && !i.isAddress && !i.isPhone">
+                <p class="overflow-wrap">{{ i.value }}</p>
+            </ng-container>
+
+            <ng-container *ngIf="i.isDate">
+                <p [ngClass]="i.isExpire && utility.isExpiredIn30Days(i.value) ? 'text-danger' : ''">{{ i.value | date:'mediumDate' }}</p>
+            </ng-container>
+
+            <ng-container *ngIf="i.isAddress">
+                <p class="overflow-wrap" *ngIf="i.address?.address1"> {{i.address.address1}}</p>
+                <p class="overflow-wrap" *ngIf="i.address?.address2"> {{i.address.address2}}</p>
+                <p class="overflow-wrap" *ngIf="i.address?.city || i.address?.state || i.address?.zip ">
+                    {{i.address?.city}}, {{i.address?.state}} {{i.address?.zip}} {{i.address?.countryidiso3}}
+                </p>
+            </ng-container>
+
+            <ng-container *ngIf="i.isPhone">
+                <p *ngIf="i.isPhone" class="overflow-wrap">{{ i.value | phone }} <span *ngIf="i?.ext">{{ i.ext | extension }}</span></p>
+            </ng-container>
+        </div>
+    </div>
+</div>-->

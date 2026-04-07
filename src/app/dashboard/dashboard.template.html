@@ -1,0 +1,999 @@
+<div class="d-flex flex-row align-items-center justify-content-between">
+  <div class="page-title d-flex flex-row align-items-center">
+    <h1 *ngIf="user?.Inventory">
+      {{ 'langDashboard' | _translate }}
+      <!-- SEE UPDATES -->
+      <ng-container *ngIf="user?.UserVersion < user?.VersionMinor">
+        <button class="btn btn-link mb-0 pl-0 dasboardbtn" (click)="seeUpdates()">{{'langSeeUpdates' | _translate }}!</button>
+      </ng-container>
+    </h1>
+    <h1 *ngIf="!user?.Inventory">
+      {{'langMyPortal' | _translate}}
+    </h1>
+    <app-help-link *ngIf="user?.Inventory" href="https://kb.siportal.com/?U=15694566387561" tooltipContent="{{ 'langHelpDashboard' | _translate }}"></app-help-link>
+  </div>
+</div>
+
+<error-status #errorMessage></error-status>
+
+<div class="col-12">
+  <div class="row">
+    <ng-container *ngIf="!user?.Inventory">
+      <!-- My Password List Section -->
+      <div class="col-lg-4 col-md-6 col-12 mb-3">
+        <section widget class="widget h-100">
+          <header>
+            <h4>
+              <i class="fas fa-solid fa-account mr-1" aria-hidden="true"></i>{{'langMyPasswordList' | _translate }}
+            </h4>
+          </header>
+          <div class="widget-body text-center cursor-pointer" (click)="redirectToMyPasswordOrDocument('myPassword')">
+            <span class="font-13">{{'langWidgetCauseMyPasswordList' | _translate }}</span>
+          </div>
+        </section>
+      </div>
+      <!-- My Document List List Section -->
+      <div class="col-lg-4 col-md-6 col-12 mb-3">
+        <section widget class="widget h-100">
+          <header>
+            <h4>
+              <i class="fas fa-solid fa-account mr-1" aria-hidden="true"></i>{{'langMyDocumentList' | _translate }}
+            </h4>
+          </header>
+          <div class="widget-body text-center cursor-pointer" (click)="redirectToMyPasswordOrDocument()">
+            <span class="font-13">{{'langWidgetCauseMyDocumentList' | _translate }}</span>
+          </div>
+        </section>
+      </div>
+      <div class="col-lg-4 col-md-6 col-12 mb-3">
+        <section widget class="widget h-100">
+          <header>
+            <h4>
+              <i class="fas fa-solid fa-account mr-1" aria-hidden="true"></i>{{'langBrowserExtension' | _translate }}
+            </h4>
+          </header>
+          <div class="widget-body text-center cursor-pointer" (click)="browserExtension()">
+            <span class="font-13">{{'langBrowserExtensionNote' | _translate }}</span>
+          </div>
+        </section>
+      </div>
+      <div class="col-12">
+        <section widget class="widget">
+          <div class="widget-body text-center cursor-pointer mx-4 mt-2">
+            <iframe width="85%"  height="550" src="https://www.youtube.com/embed/t7a2hl45-0g?si=FiCOoBlZKVcz-moi"
+                    allowfullscreen></iframe>
+          </div>
+        </section>
+      </div>
+    </ng-container>
+</div>
+</div>
+    <!-- Notes Widget -->
+    <app-notes *ngIf="notes && showNotesWidget" #notesModal [notes]="notes" (getNotesEvent)="getNotes($event)"></app-notes>
+
+    <!-- Critical Objects Section -->
+    <app-critical-objects #CriticalObjectsComponent
+                          [criticalObjects]="criticalObjects"
+                          [displayCount]="_widgets.CO"
+                          (seeAll)="seeAll('CO', $event)"
+                          (deleteCriticalObjectEvent)="deleteCriticalObject($event)"
+                          (refreshEvent)="refreshCriticalObjects()">
+    </app-critical-objects>
+
+    <!-- Synopsis Section -->
+    <div class="row"  *ngIf="user?.Inventory">
+      <div class="col-lg-12 col-12" *ngIf="synopsis">
+        <section widget class="widget">
+          <header class="d-flex flex-row align-items-center justify-content-between">
+            <h4>
+              <i class="fas fa-solid fa-warehouse-full  mr-1" aria-hidden="true"></i>
+              {{'langSynopsis' | _translate }}
+              <div (click)="openSynopsisSelector()" class="cursor-pointer d-inline">
+                <i class="fal fa-cog fa-lg"></i>
+              </div>
+            </h4>
+            <app-help-link href="https://kb.siportal.com/?U=JZRJx9Nl" tooltipContent="{{ 'langHelpSynopsis' | _translate }}" tooltipContentPosition="left"></app-help-link>
+          </header>
+
+          <div class="widget-body synopsis">
+
+            <div class="row">
+
+
+              <div class="col-12">
+                <h5>{{synopsis?.General?.Caption}}</h5>
+              </div>
+              <div class="mob-synopsis-container">
+                <div class="row synopsis_row_color m-0" *ngFor="let item of (synopsis.General?.newItems || [])" style="margin-bottom:unset">
+                  <ng-container *ngFor="let elem of item">
+                    <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border">
+                      <i [ngClass]="elem.Icon" *ngIf="elem"></i>
+                      <a *ngIf="elem && elem.Caption!=''&& elem.ClassID" href="javascript:void(0)" (click)="handleClick(utilities.getGeneralSynopsisLink(elem), {ClassID: elem.ClassID}, elem.Count)"> {{elem.Caption}} ({{elem.Count}})</a>
+                      <a *ngIf="elem && elem.Caption!=''&& !elem.ClassID" href="javascript:void(0)" (click)="handleClick(utilities.getGeneralSynopsisLink(elem), null, elem.Count)"> {{elem.Caption}} ({{elem.Count}})</a>
+                    </div>
+                  </ng-container>
+                </div>
+              </div>
+              <br />
+              <br />
+
+            </div>
+
+            <ng-container *ngFor="let key of synopsis | keyvalue">
+              <div *ngIf="key.value.SearchType == 'Account-Class' && checkCount(key.value.Count)" class="row">
+                <div class="col-12">
+                  <h5><i [ngClass]="key.value.Icon"></i><a href="javascript:void(0)" (click)="handleClick('/app/accounts' , {ClassID: key.value.ClassID}, key.value.Count)">{{key.value.Count}} {{key.value.Caption}}</a></h5>
+                </div>
+                <div class="mob-synopsis-container">
+
+                  <div class="row synopsis_row_color m-0" *ngFor="let item of key.value.newItems" style="margin-bottom:unset">
+                    <ng-container *ngFor="let elem of item">
+                      <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border">
+                        <i [ngClass]="elem.Icon" *ngIf="elem"></i>
+                        <a href="javascript:void(0)" (click)="handleClick('/app/accounts/' + elem.AccountTypeID , null , elem.Count)"
+                           *ngIf="elem && elem.Name!=''"> {{elem.Name}} ({{elem.Count}})</a>
+                      </div>
+                    </ng-container>
+                  </div>
+                </div>
+
+              </div>
+            </ng-container>
+
+            <div class="row" *ngIf="checkCount(synopsis?.Accounts?.Count)">
+              <div class="col-12">
+                <h5><i [ngClass]="synopsis?.Accounts?.Icon"></i><a href="javascript:void(0)" (click)="handleClick('/app/accounts', null ,synopsis.Accounts?.Count )"> {{synopsis.Accounts?.Count}} {{synopsis.Accounts?.Caption}}</a></h5>
+              </div>
+              <div class="mob-synopsis-container">
+                <div class="row synopsis_row_color m-0" *ngFor="let item of synopsis.Accounts?.newItems" style="margin-bottom:unset">
+                  <ng-container *ngFor="let elem of item">
+                    <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border">
+                      <i [ngClass]="elem.Icon" *ngIf="elem"></i>
+                      <a href="javascript:void(0)" (click)="handleClick('/app/accounts/' + elem.AccountTypeID, null , elem.Count )"
+                         *ngIf="elem && elem.Name!=''">{{elem.Name}} ({{elem.Count}})</a>
+                    </div>
+                  </ng-container>
+                </div>
+              </div>
+
+            </div>
+
+            <ng-container *ngFor="let key of synopsis | keyvalue">
+              <div *ngIf="key.value.SearchType == 'Agreement-Class' && checkCount(key.value.Count)" class="row">
+                <div class="col-12">
+                  <h5><i [ngClass]="key.value.Icon"></i><a href="javascript:void(0)" (click)="handleClick( '/app/agreements' , {ClassID: key.value.ClassID} , key.value.Count)">{{key.value.Count}} {{key.value.Caption}}</a></h5>
+                </div>
+                <div class="mob-synopsis-container">
+                  <div class="row synopsis_row_color m-0" *ngFor="let item of key.value.newItems" style="margin-bottom:unset">
+                    <ng-container *ngFor="let elem of item">
+                      <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border">
+                        <i [ngClass]="elem.Icon" *ngIf="elem"></i>
+                        <a href="javascript:void(0)" (click)="handleClick('/app/agreements/' + elem.AgreementTypeID, null , elem.Count )"
+                           *ngIf="elem && elem.Name!=''"> {{elem.Name}} ({{elem.Count}})</a>
+                      </div>
+                    </ng-container>
+                  </div>
+                </div>
+
+
+              </div>
+            </ng-container>
+
+            <div class="row" *ngIf="checkCount(synopsis?.Agreements?.Count)">
+              <div class="col-12">
+                <h5><i [ngClass]="synopsis?.Agreements?.Icon"></i><a href="javascript:void(0)" (click)="handleClick( '/app/agreements' , null , synopsis.Agreements?.Count)"> {{synopsis.Agreements?.Count}} {{synopsis.Agreements?.Caption}}</a></h5>
+              </div>
+
+              <div class="mob-synopsis-container">
+                <div class="row synopsis_row_color m-0" *ngFor="let item of synopsis.Agreements?.newItems" style="margin-bottom:unset">
+                  <ng-container *ngFor="let elem of item">
+                    <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border">
+                      <i [ngClass]="elem.Icon" *ngIf="elem"></i>
+                      <a href="javascript:void(0)" (click)="handleClick('/app/agreements/' + elem.AgreementTypeID, null , elem.Count )"
+                         *ngIf="elem && elem.Name!=''"> {{elem.Name}} ({{elem.Count}})</a>
+                    </div>
+                  </ng-container>
+                </div>
+              </div>
+
+            </div>
+
+            <ng-container *ngFor="let key of synopsis | keyvalue">
+              <div *ngIf="key.value.SearchType == 'Contact-Class' && checkCount(key.value.Count)" class="row">
+                <div class="col-12">
+                  <h5><i [ngClass]="key.value.Icon"></i><a href="javascript:void(0)" (click)="handleClick( '/app/contacts', {ClassID: key.value.ClassID} , key.value.Count)">{{key.value.Count}} {{key.value.Caption}}</a></h5>
+                </div>
+
+                <div class="mob-synopsis-container">
+                  <div class="row synopsis_row_color m-0" *ngFor="let item of key.value.newItems" style="margin-bottom:unset">
+                    <ng-container *ngFor="let elem of item">
+                      <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border">
+                        <i [ngClass]="elem.Icon" *ngIf="elem"></i>
+                        <a href="javascript:void(0)" (click)="handleClick( '/app/contacts/' + elem.ContactTypeID, null , elem.Count)" *ngIf="elem && elem.Name!=''"> {{elem.Name}} ({{elem.Count}})</a>
+                      </div>
+                    </ng-container>
+                  </div>
+                </div>
+
+
+              </div>
+            </ng-container>
+
+            <div class="row" *ngIf="checkCount(synopsis?.Contacts?.Count)">
+              <div class="col-12">
+                <h5><i [ngClass]="synopsis?.Contacts?.Icon"></i><a href="javascript:void(0)" (click)="handleClick('/app/contacts' , null , synopsis.Contacts?.Count)"> {{synopsis.Contacts?.Count}} {{synopsis.Contacts?.Caption}}</a></h5>
+              </div>
+
+
+              <div class="mob-synopsis-container">
+                <div class="row synopsis_row_color m-0" *ngFor="let item of synopsis.Contacts?.newItems" style="margin-bottom:unset">
+                  <ng-container *ngFor="let elem of item">
+                    <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border">
+                      <i [ngClass]="elem.Icon" *ngIf="elem"></i>
+                      <a href="javascript:void(0)" (click)="handleClick('/app/contacts/' + elem.ContactTypeID , null , elem.Count)" *ngIf="elem && elem.Name!=''"> {{elem.Name}} ({{elem.Count}})</a>
+                    </div>
+                  </ng-container>
+                </div>
+              </div>
+
+            </div>
+
+            <ng-container *ngFor="let key of synopsis | keyvalue">
+              <div *ngIf="key.value.SearchType == 'Device-Class' && checkCount(key.value.Count)" class="row">
+                <div class="col-12">
+                  <h5><i [ngClass]="key.value.Icon"></i><a href="javascript:void(0)" (click)="handleClick('/app/devices', {ClassID: key.value.ClassID} , key.value.Count)">{{key.value.Count}} {{key.value.Caption}}</a></h5>
+                </div>
+
+
+                <div class="mob-synopsis-container">
+                  <div class="row synopsis_row_color m-0" *ngFor="let item of key.value.newItems" style="margin-bottom:unset">
+                    <ng-container *ngFor="let elem of item">
+                      <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border">
+                        <i [ngClass]="elem.Icon" *ngIf="elem"></i>
+                        <a href="javascript:void(0)" (click)="handleClick('/app/devices/' + elem.DeviceTypeID, null , elem.Count)"
+                           *ngIf="elem && elem.Name!=''"> {{elem.Name}} ({{elem.Count}})</a>
+                      </div>
+                    </ng-container>
+                  </div>
+                </div>
+
+
+              </div>
+            </ng-container>
+
+            <div class="row" *ngIf="checkCount(synopsis?.Devices?.Count)">
+              <div class="col-12">
+                <h5><i [ngClass]="synopsis?.Devices?.Icon"></i><a href="javascript:void(0)" (click)="handleClick('/app/devices', null , synopsis.Devices?.Count)"> {{synopsis.Devices?.Count}} {{synopsis.Devices?.Caption}}</a></h5>
+              </div>
+
+
+              <div class="mob-synopsis-container">
+                <div class="row synopsis_row_color m-0" *ngFor="let item of synopsis.Devices?.newItems" style="margin-bottom:unset">
+                  <ng-container *ngFor="let elem of item">
+                    <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border">
+                      <i [ngClass]="elem.Icon" *ngIf="elem"></i>
+                      <a href="javascript:void(0)" (click)="handleClick('/app/devices/' + elem.DeviceTypeID, null , elem.Count)" *ngIf="elem && elem.Name!=''"> {{elem.Name}} ({{elem.Count}})</a>
+                    </div>
+                  </ng-container>
+                </div>
+              </div>
+
+            </div>
+            <div class="row" *ngIf="checkCount(synopsis?.Services?.Count)">
+              <div class="col-12">
+                <h5><i [ngClass]="synopsis.Services?.Icon"></i>{{synopsis.Services?.Count}} {{synopsis.Services?.Caption}}</h5>
+              </div>
+
+
+              <div class="mob-synopsis-container">
+                <div class="row synopsis_row_color m-0" *ngFor="let item of synopsis.Services?.newItems" style="margin-bottom:unset">
+                  <ng-container *ngFor="let elem of item">
+                    <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border">
+                      <i [ngClass]="elem.Icon" *ngIf="elem"></i>
+                      <a href="javascript:void(0)" (click)="handleClick('/app/services/' + elem.ServiceNameID, null , elem.Count)"
+                         *ngIf="elem && elem.Name!=''"> {{elem.Name}} ({{elem.Count}})</a>
+                    </div>
+                  </ng-container>
+                </div>
+              </div>
+
+
+            </div>
+
+            <ng-container *ngFor="let key of synopsis | keyvalue">
+              <div *ngIf="key.value.SearchType == 'Document-Class' && checkCount(key.value.Count)" class="row">
+                <div class="col-12">
+                  <h5><i [ngClass]="key.value.Icon"></i><a href="javascript:void(0)" (click)="handleClick('/app/documents' , {ClassID: key.value.ClassID} , key.value.Count)">{{key.value.Count}} {{key.value.Caption}}</a></h5>
+                </div>
+
+
+                <div class="mob-synopsis-container">
+                  <div class="row synopsis_row_color m-0" *ngFor="let item of key.value.newItems" style="margin-bottom:unset">
+                    <ng-container *ngFor="let elem of item">
+                      <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border">
+                        <i [ngClass]="elem.Icon" *ngIf="elem"></i>
+                        <a href="javascript:void(0)" (click)="handleClick('/app/documents/' + elem.DocumentTypeID , null , elem.Count)"
+                           *ngIf="elem && elem.Name!=''"> {{elem.Name}} ({{elem.Count}})</a>
+                      </div>
+                    </ng-container>
+                  </div>
+                </div>
+
+              </div>
+            </ng-container>
+
+            <div class="row" *ngIf="checkCount(synopsis?.Documents?.Count)">
+              <div class="col-12">
+                <h5>
+                  <i [ngClass]="synopsis.Documents.Icon"></i><a href="javascript:void(0)" (click)="handleClick('/app/documents', null , synopsis.Documents.Count)"> {{synopsis.Documents.Count}} {{synopsis.Documents.Caption}}</a>
+                </h5>
+              </div>
+
+
+              <div class="mob-synopsis-container">
+                <div class="row synopsis_row_color m-0" *ngFor="let item of synopsis.Documents.newItems" style="margin-bottom:unset">
+                  <ng-container *ngFor="let elem of item">
+                    <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border">
+                      <i [ngClass]="elem.Icon" *ngIf="elem"></i>
+                      <a href="javascript:void(0)" (click)="handleClick('/app/documents/' + elem.DocumentTypeID , null , elem.Count)"
+                         *ngIf="elem && elem.Name!=''"> {{elem.Name}} ({{elem.Count}})</a>
+                    </div>
+                  </ng-container>
+                </div>
+              </div>
+
+            </div>
+
+            <ng-container *ngFor="let key of synopsis | keyvalue">
+              <div *ngIf="key.value.SearchType == 'ConfigObject-Class' && checkCount(key.value.Count)" class="row">
+                <div class="col-12">
+                  <h5><i [ngClass]="key.value.Icon"></i><a href="javascript:void(0)" (click)="handleClick('/app/configurations' ,{ClassID: key.value.ClassID}, key.value.Count )">{{key.value.Count}} {{key.value.Caption}}</a></h5>
+                </div>
+
+
+                <div class="mob-synopsis-container">
+                  <div class="row synopsis_row_color m-0" *ngFor="let item of key.value.newItems" style="margin-bottom:unset">
+                    <ng-container *ngFor="let elem of item">
+                      <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border">
+                        <i [ngClass]="elem.Icon" *ngIf="elem"></i>
+                        <a href="javascript:void(0)" (click)="handleClick('/app/configurations/' + elem.ConfigObjectTypeID ,null, elem.Count )"
+                           *ngIf="elem && elem.Name!=''">
+                          {{elem.Name}} ({{elem.Count}})
+                        </a>
+                      </div>
+                    </ng-container>
+                  </div>
+                </div>
+
+              </div>
+            </ng-container>
+
+
+            <div class="row" *ngIf="checkCount(synopsis?.Configs?.Count)">
+              <div class="col-12">
+                <h5><i [ngClass]="synopsis.Configs?.Icon"></i><a href="javascript:void(0)" (click)="handleClick('/app/configurations' ,null, synopsis.Configs?.Count )">{{synopsis.Configs?.Count}} {{synopsis.Configs?.Caption}}</a></h5>
+              </div>
+
+              <div class="mob-synopsis-container">
+                <div class="row synopsis_row_color m-0" *ngFor="let item of synopsis.Configs?.newItems" style="margin-bottom:unset">
+                  <ng-container *ngFor="let elem of item">
+                    <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border">
+                      <i [ngClass]="elem.Icon" *ngIf="elem"></i>
+                      <a href="javascript:void(0)" (click)="handleClick('/app/configurations/' + elem.ConfigObjectTypeID ,null, elem.Count )" 
+                         *ngIf="elem && elem.Name!=''">
+                        {{elem.Name}} ({{elem.Count}})
+                      </a>
+                    </div>
+                  </ng-container>
+                </div>
+              </div>
+
+            </div>
+
+            <ng-container *ngFor="let key of synopsis | keyvalue">
+              <div *ngIf="key.value.SearchType == 'KB-Class' && checkCount(key.value.Count)" class="row">
+                <div class="col-12">
+                  <h5><i [ngClass]="key.value.Icon"></i><a href="javascript:void(0)" (click)="handleClick('/app/kbs' , {ClassID: key.value.ClassID} , key.value.Count)">{{key.value.Count}} {{key.value.Caption}}</a></h5>
+                </div>
+
+                <div class="mob-synopsis-container">
+                  <div class="row synopsis_row_color m-0" *ngFor="let item of key.value.newItems" style="margin-bottom:unset">
+                    <ng-container *ngFor="let elem of item">
+                      <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border">
+                        <i [ngClass]="elem.Icon" *ngIf="elem"></i>
+                        <a href="javascript:void(0)" (click)="handleClick('/app/kb/' + elem.KBCategoryID , null , elem.Count)" *ngIf="elem && elem.Name!=''"> {{elem.Name}} ({{elem.Count}})</a>
+                      </div>
+                    </ng-container>
+                  </div>
+                </div>
+
+
+              </div>
+            </ng-container>
+
+            <div class="row" *ngIf="checkCount(synopsis?.KBs?.Count)">
+              <div class="col-12">
+                <h5><i [ngClass]="synopsis.KBs?.Icon"></i><a href="javascript:void(0)" (click)="handleClick('/app/kbs' , {All: 1} , synopsis.KBs?.Count)"> {{synopsis.KBs?.Count}} {{synopsis.KBs?.Caption}}</a></h5>
+              </div>
+
+              <div class="mob-synopsis-container">
+                <div class="row synopsis_row_color m-0" *ngFor="let item of synopsis.KBs?.newItems" style="margin-bottom:unset">
+                  <ng-container *ngFor="let elem of item">
+                    <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border">
+                      <i class="fa {{ elem.Icon }}" *ngIf="elem"></i>
+                      <a href="javascript:void(0)" (click)="handleClick('/app/kbs/' + elem.KBCategoryID , null , elem.Count)" *ngIf="elem && elem.Name!=''">
+                        {{elem.Name}} ({{elem.Count}})
+                      </a>
+                    </div>
+                  </ng-container>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- DashBoard Expirations Tab -->
+    <div class="row flex-column"  *ngIf="user?.Inventory">
+      <div class="col-lg col-12 mb-4" *ngIf="expirations">
+        <section class="widget mb-0 h-100">
+          <header>
+            <h4 style="margin-top: 10px; margin-bottom: 0.75rem;">
+              <i class="fas fa-hourglass-end  mr-1" aria-hidden="true"></i>
+              {{'langExpirations' | _translate }}
+              <div (click)="openExpirations()" class="cursor-pointer d-inline">
+                <i class="fal fa-cog fa-lg"></i>
+              </div>
+            </h4>
+          </header>
+
+          <div class="mob-synopsis-container m-0">
+            <div class="row synopsis_row_color m-0" *ngFor="let item of expirations?.newItems" style="margin-bottom:unset">
+              <ng-container *ngFor="let expire of item; let i=index">
+                <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border">
+                  <i [ngClass]="expire?.icon" *ngIf="expire"></i>
+                  <a href="javascript:void(0)" (click)="handleClick(expire.routerLink , {Expire: 1,ExpireDays:ExpireDays} , expire.count)" *ngIf="expire && expire.title!=''">
+                    {{expire.title}} ({{expire.count}})
+                  </a>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+
+        </section>
+      </div>
+
+      <!-- Out of Service Section -->
+      <div class="col-lg col-12 mb-4" *ngIf="outOfService">
+        <section class="widget mb-0 h-100">
+          <header>
+
+            <h4 style="margin-top: 10px; margin-bottom: 0.75rem;">
+              <i class="fas fa-concierge-bell mr-1" aria-hidden="true"></i>
+              {{'langOutOfService' | _translate }}
+            </h4>
+          </header>
+
+          <div class="mob-synopsis-container m-0">
+            <div class="row synopsis_row_color m-0" *ngFor="let item of outOfService?.newItems" style="margin-bottom:unset">
+              <ng-container *ngFor="let out of item; let i=index">
+                <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border">
+                  <i [ngClass]="out?.icon" *ngIf="out"></i>
+                  <a href="javascript:void(0)" (click)="handleClick(getOutOfServiceURL(out.title) , {O: 1} , out.count)" *ngIf="out && out.title!=''">
+                    {{out.title}} ({{out.count}})
+                  </a>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+
+
+          <!--<div class="col-12 table-responsive">
+            <table class="table table-bordered table-striped table-hover">
+              <tbody>
+                <tr *ngFor="let item of outOfService?.newItems">
+                  <td *ngFor="let out of item; let i=index" width="25%">
+                    <ng-container *ngIf="out">
+                      <i [ngClass]="out?.icon"></i>
+                      <a [routerLink]="getOutOfServiceURL(out.title)" [queryParams]="{O: 1}">
+                        {{out.title}} ({{out.count}})
+                      </a>
+                    </ng-container>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>-->
+        </section>
+      </div>
+
+      <!-- Follow Ups Section -->
+      <!-- <div class="col-lg col-12 mb-4" *ngIf="followUp">
+        <section class="widget mb-0 h-100">
+          <header>
+            <h4>Follow Ups</h4>
+          </header>
+          <div class="widget-body clearfix widget-props">
+            <div *ngFor="let follow of followUp; let i=index">
+              <div class="widget-props-items" (click)="redirect(3,follow)">
+                <div class="icon-wrap mr-2">
+                  <i class="{{follow?.icon}}"></i>
+                </div>
+                <div class="text">
+                  <p class="title">{{follow.title}}</p>
+                  <p class="count fw-normal">{{follow.count}}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div> -->
+      <div class="col-lg col-12 mb-4" *ngIf="followUp && !isDisable('WorkHistory')">
+        <section class="widget mb-0 h-100">
+          <header>
+            <h4 style="margin-top: 10px; margin-bottom: 0.75rem;">
+              <i class="fas fa-solid fa-message-question mr-1" aria-hidden="true"></i> {{'langInReview' | _translate }}
+              <div (click)="openFollowUp()" class="cursor-pointer d-inline">
+                <i class="fal fa-cog fa-lg"></i>
+              </div>
+            </h4>
+          </header>
+
+
+          <div class="mob-synopsis-container m-0">
+            <div class="row synopsis_row_color m-0" *ngFor="let item of followUp?.newItems" style="margin-bottom:unset">
+              <ng-container *ngFor="let hi of item; let i=index">
+                <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border">
+                  <i [ngClass]="hi?.icon" *ngIf="hi"></i>
+                  <a href="javascript:void(0)" (click)="handleClick('/app/' + hi.link , {FollowUp: 1 , UserID : user.UserID} , hi.count)" *ngIf="hi && hi.title!=''">
+                    {{hi.title}} ({{hi.count}})
+                  </a>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+
+        </section>
+      </div>
+      <!-- Templates Section -->
+      <div class="col-lg col-12 mb-4" *ngIf="canShowTemplates">
+        <section class="widget mb-0 h-100">
+          <header>
+            <h4 style="margin-top: 10px; margin-bottom: 0.75rem;">
+              <i class="fas fa-solid fa-template mr-1" aria-hidden="true"></i>      {{'langTemplates' | _translate }}
+            </h4>
+          </header>
+          <div class="col-12 table-responsive text-center" *ngIf="!templates">
+            <h5><a (click)="loadTemplates()" href="javascript:void(0)">{{'langClickhereToLoad' | _translate }}</a></h5>
+            <span class="font-13">{{'langWidgetCauseDelay' | _translate }}</span>
+          </div>
+
+          <div class="mob-synopsis-container m-0" *ngIf="templates">
+            <div class="row synopsis_row_color m-0" *ngFor="let item of templates?.newItems" style="margin-bottom:unset">
+              <ng-container *ngFor="let template of item; let i=index">
+                <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border">
+                  <i Class="fa fa-lock" *ngIf="template"></i>
+                  <a href="javascript:void(0)" (click)="handleClick('/app/template-fields' , { ClientID: template.clientid, TemplateID: template.templateid } , template.cnt)" *ngIf="template">
+                    {{template.templatename}} ({{template.cnt}})
+                  </a>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- History Section -->
+      <div class="col-lg col-12 mb-4" *ngIf="history">
+        <section class="widget mb-0 h-100">
+          <header>
+            <h4 style="margin-top: 10px; margin-bottom: 0.75rem;">
+              <i class="fas fa-solid fa-history mr-1" aria-hidden="true"></i> {{'langOpenHistory' | _translate }}
+              <div (click)="openHistory()" class="cursor-pointer d-inline">
+                <i class="fal fa-cog fa-lg"></i>
+              </div>
+            </h4>
+          </header>
+          <div class="mob-synopsis-container m-0">
+            <ng-container *ngIf="history?.newItems.length>0">
+              <div class="row synopsis_row_color m-0" *ngFor="let item of history?.newItems" style="margin-bottom:unset">
+                <ng-container *ngFor="let hi of item; let i=index">
+                  <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border">
+                    <i [ngClass]="hi?.icon" *ngIf="hi"></i>
+                    <a href="javascript:void(0)" (click)="redirectHistory(hi)" *ngIf="hi">
+                      {{hi.title}} ({{hi.count}})
+                    </a>
+                  </div>
+                </ng-container>
+              </div>
+            </ng-container>
+            <ng-container *ngIf="history?.newItems.length==0">
+              <h6 class="text-center"> {{'langNoData' | _translate }} </h6>
+            </ng-container>
+          </div>
+          <!--<div class="table-responsive">
+    <table class="table table-bordered table-striped table-hover">
+      <tbody>
+        <tr *ngFor="let item of history?.newItems">
+          <td *ngFor="let hi of item; let i=index" width="25%">
+            <ng-container *ngIf="hi">
+              <i [ngClass]="hi?.icon"></i>
+              <a [routerLink]="['/app', getLink(hi.link)]" [queryParams]="{New: 1}">
+                {{hi.title}} ({{hi.count}})
+              </a>
+            </ng-container>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>-->
+        </section>
+      </div>
+
+      <div class="col-12">
+
+        <div class="row">
+
+          <!-- User Activity Section -->
+          <div class="col-12 mb-4" *ngIf="canShowUserActivity && !isHideUserActivity">
+            <section widget class="widget h-100">
+              <header>
+                <h4>
+                  <i class="fas fa-solid fa-user mr-1" aria-hidden="true"></i>
+                  {{'langUserActivity' | _translate }}
+                </h4>
+              </header>
+              <div class="widget-body text-center" *ngIf="!userActivity">
+                <h5><a (click)="loadUserActivity()" href="javascript:void(0)">{{'langClickhereToLoad' | _translate }}</a></h5>
+                <span class="font-13">{{'langWidgetCauseDelay' | _translate }}</span>
+              </div>
+              <div class="widget-body" *ngIf="userActivity">
+                <div class="form-row align-items-center">
+                  <div class="col-auto ml-4 mb-3 mt-1">
+                    <input [(ngModel)]="showUserActivityForAllUsers"
+                           class="form-check-input" id="chkShowUserActivitiesforAll"
+                           (change)="getUserActivity()"
+                           type="checkbox">
+                    <label class="form-check-label" for="chkShowUserActivitiesforAll">{{'langShowforAllUsers' | _translate }}</label>
+                  </div>
+                  <div class="col-auto mb-3">
+                    <p-dropdown [(ngModel)]="userActivityHistoryDate" [options]="userActivityHistoryDateOptions" class="form-control-select" filter="true"
+                                (onChange)="getUserActivity()">
+                    </p-dropdown>
+                  </div>
+                  <div class="col-auto mb-3">
+                    <p-dropdown [(ngModel)]="userActivityType" [options]="userActivityTypeOptions" class="form-control-select" filter="true"
+                                (onChange)="getUserActivity()">
+                    </p-dropdown>
+                  </div>
+                </div>
+
+                <div class="card-deck" *ngIf="userActivity.UserActivities.length > 0">
+                  <ng-container *ngFor="let ua of userActivity.UserActivities;let i=index">
+                    <div class="w-100 d-none d-xl-block" *ngIf="i%4==0"><!-- wrap every 5 on xl--></div>
+                    <div style="max-width: calc(25% - 30px);" class="card mb-3">
+                      <div class="card-body">
+                        <div class="d-flex align-items-start ml-2">
+                          <div class="form-check abc-checkbox abc-checkbox-success d-flex">
+                            <img [src]="ua.thumbname || 'assets/img/avatars/male.png'">
+                          </div>
+                          <div class="task-content pl-2">
+                            <p class="text-muted mb-xs"><small class="capitalize">{{ua.fullname}}</small></p>
+                            <h6>{{ua.action}} <span class="capitalize">{{ua.itemaction}}</span></h6>
+                            <p class="text-muted"><small>{{ua.percent}} %</small></p>
+                          </div>
+                        </div>
+                      </div>
+
+                    </div>
+                  </ng-container>
+                </div>
+
+                <div class="col-12 mt-2" style="text-align:center" *ngIf="userActivity.UserActivities.length == 0">
+                  <h5>{{'langNoActivityFound' | _translate }}.</h5>
+                </div>
+
+              </div>
+              <!--<footer class="p-0">
+                <button *ngIf="userActivity?.length > _minimumValue && _widgets.UA<=_minimumValue"
+                        class="bg-white w-100 text-center text-muted btn btn-transparent"
+                        (click)="seeAll('UA',userActivity?.length)">
+                  See All <i class="fas fa-chevron-down"></i>
+                </button>
+                <button *ngIf="_widgets.UA>_minimumValue" class="bg-white w-100 text-center text-muted btn btn-transparent"
+                        (click)="seeAll('UA')">
+                  See Less <i class="fas fa-chevron-up"></i>
+                </button>
+              </footer>-->
+            </section>
+
+          </div>
+
+          <!-- Recent Activity Section -->
+          <div class="col-lg-4 col-md-6 col-12 mb-3" *ngIf="canShowRecentActivity  && !isHideUserActivity">
+            <section widget class="widget h-100">
+              <header>
+
+                <h4>
+                  <i class="fas fa-solid fa-user mr-1" aria-hidden="true"></i>{{'langRecentActivity' | _translate }}
+                </h4>
+              </header>
+              <div class="widget-body text-center" *ngIf="!recentActivity">
+                <h5 class="mt-5"><a (click)="loadRecentActivity()" href="javascript:void(0)">{{'langClickhereToLoad' | _translate }}</a></h5>
+                <span class="font-13">{{'langWidgetCauseDelay' | _translate }}</span>
+              </div>
+              <div class="widget-body h-300p" *ngIf="recentActivity">
+                <ng-container *ngFor="let ra of recentActivity;let i=index">
+                  <div class="d-flex align-items-start" *ngIf="i<_widgets.RA">
+                    <div class="form-check abc-checkbox abc-checkbox-success d-flex">
+                      <img [src]="ra.thumb || 'assets/img/avatars/male.png'">
+                    </div>
+                    <div class="task-content pl-2">
+                      <p class="text-muted mb-xs"><small class="capitalize">{{ra.name}} ({{ra.modstr}} ago)</small></p>
+                      <h6><a [href]="ra.link">{{ra.title}}</a></h6>
+                    </div>
+                  </div>
+                </ng-container>
+
+              </div>
+              <footer class="p-0">
+                <button *ngIf="recentActivity?.length > _minimumValue && _widgets.RA<=_minimumValue"
+                        class="bg-white w-100 text-center text-muted btn btn-transparent"
+                        (click)="seeAll('RA',recentActivity?.length)">
+                  {{'langSeeAll' | _translate }} <i class="fas fa-chevron-down"></i>
+                </button>
+                <button *ngIf="_widgets.RA>_minimumValue" class="bg-white w-100 text-center text-muted btn btn-transparent"
+                        (click)="seeAll('RA')">
+                  {{'langSeeLess' | _translate }} <i class="fas fa-chevron-up"></i>
+                </button>
+              </footer>
+            </section>
+          </div>
+
+          <!-- Changed Passwords Section -->
+          <div class="col-lg-4 col-md-6 col-12 mb-3" *ngIf="canShowPwdChanges">
+            <section widget class="widget h-100">
+              <header>
+
+                <h4>
+                  <i class="fas fa-solid fa-account mr-1" aria-hidden="true"></i>{{'langPWDChanges' | _translate }}
+                </h4>
+              </header>
+              <div class="widget-body text-center" *ngIf="!passwords">
+                <h5 class="mt-5"><a (click)="loadPwdChanges()" href="javascript:void(0)">{{'langClickhereToLoad' | _translate }}</a></h5>
+                <span class="font-13">{{'langWidgetCauseDelay' | _translate }}</span>
+              </div>
+              <div class="widget-body h-300p" *ngIf="passwords">
+                <ng-container *ngFor="let password of passwords;let i=index">
+                  <div class="d-flex align-items-start" *ngIf="i<_widgets.PW">
+                    <div class="form-check abc-checkbox abc-checkbox-success d-flex">
+                      <img [src]="password.thumbnail || 'assets/img/avatars/male.png'">
+                    </div>
+                    <div class="task-content pl-2">
+                      <p class="text-muted mb-xs"><small class="capitalize">{{password.name}} </small></p>
+                      <p class="text-muted mb-xs"><small class="capitalize">{{'langType' | _translate }} : {{password.type}}</small></p>
+                      <h6><a [routerLink]="password.link">{{password.hostname}} {{password.clientname}}</a></h6>
+                      <time class="time">{{password.modstr}} ago</time>
+                    </div>
+                  </div>
+                </ng-container>
+              </div>
+              <footer class="p-0">
+                <button *ngIf="passwords?.length > _minimumValue && _widgets.PW<=_minimumValue"
+                        class="bg-white w-100 text-center text-muted btn btn-transparent"
+                        (click)="seeAll('PW',passwords?.length)">
+                  {{'langSeeAll' | _translate }} <i class="fas fa-chevron-down"></i>
+                </button>
+                <button *ngIf="_widgets.PW>_minimumValue" class="bg-white w-100 text-center text-muted btn btn-transparent"
+                        (click)="seeAll('PW')">
+                  {{'langSeeLess' | _translate }} <i class="fas fa-chevron-up"></i>
+                </button>
+              </footer>
+            </section>
+          </div>
+
+          <!-- Interactions Section -->
+          <div class="col-lg-4 col-md-6 col-12 mb-3" *ngIf="canShowInteractions">
+            <section widget class="widget h-100">
+              <header>
+
+                <h4> <i class="fas fa-solid fa-user mr-1" aria-hidden="true"></i>{{'langInteractions' | _translate }}</h4>
+              </header>
+              <div class="widget-body text-center" *ngIf="!interactions">
+                <h5 class="mt-5"><a (click)="loadInteractions()" href="javascript:void(0)">{{'langClickhereToLoad' | _translate }}</a></h5>
+                <span class="font-13">{{'langWidgetCauseDelay' | _translate }}</span>
+              </div>
+              <div class="widget-body h-300p" *ngIf="interactions">
+                <ng-container *ngFor="let interaction of interactions;let i=index">
+                  <div class="d-flex align-items-start" *ngIf="i<_widgets.IT">
+                    <div class="form-check abc-checkbox abc-checkbox-success d-flex">
+                      <img [src]="interaction.thumb || 'assets/img/avatars/male.png'">
+                    </div>
+                    <div class="task-content pl-2">
+                      <p class="text-muted mb-xs"><small class="capitalize">{{interaction.name}}</small></p>
+                      <h6>
+                        {{interaction.item}} -
+                        {{interaction.client}}
+                      </h6>
+                      <h6><a class="capitalize" [routerLink]="interaction.link">{{interaction.note}}</a></h6>
+                      <p class="text-muted"><small>{{interaction.modstr}}</small></p>
+                    </div>
+                  </div>
+                </ng-container>
+
+              </div>
+              <footer class="p-0">
+                <button *ngIf="interactions?.length > _minimumValue && _widgets.IT<= _minimumValue"
+                        class="bg-white w-100 text-center text-muted btn btn-transparent"
+                        (click)="seeAll('IT',interactions?.length)">
+                  {{'langSeeAll' | _translate }} <i class="fas fa-chevron-down"></i>
+                </button>
+                <button *ngIf="_widgets.IT>_minimumValue" class="bg-white w-100 text-center text-muted btn btn-transparent"
+                        (click)="seeAll('IT')">
+                  {{'langSeeLess' | _translate }} <i class="fas fa-chevron-up"></i>
+                </button>
+              </footer>
+            </section>
+          </div>
+
+
+
+          <!-- Recent Logins Section -->
+          <div class="col-lg-4 col-md-6 col-12 mb-3" *ngIf="canShowRecentLogins">
+            <section widget class="widget h-100">
+              <header>
+                <h4>
+                  <i class="fas fa-solid fa-sign-in mr-1" aria-hidden="true"></i>
+                  {{'langRecentLogins' | _translate }}
+                </h4>
+              </header>
+              <div class="widget-body text-center" *ngIf="!recentLogins">
+                <h5 class="mt-5"><a (click)="loadRecentLogins()" href="javascript:void(0)">{{'langClickhereToLoad' | _translate }}</a></h5>
+                <span class="font-13">{{'langWidgetCauseDelay' | _translate }}</span>
+              </div>
+              <div class="widget-body h-300p" *ngIf="recentLogins">
+                <ng-container *ngFor="let recent of recentLogins;let i=index">
+                  <div class="d-flex align-items-start" *ngIf="i<_widgets.RL">
+                    <div class="form-check abc-checkbox abc-checkbox-success d-flex">
+                      <img src="assets/img/avatars/male.png">
+                    </div>
+                    <div class="task-content pl-2">
+                      <p class="text-muted mb-xs"><small class="capitalize">{{recent.username}}</small></p>
+                      <h6> {{recent.ip}} </h6>
+                      <p class="text-muted"><small>{{recent.modstr}}</small></p>
+                    </div>
+                  </div>
+                </ng-container>
+              </div>
+              <footer class="p-0">
+                <button *ngIf="recentLogins?.length > _minimumValue && _widgets.RL<=_minimumValue"
+                        class="bg-white w-100 text-center text-muted btn btn-transparent"
+                        (click)="seeAll('RL',recentLogins?.length)">
+                  {{'langSeeAll' | _translate }} <i class="fas fa-chevron-down"></i>
+                </button>
+                <button *ngIf="_widgets.RL>_minimumValue" class="bg-white w-100 text-center text-muted btn btn-transparent"
+                        (click)="seeAll('RL')">
+                  {{'langSeeLess' | _translate }} <i class="fas fa-chevron-up"></i>
+                </button>
+              </footer>
+            </section>
+          </div>
+          <!-- Logs Feed -->
+          <!--<div class="col-lg-4 col-md-6 col-12 mb-3" *ngIf="canShowlogsFeed">
+            <section widget class="widget h-100">
+              <header>
+                <h4>
+                  {{'langLogsFeed' | _translate }}
+                </h4>
+              </header>
+              <div class="widget-body text-center" *ngIf="!logsFeed">
+                <h5 class="mt-5"><a (click)="loadLogsFeeds()" href="javascript:void(0)">{{'langClickhereToLoad' | _translate }}</a></h5>
+                <span class="font-13">{{'langWidgetCauseDelay' | _translate }}</span>
+              </div>
+              <div class="widget-body h-300p" *ngIf="logsFeed">
+
+                <ng-container *ngFor="let logs of logsFeed;let i=index">
+                  <div class="d-flex align-items-start" *ngIf="i<_widgets.LF">
+                    <div class="form-check abc-checkbox abc-checkbox-success d-flex">
+                      <img src="assets/img/avatars/male.png">
+                    </div>
+                    <div class="task-content pl-2">
+                      <p class="text-muted mb-xs"><small class="capitalize">{{logs.UserName}}</small></p>
+                      <h6><a [href]="logs.ObjectLink"> {{logs.FeedText}} </a> </h6>
+                    </div>
+                  </div>
+                </ng-container>
+              </div>
+              <footer class="p-0">
+                <button *ngIf="logsFeed?.length > _minimumValue && _widgets.LF<=_minimumValue"
+                        class="bg-white w-100 text-center text-muted btn btn-transparent"
+                        (click)="seeAll('LF',logsFeed?.length)">
+                  {{'langSeeAll' | _translate }} <i class="fas fa-chevron-down"></i>
+                </button>
+                <button *ngIf="_widgets.LF>_minimumValue" class="bg-white w-100 text-center text-muted btn btn-transparent"
+                        (click)="seeAll('LF')">
+                  {{'langSeeLess' | _translate }} <i class="fas fa-chevron-up"></i>
+                </button>
+              </footer>
+            </section>
+          </div>-->
+          <!-- Scoreboard -->
+          <div class="col-12" *ngIf="scoreboards && !isHideScoreboard">
+            <section widget class="widget" *ngFor="let scoreboard of scoreboards">
+              <header>
+                <h4>
+                  <i class="fa fa-heartbeat"></i>
+                  {{ scoreboard.ScoreboardName }}
+                </h4>
+              </header>
+              <div class="widget-body">
+                <div class="table-responsive">
+                  <table class="table table-bordered table-striped table-hover scoreboards">
+                    <thead>
+                      <tr>
+                        <th>
+                          {{'langCompany' | _translate }}
+                        </th>
+                        <th>{{'langCount' | _translate }} </th>
+                        <th>{{'langPointValue' | _translate }}</th>
+                        <th>{{'langPercentage' | _translate }}</th>
+                        <th>{{'langTotalItems' | _translate }}</th>
+                        <th>{{'langTotalPossilbePoints' | _translate }}</th>
+                        <th>{{'langCompletion' | _translate }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let item of scoreboard.Data">
+                        <td>
+                          <a href="javascript:void(0)" (click)="handleClick( '/app/companies/'+ item.companyid, null , item.count)">
+                            {{ item.companyname }}
+                          </a>
+                        </td>
+                        <td>{{ item.count }}</td>
+                        <td>{{ item.points }}</td>
+                        <td>{{ item.percentage }}</td>
+                        <td class="text-center">
+                          <ng-container *ngIf="item.count">
+                            <circle-progress [title]="item.count" [outerStrokeColor]="'#a57225'"
+                                             [percent]="item.count"></circle-progress>
+                          </ng-container>
+                        </td>
+                        <td class="text-center">
+                          <circle-progress [title]="item.percentage + '%'"
+                                           [outerStrokeColor]="'#404040'" [percent]="item.percentage">
+                          </circle-progress>
+                          <p>
+                            ({{ item.points }}) POINTS OF
+                            {{ item.totalpossiblepoints }}
+                          </p>
+                        </td>
+                        <td class="text-center">
+                          <circle-progress [title]="item.percentage.toFixed(0) + '%'"
+                                           [outerStrokeColor]="'#57889c'" [percent]="item.percentage"></circle-progress>
+                          <p>
+                            {{'langCompletion' | _translate }}
+                          </p>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <!-- DashBoard Tab End-->
+    <history-model #historyModel (loadHistory)="getHistory($event)"></history-model>
+    <history-model #followUpModel></history-model>
+    <history-model #expirationModel></history-model>
+
+    <!-- See Updates -->
+    <updates-model #updatesModel></updates-model>
+    <update-available></update-available>
+    <router-outlet></router-outlet>
+    <iframe-modal #iframeModal></iframe-modal>
+    <synopsis-selector (selectSynopsisEvent)="onselectSynopsisEvent($event, true)"></synopsis-selector>

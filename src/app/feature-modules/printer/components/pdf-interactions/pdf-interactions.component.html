@@ -1,0 +1,24 @@
+<div 
+  *ngIf="interactions?.length > 0" 
+  class="headerMargin">
+  <h3 class="underline">Interactions</h3>
+  <table class="table customTableBorderMain">
+    <thead>
+      <tr class="customTableBorder">
+        <th width="20%" class="customTableBorder">Date</th>
+        <th width="20%" class="customTableBorder">Name</th>
+        <th class="customTableBorder">Interaction</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="customTableBorder" *ngFor="let item of interactions">
+        <td class="customTableBorder">
+          {{ moment(item?.SubmitDate).format(dateFormatForMoment) }}
+          {{ item.SubmitTime | date: "HH:mm:ss a" }}
+        </td>
+        <td class="customTableBorder">{{item?.Name}}</td>
+        <td class="customTableBorder">{{item?.Note}}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

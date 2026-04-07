@@ -1,0 +1,50 @@
+<!--Add Files -->
+<div bsModal id="editModalFirst" #editNotesModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+  aria-labelledby="mySmallModalLabel" aria-hidden="true">
+  <div class="model in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <form>
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4>{{'langEdit' | _translate}} {{'langNotes' | _translate }}</h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body scroll-popupbody">
+            <div class="row" *ngIf="note">
+              <div class="col-12">
+                <input type="text" name="notesDescription" class="form-control"
+                    [(ngModel)]="note.Description" maxlength="250" (ngModelChange)="checkLength()">
+
+                <div class="form-control-feedback" *ngIf="notesDescriptionLengthError">
+                  <small class="text-danger">*{{'lang250CharAllowed' | _translate }}</small>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <edit-note 
+                  [draftExists]="false"
+                  [discardDraftText]="null"
+                  [prefix]="'edit'"
+                  [objectId]="deviceID"
+                  [options]="options()"
+                  [(notes)]="note.Notes"
+                  [displayNoteBit]="false">
+                </edit-note>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <div class="col-12 text-right">
+              <button type="button" class="btn btn-dark m-1 px-3" (click)="saveNotes()">{{'langSave' | _translate }}</button>
+              <button type="button" class="btn btn-danger btn-fab m-1 px-3" (click)="close()">{{'langTrimCancel' | _translate }}</button>
+              <hr />
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<app-loader [Show]="loading"></app-loader>

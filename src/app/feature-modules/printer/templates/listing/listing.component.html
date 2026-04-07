@@ -1,0 +1,38 @@
+<div #content
+     class="content d-none">
+  <table class="paging no-borders page-break" cellspacing="0" cellpadding="0">
+    <thead><tr><td>&nbsp;</td></tr></thead>
+    <tbody>
+      <tr>
+        <td>
+          <div class="content-body">
+            <div class="container-fluid">
+              <app-pdf-object-listing [dateFormatForMoment]="dateFormatForMoment" [typeCol]="'itemType'" [itemType]="'Accounts'" [data]="listing.Accounts" [title]="'Accounts'" *ngIf="listing.Accounts && listing.Accounts.length>0"></app-pdf-object-listing>
+              <app-pdf-object-listing [dateFormatForMoment]="dateFormatForMoment" [typeCol]="'itemType'" [itemType]="'Agreements'" [data]="listing.Agreements" [title]="'Agreements'" *ngIf="listing.Agreements && listing.Agreements.length>0"></app-pdf-object-listing>
+              <app-pdf-object-listing [dateFormatForMoment]="dateFormatForMoment" [typeCol]="'itemType'" [itemType]="'Contacts'" [data]="listing.Contacts" [title]="'Contacts'" *ngIf="listing.Contacts && listing.Contacts.length>0"></app-pdf-object-listing>
+              <app-pdf-object-listing [dateFormatForMoment]="dateFormatForMoment" [typeCol]="'deviceType'" [itemType]="'Devices'" [data]="listing.Devices" [title]="'Devices'" *ngIf="listing.Devices && listing.Devices.length>0"></app-pdf-object-listing>
+              <app-pdf-object-listing [dateFormatForMoment]="dateFormatForMoment" [typeCol]="'devicetype'" [itemType]="'Configurations'" [data]="listing.Configurations" [title]="'Configurations'" *ngIf="listing.Configurations && listing.Configurations.length>0"></app-pdf-object-listing>
+              <app-pdf-object-listing [dateFormatForMoment]="dateFormatForMoment" [typeCol]="'facilitytype'" [itemType]="'Facilities'" [data]="listing.Facilities" [title]="'Facilities'" *ngIf="listing.Facilities && listing.Facilities.length>0"></app-pdf-object-listing>
+              <app-pdf-object-listing [dateFormatForMoment]="dateFormatForMoment" [typeCol]="''" [itemType]="'Cabinets'" [data]="listing.Cabinets" [title]="'Cabinets'" *ngIf="listing.Cabinets && listing.Cabinets.length>0"></app-pdf-object-listing>
+              <app-pdf-object-listing [dateFormatForMoment]="dateFormatForMoment" [typeCol]="''" [itemType]="'Form_Instances'" [data]="listing.Form_Instances" [title]="'Form_Instances'" *ngIf="listing.Form_Instances && listing.Form_Instances.length>0"></app-pdf-object-listing>
+              <app-pdf-object-listing [dateFormatForMoment]="dateFormatForMoment" [typeCol]="''" [itemType]="'IP_Networks'" [data]="listing.IP_Networks" [title]="'IP_Networks'" *ngIf="listing.IP_Networks && listing.IP_Networks.length>0"></app-pdf-object-listing>
+              <app-pdf-object-listing [dateFormatForMoment]="dateFormatForMoment" [typeCol]="''" [itemType]="'Sites'" [data]="listing.Sites" [title]="'Sites'" *ngIf="listing.Sites && listing.Sites.length>0"></app-pdf-object-listing>
+              <app-pdf-object-listing [dateFormatForMoment]="dateFormatForMoment" [typeCol]="''" [itemType]="'KBs'" [data]="listing.KBs" [title]="'KBs'" *ngIf="listing.KBs && listing.KBs.length>0"></app-pdf-object-listing>
+            </div>
+
+          </div>
+        </td>
+      </tr>
+    </tbody>
+    <tfoot class="bg-white" *ngIf="displayFooter">
+      <tr class="bg-white"><td>&nbsp;</td></tr>
+      <tr class="bg-white"><td>&nbsp;</td></tr>
+      <tr class="bg-white"><td>&nbsp;</td></tr>
+    </tfoot>
+  </table>
+
+
+  <footer class="footer" *ngIf="displayFooter">
+    <img [src]="footerImg" class="logo" alt="logo" />
+  </footer>
+</div>

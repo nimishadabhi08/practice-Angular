@@ -1,0 +1,82 @@
+<div class="widget" widget>
+	<header class="overflowDropdown">
+		<h2 class="semi-bold mb-3"><i class="fa fa-cabinet"></i> {{'langAddCabinet' | _translate }} </h2>
+		<div style="display: inline-flex" *ngIf="!hideDescription">
+			<a class="hide-description" href="javascript:void(0)" (click)="hideHelp()">
+				&times;
+			</a>
+			<p class="d-block" [innerHTML]="'langCabinetDescription' | translate"></p>
+		</div>
+	</header>
+	<div class="widget-body">
+		<div class="row">
+			<div class="col-12 mb-2">
+				<div class="row mt-3">
+					<div class="col-12">
+						<div class="form-group">
+							<label class="label">{{'langCabinet' | _translate }} {{'langName' | _translate }}<span class="required-icon">*</span></label>
+							<input type="text" class="form-control" name="cabinetName" required
+										 #cabinetName="ngModel" [(ngModel)]="name" maxlength="100" (ngModelChange)="checkNameLength()"
+										 [ngClass]="{'has-error': (((cabinetName.invalid || checkFieldValid(name)) && (cabinetName.dirty || cabinetName.touched || nameError)) || nameLength)}">
+							<div class="form-control-feedback" *ngIf="nameLength">
+								<small class="text-danger">*{{'lang100CharAllowed' | _translate }}</small>
+							</div>
+							<div *ngIf="((cabinetName.invalid || checkFieldValid(name)) && (cabinetName.dirty || cabinetName.touched || nameError))">
+								<div class="text-danger">
+									{{'langEnterCabinetName' | _translate }}
+								</div>
+							</div>
+						</div>
+					</div>
+			<div class="col-12">
+				<div class="row">
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">{{'langCompany' | _translate }}<span class="required-icon">*</span></label>
+							<company-search-bar name="company" [companyError]="companyError"   [isValidationRequired]="true"
+																	(click)="isRelationshipSearch = false"
+																	[selectedCompany]="relationshipAdd.relationshiptype"
+																	(selectedCompanyChange)="$event ? selectcompany($event, 3) : clearCompany()">
+							</company-search-bar>
+							<div class="mtn-14" *ngIf="companyError">
+								<div class="text-danger">
+									{{'langPleasechoosethecompany' | _translate }}
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">{{'langSite' | _translate }}</label>
+							<app-entity-search-bar #siteEntitySearch
+							[selectedEntity]="SiteName"
+							searchType="site"
+							[clientId]="selectedRelation?.clientId || null"
+							placeholder="{{ 'langPleaseenterasitename' | _translate }}"
+							(selectedEntityChange)="onSiteChange($event)">
+							</app-entity-search-bar>
+						</div>
+					</div>
+				</div>
+			</div>
+					<div class="col-12">
+						<div class="form-group">
+							<label class="label">{{'langDescription' | _translate }}</label>
+							<textarea class="form-control" name="Description" row="5" [(ngModel)]="Description" #desc="ngModel" maxlength="500" (ngModelChange)="descriptionChange()"></textarea>
+							<div class="form-control-feedback" *ngIf="descriptionLength">
+								<small class="text-danger">*{{'lang500CharAllowed' | _translate }}</small>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-12 text-right">						
+						<button type="button" (click)="onSubmit(true)" [disabled]="submitting || loader.loading" class="btn btn-primary btn-fab mr-1">{{'langSaveAndAddMore' | _translate }}</button>
+						<button type="button" (click)="onSubmit(false)" [disabled]="submitting || loader.loading" class="btn btn-primary btn-fab">{{'langSaveAndContinue' | _translate }}</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<add-edit-cabinet #addEditCabinetModal (_close)="addEditCloseEvent()"></add-edit-cabinet>

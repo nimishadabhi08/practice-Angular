@@ -1,0 +1,81 @@
+{
+  "/api/*": {
+    "target": "https://jeremy.siportal.com/api",
+    "secure": false,
+    "logLevel": "debug",
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/api": ""
+    }
+  },
+
+  "/portal3/ajax-updates/*": {
+    "target": "https://jeremy.siportal.com/portal3/ajax-updates",
+    "secure": false,
+    "logLevel": "debug",
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/portal3/ajax-updates": ""
+    }
+  },
+
+  "/portal3/ajax-uploads/*": {
+    "target": "https://jeremy.siportal.com/portal3/ajax-uploads",
+    "secure": false,
+    "logLevel": "debug",
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/portal3/ajax-uploads": ""
+    }
+  },
+
+  "/portal3/ajax-import/*": {
+    "target": "https://jeremy.siportal.com/portal3/ajax-import",
+    "secure": false,
+    "logLevel": "debug",
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/portal3/ajax-import/": ""
+    }
+  },
+
+  "/portal3/ajax-allusers/*": {
+    "target": "https://jeremy.siportal.com/portal3/ajax-allusers",
+    "secure": false,
+    "logLevel": "debug",
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/portal3/ajax-allusers": ""
+    }
+  },
+
+  "/img/*": {
+    "target": "https://jeremy.siportal.com/portal3/img",
+    "secure": false,
+    "logLevel": "debug",
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/img/": ""
+    }
+  },
+
+  "/portal3/img/*": {
+    "target": "https://jeremy.siportal.com/img",
+    "secure": false,
+    "logLevel": "debug",
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/portal3/img/": ""
+    }
+  },
+
+  "/p5/*": {
+    "target": "https://jeremy.siportal.com/p5",
+    "secure": false,
+    "logLevel": "debug",
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/p5/": ""
+    }
+  }
+}

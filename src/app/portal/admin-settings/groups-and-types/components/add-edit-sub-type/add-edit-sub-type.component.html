@@ -1,0 +1,53 @@
+<div bsModal #addEditSubTypeModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+  aria-labelledby="mySmallModalLabel" aria-hidden="true" id="EditModal">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <form [formGroup]="subTypeGroup" name="form" (ngSubmit)="onSubmit(false)">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content" [style.min-height]="containerType !== 'Company' ? '500px' : '300px'">
+          <div class="modal-header">
+            <h4 id="dialog-events-name"
+              class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span *ngIf="isEdit">{{'langManage' | _translate }} {{ subTypeModel.TypeName }}</span>
+              <span *ngIf="!isEdit">{{'langAdd' | _translate }} {{ containerType }} {{'langSubcategory' | _translate }}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="row">
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ containerType }} {{'langSubcategory' | _translate }}</label>
+                  <input formControlName="subTypeName" type="text" name="subTypeName" id="subTypeName" class="form-control"
+                    required>
+                  <div class="form-control-feedback" *ngIf="subTypeName.errors && (subTypeName.dirty || subTypeName.touched)">
+                    <small *ngIf="subTypeName.errors.required" class="text-danger"> *{{'langPleaseprovidesubtypename' | _translate }}</small>
+                    <small *ngIf="subTypeName.errors.maxlength" class="text-danger"> *{{'langMaximumlenghtis256' | _translate }}</small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langType' | _translate }}</label>
+                  <p-dropdown formControlName="selectedType" [options]="typeOptions" id="selectedType" name="selectedType" filter="true"
+                    class="form-control-select">
+                  </p-dropdown>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" (click)="close()">{{'langBack' | _translate }}</button>
+            <button *ngIf="this.isEdit" [disabled]="!subTypeGroup.valid" class="btn btn-success btn-fab" type="button" (click)="save(false)">{{'langSave' | _translate }}</button>
+            <button [disabled]="!subTypeGroup.valid" class="btn btn-danger btn-fab" type="button" (click)="save(true)">{{'langSaveClose' | _translate }}</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

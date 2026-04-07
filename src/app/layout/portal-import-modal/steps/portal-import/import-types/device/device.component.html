@@ -1,0 +1,628 @@
+<div class="widget">
+
+        <div class="tabbable tabs-right">
+            <ul id="tabs33" class="nav nav-tabs px-3">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#tab-activeDirectory" (click)="clearTabData()" data-toggle="tab">{{'langActiveDirectory' | _translate}} ({{'langSitesIPNetworksServerPCs' | _translate }})
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#tab-rmm-gpo" (click)="clearTabData()" data-toggle="tab">RMM & GPO ({{'langWindowsDevices' | _translate }})</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#tab-rmm-mac" (click)="clearTabData()" data-toggle="tab">RMM (MAC)</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#tab-rmm-linux" (click)="clearTabData()" data-toggle="tab">RMM (Linux)</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#tab-file-import" (click)="clearTabData()" data-toggle="tab">{{'langFileImport' | _translate }} ({{'langAllDevices' | _translate }})</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#tab-network-discovery" (click)="clearTabData()" data-toggle="tab">{{'langNetworkDiscovery' | _translate }}</a>
+                </li>
+                <li class="nav-item" *ngIf="(user$ | async)?.AccessLevel === 100">
+                    <a class="nav-link" href="#tab-api-import" (click)="clearTabData()" data-toggle="tab">{{'langAPIIMport' | _translate }} (1.0)</a>
+                </li>
+            </ul>
+        </div>
+
+    <div class="tab-content space-mobile-remove">
+      <div class="tab-pane btn-eye active show" id="tab-activeDirectory">
+        <h3>{{'langCreateandrunscheduleaportalagent' | _translate }}</h3>
+
+        <p [innerHTML]="'langImportDevicenote2' | translate"></p>
+
+        <div class="form-group row">
+          <div class="col-md-6">
+            <label class="form-control-label" for="number">
+              a. {{'langNametheagent' | _translate }} <span class="danger">*</span>
+            </label>
+            <div>
+              <input type="text" name="number" class="form-control" placeholder="{{'langName' | _translate }}" [(ngModel)]="agentName">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-control-label" for="number">
+              b. {{'langAssigntheagenttoacompany' | _translate }} <span class="danger">*</span>
+            </label>
+            <div>
+              <app-select-company [selectedCompany]="company" (selected)="company = $event; getSites($event.id)"></app-select-company>
+
+              <ng-select *ngIf="sites.length" title="Name" [data]="sites" (valueChanged)="selectedSiteID = $event.value" [width]="'100%'"></ng-select>
+            </div>
+          </div>
+        </div>
+
+        <div class="mr-4">
+          <label class="checkbox">
+            <input tabindex="6" type="checkbox" class="mr-1" [checked]="false" [(ngModel)]="asLowerCase">
+            <i></i>{{'langImportdevicenamesaslowercase' | _translate }}
+          </label>
+        </div>
+
+        <div class="mr-4">
+          <label class="checkbox">
+            <input tabindex="6" type="checkbox" class="mr-1" [checked]="false" [(ngModel)]="offline">
+            <i></i>{{'langImportOfflineDevices' | _translate }}
+          </label>
+        </div>
+        <div class="mr-4">
+          <label class="checkbox">
+            <input tabindex="6" type="checkbox" class="mr-1" [checked]="false" [(ngModel)]="RefreshAD">
+            <i></i>{{'langADRefresh' | _translate }}
+          </label>
+        </div>
+
+
+
+        <div class="row card-header">
+          <button type="button" class="btn btn-success mr-3" [disabled]="!validAgenDownload" (click)="downloadAgent('1')">{{'langDownloadtheagent' | _translate }} (TXT)</button>
+          <button type="button" class="btn btn-success" [disabled]="!validAgenDownload" (click)="downloadAgent('0')">{{'langDownloadtheagent' | _translate }}</button>
+        </div>
+
+        <br>
+
+        <h3><b>**{{'langOptional' | _translate }}</b>{{'langUploadportalimport' | _translate }}</h3>
+
+        <p [innerHTML]="'langImportcontactNote2' | translate"></p>
+
+        <app-file-drop (dropped)="logFileAdded($event)" #logUploadInput accept=".log"></app-file-drop>
+
+        <br>
+
+        <p *ngIf="logImportSuccess">{{ logImportSuccess }}</p>
+        <p *ngIf="logImportError" class="danger">{{ logImportError }}</p>
+
+        <div class="row card-header">
+          <button type="button" [disabled]="!importLogRequest.file" (click)="startLogUploading()" class="btn btn-success">{{'langUploadLog' | _translate }}</button>
+        </div>
+
+      </div>
+
+        <div class="tab-pane btn-eye show" id="tab-rmm-gpo">
+            <h3>{{'langImportDevicenote4' | _translate }}</h3>
+
+            <p>{{'langImportDevicenote5' | _translate }}</p>
+
+            <p>{{'langOptions' | _translate }}:</p>
+
+            <ul>
+                <li>{{'langImportDevicenote6' | _translate }}</li>
+                <li>{{'langImportDevicenote7' | _translate }}</li>
+                <li>{{'langImportDevicenote8' | _translate }}</li>
+                <li><b>{{'langImportDeviceNote11' | _translate }}</b>
+                    <a  target="_blank" href="https://kb.itportal.com/?U=yPZ63Oyu">{{'langImportDeviceNote12' | _translate }}</a></li>
+            </ul>
+
+
+            <div class="form-group row">
+                <div class="col-md-6">
+                    <label class="form-control-label" for="number">
+                        a. {{'langNametheagent' | _translate }} <span class="danger">*</span>
+                    </label>
+                    <div>
+                        <input type="text" name="number" class="form-control" placeholder="{{'langName' | _translate }}" [(ngModel)]="agentName">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-control-label" for="number">
+                        b. {{'langAssigntheagenttoacompany' | _translate }}<span class="danger">*</span>
+                    </label>
+                    <div>
+                        <app-select-company [selectedCompany]="company" (selected)="company = $event; getSites($event.id)"></app-select-company>
+
+                        <ng-select *ngIf="sites.length" title="Name" [data]="sites" (valueChanged)="selectedSiteID = $event.value" [width]="'100%'"></ng-select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mr-4">
+                <label class="checkbox">
+                    <input tabindex="6" type="checkbox" class="mr-1" [checked]="false" [(ngModel)]="quite">
+                    <i></i>{{'langRunthisfileinteractively' | _translate }}
+                </label>
+            </div>
+
+            <div class="mr-4">
+                <label class="checkbox">
+                    <input tabindex="6" type="checkbox" class="mr-1" [checked]="false" [(ngModel)]="asLowerCase">
+                    <i></i>{{'langImportdevicenamesaslowercase' | _translate }}
+                </label>
+			</div>
+			
+            <div class="mr-4">
+				<label class="checkbox">
+                    <input tabindex="6" type="checkbox" class="mr-1" [checked]="false" [(ngModel)]="asPowerShell">
+                    <i></i>{{'langSaveasPowershellScript' | _translate }} 
+                </label>
+            </div>
+
+            <div class="row card-header">
+                <button type="button" class="btn btn-success mr-3" [disabled]="!validAgenDownload" (click)="downloadGPOAgent('1')">{{'langDownloadtheagent' | _translate }} (TXT)</button>
+                <button type="button" class="btn btn-success" [disabled]="!validAgenDownload" (click)="downloadGPOAgent('0')">{{'langDownloadtheagent' | _translate }}</button>
+            </div>
+
+        </div>
+
+        <div class="tab-pane btn-eye show" id="tab-rmm-mac">
+            <h3>{{'langCreateanddeployPortalagentviaanRMMormanuallyexecutedonmac' | _translate }}</h3>
+
+            <p>{{'langImportDeviceNote16' | _translate }}.</p>
+
+            <p>{{'langNotes' | _translate }}:</p>
+
+            <ul>
+                <li>{{'langImportDevicenote6' | _translate }}</li>
+                <li>{{'langImportDevicenote7' | _translate }}</li>
+                <li>{{'langImportDeviceNote14' | _translate }}</li>
+                <li>{{'langImportDeviceNote15' | _translate }}</li>
+            </ul>
+
+
+            <div class="form-group row">
+                <div class="col-md-6">
+                    <label class="form-control-label" for="number">
+                        a. {{'langNamethescript' | _translate }} ({{'langAPIKeywillbegenerated' | _translate }}) <span class="danger">*</span>
+                    </label>
+                    <div>
+                        <input type="text" name="number" class="form-control" placeholder="{{'langName' | _translate }}" [(ngModel)]="agentName">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-control-label" for="number">
+                        b. {{'langAssigntheagenttoasite' | _translate }} <span class="danger">*</span>
+                    </label>
+                    <div>
+                        <app-select-company [selectedCompany]="company" (selected)="company = $event; getSites($event.id)"></app-select-company>
+
+                        <ng-select *ngIf="sites.length" title="Name" [data]="sites" (valueChanged)="selectedSiteID = $event.value" [width]="'100%'"></ng-select>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-control-label" for="number">
+                        c. {{'langChoose' | _translate }} {{'langDeviceType' | _translate }} <span class="danger">*</span>
+                    </label>
+                    <div>
+                        <ng-select title="Name" [data]="devices" (valueChanged)="selectedDeviceID = $event.value" [width]="'100%'"></ng-select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row card-header">
+                <button type="button" class="btn btn-success mr-3" [disabled]="!validAgenDownload" (click)="downloadOSAgent('_mac')">{{'langDownloadScript' | _translate }}</button>
+            </div>
+        </div>
+
+        <div class="tab-pane btn-eye show" id="tab-rmm-linux">
+            <h3>{{'langCreateanddeployPortalagentviaanRMMormanuallyexecutedonlinux' | _translate }}</h3>
+
+            <p>{{'langImportDeviceNote17' | _translate }}.</p>
+
+            <p>{{'langNotes' | _translate }}:</p>
+
+            <ul>
+                <li>{{'langImportDevicenote6' | _translate }}</li>
+                <li>{{'langImportDevicenote7' | _translate }}</li>
+                <li>{{'langImportDeviceNote14' | _translate }}</li>
+                <li>{{'langImportDeviceNote15' | _translate }}</li>
+            </ul>
+
+
+            <div class="form-group row">
+                <div class="col-md-6">
+                    <label class="form-control-label" for="number">
+                        a. {{'langNametheagent' | _translate }} <span class="danger">*</span>
+                    </label>
+                    <div>
+                        <input type="text" name="number" class="form-control" placeholder="{{'langName' | _translate }}" [(ngModel)]="agentName">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-control-label" for="number">
+                        b. {{'langAssigntheagenttoasite' | _translate }} <span class="danger">*</span>
+                    </label>
+                    <div>
+                        <app-select-company [selectedCompany]="company" (selected)="company = $event; getSites($event.id)"></app-select-company>
+
+                        <ng-select *ngIf="sites.length" title="Name" [data]="sites" (valueChanged)="selectedSiteID = $event.value" [width]="'100%'"></ng-select>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-control-label" for="number">
+                        c. {{'langChoose' | _translate }} {{'langDeviceType' | _translate }} <span class="danger">*</span>
+                    </label>
+                    <div>
+                        <ng-select title="Name" [data]="devices" (valueChanged)="selectedDeviceID = $event.value" [width]="'100%'"></ng-select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row card-header">
+                <button type="button" class="btn btn-success mr-3" [disabled]="!validAgenDownload" (click)="downloadOSAgent('_linux')">{{'langDownloadScript' | _translate }}</button>
+            </div>
+        </div>
+
+        <div class="tab-pane btn-eye show" id="tab-file-import">
+            <ng-container [ngSwitch]="importStep">
+
+                <ng-container *ngSwitchCase="'upload'">
+                    <h3>1. {{'langAccountImportNote1' | _translate }}</h3>
+            
+                    <p>{{'langImportDevicenote9' | _translate }}</p>
+            
+                    <a *ngIf="(uploadData$ | async)?.importFile" [href]="(uploadData$ | async)?.importFile" download>
+                        <img src="assets//img/xls.gif"> {{ (uploadData$ | async)?.importFile.split('/').pop() }}
+                    </a>
+                    
+                    <p class="mt-2">
+                        <b class="text-danger">{{'langNote' | _translate }} 1.</b>: {{'langAccountImportNote3' | _translate }}
+                        <br>
+                        <b class="text-danger">{{'langNote' | _translate }} 2.</b>: {{'langOnlyoneimportshouldrunatatime' | _translate }}
+                    </p>
+                    <p>
+                        <b>
+                            {{ (uploadData$ | async)?.importNote }}
+                        </b>
+                    </p>
+            
+                    <h3>2. {{'langAccountImportNote4' | _translate }}</h3>
+            
+                    <app-file-drop (dropped)="fileAdded($event)" accept=".csv,.xls"></app-file-drop>
+            
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" (click)="goBack()">
+                            < {{'langBack' | _translate }}</button>
+                                <button class="btn btn-success btn-fab" (click)="startUploading()"
+                                    [disabled]="!importRequest.file">{{'langUpload' | _translate }}</button>
+                    </div>
+                </ng-container>
+            
+                <ng-container *ngSwitchCase="'upload-errors'">
+                    <div *ngFor="let error of confirmDataErrors$ | async; let i = index">
+                        <h5 class="text-danger">{{ i + 1 }}. <b>{{ error[0] }}</b>: {{ error[1] }}</h5>
+                    </div>
+            
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" (click)="importStep = 'upload'; clearData()">
+                            < {{'langBack' | _translate }}</button>
+                    </div>
+            
+                </ng-container>
+            
+                <ng-container *ngSwitchCase="'files-needed'">
+
+                    <p>{{'langUploadthefileslistedbelowandclick' | _translate }}</p>
+            
+                    <app-file-drop allowMultiple="true" (dropped)="fileAddedToList($event)"></app-file-drop>
+            
+                    <p class="danger"><span>{{'langUpload' | _translate }}: </span>{{ (filesNeeded$ | async).join(', ') }}</p>
+            
+                    <ul class="uploaded-files-list">
+                        <li class="filed-upload-done" *ngFor="let fileName of uploadedFiles">
+                            <p>
+                                <span>{{ fileName }}</span><span class="fas fa-check-circle" aria-hidden="true"></span>
+                            </p>
+                        </li>
+                    </ul>
+                </ng-container>
+
+                <ng-container *ngSwitchCase="'ask-admin-errors'">
+                    <div>
+                        <h5 class="text-danger" [innerHTML]="importError$ | async"></h5>
+                    </div>
+            
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" (click)="goBack(); clearData()">
+                            < {{'langBack' | _translate }}</button>
+                    </div>
+            
+                </ng-container>
+            
+                <ng-container *ngSwitchCase="'upload-header-errors'">
+                    <div *ngFor="let error of confirmDataHeaderErrors$ | async; let i = index">
+                        <h5 class="text-danger">{{ i + 1 }}. <b>{{ error[0] }}</b>: {{ error[1] }}</h5>
+                    </div>
+            
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" (click)="importStep = 'upload'; clearData()">
+                            < {{'langBack' | _translate }}</button>
+                    </div>
+            
+                </ng-container>
+            
+                <ng-container *ngSwitchCase="'confirm'">
+                  <div class="d-flex align-items-center justify-content-between">
+                    <div class="display-inline-block checkbox-ios ml-2">
+                      <label class="form-check-label switch" for="import-overwrite-checkbox">
+                        <input #chkOverwrite class="form-check-input ios" type="checkbox"
+                               checked id="import-overwrite-checkbox"><i></i>
+                        {{'langImportOverwriteDevice' | _translate }}
+                      </label>
+                    </div>
+                    <div class="d-flex align-items-center">
+                      <button class="btn btn-secondary" (click)="goBack()">{{'langTrimCancel' | _translate }}</button>
+                      <button class="btn btn-success btn-fab ml-2" (click)="confirmImport(chkOverwrite.checked)">{{'langImport' | _translate }}</button>
+                    </div>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table table-bordered">
+                      <thead>
+                        <tr>
+                          <th *ngFor="let col of columns | keyvalue: originalOrder" [style.min-width]="col.value.width">
+                            {{ col.value.title }}
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let record of (confirmData$ | async)">
+                          <td *ngFor="let col of columns | keyvalue: originalOrder" [style.min-width]="col.value.width">
+                            {{ record[col.key] }}
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </ng-container>
+            
+            </ng-container>
+            
+            <app-loader [Show]="isLoading"></app-loader>
+
+        </div>
+
+        <div class="tab-pane btn-eye show" id="tab-api-import">
+            <h3>API Instructions</h3>
+
+            <p>{{'langImportDeviceNote13' | _translate }}.</p>
+
+            <div class="col-md-12">
+                <label class="form-control-label" for="number">
+                    {{'langNamethekey' | _translate }}<span class="danger">*</span>
+                </label>
+                <div>
+                    <input type="text" name="number" class="form-control" placeholder="{{'langName' | _translate }}" [(ngModel)]="agentName">
+                </div>
+            </div>
+
+            <br>
+
+            <div class="col-12 table-responsive">
+                <table class="table table-bordered table-striped table-hover">
+                    <thead>
+                        <th>{{'langKeyName' | _translate }}</th>
+                        <th>{{'langDescription' | _translate }}</th>
+                        <th>{{'langLastConnectedIP' | _translate }}</th>
+                        <th>{{'langDateTime' | _translate }}</th>
+                        <th width="50px"></th>
+                    </thead>
+                  <tbody>
+                    <tr *ngFor="let keyItem of importKeysList; let i = index;">
+                      <td width="25%">{{ keyItem.Name }}</td>
+                      <td width="25%">{{ keyItem.Description }}</td>
+                      <td width="25%">{{ keyItem.LastConnectedIP }}</td>
+                      <td width="25%">{{ keyItem.LastConnectedIPdatetime }}</td>
+                      <td width="25%"><i class="fas fa-times danger" (click)="!blockActions ? deleteKey(keyItem.Description, i) : false"></i></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            
+              <div class="modal-footer">
+                <button class="btn btn-success btn-fab" [disabled]="blockActions || !agentName" (click)="downloadKey()">{{'langDownload' | _translate }} {{'langKey' | _translate }}</button>
+            </div>
+
+        </div>
+
+
+
+        <div class="tab-pane btn-eye show" id="tab-network-discovery">
+            <h3>{{'langCreateanddeployNetworkDiscovery' | _translate }}</h3>
+
+            <p>{{'langImportDeviceNote18' | _translate }}</p>
+
+            <div class="form-group row">
+                <div class="col-md-6">
+                    <label class="form-control-label" for="number">
+                        a. {{'langNametheagent' | _translate }} <span class="danger">*</span>
+                    </label>
+                    <div>
+                        <input type="text" name="number" class="form-control" placeholder="{{'langName' | _translate }}" [(ngModel)]="agentName">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-control-label" for="number">
+                        b. {{'langAssigntheagenttoacompany' | _translate }}<span class="danger">*</span>
+                    </label>
+                    <div>
+                        <app-select-company [selectedCompany]="company" (selected)="company = $event; getSites($event.id)"></app-select-company>
+
+                        <ng-select *ngIf="sites.length" title="Name" [data]="sites" (valueChanged)="selectedSiteID = $event.value" [width]="'100%'"></ng-select>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="form-group row">
+                <div class="col-md-6">
+                    <label class="form-control-label" for="number">
+                        {{'langIPRangeStart' | _translate }} <span class="danger">*</span>
+                    </label>
+                    <div>
+                        <input type="text" name="number" class="form-control" placeholder="Example: 10.10.10.1" [(ngModel)]="snmpStart">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-control-label" for="number">
+                        {{'langIPRangeEnd' | _translate }} <span class="danger">*</span>
+                    </label>
+                    <div>
+                        <input type="text" name="number" class="form-control" placeholder="Example: 10.10.10.254" [(ngModel)]="snmpEnd">
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="form-group row">
+                <div class="col-md-3">
+                    <label class="form-control-label" for="number">
+                        {{'langSNMPCommunity' | _translate }} 
+                    </label>
+                    <div>
+                        <input type="text" name="number" class="form-control" placeholder="Optional, Default is 'public'" [(ngModel)]="snmpCommunity" (input)="SNMPCommunityChange()">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-control-label" for="number">
+                    {{'langSNMPCredentials' | _translate }}
+                  </label>
+                  <div>
+                    <ng-select *ngIf="version.length" title="Name" [data]="version" (valueChanged)="snmpCredentialsChange($event.value)" [(ngModel)]="snmpCredentialVersions" [width]="'100%'"></ng-select>
+                  </div>
+
+                    </div>
+                <div class="col-md-2">
+                  <label class="form-control-label" for="number">
+                    {{'langSNMPPort' | _translate }}
+                  </label>
+                  <div>
+                    <input type="text" name="number" (input)="checkNumberValidation(snmpPort,'snmpPort')" class="form-control" placeholder="Optional, Example: 162" [(ngModel)]="snmpPort">
+                  </div>
+                  <div class="form-control-feedback" *ngIf="NumberSnmpPortError">
+                    <small class="text-danger"> *{{'langOnlyIntegerValue' | _translate }}.</small>
+                  </div>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-control-label" for="number">
+                        {{'langSNMPProtocol' | _translate }} 
+                    </label>
+                    <div>
+                        <input type="text" name="number" class="form-control" placeholder="Optional, Example: udp" [(ngModel)]="snmpProtocol">
+                    </div>
+
+                </div>
+                <div class="col-md-2">
+                  <label class="form-control-label" for="number">
+                    {{'langTimeout' | _translate }}
+                  </label>
+                  <div>
+                    <input type="text" name="number" (input)="checkNumberValidation(snmpTimeout,'snmpTimeout')"  class="form-control" placeholder="Optional, Default is 2" [(ngModel)]="snmpTimeout">
+                  </div>
+                  <div class="form-control-feedback" *ngIf="NumberTimeoutError">
+                    <small class="text-danger"> *{{'langOnlyIntegerValue' | _translate }}.</small>
+                  </div>
+                </div>
+            </div>
+
+
+
+            
+            <div class="mr-4">
+                <label class="checkbox">
+                    <input tabindex="6" type="checkbox" class="mr-1" [checked]="false" [(ngModel)]="limitedInfo">
+                    <i></i>{{'langLimitedInfo' | _translate }} 
+                </label>
+            </div>
+
+            <div class="row card-header">
+              <button type="button" class="btn btn-success mr-3"  (click)="downloadNetworkDiscoveryAgent('1')">{{'langDownloadtheagent' | _translate }} (TXT)</button>
+              <button type="button" class="btn btn-success"  (click)="downloadNetworkDiscoveryAgent('0')">{{'langDownloadtheagent' | _translate }}</button>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<div bsModal #Version3Modal="bs-modal" class="modal fade child-overlay" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true">
+  <div class="model fade in show sub-child-popup" role="dialog" aria-labelledby="dialog-auto-name">
+    <form>
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4>{{'langSNMPCommunity' | _translate }}</h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="row">
+              <div class="col-12 mt-2">
+                <label class="form-control-label" for="userName">
+                  {{'langUserName' | _translate }}
+                </label>
+                <input type="text" name="userName" class="form-control" placeholder="{{'langUserName' | _translate }}" [(ngModel)]="userName">
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-12 mt-2">
+                <label class="form-control-label" for="authProtocolList">
+                  {{'langAuthProtocol' | _translate }}
+                </label>
+                <ng-select *ngIf="authProtocolList.length" title="authProtocolList" [data]="authProtocolList" (valueChanged)="authProtocol=$event.value" [width]="'100%'"></ng-select>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-12 mt-2">
+                <label class="form-control-label" for="authPassPhrase">
+                  {{'langAuthPassPhrase' | _translate }}
+                </label>
+                <input type="text" name="authPassPhrase" class="form-control" placeholder="{{'langAuthPassPhrase' | _translate }}" [(ngModel)]="authPassPhrase">
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-12 mt-2">
+                <label class="form-control-label" for="privacyProtocol">
+                  {{'langPrivacyProtocol' | _translate }}
+                </label>
+                <ng-select *ngIf="privacyProtocolList.length" title="privacyProtocol" [data]="privacyProtocolList" (valueChanged)="privacyProtocol=$event.value" [width]="'100%'"></ng-select>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-12 mt-2">
+                <label class="form-control-label" for="privacyPassPhrase">
+                  {{'langPrivacyPassPhrase' | _translate }}
+                </label>
+                <input type="text" name="privacyPassPhrase" class="form-control" placeholder="{{'langPrivacyPassPhrase' | _translate }}" [(ngModel)]="privacyPassPhrase">
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button"
+                    class="btn btn-secondary"
+                    (click)="close()">
+              {{'langCancel' | _translate }}
+            </button>
+
+            <button type="submit"
+                    class="btn btn-success btn-fab"
+                    (click)="SubmitSNMPCommunity()">
+              {{'langSave' | _translate }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

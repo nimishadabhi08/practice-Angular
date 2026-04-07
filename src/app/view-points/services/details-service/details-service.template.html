@@ -1,0 +1,77 @@
+<div class="row">
+  <div class="col-12">
+    <breadcrumb 
+      [breadcrumb]="device?.Breadcrumb"
+      [objects]="objectsToBreadcrumb"
+      [selectedObject]="device?.DeviceID"
+      (changeObjectEvent)="sharedService.onChangeObject('devices', this.ClientID, $event)">
+    </breadcrumb>
+  </div>
+</div>
+<div class="widget" widget>
+  <header class="mb-3 overflowDropdown" *ngIf="isError && accessDeniedResponse == null">
+    <h2 class="text-danger" [innerHTML]="errorMessage"></h2>
+  </header>
+  <div class="widget-body" *ngIf="isError && accessDeniedResponse != null">
+    <access-denied [accessDeniedResponse]="accessDeniedResponse"></access-denied>
+  </div>
+  <div class="widget-body" *ngIf="!isError">
+
+    <div class="row m-auto">
+      <header class="col-12 mb-3 overflowDropdown">
+        <div class="widget-controls head_btn_group d-flex flex-row justify-content-end">
+          <button class="btn btn-secondary hide-mb" *ngIf="current_user.editpermissions" (click)="editModal()">
+            <i class="fa fa-edit"></i>
+            {{'langEdit' | _translate }}
+          </button> &nbsp;
+          <button class="btn btn-danger btn-fab hide-mb" *ngIf="current_user.delpermissions"
+                  (click)="deleteDevice(device)">
+            <i class="far fa-trash"></i>
+            {{'langDelete'| _translate }}
+          </button>
+        </div>
+
+        <h2>
+          <span class="fw-semi-bold">
+            <fa-icon icon="faLock"></fa-icon> <i class='fa fa-lock'></i>
+            {{device?.Title}}
+            <span class="hidden-380">{{device?.FullName}}</span>
+          </span>
+        </h2>
+        <h4 class="sub-heading hidden-380">
+          {{device?.Description | usescapeHTML }}
+        </h4>
+        <app-add-tags
+          *ngIf="device"
+          itemType="Service"
+          [itemId]="device?.ServiceID"
+          [(tags)]="device.ObjectTagInstances">
+        </app-add-tags>
+      </header>
+    </div>
+
+    <div class="row">
+      <div class="col-12">
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>{{'langService' | _translate }}</th>
+              <th>{{'langDescription' | _translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let service of services">
+              <td>
+                <i class="fa fa-settings"></i> &nbsp; {{ service.ServiceName }}
+              </td>
+              <td>
+                {{ service.ServiceDescription }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<app-add-edit-service #addEditServiceModal></app-add-edit-service>

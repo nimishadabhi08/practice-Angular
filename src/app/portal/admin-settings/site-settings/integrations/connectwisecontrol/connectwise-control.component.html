@@ -1,0 +1,88 @@
+<div class="widget"
+     widget>
+  <div class="widget-body">
+
+    <widget-header logTitle="ConnectWiseControl"
+                   icon="fa-cabinet"
+                   title="{{ connectwiseControlModel?.Title }}"
+                   backLink="/app/admin-settings/site-settings/integrations"
+                   backText="{{'langBacktoIntegrations' | _translate }}">
+    </widget-header>
+
+    <div class="tabbable tabs-right">
+      <ul id="tabs33"
+          class="nav nav-tabs">
+        <li class="nav-item">
+          <a class="nav-link active"
+             href="#tab-Configuration"
+             data-toggle="tab">
+            {{'langConfiguration' | _translate }}
+          </a>
+        </li>
+        <li *ngIf="connectwiseControlModel && configurationGroup.value.enableConnectwiseControlForAllUsers == false" class="nav-item">
+          <a class="nav-link"
+             href="#tab-ManageUsers"
+             data-toggle="tab">
+            {{'langManage' | _translate }} {{'langUsers' | _translate }}
+          </a>
+        </li>
+      </ul>
+
+      <div class="tab-content space-mobile-remove">
+
+        <div class="tab-pane btn-eye active show" id="tab-Configuration">
+          <form [formGroup]="configurationGroup">
+            <div class="row">
+              <div class="col-12">
+                <div class="form-group">
+                  <p-inputSwitch (onChange)="updateSetting()" formControlName="enableConnectwiseControl"></p-inputSwitch>
+                  <label class="label ml-2">{{'langEnable' | _translate }} {{'langConnectwiseControl' | _translate }}</label>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="form-group">
+                  <p-inputSwitch (onChange)="enableForAllUsers()" formControlName="enableConnectwiseControlForAllUsers"></p-inputSwitch>
+                  <label class="label ml-2">{{'langEnableConnectwiseControlForAllUsers' | _translate }}</label>
+                </div>
+              </div>
+
+            </div>
+          </form>
+          
+
+        </div>
+
+        <div class="tab-pane btn-eye"
+             id="tab-ManageUsers" *ngIf="connectwiseControlModel && configurationGroup.value.enableConnectwiseControlForAllUsers == false">
+          <div class="row">
+            <div *ngIf="connectwiseControlModel" class="col-12 table-responsive">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>{{'langName' | _translate }}</th>
+                    <th>{{'langUsername' | _translate }}</th>
+                    <th class="width-option actions">{{'langOption' | _translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of connectwiseControlModel.Users"> 
+                    <td>{{ item.Name }}</td>
+                    <td>{{ item.UserName }}</td>
+                    <td class="width-option actions">
+                      <span class="d-flex justify-content-center align-items-center">
+                        <p-inputSwitch (onChange)="enableDisableAccess(item)" [(ngModel)]="item.AllowConnectwiseControl"></p-inputSwitch>
+                      </span>
+                    </td>
+                  </tr>
+                  <tr *ngIf="connectwiseControlModel.Users.length==0">
+                    <td class="text-center" colspan="7">{{'langNoData' | _translate }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

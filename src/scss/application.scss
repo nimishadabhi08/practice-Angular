@@ -1,0 +1,87 @@
+@import "variables";
+@import "app-variables";
+@import "mixins";
+/*@import "palette";*/
+@import "layouts/layout-dark";
+@import 'layouts/layout-transparent';
+@import 'layouts/layout-zoom';
+@import 'layouts/_layout-zoom-small';
+@import "../../node_modules/froala-editor/css/froala_editor.pkgd.min.css";
+
+@import 'bootstrap';
+@import 'bootstrap-extended';
+@import 'colors';
+
+@import 'font-awesome/scss/fontawesome';
+@import 'font-awesome/scss/brands';
+@import 'font-awesome/scss/solid';
+@import 'font-awesome/scss/thin';
+@import 'font-awesome/scss/regular';
+@import 'font-awesome/scss/light';
+@import 'font-awesome/scss/_duotone-icons';
+@import "font-awesome/scss/sharp-solid.scss";
+@import "font-awesome/scss/sharp-light.scss";
+@import "font-awesome/scss/sharp-regular.scss";
+@import "font-awesome/scss/duotone.scss";
+@import "font-awesome/scss/_duotone-icons.scss";
+
+@import "../../node_modules/font-awesome/scss/font-awesome";
+@import '../../node_modules/line-awesome/dist/line-awesome/css/line-awesome.css';
+@import './fonts/flaticon/flaticon';
+
+@import "../../node_modules/animate.css/animate";
+@import "../../node_modules/awesome-bootstrap-checkbox/awesome-bootstrap-checkbox.scss";
+@import '~perfect-scrollbar/css/perfect-scrollbar.css';
+
+
+@import "custom-bootstrap";
+@import "libs-override";
+
+
+// @import "../../node_modules/bootstrap-select/dist/css/bootstrap-select";
+@import "../../src/scss/_select2-variables.scss";
+// @import "../../node_modules/select2/src/scss/core.scss";
+@import "../../src/app/components/select2-bootstrap-theme/src/select2-bootstrap.scss";
+
+//
+
+@import '../../node_modules/@angular/material/prebuilt-themes/indigo-pink.css';
+
+//end custom libs
+
+//everything below this line is required for essential styling
+@import "font";
+@import "general";
+@import "global-transitions";
+@import "base";
+@import "loader";
+@import "utils";
+@import "print";
+@import "lightbox";
+
+
+:root {
+  --font-size-initial: 14px; // reset default browser value from 16px to 13px
+  --font-size-base: 1em;
+  --font-size-base-one: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-sm: 0.875rem;
+  --font-size-larger: 1.1rem;
+  --font-size-mini: 0.9rem;
+  --font-size-index: 0.7rem;
+  --dropdown-font-size: 11px;
+  --small-font-size: 85%;
+  --font-size-base-number : 1;
+  --line-height-base : 1.5;
+  --line-height-computed : (--font-size-base * --line-height-base);
+  --line-height-two : (--font-size-base * 2);
+  --line-height-three : (--font-size-base * 0.95);
+}
+
+@media only screen and (max-width: 768px) {
+  @supports (-webkit-touch-callout: none) {
+    input, textarea {
+      font-size: 16px !important;
+    }
+  }
+}

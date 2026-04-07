@@ -1,0 +1,829 @@
+<div class="d-flex align-items-center justify-content-between w-100">
+  <div class="logo-navbar-container ml-3" *ngIf="navigationType === 'topbar'">
+    <a [routerLink]="['dashboard']">
+      <img [src]="this.logoPath" class="full-view">
+    </a>
+  </div>
+  <div>
+    <span class="fas fa-bars sidebar-toggle" (click)="toggleSidebar()"></span>
+    <span (click)='togglesearchoption("search")' class="d-md-none ml-2 cursor-pointer"><i class="fas fa-search"></i></span>
+  </div>
+  <form *ngIf="!(this.user.AccessLevel == 0 && this.user.Inventory == false)" class="navbar-form pl-2 d-none d-md-block mr-auto w-74" role="search">
+    <div class="form-group w-100">
+      <div class="input-group w-100 input-group-no-border">
+        <input #searchInput
+               (keyup)="delayAction(searchInput, handleSearching, [$event])"
+               class="form-control"
+               id="serchPortal"
+               type="text"
+               autocomplete="off"
+               placeholder="{{ 'langSearchPortal' | translate }}">
+        <span class="input-group-append">
+          <span class="input-group-text">
+            <i class="far fa-search"></i>
+          </span>
+        </span>
+        <span *ngIf="searchResult?.length > 0"
+              (click)="clearSearchListing()"
+              class="input-group-append cross-custom cursor-pointer">
+          <span class="input-group-text text-secondary">
+            <i class="fas fa-times"></i>
+          </span>
+        </span>
+      </div>
+    </div>
+
+    <div #searchContainer *ngIf="searchResult?.length > 0" class="position-relative">
+      <div class="search-listing-container mt-1">
+        <div class="d-flex pt-2 search-main">
+
+          <div *ngIf="unquieTypes?.length || importTypes$.value.length" class="col-6 mb-2">
+            <div class="btn-group mr-1 mt-1" dropdown>
+              <button dropdownToggle type="button" class="btn btn-default dropdown-toggle">
+                <i *ngIf="selectedType?.Icon" [ngClass]="selectedType.Icon + ' mr-1'"></i>{{ selectedType ? selectedType.Type : 'All types' }} <i class="fa-fw fa fa-caret-down"></i>
+              </button>
+              <ul *dropdownMenu class="dropdown-menu" role="menu">
+                <li role="menuitem" (click)="tab('')"><a class="dropdown-item">{{'langAll' | translate }} {{'langTypes' | translate }}</a></li>
+                <li role="menuitem" *ngFor="let type of ((unquieTypes.length && unquieTypes) || (importTypes$ | async));let i=index;" (click)="tab(type)">
+                  <a class="dropdown-item">
+                    <i [class]="type.Icon"></i> {{type.Type}}
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div *ngIf="currentCompanyName" class="btn-group mr-1 mt-1" dropdown>
+              <button dropdownToggle type="button" class="btn btn-default dropdown-toggle">
+                {{ this.user.CompanyPullDown === 'Current' ? selectedCompany.name : 'All companies' }} <i class="fa-fw fa fa-caret-down"></i>
+              </button>
+              <ul *dropdownMenu class="dropdown-menu" role="menu">
+                <li role="menuitem" (click)="setSelectedCompany('all')"><a class="dropdown-item">{{'langAllCompanies' | translate }}</a></li>
+                <li role="menuitem" (click)="setSelectedCompany('current')"><a class="dropdown-item">{{currentCompanyName}}</a></li>
+              </ul>
+            </div>
+
+            <div class="btn-group mt-1" dropdown>
+              <button dropdownToggle type="button" class="btn btn-default dropdown-toggle">
+                {{searchMethod | titlecase}} {{'langSearch' | translate }} <i class="fa-fw fa fa-caret-down"></i>
+              </button>
+              <ul *dropdownMenu class="dropdown-menu" role="menu">
+                <li role="menuitem" (click)="setSearchMethod('quick')"><a class="dropdown-item">{{'langQuickSearch' | translate }}</a></li>
+                <li role="menuitem" (click)="setSearchMethod('crawl')"><a class="dropdown-item">{{'langCrawlSearch' | translate }}</a></li>
+              </ul>
+            </div>
+            <div class="btn-group mt-1" dropdown>
+              <button dropdownToggle type="button" class="btn btn-default dropdown-toggle ml-1">
+                {{sortMethodText}} <i class="fa-fw fa fa-caret-down"></i>
+              </button>
+              <ul *dropdownMenu class="dropdown-menu" role="menu">
+                <li role="menuitem" (click)="doSortSearch('alphabetical')"><a class="dropdown-item">{{'langSortByAlphabetical' | translate }}</a></li>
+                <li role="menuitem" (click)="doSortSearch('popularity')"><a class="dropdown-item">{{'langSortByPopularity' | translate }}</a></li>
+              </ul>
+              <ul *dropdownMenu class="dropdown-menu" role="menu">
+                <li *ngIf="crawl" role="menuitem">
+
+                </li>
+
+              </ul>
+            </div>
+
+          </div>
+          <div class="text-right" [class.col-4]="user.DefaultSearchType!='crawl'" [class.mt-1]="user.DefaultSearchType=='crawl'">
+            <div *ngIf="crawl" class="btn-group mt-1"
+                 dropdown>
+              {{ 'langCrawlUpdatedNightly' | translate }}
+              <a href="{{this.baseURL}}/api/updateindex/?rID=UpdateIndex&Hosted=true" target="_blank" style="display:inline">&nbsp;&nbsp;{{ 'langUpdateNow' | translate }}</a>
+            </div>
+
+          </div>
+          <div class="text-right" *ngIf="showAdminSettings === true" [class.col-2]="user.DefaultSearchType!='crawl'" [class.col-1]="user.DefaultSearchType=='crawl'">
+            <div class="btn-group mt-1"
+                 dropdown>
+              <button (click)="navigateToAdvancedSearch()"
+                      type="button"
+                      class="btn btn-default dropdown-toggle">
+                {{ 'langReports' | translate }}
+              </button>
+            </div>
+            <a *ngIf="!hideHelp" href="http://kb.siportal.com/?U=XBnnv3Kx" target="_blank" style="font-size: 12pt; margin: 8pt;"> <i class="fas fa-question" tooltip="{{'langTooltipSearchHelp' | translate }}"></i> </a>
+          </div>
+
+        </div>
+
+        <div *ngIf="unquieTypes?.length" class="d-flex">
+
+          <ul class="nav nav-tabs float-left col-12" *ngIf="unquieTypes?.length" role="tablist">
+            <li class="nav-item" (click)="tab('')">
+              <a class="nav-link" id="profile-tab" [class.active]="!selectedType" data-toggle="tab" href="#myTabContent" role="tab"
+                 aria-controls="assumtion" aria-expanded="false">{{'langAll' | translate }} {{'langTypes' | translate }}</a>
+            </li>
+            <li class="nav-item" *ngFor="let type of unquieTypes;let i=index;" (click)="tab(type)">
+              <a class="nav-link" [class.active]="selectedType?.Type === type.Type" id="profile-tab" data-toggle="tab" href="#myTabContent" role="tab"
+                 aria-controls="assumtion" aria-expanded="false"><i [ngClass]="type.Icon"></i> {{type.Type}}</a>
+            </li>
+          </ul>
+        </div>
+
+        <ul class="search-list navbar-search-listing scrollable-container">
+          <li *ngFor="let result of tabResult; let i= index" [class.activeLi]="i === selectedLI" >
+            <ng-container *ngIf="(result.searchType === searchMethodOption.ONE_TIME_CRAW || result.searchType == searchMethodOption.DATAGRID) ; else normalLink">
+              <div class="cursor-pointer d-flex flex-row align-items-center" (click)="searchOneTimeCrawl(result)" *ngIf="result.searchType === searchMethodOption.ONE_TIME_CRAW">
+                <i [ngClass]="result.icon"> </i>
+                <span class="d-flex width">
+                  <p> {{result.caption}} ({{ 'langCrawlUpdatedNightly' | translate }}) <a href="{{this.baseURL}}/api/updateindex/?rID=UpdateIndex&Hosted=true" target="_blank" style="display:inline">{{ 'langUpdateNow' | translate }}</a></p>
+                  <p class="txt_align_right" *ngIf="result.itemType!='Company' && result.clientName">
+                    {{result.clientName}} <i class="fa fa-company position_unset"> </i>
+                </span>
+                <p [innerHtml]="result.description"></p>
+                <!--<p [innerHtml]="result.caption2"></p>-->
+              </div>
+              <div class="cursor-pointer d-flex flex-row align-items-center" (click)="searchDatagrid(result)">
+                <i [ngClass]="result.icon"> </i>
+                <span class="d-flex width">
+                  <p> {{result.caption}}</p>
+                </span>
+              </div>
+            </ng-container>
+
+            <ng-template #normalLink>
+              <a *ngIf="result.itemType == 'crawl'" href="javascript:void(0)" class="result-list" (click)="searchData(result)">
+                <i [ngClass]="result.icon"> </i>
+                <span class="d-flex width">
+                  <p> {{result.caption}} <span style="font-weight:bold" *ngIf="result.fileName">({{result.fileName}})</span></p>
+                  <p class="txt_align_right" *ngIf="result.itemType!='Company' && result.clientName">
+                    {{result.clientName}} <i class="fa fa-company position_unset"> </i>
+                  </p>
+                </span>
+                <p [innerHtml]="result.description"></p>
+                <p [innerHtml]="result.caption2"></p>
+              </a>
+              <a *ngIf="result.itemType != 'crawl'" [routerLink]="getSearchLink(result)" class="result-list" (click)="searchData(result)">
+                <i [ngClass]="result.icon"> </i>
+                <span class="d-flex width">
+                  <p> {{result.caption}} <span style="font-weight:bold" *ngIf="result.fileName">({{result.fileName}})</span></p>
+                  <p class="txt_align_right" *ngIf="result.itemType!='Company' && result.clientName">
+                    {{result.clientName}} <i class="fa fa-company position_unset"> </i>
+                  </p>
+                </span>
+                <p [innerHtml]="result.description"></p>
+                <p [innerHtml]="result.caption2"></p>
+              </a>
+            </ng-template>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </form>
+  <ul [className]="this.user.AccessLevel == 0 && this.user.Inventory == false ? 'navbar-nav d-flex flex-row right-13' : 'navbar-nav d-flex flex-row mr-3'"
+      [ngClass]="{ 'mr-md-3': navigationType === 'sidebar', 'mr-md-5': navigationType === 'topbar' }">
+    <li *ngIf="user.Inventory === true" class="nav-item dropdown mobile-li" dropdown placement="bottom right" [autoClose]="true" title="Notifications">
+      <a dropdownToggle class="nav-link dropdown-toggle dropdown-toggle-notifications">
+        <i class="fa fa-bell"></i>
+        <span *ngIf="expirationCount!=0" class="badge badge-danger badge-pill">{{ expirationCount }}</span>
+        <b class="caret"></b>
+      </a>
+      <ng-container *ngIf="expirations">
+        <ul *dropdownMenu class="dropdown-menu dropdown-menu-right mobile-dropdown expirations-dropdown-menu">
+
+          <li class="dropdown-item p-0" style="border:none !important" *ngFor="let item of expirations; let i=index;">
+            <div class="row col-12 m-0 p-0">
+              <a class="col-10 pr-0 mr-0 dropdown-item dropdown-expiration-item d-flex align-items-center" [routerLink]="item.url" [queryParams]="{ Expire: 1 }">
+                <i class="{{ item.icon }} mr-1"></i>
+                <span class="flex-grow-1">{{item.title}}</span>
+                &nbsp;<span class="badge badge-danger badge-pill">{{item.count}}</span>
+
+              </a>
+              <span style="cursor:pointer" (click)="removeExpirationAlert(item)" title="Remove Expiration Alert(s)" class="col-2 pt-1 pl-2 text-danger ng-star-inserted" href="javascript:void(0)"><i class="fas fa-trash-alt" aria-hidden="true"></i></span>
+            </div>
+          </li>
+          <li>
+            <a class="dropdown-item d-flex align-items-center" [routerLink]="['/app/notifications']">
+              <i class="fas fa-envelope mr-1"></i>
+              <span>{{ 'langNotifications' | translate }}</span>
+            </a>
+          </li>
+        </ul>
+      </ng-container>
+    </li>
+
+    <li class="nav-item user dropdown mobile-li" dropdown placement="bottom right" [autoClose]="true" *ngIf="criticalObj" title="Critical Objects">
+      <a dropdownToggle class="nav-link dropdown-toggle dropdown-toggle-notifications"
+         id="recentcompanylist-dropdown-toggle">
+        <i class="{{criticalObj.icon}}"></i>
+        <b class="caret"></b>
+      </a>
+      <ul *dropdownMenu class="dropdown-menu dropdown-menu-right mobile-dropdown">
+        <li *ngFor="let item of criticalObj.subItems;let i=index;">
+          <a class="dropdown-item" [routerLink]="item.url">
+            <i class="{{item.icon}}"></i>
+            &nbsp; <p>{{item.caption}}</p>
+          </a>
+        </li>
+      </ul>
+    </li>
+    <li class="nav-item user dropdown mobile-li mobile-none"
+        dropdown
+        placement="bottom right"
+        [autoClose]="true"
+        *ngIf="externalLinks && externalLinks.length > 0"
+        title="External Links">
+      <a dropdownToggle
+         class="nav-link dropdown-toggle dropdown-toggle-notifications"
+         id="externalLinks-dropdown-toggle">
+        <i class="fas fa-external-link"></i>
+        <b class="caret"></b>
+      </a>
+      <ul *dropdownMenu
+          class="dropdown-menu dropdown-menu-right mobile-dropdown">
+        <ng-container *ngFor="let item of externalLinks;">
+          <ng-container *ngIf="item.LinkGroupID == 0">
+            <li>
+              <ng-container *ngIf="item.LinkTarget === 'new-tab'">
+                <a class="dropdown-item"
+                   target="_blank"
+                   href="{{ item.LinkURL }}">
+                  <i class="fas fa-external-link"></i>
+                  &nbsp; <p>{{ item.LinkTitle }}</p>
+                </a>
+              </ng-container>
+              <ng-container *ngIf="item.LinkTarget === 'existing-tab'">
+                <a class="dropdown-item"
+                   href="{{ item.LinkURL }}">
+                  <i class="fas fa-external-link"></i>
+                  &nbsp; <p>{{ item.LinkTitle }}</p>
+                </a>
+              </ng-container>
+              <ng-container *ngIf="item.LinkTarget === 'i-frame'">
+                <a class="dropdown-item" (click)="openIframeLinkURL(item.LinkURL)">
+                  <i class="fas fa-external-link"></i>
+                  &nbsp; <p>{{ item.LinkTitle }}</p>
+                </a>
+              </ng-container>
+              <ng-container *ngIf="item.LinkTarget === ''">
+                <a class="dropdown-item"
+                   target="_blank"
+                   href="{{ item.LinkURL }}">
+                  <i class="fas fa-external-link"></i>
+                  &nbsp; <p>{{ item.LinkTitle }}</p>
+                </a>
+              </ng-container>
+            </li>
+
+          </ng-container>
+          <ng-container *ngIf="item.LinkGroupID != 0 && item.Links && item.Links.length > 0">
+            <li #da="bs-dropdown" class="dropdown-submenu" dropdown triggers="click hover">
+              <a (mouseleave)="da.hide()" dropdownToggle class="dropdown-item dropdown-toggle">
+                <i class="fas fa-caret-left subType" style='font-size:15px'></i>&nbsp;&nbsp;
+                <i [ngClass]="object?.Icon"></i>
+                &nbsp; <p>{{ item.LinkGroupName }}</p>
+              </a>
+
+              <ul (mouseleave)="da.hide()"
+                  *dropdownMenu class="dropdown-menu dropdown-menu-object subDropdownMenuOfObject scrollable-menu scrollbar" id="ex4">
+                <li *ngFor="let link of item.Links">
+                  <ng-container *ngIf="link.LinkTarget === 'new-tab'">
+                    <a class="dropdown-item"
+                       target="_blank"
+                       href="{{ link.LinkURL }}">
+                      <i class="fas fa-external-link"></i>
+                      &nbsp; <p>{{ link.LinkTitle }}</p>
+                    </a>
+                  </ng-container>
+                  <ng-container *ngIf="link.LinkTarget === 'existing-tab'">
+                    <a class="dropdown-item"
+                       href="{{ link.LinkURL }}">
+                      <i class="fas fa-external-link"></i>
+                      &nbsp; <p>{{ link.LinkTitle }}</p>
+                    </a>
+                  </ng-container>
+                  <ng-container *ngIf="link.LinkTarget === 'i-frame'">
+                    <a class="dropdown-item" (click)="openIframeLinkURL(link.LinkURL)">
+                      <i class="fas fa-external-link"></i>
+                      &nbsp; <p>{{ link.LinkTitle }}</p>
+                    </a>
+                  </ng-container>
+                  <ng-container *ngIf="link.LinkTarget === ''">
+                    <a class="dropdown-item"
+                       target="_blank"
+                       href="{{ link.LinkURL }}">
+                      <i class="fas fa-external-link"></i>
+                      &nbsp; <p>{{ link.LinkTitle }}</p>
+                    </a>
+                  </ng-container>
+                </li>
+              </ul>
+            </li>
+          </ng-container>
+        </ng-container>
+      </ul>
+    </li>
+    <li *ngIf="user.Inventory === true
+        && this.user.enableOpenAI == true" class="nav-item dropdown mobile-li" dropdown placement="bottom right" [autoClose]="true" title="Open AI">
+      <a (click)="openAIModal()" class="nav-link dropdown-toggle dropdown-toggle-open-api-chat">
+        <i style="font-size:23px !important" class="fa-duotone fa-microchip-ai"></i>
+      </a>
+    </li>
+    <!--<li class="nav-item user dropdown mobile-li mobile-none"
+      dropdown
+      placement="bottom right"
+      [autoClose]="true"
+      *ngIf="externalLinks.length > 0"
+      title="External Links">
+    <a dropdownToggle
+       class="nav-link dropdown-toggle dropdown-toggle-notifications"
+       id="externalLinks-dropdown-toggle">
+      <i class="fas fa-external-link"></i>
+      <b class="caret"></b>
+    </a>
+    <ul *dropdownMenu
+        class="dropdown-menu dropdown-menu-right mobile-dropdown">
+      <li *ngFor="let item of externalLinks;let i=index;">
+        <ng-container *ngIf="item.LinkTarget === 'new-tab'">
+          <a class="dropdown-item"
+             target="_blank"
+             href="{{ item.Link }}">
+            <i class="fas fa-external-link"></i>
+            &nbsp; <p>{{ item.MenuItem }}</p>
+          </a>
+        </ng-container>
+        <ng-container *ngIf="item.LinkTarget === 'existing-tab'">
+          <a class="dropdown-item"
+             href="{{ item.Link }}">
+            <i class="fas fa-external-link"></i>
+            &nbsp; <p>{{ item.MenuItem }}</p>
+          </a>
+        </ng-container>
+        <ng-container *ngIf="item.LinkTarget === 'i-frame'">
+          <a class="dropdown-item" (click)="openIframe(item)">
+            <i class="fas fa-external-link"></i>
+            &nbsp; <p>{{ item.MenuItem }}</p>
+          </a>
+        </ng-container>
+        <ng-container *ngIf="item.LinkTarget === ''">
+          <a class="dropdown-item"
+             target="_blank"
+             href="{{ item.Link }}">
+            <i class="fas fa-external-link"></i>
+            &nbsp; <p>{{ item.MenuItem }}</p>
+          </a>
+        </ng-container>
+      </li>
+    </ul>
+  </li>-->
+
+    <li class="nav-item user dropdown mobile-li" dropdown placement="bottom right" [autoClose]="true" *ngIf="recentCompanyList.length > 0" title="Recent Companies">
+      <a dropdownToggle class="nav-link dropdown-toggle dropdown-toggle-notifications"
+         id="recentcompanylist-dropdown-toggle">
+        <i class="fa fa-company"></i>
+        <b class="caret"></b>
+      </a>
+      <ul *dropdownMenu class="dropdown-menu dropdown-menu-right recentCompanyCustom">
+        <li *ngIf="currentCompanyShow">
+          <a class="dropdown-item">
+            <i class="fa fa-company"></i>
+            &nbsp; <p>{{currentCompany.Company}}</p>
+          </a>
+        </li>
+        <li *ngFor="let company of recentCompanyList;let i=index;">
+          <a class="dropdown-item">
+            <i class="fa fa-company"></i>
+            &nbsp; <p (click)="openCompany(company)">{{company.Company}}</p>
+            <i class="fa fa-close" (click)="removeCompany(company)"></i>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <li class="nav-item user dropdown mobile-li" dropdown placement="bottom right" [autoClose]="true" *ngIf="addPermissions && user.Inventory === true" title="Add and Import">
+      <a dropdownToggle class="nav-link dropdown-toggle dropdown-toggle-notifications" (click)="getMenuOnTypeChange()"
+         id="add-and-import-dropdown-toggle">
+        <i class="fa fa-plus"></i>
+        <b class="caret"></b>
+      </a>
+      <ul *dropdownMenu class="dropdown-menu dropdown-menu-right dropdown-plus">
+        <li class="serchPortalForAddMenu">
+          <input autocomplete="off" class="form-control searchPortal" #searchInputForAddMenu
+                 (keyup)="delayAction(searchInputForAddMenu, handleSearchingInAddMenu, [$event])" id="searchPortal" type="text" placeholder="Search Object">
+        </li>
+        <ng-container *ngIf="addObjectOptionWithTypeView.length<=0 && menuSearchValue">
+          <li>
+            <a class="dropdown-item">
+              <i class="fas fa-caret-left" style="font-size: 15px; visibility: hidden;" aria-hidden="true"></i>&nbsp;&nbsp;
+              <p>{{'langNoResultFound' | _translate }}</p>
+            </a>
+          </li>
+        </ng-container>
+          <ng-container *ngIf="addObjectOptionWithTypeView.length<=0 && !menuSearchValue">
+            <ng-container *ngFor="let object of addObjectOptionWithType">
+
+              <li #da="bs-dropdown" class="dropdown-submenu" dropdown triggers="click hover"
+                  *ngIf="(object.Type=='Account' || object.Type=='Agreement' || object.Type=='Configuration'
+              || object.Type=='Contact' || (object.Type=='Client' && isAllowToAddUser) || object.Type=='Account' || object.Type=='ConfigObject'
+               || object.Type=='Document'  || object.Type=='KB' || object.Type=='Facility' )">
+
+                <a (mouseleave)="da.hide()" dropdownToggle class="dropdown-item dropdown-toggle dropdown-item-add" (click)="addObject(object)"
+                   *ngIf="object.Type!='Device' && object.Type!='Form Instance'">
+                  <i class="fas fa-caret-left subType" style='font-size:15px' *ngIf="object?.Types.length>0"></i>&nbsp;&nbsp;
+                  <i [ngClass]="object?.Icon"></i>
+                  &nbsp; <p>{{ object?.Title }}</p>
+                </a>
+                <ng-container *ngIf="object?.Types.length>0">
+                  <ul (mouseleave)="da.hide()"
+                      *dropdownMenu class="dropdown-menu dropdown-menu-object subDropdownMenuOfObject scrollable-menu scrollbar" id="ex4">
+                    <li *ngFor="let subItem of object?.Types;let i=index;">
+                      <a class="dropdown-item dropdown-item-add" [ngClass]="{'border-bottom-0': i == object.Types.length-1}"
+                         (click)="addObjectWithType(subItem.TypeID,subItem.Type,object)">
+                        <i [ngClass]="object?.Icon"></i> &nbsp; <p>{{ subItem.TypeName }}</p>
+                      </a>
+                    </li>
+                  </ul>
+                </ng-container>
+
+              </li>
+
+              <li #da="bs-dropdown" class="dropdown-submenu" dropdown triggers="click hover"
+                  *ngIf="(object.Type=='Device' || object.Type=='Form Instance' )">
+
+                <a (mouseleave)="da.hide()" dropdownToggle class="dropdown-item dropdown-toggle dropdown-item-add" (click)="addObject(object)"
+                   *ngIf="object.Type=='Device' || object.Type=='Form Instance'">
+                  <i class="fas fa-caret-left subType" style='font-size:15px' *ngIf="object?.Types.length>0"></i>&nbsp;&nbsp;
+                  <i [ngClass]="object?.Icon" style="margin-right: 0px"></i>
+                  &nbsp; <p>{{ object?.Title }}</p>
+                </a>
+                <ng-container *ngIf="object?.Types.length>0">
+                  <ul (mouseleave)="da.hide()"
+                      *dropdownMenu class="dropdown-menu dropdown-menu-object subDropdownMenuOfDeviceFormObject scrollable-menu scrollbar" id="ex4">
+                    <li *ngFor="let subItem of object?.Types">
+                      <a class="dropdown-item dropdown-item-add" (click)="addObjectWithType(subItem.TypeID,subItem.Type,object)">
+                        <i [ngClass]="object?.Icon"></i> &nbsp; <p>{{ subItem.TypeName }}</p>
+                      </a>
+                    </li>
+                  </ul>
+                </ng-container>
+
+              </li>
+
+              <li (click)="addObject(object)" *ngIf="object.Type=='Cabinet'  || object.Type=='Import'
+              || object.Type=='IP Network' || object.Type=='ConnectWise' || object.Type=='AutoTask' || object.Type=='Site' || object.Type=='Interaction' ">
+                <a (click)="initialDropdown.hide()" class="dropdown-item">
+                  <i class="fas fa-caret-left subType" style='font-size: 15px; visibility: hidden;'></i>&nbsp;&nbsp;
+                  <i [ngClass]="object?.Icon"></i> &nbsp; <p>{{ object?.Title }}</p>
+                </a>
+              </li>
+            </ng-container>
+          </ng-container>
+          <ng-container *ngIf="addObjectOptionWithTypeView.length>0">
+            <ng-container *ngFor="let object of addObjectOptionWithTypeView">
+              <li (click)="addObjectWithType(object.TypeID,object.Type,object)">
+                <a (click)="initialDropdown.hide()" class="dropdown-item">
+                  <i class="fas fa-caret-left" style='font-size: 15px; visibility: hidden;'></i>&nbsp;&nbsp;
+                  <i [ngClass]="object?.Icon"></i> &nbsp; <p>{{ object?.Title }}</p>
+                </a>
+              </li>
+            </ng-container>
+          </ng-container>
+      </ul>
+    </li>
+    <li *ngIf="canShowTour" class="nav-item user" placement="bottom right">
+      <a href="javascript:void(0);" class="nav-link tour badge badge-pill badge-secondary" (click)="tourStart()">Tour <i class="fa fa-cloud ml-2" aria-hidden="true"></i></a>
+    </li>
+    <li #initialDropdown="bs-dropdown" class="nav-item user dropdown mobile-li" dropdown placement="bottom right" [autoClose]="true" [insideClick]="true">
+
+      <a href="#" dropdownToggle class="nav-link dropdown-toggle dropdown-toggle-notifications"
+         id="notifications-dropdown-toggle">
+        <span class="avatar thumb-sm float-left mr-2">
+          <img class="rounded-circle" [src]="user?.ContactThumbnail || 'assets/img/avatars/male.png'" alt="..." />
+        </span>
+        <span class="small username"><span class="fw-semi-bold">{{user?.Name}}</span></span>
+        <b class="caret"></b>
+      </a>
+      <ul *dropdownMenu class="dropdown-menu dropdown-menu-right">
+        <li #dp="bs-dropdown" class="dropdown-submenu" dropdown triggers="click hover">
+          <a (mouseleave)="dp.hide()"
+             dropdownToggle class="dropdown-item dropdown-toggle">
+            <i class="fas fa-caret-left" style='font-size:15px'></i>&nbsp;&nbsp;
+            <i class="fas fa-gear"></i>&nbsp; {{'langMyPortal' | translate }}
+          </a>
+          <ul (mouseleave)="dp.hide()"
+              *dropdownMenu class="dropdown-menu subDropdownMenuOpen">
+            <li>
+              <a [queryParams]="getQueryParams()" [routerLink]="openContactInfo()" class="dropdown-item" (click)="initialDropdown.hide();"><i class="far fa-user"></i> &nbsp; {{'langMyContactInfo' | translate }}</a>
+            </li>
+            <li class="dropdown-divider"></li>
+            <li>
+              <a (click)="initialDropdown.hide()" class="dropdown-item" [queryParams]="getQueryParams()" routerLink="/app/my-portal/my-settings"><i class="fas fa-cogs"></i> &nbsp; {{'langMySettings' | translate }} </a>
+            </li>
+
+            <li class="dropdown-divider"></li>
+            <li>
+              <a (click)="initialDropdown.hide()"
+                 *ngIf="MyPasswordListShowHide()"
+                 [queryParams]="getQueryParams()"
+                 routerLink="/app/my-portal/my-passwords"
+                 class="dropdown-item"
+                 href="javascript:void(0);">
+                <i class="fas fa-account"></i> &nbsp; {{'langMyPasswordList' | translate }}
+              </a>
+            </li>
+            <li class="dropdown-divider"></li>
+            <li>
+              <a (click)="initialDropdown.hide()" [queryParams]="getQueryParams()" routerLink="/app/my-portal/my-documents" class="dropdown-item">
+                <i class="fas fa-document"></i> &nbsp; {{'langMyDocumentList' | translate }}
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item" (click)="initialDropdown.hide(); toggleDisplaySettings()"><i class="fas fa-palette"></i> &nbsp; {{'langDisplay' | translate }} {{'langSettings' | translate }}</a>
+            </li>
+            <li *ngIf="accessLevel > 0">
+              <a class="dropdown-item border-bottom-0" (click)="initialDropdown.hide();myCompanies()"><i class="fa fa-company"></i> &nbsp; {{'langMyCompanies' | translate }}</a>
+            </li>
+          </ul>
+        </li>
+         <li #dpTools="bs-dropdown" class="dropdown-submenu" dropdown triggers="click hover">
+          <a (mouseleave)="dpTools.hide()"
+             dropdownToggle class="dropdown-item dropdown-toggle">
+            <i class="fas fa-caret-left" style='font-size:15px'></i>&nbsp;&nbsp;
+            <i class="fa-solid fa-toolbox"></i>&nbsp; {{'langTools' | translate }}
+          </a>
+          <ul (mouseleave)="dpTools.hide()"
+              *dropdownMenu class="dropdown-menu subDropdownMenuOpen">
+            <li>
+              <a (click)="initialDropdown.hide()" [queryParams]="getQueryParams()" class="dropdown-item" routerLink="/app/time-tracker"><i class="fas fa-stopwatch"></i> &nbsp; {{'langTimeTracker' | translate }}</a>
+            </li>
+            <li class="dropdown-divider"></li>
+            <li>
+              <a (click)="initialDropdown.hide();generatePassword()" href="javascript:void(0)" class="dropdown-item" ><i class="fas fa-lock"></i> &nbsp; {{'langGeneratePassword' | translate }}</a>
+            </li>
+          </ul>
+        </li>
+        <ng-container>
+          <li *ngIf="showAdminSettings === true">
+            <a class="dropdown-item" (click)="initialDropdown.hide(); toggleAdminMenu()"><i class="fas fa-cogs"></i> &nbsp; {{'langAdminSettings' | translate }}</a>
+          </li>
+          <li class="dropdown-divider"></li>
+          <li *ngIf="showAdminSettings === true || user.ReportAdmin==true ||  user.ReportAdmin=='true'">
+            <a class="dropdown-item" [queryParams]="getQueryParams()" (click)="initialDropdown.hide();" [routerLink]="['/app', 'reports', 'advanced-search']"><i class="fas fa-file-chart-pie"></i> &nbsp; {{ 'langReports' | translate }}</a>
+          </li>
+          <li class="dropdown-divider"></li>
+        </ng-container>
+
+        <li>
+          <a class="dropdown-item" routerLink="/app/support"><i class="far fa-question"></i> &nbsp; {{'langSupport' | translate }}</a>
+          <!--  <a class="dropdown-item" *ngIf="hideHelp" (click)="initialDropdown.hide(); unHideHelp()"><i class="fas fa-info-square"></i> &nbsp; {{'langUnhideHelp' | translate }}</a>
+    <a class="dropdown-item" *ngIf="!hideHelp" (click)="initialDropdown.hide(); hideHelpDescription()"><i class="fas fa-info-square"></i> &nbsp; {{'langHideHelp' | translate }}</a>-->
+        </li>
+        <li class="dropdown-divider"></li>
+        <li class="dropdown-divider"></li>
+        <li *ngIf="canShowFormNav">
+          <a (click)="initialDropdown.hide()" [queryParams]="getQueryParams()" class="dropdown-item" routerLink="/app/admin-settings/site-settings/forms"><i class="fa fa fa-archive"></i> &nbsp; {{'langForms' | translate }}</a>
+        </li>
+        <li class="dropdown-divider"></li>
+        <li *ngIf="forcePortal4 && showAdminSettings === true">
+          <a class="dropdown-item" [attr.href]="'/portal3/#ajax-config/?jID=SiteOptions&RDM=072378'"><i class="fi flaticon-home"></i> &nbsp; Portal 3 Admin</a>
+        </li>
+        <li class="dropdown-divider"></li>
+        <li>
+          <a class="dropdown-item" (click)="initialDropdown.hide(); logout()"><i class="fas fa-sign-out-alt"></i> &nbsp; {{'langLogout' | translate }}</a>
+        </li>
+      </ul>
+    </li>
+  </ul>
+  </div>
+  <div class="menupopup admin_menupopup" id="admin-menu">
+    <div class="container">
+      <div class="row w-100">
+        <div class="col-12 mb-3">
+          <form class="navbar-form p-0 mr-auto w-100" role="search">
+            <div class="form-group w-100">
+              <div class="input-group w-100 input-group-no-border">
+                <input (keyup)="searchAdminMenu($event)" [ngModelOptions]="{standalone: true}" [(ngModel)]="adminSearchKey" id="adminSearchKey" class="form-control" type="text" placeholder="{{'langSearchAdminMenu' | translate }}">
+
+                <span class="input-group-append">
+                  <span class="input-group-text">
+                    <i class="far fa-search"></i>
+                  </span>
+                </span>
+
+                <span class="input-group-append cross-custom ml-1"
+                      (click)='toggleAdminMenu()'>
+                  <span class="close-button input-group-text text-secondary">ESC</span>
+                </span>
+
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="col-12 ml-4">
+          <div class="row">
+
+            <div *ngFor="let menu of filteredAdminMenu?.MenuItems" class="col-12 col-sm-6 col-md-3 mb-3">
+              <h2><i class="{{ menu.Icon }}"></i> {{menu.Text}}</h2>
+
+              <ul>
+                <ng-container *ngFor="let item of menu.MenuItems">
+                  <ng-container *ngIf="!disableItems(item.Text)">
+                    <li [ngClass]="{'li-state-disable ': '!disableItems(item.Text)'}">
+                      <a *ngIf="item.Text === 'Subscription/Billing'"
+                         href="{{this.config.rootURL}}/portal3/ajax-config/?rID=Billing"
+                         target="_blank">
+                        <i class="{{ item.Icon }} mr-1"></i> {{ item.Text }}
+                      </a>
+
+                      <a *ngIf="item.Text === 'Reconfigure IT Portal'"
+                         href="http://127.0.0.1/setup.asp?fID=Reconfigure&amp;Menu=NO"
+                         target="_blank" (click)="reconfigureITPortal()">
+                        <i class="{{ item.Icon }} mr-1"></i> {{ item.Text }}
+                      </a>
+
+                      <a *ngIf="item.Text !== 'Subscription/Billing' && item.Text !== 'Reconfigure IT Portal'"
+                         (click)="navigateTo(item.Link);toggleSubMenu(item)"
+                         href="javascript:void(0);">
+                        <i class="{{ item.Icon }} mr-1"></i> {{ getSimplifiedName(item.Text) }}
+                        <i class="fa-fw fa fa-caret-down" *ngIf="item.MenuItems && !showSubItem"></i>
+                        <i class="fa-fw fa fa-caret-up " *ngIf="item.MenuItems && showSubItem"></i>
+                      </a>
+
+                      <ul *ngIf="item.MenuItems && showSubItem" class="ml-3">
+                        <li *ngFor="let subItem of item.MenuItems">
+                          <a (click)="navigateTo(subItem.Link)" href="javascript:void(0);">
+                            <i class="{{ subItem.Icon }} mr-1"></i> {{ subItem.Text }}
+                          </a>
+                        </li>
+                      </ul>
+                    </li>
+                  </ng-container>
+                 </ng-container>
+                </ul>
+
+            </div>
+            <div class="position-absolute w-100 top-0 right-0 d-flex justify-content-end">
+              <app-help-link href="https://kb.siportal.com/?U=wDyLv2PY" tooltipContent="{{ 'langHelpAdminSettings' | translate }}"></app-help-link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="menupopup" id="useroption">
+    <div class="container">
+      <div class="row">
+        <div class="col-12 mb-5 text-right">
+          <span class="btn btn-lg btn-dark" (click)="toggleClassuseroption()">
+            <i class="fa fa-times"></i>
+          </span>
+        </div>
+        <div class="col-12">
+          <div class="row">
+            <div class="col-12 col-sm-6 col-md-3 mb-2">
+              <div class="iocn-section">
+                <i class="far fa-user"></i>
+                {{'langMyContactInfo' | translate }}
+              </div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-3 mb-2">
+              <div class="iocn-section">
+                <i class="fas fa-cogs"></i>
+                {{'langMySettings' | translate }}
+              </div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-3 mb-2">
+              <div class="iocn-section">
+                <i class="fas fa-sign-out-alt"></i>
+                {{'langLogout' | translate }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="searchpopup" id="searchpopup" #searchPopupEl [ngClass]="{'p-0 m-0 pt-2': 'isMobileSearch'}">
+    <div class="container" [ngStyle]="{'padding-right': 'isMobileSearch'?'unset':'15px','padding-left': 'isMobileSearch'?'unset':'15px'}">
+      <div class="row ml-1">
+        <div class="col-12 mb-1">
+          <form class="navbar-form p-0 d-block mr-auto w-100" role="search">
+            <div class="form-group w-100">
+              <div class="input-group w-100 input-group-no-border">
+                <input class="form-control" type="text" name="search" id="search" #company [(ngModel)]="searchKey"
+                       (keyup)="delayAction(company, search, [$event])"
+                       placeholder="Search {{ selectedType?.item || 'Portal'}}">
+
+                <span class="input-group-append">
+                  <span class="input-group-text">
+                    <i class="far fa-search"></i>
+                  </span>
+                </span>
+
+                <span class="input-group-append cross-custom ml-1"
+                      (click)='togglesearchoption("Esc")'>
+                  <span class="close-button input-group-text text-secondary">ESC</span>
+                </span>
+
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="col-12">
+          <div class="clearfix searchtab-bg" [ngClass]="{'font-12': 'isMobileSearch'}">
+            <ul class="nav nav-tabs col-12 float-left" id="myTab" role="tablist">
+              <li class="nav-item" *ngIf="unquieTypes?.length || importTypes$.value.length">
+                <div class="btn-group" dropdown>
+                  <button dropdownToggle type="button" class="btn btn-default dropdown-toggle" [ngClass]="{'font-12': 'isMobileSearch'}">
+                    <i *ngIf="selectedType?.Icon" [ngClass]="selectedType.Icon"></i> {{ selectedType ? selectedType.Type : 'All types' }} <i class="fa-fw fa fa-caret-down"></i>
+                  </button>
+                  <ul *dropdownMenu class="dropdown-menu" role="menu">
+                    <li role="menuitem" (click)="tab('')"><a class="dropdown-item">{{'langAll' | translate }} {{'langTypes' | translate }}</a></li>
+                    <li role="menuitem" *ngFor="let type of ((unquieTypes.length && unquieTypes) || (importTypes$ | async));let i=index;" (click)="tab(type)"><a class="dropdown-item"><i [ngClass]="type.Icon"></i> <span>{{type.Type}}</span></a></li>
+                  </ul>
+                </div>
+              </li>
+              <li class="nav-item" *ngIf="currentCompanyName">
+                <div class="btn-group" dropdown>
+                  <button dropdownToggle type="button" class="btn btn-default dropdown-toggle" [ngClass]="{'font-12': 'isMobileSearch'}">
+                    {{ this.user.CompanyPullDown === 'Current'? selectedCompany.name : 'All companies' }} <i class="fa-fw fa fa-caret-down"></i>
+                  </button>
+                  <ul *dropdownMenu class="dropdown-menu" role="menu">
+                    <li role="menuitem" (click)="setSelectedCompany('all')"><a class="dropdown-item">{{'langAllCompanies' | translate }}</a></li>
+                    <li role="menuitem" (click)="setSelectedCompany('current')"><a class="dropdown-item">{{currentCompanyName}}</a></li>
+                  </ul>
+                </div>
+              </li>
+              <li class="nav-item">
+                <div class="btn-group" dropdown>
+                  <button dropdownToggle type="button" class="btn btn-default dropdown-toggle" [ngClass]="{'font-12': 'isMobileSearch'}">
+                    {{searchMethod | titlecase}} {{'langSearch' | translate }} <i class="fa-fw fa fa-caret-down"></i>
+                  </button>
+                  <ul *dropdownMenu class="dropdown-menu" role="menu">
+                    <li role="menuitem" (click)="setSearchMethod('quick')"><a class="dropdown-item">{{'langQuickSearch' | translate }}</a></li>
+                    <li role="menuitem" (click)="setSearchMethod('crawl')"><a class="dropdown-item">{{'langCrawlSearch' | translate }}</a></li>
+                  </ul>
+
+                </div>
+              </li>
+              <li>
+                <div class="btn-group" dropdown>
+                  <button dropdownToggle type="button" class="btn btn-default dropdown-toggle" [ngClass]="{'font-12': 'isMobileSearch'}">
+                    {{sortMethodText}} <i class="fa-fw fa fa-caret-down"></i>
+                  </button>
+                  <ul *dropdownMenu class="dropdown-menu" role="menu">
+                    <li role="menuitem" (click)="doSortSearch('alphabetical')"><a class="dropdown-item">{{'langSortByAlphabetical' | translate }}</a></li>
+                    <li role="menuitem" (click)="doSortSearch('popularity')"><a class="dropdown-item">{{'langSortByPopularity' | translate }}</a></li>
+                  </ul>
+                </div>
+              </li>
+              <li *ngIf="crawl">
+                {{ 'langCrawlUpdatedNightly' | translate }}
+                <a href="{{this.baseURL}}/api/updateindex/?rID=UpdateIndex&Hosted=true" target="_blank" style="display:inline">{{ 'langUpdateNow' | translate }}</a>
+              </li>
+              <li class="nav-item ml-auto" *ngIf="showAdminSettings === true">
+                <div class="btn-group"
+                     dropdown>
+                  <button (click)="navigateToAdvancedSearch(); togglesearchoption()"
+                          type="button"
+                          class="btn btn-default dropdown-toggle" [ngClass]="{'font-12': 'isMobileSearch'}">
+                    {{ 'langReports' | translate }}
+                  </button>
+                </div>
+              </li>
+              <a href="http://kb.siportal.com/?U=XBnnv3Kx" target="_blank" style="font-size: 12pt; margin: 8pt;"> <i class="fas fa-question" tooltip="{{'langTooltipSearchHelp' | translate }}"></i> </a>
+            </ul>
+            <ul class="nav nav-tabs float-left col-12" *ngIf="unquieTypes?.length" role="tablist">
+              <li class="nav-item" (click)="tab('')">
+                <a class="nav-link" id="profile-tab" [class.active]="!selectedType" data-toggle="tab" href="#myTabContent" role="tab"
+                   aria-controls="assumtion" aria-expanded="false">{{'langAll' | translate }} {{'langTypes' | translate }}</a>
+              </li>
+              <li class="nav-item" *ngFor="let type of unquieTypes;let i=index;" (click)="tab(type)">
+                <a class="nav-link" [class.active]="selectedType?.Type === type.Type" id="profile-tab" data-toggle="tab" href="#myTabContent" role="tab"
+                   aria-controls="assumtion" aria-expanded="false"><i [ngClass]="type.Icon"></i> <span *ngIf="!isMobileSearch">{{type.Type}} </span></a>
+              </li>
+            </ul>
+          </div>
+          <div class="tab-content mb-lg" id="myTabContent">
+            <div role="tabpanel" class="tab-pane active in clearfix pt-2" id="alltab" aria-labelledby="basic-tab"
+                 aria-expanded="true">
+              <ul class="search-list no-recent">
+
+                <li *ngFor="let result of tabResult">
+                  <a [routerLink]="getSearchLink(result)" class="result-list pb-0 " (click)="searchData(result)">
+                    <i [ngClass]="result.icon == 'fas fa-file-certificate' ? result.icon : '' + result.icon"></i>
+                    <!--
+                    //Commented out the fa as icons should return as inputted, as Font Awesome fonts don't always start with fa. fas far and others exist now
+                            <i [ngClass]="result.icon == 'fas fa-file-certificate' ? result.icon : 'fa' + result.icon"></i>
+                    -->
+          <h2 [ngClass]="{'font-12': 'isMobileSearch'}">{{result.caption}}</h2>
+          <p>{{result.clientName}}</p>
+          <div class="p-0 lineHeight" [innerHtml]="result.description"></div>
+          <div class="lineHeight" [ngStyle]="{'display': result.caption2!=''||result.caption2!=null||result.caption2!=undefined ? 'none' : '' }" [innerHtml]="result.caption2"></div>
+          </a>
+        </li>
+            </ul>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<iframe-modal #iframeModal></iframe-modal>
+
+

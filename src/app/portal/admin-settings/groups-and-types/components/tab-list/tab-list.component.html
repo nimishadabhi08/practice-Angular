@@ -1,0 +1,20 @@
+<div class="col-12 table-responsive">
+  <table class="table table-bordered table-striped">
+    <thead>
+      <tr>
+        <th *ngFor="let item of headers; let i = index" [class.text-center]="i !== 0" [style.font-size]="i !== 0 ? '0.8rem' : '1rem'">{{ item }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let item of types | slice:1">
+        <td>{{ item.Type}}</td>
+
+        <td *ngFor="let tab of item.Tabs" class="text-center">
+          <input type="checkbox" name="{{ tab.TabName }}" [(ngModel)]="tab.Checked"
+            (click)="submitTab(tab, item.TypeID)">
+        </td>
+
+      </tr>
+    </tbody>
+  </table>
+</div>

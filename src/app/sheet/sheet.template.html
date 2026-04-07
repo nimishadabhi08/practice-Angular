@@ -1,0 +1,54 @@
+<div *ngIf="current_user.addpermissions"
+     class="fixed-bottom" style="bottom:-8px;left:62% !important">
+  <button type="button" *ngIf="displayType=='edit'"
+          class="btn btn-danger btn-fab ml-2 mr-2 float-right"
+          (click)="updateSheet(true)">
+    {{'langSaveClose' | _translate }}
+  </button>
+  <button type="button" *ngIf="displayType=='edit'"
+          class="btn btn-primary btn-fab mr-2 float-right"
+          (click)="updateSheet()">
+    {{'langSave' | _translate }}
+  </button>
+  <button *ngIf="displayType=='edit'" class="btn btn-success btn-fab mb-0  draft-' {{this.getSheetControlID(true)}}" (click)="onSubmitDraft()" type="button" style="float: right; margin-top: 0px; margin-left: 10px; margin-right: 10px;">
+    Saving draft in {{min}}m {{sec}}s
+  </button>
+  <span class="draft mr-4 mt-2 float-right mb-2" role="alert" *ngIf="draftExists">
+    <span class="text-draft">
+      {{ discardDraftText }}
+    </span>
+    <span>
+      <a (click)="discardDraft()"
+         href="javascript:void(0)"
+         class="alert-link">
+        {{'langDiscardDraft' | _translate }}
+      </a>
+    </span>
+  </span>
+</div>
+<app-sheet #sheet *ngIf="selectedSheet && type=='Object'"
+           [item]="selectedSheet"
+           [type]="selectedSheet.ItemType"
+           submitType="Object"
+           [Id]="selectedSheet.SheetID"
+           (_emitter)="onSheetChange($event)"
+           [displayType]="displayType">
+</app-sheet>
+
+<app-sheet #sheet *ngIf="type=='Template'"
+           [field]="field"
+           [type]="itemType"
+           submitType="Template"
+           [Id]="itemId"
+           isTemplate="true"
+           [displayType]="displayType"
+           [templateId]="templateId">
+</app-sheet>
+
+<app-confirmation [Show]="isConfirmation"
+                  [Id]="confirmationId"
+                  [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader"
+                  (confirm)="confirmationEvent($event)"
+                  (cancel)="closeConfirmation()">
+</app-confirmation>

@@ -1,0 +1,35 @@
+<div bsModal #confirmActiveModal="bs-modal" class="modal fade sub-child-overlay" tabindex="-1" role="dialog"
+    aria-labelledby="mySmallModalLabel" aria-hidden="true" [config]="{backdrop: 'static',  keyboard: false}">
+    <div class="model fade in show sub-child-popup" role="dialog" aria-labelledby="dialog-auto-name">
+        <form>
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4>{{'langChangeStatus' | _translate }}</h4>
+                        <div class="ml-auto">
+                            <button type="button" class="close pull-right" aria-label="Close" (click)="close(true)">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                            <app-help-link class="pull-right" href="https://kb.siportal.com/?U=Qy1BVzN7" tooltipContent="{{ 'langHelpMarkObjectsInOut' | _translate }}"></app-help-link>
+                        </div>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-12">
+                              <div class="form-group">
+                                <label class="label" >{{'langPleasespecifywhythisitemisbeing' | _translate }}</label>
+                                <textarea type="text" name="FileDescription" placeholder="{{'langReason' | _translate }}" [(ngModel)]="record.InOutNotes" class="form-control"></textarea>
+                              </div>
+                            </div>                                                    
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" (click)="close(true)">{{'langBack' | _translate }}</button>
+                        <button class="btn btn-success btn-fab" (click)="updateReason()">{{'langSavechanges' | _translate }}</button>                     
+                    </div>
+                </div>
+            </div>
+        </form>       
+    </div>
+</div>
+

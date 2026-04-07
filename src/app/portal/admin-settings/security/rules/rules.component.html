@@ -1,0 +1,128 @@
+<div class="widget" widget>
+  <div *ngIf="ruleModal" class="widget-body">
+
+    <widget-header [title]="ruleModal.title" [description]="ruleModal.description"
+                   [icon]="ruleModal.icon"></widget-header>
+
+    <form name="form" class="col-12">
+      <div class="row">
+        <div class="col-12">
+          <div class="card col-12 border">
+            <div class="card-header row">
+              <div class="col-12">
+                <div class="row justify-content-between m-0 mt-1">
+                  <h2 class="m-0 interaction-icon" *ngIf="RuleId == 0">{{'langAddSecurityRule' | _translate }}</h2>
+                  <h2 class="m-0 interaction-icon" *ngIf="RuleId != 0">{{'langEditSecurityRule' | _translate }}</h2>
+                  <button type="button" class="btn btn-default justify-content-end align-items-center"
+                          (click)="openAddRuleBox()" *ngIf="!addRuleBoxIsOpen">
+                    <i class="fas fa-plus-circle"
+                       tooltip="Add"></i>
+                  </button>
+                  <button type="button" class="btn btn-default justify-content-end align-items-center"
+                          (click)="closeAddRuleBox(true)" *ngIf="addRuleBoxIsOpen">
+                    <i class="fa fa-times"
+                       tooltip="Close"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-body row" *ngIf="addRuleBoxIsOpen" [formGroup]="addRuleGroup">
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ ruleModal?.Name.Title }}</label>
+                  <input formControlName="ruleName" type="text" class="form-control" required>
+                  <div *ngIf="ruleName.invalid && (ruleName.dirty || ruleName.touched)">
+                    <div class="text-danger" *ngIf="ruleName.errors.required">
+                      Please provide a Name.
+                    </div>
+                    <div class="text-danger" *ngIf="ruleName.errors.maxlength">
+                      The maximum length is 50 character.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label>{{ ruleModal?.RuleTypes.Title }}</label>
+                  <p-dropdown formControlName="ruleType" [options]="ruleTypeOptions" filter="true"
+                              class="form-control-select"></p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12 mt-2">
+                <div class="form-group">
+                  <label class="label">Time Zone</label>
+                  <p-dropdown formControlName="selectedTimeZone" [options]="timeZoneOptions" name="selectedTimeZone"
+                              id="selectedTimeZone" filter="true" class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ ruleModal?.Description.Title }}</label>
+                  <input formControlName="ruleDescription" type="text" class="form-control">
+                </div>
+              </div>
+
+              <div class="col-12">
+                <button class="btn btn-primary btn-fab" type="button" *ngIf="RuleId == 0" (click)="addRule()">{{'langAdd' | _translate }}</button>
+                <button class="btn btn-primary btn-fab" type="button" *ngIf="RuleId != 0" (click)="addRule()">{{'langSubmit' | _translate }}</button>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="row" *ngIf="RuleId == 0">
+        <div class="col-12 table-responsive">
+          <table class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>{{'langName' | _translate }}</th>
+                <th>{{'langType' | _translate }}</th>
+                <th>{{'langDescription' | _translate }}</th>
+                <th>{{'langClauses' | _translate }}</th>
+                <th>{{'langLogs' | _translate }}</th>
+                <th>{{'langOptions' | _translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of ruleModal?.RuleList">
+                <td>{{ item.Name }}</td>
+                <td>{{ item.RuleType }}</td>
+                <td>{{ item.Description }}</td>
+                <td>
+                  <a href="javascript:void(0)" (click)="getClauses(item)">{{'langClauses' | _translate }}</a>
+                </td>
+                <td>
+                  <a href="javascript:void(0)" (click)="getLogs(item)">{{'langLogs' | _translate }}</a>
+                </td>
+                <td class="text-center">
+                  <a href="javascript:void(0)" class="m-1 text-dark" (click)="editRule(item)" tooltip="{{'langEdit' | _translate }}">
+                    <i class="fas fa-edit"></i>
+                  </a>
+                  <a href="javascript:void(0)" class="m-1 text-danger" (click)="deleteRule(item)" tooltip="{{'langDelete' | _translate }}">
+                    <i class="fas fa-trash-alt"></i>
+                  </a>
+                </td>
+              </tr>
+              <tr *ngIf="ruleModal?.RuleList.length === 0">
+                <td colspan="8" class="text-center">{{'langNoData' | _translate }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<app-confirmation [Show]="isConfirmation" [Id]="confirmationId" [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader" (confirm)="confirmationEvent($event)" (cancel)="closeConfirmation()">
+</app-confirmation>
+
+<security-rule-clauses #clausesModal (deleteClause)="deleteClause($event)" (addEditClause)="addEditClause($event)"></security-rule-clauses>
+<security-rule-breach-logs #breachLogsModal></security-rule-breach-logs>

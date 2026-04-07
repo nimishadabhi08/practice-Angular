@@ -1,0 +1,136 @@
+<ng-container *ngFor="let section of showHideSectionsForPullDown(sections)">
+  <ng-container *ngIf="section.Visible == undefined || section.Visible == true">
+    <div class="ml-2">
+      <h4 class="h4fontsizeNone sectionName "
+          [innerHTML]="section.SectionName">
+      </h4>
+      <table width="100%" class="customField">
+
+        <ng-container *ngFor="let field of section.Fields; let i=index">
+          <ng-container *ngIf="(field.FieldValue!=null || field.FieldValues) && field.Display === true">
+            <tr *ngIf="field.FieldType === 'ntext' || field.FieldType === 'rtext' || field.FieldType === 'hyperlink' ||
+                   field.FieldType === 'file' || field.FieldType === 'decimal' || field.FieldType === 'int' ">
+              <td class="blackText" width="35%">
+                {{field.FieldName}}
+              </td>
+              <td class="greyText" width="65%" *ngIf="field.FieldValue">
+                <span [innerHTML]="field.FieldValue | safeHtml"></span>
+              </td>
+            </tr>
+            <tr *ngIf="field.FieldType === 'password' && field.FieldValue.DecryptedPassword">
+              <td class="blackText" width="35%">
+                {{field.FieldName}}
+              </td>
+              <td class="greyText" width="65%" *ngIf="field.FieldValue.DecryptedPassword">
+                {{ field.FieldValue.DecryptedPassword}}
+              </td>
+            </tr>
+            <tr *ngIf="field.FieldType === 'date' ">
+              <td class="blackText" width="35%">
+                {{field.FieldName}}
+              </td>
+              <td class="greyText" width="65%" *ngIf="field.FieldValue">
+                {{ moment(field.FieldValue).format(dateFormatForMoment)}}
+              </td>
+            </tr>
+            <tr *ngIf="field.FieldType === 'file' ">
+              <td class="blackText" width="35%">
+                {{field.FieldName}}
+              </td>
+              <td class="greyText" width="65%" *ngIf="field.FieldValue">
+                {{field.FieldValue.FileName}}
+              </td>
+            </tr>
+            <tr *ngIf="field.FieldType === 'bool' ">
+              <td class="blackText" width="35%">
+                {{field.FieldName}}
+              </td>
+              <td class="greyText" width="65%" *ngIf="field.FieldValue==true">
+                YES
+              </td>
+              <td class="greyText" width="65%" *ngIf="field.FieldValue==false">
+                NO
+              </td>
+            </tr>
+            <tr *ngIf="field.FieldType === 'bool'&& field.Notes">
+              <td colspan="2">
+                <b>Note: </b> <small  class="greyText"  [innerHTML]="field.Notes"></small>
+              </td>
+            </tr>
+            <tr *ngIf="field.FieldType === 'object' ">
+              <td class="blackText" width="35%">
+                {{field.FieldName}}
+              </td>
+              <td class="greyText" width="65%" *ngIf="field.FieldValue">
+                <p *ngFor="let value of field?.FieldValue">
+                  {{value.ObjectItemType}} {{value.ObjectItemName}}
+                </p>
+              </td>
+            </tr>
+            <tr *ngIf="field.FieldType === 'multiSelect'">
+              <td class="blackText" width="35%">
+                {{field.FieldName}}
+              </td>
+              <td class="greyText" width="65%" *ngIf="field.FieldValue">
+                {{field?.FieldValue}}
+              </td>
+            </tr>
+            <tr *ngIf="field.FieldType === 'option'">
+              <td class="blackText" width="35%">
+                {{field.FieldName}}
+              </td>
+              <td class="greyText" width="65%" *ngIf="field.FieldValues">
+                {{field?.FieldValue}}
+                <p *ngFor="let value of field?.FieldValues">
+                  {{ item }}
+                </p>
+              </td>
+            </tr>
+
+            <tr *ngIf="field.FieldType === 'timerange' ">
+              <td class="blackText" width="35%">
+                {{field.FieldName}}
+              </td>
+              <td class="greyText" width="65%" *ngIf="field.FieldValue">
+                <p [innerHTML]="getTimeRange(field.FieldValue) | safeHtml">
+                </p>
+              </td>
+            </tr>
+            <tr *ngIf="field.FieldType === 'weekday' ">
+              <td class="blackText" width="35%">
+                {{field.FieldName}}
+              </td>
+              <td class="greyText" width="65%" *ngIf="field.FieldValue">
+                <p [innerHTML]="getWeekDayValue(field.FieldValue)">
+                </p>
+              </td>
+            </tr>
+            <tr *ngIf="field.FieldValue && field.FieldType === 'keyvalue'">
+              <div class="tableCustom" style="margin-left:5px">
+                <div class="table-row">
+                  <div class="table-col greyText">{{getKeyName(field)}}</div>
+                  <div class="table-col greyText">{{getValueName(field)}}</div>
+                </div>
+                <div *ngFor="let f of field.FieldValue" class="table-row">
+                  <div class="table-col">{{f.key}}</div>
+                  <div class="table-col">{{f.value}}</div>
+                </div>
+              </div>
+            </tr>
+            <tr *ngIf="field.FieldType === 'rating' ">
+              <td class="blackText" width="35%">
+                {{field.FieldName}}
+              </td>
+              <td>
+                <app-star-rating [rating]="field.FieldValue"
+                                 [originalRating]="field.FieldValue"
+                                 [editable]="false"></app-star-rating>
+              </td>
+            </tr>
+          </ng-container>
+        </ng-container>
+      </table>
+
+    </div>
+  </ng-container>
+</ng-container>

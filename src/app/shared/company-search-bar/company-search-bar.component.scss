@@ -1,0 +1,25 @@
+.view-all {
+    font-weight: bolder; 
+    text-decoration: none;
+    cursor: pointer;
+}
+
+/* Unvisited link */
+a {
+    color: blue;
+}
+
+/* Visited link */
+a:visited {
+    color: purple;
+}
+
+/* Hovered link */
+a:hover {
+    color: green;
+}
+
+/* Active link */
+a:active {
+    color: red;
+}

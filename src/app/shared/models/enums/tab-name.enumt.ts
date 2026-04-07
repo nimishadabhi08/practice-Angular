@@ -1,0 +1,21 @@
+export enum TabName {
+  General = 'General',
+  Notes = 'Notes - Editor',
+  DocumentEditor = 'Document - Editor',
+  NetworkInterfaces = 'Network Interfaces',
+  SwitchPorts = 'Switch Ports',
+  DeviceConfiguration = 'Device Configuration',
+  TwoFAQRCode = '2FA QR Code',
+  Scoreboard = 'Scoreboard',
+  RemoteAccess = 'RemoteAccess',
+  MainContacts = 'Main Contacts',
+  ContactInfo = 'Contact Info',
+  AssignedDevices = 'Assigned Devices',
+  KBArticle = 'KB Article',
+  AssignDevices = 'Assign Devices',
+  CompanyGroups='Company Groups',
+  DetailedNotes = 'Detailed Notes',
+  AllSitesMap = "All Sites Map",
+  PasswordList = "Password List",
+  ContactGroups = "Contact Groups"
+}

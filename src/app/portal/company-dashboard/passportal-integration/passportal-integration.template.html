@@ -1,0 +1,142 @@
+<div bsModal #passportalIntegrationModalUI="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true" id="EditModal" (onHide)="onHide()"
+     [config]="{backdrop: 'static',  keyboard: false}">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <form name="form" #f="ngForm" novalidate>
+      <div class="modal-dialog modal-xl-custom">
+        <div class="modal-content" style="min-height: 900px;">
+          <div class="modal-header">
+            <h4 id="dialog-events-name" class="modal-title mt-0 d-flex align-items-center justify-content-between">
+              {{'langPassportalIntegration'| _translate}}
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="onHide()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="widget" widget>
+              <header *ngIf="passportalIntegrationSetting">
+                <h2>
+                  <span class="fw-semi-bold">
+                    {{passportalIntegrationSetting.Title}}
+                  </span>
+
+                </h2>
+              </header>
+              <div class="widget-body" *ngIf="passportalIntegrationSetting">
+                <div style="padding-right:0px" class="col-12 text-right">
+                  <button *ngIf="passportalIntegrationSetting.PPEnableDisableSyncButtonDisplay && passportalIntegrationSetting.ForeignClientID"
+                          (click)="enableDisableSync(0)" class="btn btn-danger btn-fab ml-0 mb-3">
+                    {{passportalIntegrationSetting.PPEnableDisableSyncButtonText}}
+                  </button>
+                  <button *ngIf="passportalIntegrationSetting.PPEnableDisableSyncButtonDisplay && !passportalIntegrationSetting.ForeignClientID"
+                          (click)="enableDisableSync(1)" class="btn btn-primary btn-fab ml-0 mb-3">
+                    {{passportalIntegrationSetting.PPEnableDisableSyncButtonText}}
+                  </button>
+                  <button *ngIf="passportalIntegrationSetting.PPCheckCompanyButtonDisplay" (click)="checkCompany()" class="btn btn-primary btn-fab ml-0 mb-3">
+                    {{passportalIntegrationSetting.PPCheckCompanyButtonText}}
+                  </button>
+                  <button *ngIf="passportalIntegrationSetting.PPResyncPasswordsButtonDisplay" (click)="resyncPasswords()" class="btn btn-primary btn-fab ml-2 mb-3">
+                    {{passportalIntegrationSetting.PPResyncPasswordsButtonText}}
+                  </button>
+                </div>
+                <ng-container *ngIf="passportalIntegrationSetting.PassportalAccountsDisplay && passportalIntegrationSetting.ForeignClientID">
+                  <div class="input-group mb-2 grid-gilter-option">
+                    <div class="input-group-prepend">
+                      <div class="input-group-text"><i class="fa-fw fa fa-search"></i></div>
+                    </div>
+                    <input *ngIf="config.filtering" [ngTableFiltering]="config.filtering" (tableChanged)="changeFilter(config)"
+                           class="form-control input-no-border bg-gray-lighter filter-grid" placeholder="{{'langFilter' | _translate }}" type="text" />
+                    <div class="btn-group" dropdown>
+                      <button id="button-basic" dropdownToggle type="button" class="btn btn-sm btn-default dropdown-toggle option-btn actions" aria-controls="dropdown-basic">
+                        {{'langOptions' | _translate }} <i class="fa-fw fa fa-caret-down"></i>
+                      </button>
+                      <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
+                        <li role="menuitem"><a class="dropdown-item" href="javascript:void(0)" (click)="printList()">{{'langPrint' | _translate }} {{'langList' | _translate }}</a></li>
+                        <li role="menuitem"><a class="dropdown-item" href="javascript:void(0)" (click)="exportTableToCSV()">{{'langSave' | _translate }} (csv)</a></li>
+                      </ul>
+                    </div>&nbsp;
+
+                  </div>
+                  <div class="primeng-datatable-container mobile-scroll-class">
+                    <p-table #dataTable
+                             [value]="paginatedPassportalAccountsList" [paginator]="false"
+                             [lazy]="false" [responsive]="true" [scrollable]="true" ScrollWidth="100%" rows="itemsPerPage">
+                      <ng-template pTemplate="header">
+                        <tr>
+                          <th pSortableColumn="AccountType" (click)="changeSort($event)">
+                            {{'langAccountType' | _translate }}
+                            <p-sortIcon field="AccountType"></p-sortIcon>
+                          </th>
+                          <th pSortableColumn="AccountName" (click)="changeSort($event)">
+                            {{'langAccount' | _translate }}
+                            <p-sortIcon field="AccountName"></p-sortIcon>
+                          </th>
+                          <th pSortableColumn="WebSite" (click)="changeSort($event)">
+                            {{'langWebsite' | _translate }}
+                            <p-sortIcon field="WebSite"></p-sortIcon>
+                          </th>
+                          <th pSortableColumn="Notes" (click)="changeSort($event)">
+                            {{'langNotes' | _translate }}
+                            <p-sortIcon field="Notes"></p-sortIcon>
+                          </th>
+                          <th pSortableColumn="Description" (click)="changeSort($event)">
+                            {{'langDescription' | _translate }}
+
+                            <p-sortIcon field="Description"></p-sortIcon>
+                          </th>
+                        </tr>
+                      </ng-template>
+                      <ng-template pTemplate="body" let-record="$implicit" let-rowIndex="rowIndex">
+                        <tr>
+                          <td>
+                            {{record.AccountType}}
+                          </td>
+                          <td>
+                            <span class="d-flex align-items-center">
+                              <i class="fa fa-lg fa-fw fa-account"></i> <span class="ml-1 d-inline-block">
+                                <a target="_blank" [routerLink]="['/app', 'accounts', record.ClientID, record.AccountID]" class="font-weight">
+                                  {{record.AccountName}}
+                                </a>
+                              </span>
+                            </span>
+                          </td>
+                          <td>
+                            <a class="font-weight" target="_blank" href="{{record.WebSite}}">
+                              {{record.WebSite}}
+                            </a>
+                          </td>
+                          <td>
+                            <span [innerHTML]="record.Notes"></span>
+                          </td>
+                          <td>
+                            <span [innerHTML]="record.Description"></span>
+                          </td>
+
+
+                        </tr>
+                      </ng-template>
+                    </p-table>
+                    <div class="primeng-no-data" *ngIf="paginatedPassportalAccountsList?.length==0">
+                      {{'langNoData' | _translate }}
+                    </div>
+                    <div class="primeng-paging-container">
+                      <p-paginator #paginator [rows]="itemsPerPage" [totalRecords]="filteredPassportalAccountsList?.length"
+                                   (onPageChange)="changePage($event,config)">
+                      </p-paginator>
+                      <pre class="card card-block card-header flex-direction-none align-items-center">
+                      <span *ngIf="config.paging">{{'langPage' | _translate }}: {{page}} / {{numPages}}</span> &nbsp; <span>{{'langPer' | _translate }} {{'langPage' | _translate }}:</span> <select (change)="onPageLengthChange($event)" [value]="this.itemsPerPage">
+                      <option *ngFor="let x of perPageList" [ngValue]="x">{{x}}</option>
+                </select>
+          </pre>
+                    </div>
+                  </div>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

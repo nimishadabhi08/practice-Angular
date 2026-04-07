@@ -1,0 +1,540 @@
+<div bsModal #addEditUserModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true" id="EditModal"
+     [config]="{backdrop: 'static',  keyboard: false}">
+
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <form name="form" (ngSubmit)="onSubmit()" #f="ngForm" novalidate>
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content" style="min-height: 500px;">
+
+          <!-- Modal Header -->
+          <div class="modal-header">
+            <h4 id="dialog-events-name"
+                class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span *ngIf="!isAdd">{{'langManage' | _translate }} {{ saveUserModel.Username }}</span>
+              <span *ngIf="isAdd">{{'langAddUser' | _translate }}</span>
+            </h4>
+            <app-help-link class="pull-right" href="https://kb.siportal.com/?U=15690125505021" tooltipContent="{{ 'langHelpAddUsers' | _translate }}"></app-help-link>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+
+          <!-- Modal Body -->
+          <div class="modal-body">
+            <div *ngIf="user?.Warning" class="row mb-2">
+              <div class="col-12">
+                <p-messages severity="warn" [closable]="false">
+                  <ng-template pTemplate>
+                    <div [innerHTML]="user.Warning"></div>
+                  </ng-template>
+                </p-messages>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-12">
+                <div class="tabbable tabs-right">
+                  <ul id="tabs3" class="nav nav-tabs">
+                    <li class="nav-item">
+                      <a class="nav-link active" id="tabName-General" href="#tab-General" data-toggle="tab">{{'langGeneral' | _translate }}</a>
+                    </li>
+                    <li class="nav-item">
+                      <a class="nav-link" id="tabName-Access" href="#tab-Access" data-toggle="tab">{{'langAccess' | _translate }}</a>
+                    </li>
+                    <li class="nav-item">
+                      <a class="nav-link" id="tabName-MFA" href="#tab-MFA" data-toggle="tab">{{'langMFA' | _translate }}</a>
+                    </li>
+                    <li class="nav-item">
+                      <a class="nav-link" id="tabName-SecurityGroups" href="#tab-SecurityGroups"
+                         data-toggle="tab">{{'langSecurityGroups' | _translate }}</a>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="tabs3c" class="tab-content scroll-popupbody" style="max-height: 600px;">
+            <div class="tab-pane show active" id="tab-General">
+
+              <div class="row">
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{'langContact' | _translate }}</label>
+
+                    <div class="input-group">
+
+                      <div class="input-group w-100 input-group-no-border search-border">
+                        <input autocomplete="off" type="text" name="contact" class="form-control" #relation
+                               [(ngModel)]="contactTitle" placeholder="{{'langSelectContact' | _translate }}"
+                               (ngModelChange)="delayAction(relation, search, [$event])">
+                        <span class="input-group-append">
+                          <span class="input-group-text">
+                            <i class="far fa-search"></i>
+                          </span>
+                        </span>
+                        <div class="input-group-append">
+                          <button type="button" class="btn btn-primary btn-fab" (click)="addContact(false)">
+                            <i class="fa fa-plus" tooltip="{{'langAdd' | _translate }}"></i>
+                          </button>
+                        </div>
+                      </div>
+
+                    </div>
+
+                    <div *ngIf="searchResult?.length > 0 && isSearchContact">
+                      <ul style="top:66px !important;left:15px !important" class="relation_li search-list dropwodn-style new_search">
+                        <li *ngFor="let result of searchResult">
+                          <a class="result-list" (click)="selectContact(result)">
+                            <i class="fa" [ngClass]="result.icon"> </i>
+                            <p> {{ result?.caption }} </p>
+                          </a>
+                        </li>
+                      </ul>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-6">
+                  <div class="form-group">
+                    <label class="label">{{user?.Tabs[0]?.Username?.Title}}</label>
+                    <input type="text"
+                           name="UserName"
+                           [(ngModel)]="this.saveUserModel.Username"
+                           class="form-control"
+                           #name="ngModel"
+                           [ngClass]="{ 'is-invalid': name.invalid && (name.dirty || name.touched) }"
+                           required
+                           maxlength="50"
+                           (keyup)="delayAction(name, checkUsername, [$event])">
+                    <div class="form-control-feedback" *ngIf="name.errors && (name.dirty || name.touched)">
+                      <small *ngIf="name.errors.required" class="text-danger"> *{{'langProvideUsername' | _translate }}</small>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="form-group">
+                    <label class="label">{{user?.Tabs[0]?.ExpireDate?.Title}}</label>
+                    <datetime [(ngModel)]="saveUserModel.ExpireDate" name="expireDate" id="expireDate" [datepicker]="{ icon: 'fa fa-calendar', autoclose:true, placeholder:'Select Date', clearBtn: true,
+                                          autocomplete:false, format: dateFormatForNg2Datetime}" [timepicker]="false"
+                      tooltip="{{ user?.Tabs[0]?.ExpireDate?.Note }}" triggers="focus" placement="bottom">
+                    </datetime>
+                  </div>
+                </div>
+              </div>
+
+
+
+              <div class="row" *ngIf="!enablePasswordSetup">
+                <div class="col-12 col-md-6">
+                  <div class="form-group">
+                    <label class="label">{{user?.Tabs[0]?.Password?.Title}}</label>
+                    <input type="password" autocomplete="off" name="NewPassword" [(ngModel)]="this.saveUserModel.Password" class="form-control"
+                           maxlength="100" placeholder="{{'langOptional' | _translate }}" (ngModelChange)="onPasswordChange()">
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <div class="form-group">
+                    <label class="label">{{user?.Tabs[0]?.ConfirmPassword?.Title}}</label>
+                    <input type="password" name="ConfirmPassword" [(ngModel)]="this.saveUserModel.ConfirmPassword"
+                           class="form-control" maxlength="100" placeholder="{{'langOptional' | _translate }}" (ngModelChange)="onPasswordChange()">
+
+                    <div class="form-control-feedback" *ngIf="passwordError && !enablePasswordSetup">
+                      <small class="text-danger">{{'langPasswordsdidnotMatch' | _translate }}</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row" *ngIf="user?.Tabs[0]?.CustomEncryptionKey?.Display">
+                <div class="col-12 col-md-6">
+                  <div class="form-group">
+                    <label class="label">{{user?.Tabs[0]?.CustomEncryptionKey?.Title}}</label>
+                    <input type="password" name="CustomEncryptionKey" [(ngModel)]="this.saveUserModel.CustomEncryptionKey" class="form-control"
+                           maxlength="100" placeholder="{{'langOptional' | _translate }}" (ngModelChange)="onEncryptionKeyChange()">
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <div class="form-group">
+                    <label class="label">{{user?.Tabs[0]?.ConfirmCustomEncryptionKey?.Title}}</label>
+                    <input type="password" name="ConfirmCustomEncryptionKey" [(ngModel)]="this.saveUserModel.ConfirmCustomEncryptionKey"
+                           class="form-control" maxlength="100" placeholder="{{'langOptional' | _translate }}" (ngModelChange)="onEncryptionKeyChange()">
+
+                    <div class="form-control-feedback" *ngIf="encryptionKeyError">
+                      <small class="text-danger">{{'langEncryptionKeydidnotMatch' | _translate }}</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row" *ngIf="saveUserModel.UserID == 0">
+                <div class="col-12 mb-2">
+                  <div class="form-check">
+                    <input [disabled]="enablePasswordSetup" [ngModelOptions]="{standalone: true}" [(ngModel)]="inviteUser" id="chkInviteUser" class="form-check-input" type="checkbox">
+                    <label class="form-check-label" for="chkInviteUser">
+                      {{'langInviteUser' | _translate }}
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <!--<div class="row">
+    <div class="col-12 mb-2">
+      <div class="form-check">
+        <input [ngModelOptions]="{standalone: true}"  [(ngModel)]="this.saveUserModel.PasswordAccessRule"
+               id="PasswordAccessRule" class="form-check-input" type="checkbox">
+        <label class="form-check-label" for="PasswordAccessRule">
+          {{ user?.Tabs[0]?.PasswordAccessRule?.Text }}
+        </label>
+      </div>
+    </div>
+  </div>-->
+              <div class="row" *ngIf="saveUserModel.UserID == 0">
+                <div class="col-12 mb-2">
+                  <div class="form-check">
+                    <input (change)="onChangeAllowSetupPassword()"
+                           [ngModelOptions]="{standalone: true}"
+                           [(ngModel)]="enablePasswordSetup" id="chkEnablePasswordSetup" class="form-check-input" type="checkbox">
+                    <label class="form-check-label" for="chkEnablePasswordSetup">
+
+                      {{'langAllowusertosetuptheirpassword' | _translate }}
+
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+
+              <div class="row">
+                <div class="col-12 col-md-6">
+                  <div class="form-inline">
+                    <label class="checkbox" for="ResetPassword">
+                      <input tabindex="6" type="checkbox" name="ResetPassword" class="mr-1"
+                             [(ngModel)]="this.saveUserModel.ResetPassword">
+                      <i></i>{{ user?.Tabs[0]?.ResetPassword?.Text }}
+                    </label>
+                  </div>
+                </div>
+
+
+
+                <div *ngIf="user?.Tabs[0]?.ClearExistingPassword?.Text; else passwordNotSetWarning"
+                     class="col-12 col-md-6">
+                  <div class="form-inline">
+                    <label class="checkbox" for="ClearExistingPassword">
+                      <input tabindex="6" type="checkbox" name="ClearExistingPassword" class="mr-1"
+                             [(ngModel)]="this.saveUserModel.ClearPassword">
+                      <i></i>{{ user?.Tabs[0]?.ClearExistingPassword?.Text }}
+                    </label>
+                  </div>
+                </div>
+
+
+                <ng-template #passwordNotSetWarning>
+                  <div>
+                    <p>{{ user?.Tabs[0]?.ClearExistingPassword }}</p>
+                  </div>
+                </ng-template>
+              </div>
+
+              <div *ngIf="user?.Tabs[0].ResetPasswordWarning" class="row">
+                <div class="col-12">
+                  <p-message severity="warn" text="{{ user.Tabs[0].ResetPasswordWarning }}"></p-message>
+                </div>
+              </div>
+
+              <div *ngIf="user?.Tabs[0].EnablePasswordExpiration.Display" class="row">
+                <div class="col-12 mt-3">
+                  <div class="form-group">
+                    <label class="label">{{ user.Tabs[0].EnablePasswordExpiration.Title }}</label>
+                    <div class="form-inline">
+                      <div *ngFor="let option of user.Tabs[0].EnablePasswordExpiration.Options[0].RadioOptions; let i = index;"
+                           class="form-check abc-radio mr-3">
+                        <input class="form-check-input" type="radio" name="EnablePasswordExpiration"
+                               id="{{'EnablePasswordExpiration' + i}}" value="{{option.Value}}" [checked]="option.Selected"
+                               (click)="updateEnablePasswordExpiration(option.Value)">
+                        <label class="form-check-label"
+                               for="{{'EnablePasswordExpiration' + i}}">{{ option.Text }}</label>
+                      </div> &nbsp; &nbsp;
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-pane" id="tab-Access">
+              <div class="row justify-content-between">
+                <div class="col-12 col-md-4">
+                  <label class="label">{{ user?.Tabs[1]?.Title }}</label>
+                </div>
+                <div class="col-12 col-md-4 text-right">
+                  <p-inputSwitch (onChange)="onChangeUserDisable($event)" [(ngModel)]="!saveUserModel.Disabled" name="accessDisabled"></p-inputSwitch>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-12">
+                  <div class="form-group">
+
+                    <!-- First level -->
+                    <div *ngIf="selectedAccessLevel" class="input-group">
+                      <p-dropdown (onChange)="onChangeAccessList()" name="access" [options]="accessLevelList" filter="true" class="form-control-select"
+                                  [(ngModel)]="selectedAccessLevel.Value"></p-dropdown>
+                    </div>
+
+                    <!-- Second level -->
+                    <div *ngIf="selectedAccessLevelInt && selectedAccessLevel?.Value === '1'">
+                      <p-dropdown name="selectedAccessLevel" [options]="accessLevelIntList" filter="true"
+                                  class="form-control-select" [(ngModel)]="selectedAccessLevelInt.Value"
+                                  (onChange)="onSecondLevelChange($event)">
+                        <ng-template let-option pTemplate="item">
+                          <div>
+                            <div (click)="onOptionClick(option.disabled)"
+                                 [ngStyle]="option.disabled? {'color': '#ccc', 'cursor': 'default'} : ''">
+                              {{option.label}}
+                            </div>
+                          </div>
+                        </ng-template>
+                      </p-dropdown>
+                    </div>
+
+                    <!-- Third level -->
+                    <div *ngIf="selectedAccessLevel && selectedAccessLevel?.Value === '1'" class="mt-2">
+                      <div *ngFor="let item of thirdLevelList">
+                        <p-dropdown *ngIf="this.selectedAccessLevelInt.Value === item.value" name="thirdLevel"
+                                    [options]="item.dropdown" filter="true" class="form-control-select"
+                                    [(ngModel)]="selectedThirdLevel">
+                        </p-dropdown>
+                      </div>
+                    </div>
+
+                    <!-- Third level for company users -->
+                    <div *ngIf="selectedAccessLevel && selectedAccessLevel?.Value === '0'" class="mt-2">
+                      <p-dropdown *ngIf="selectedAccessLevel?.Value === '0'" name="thirdLevel"
+                                  [options]="thirdLevelList[1].dropdown" filter="true" class="form-control-select"
+                                  [(ngModel)]="selectedThirdLevel">
+                      </p-dropdown>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+
+              <div *ngIf="portalDocumentationCheckbox?.Value === true"
+                   class="row mt-2">
+                <div class="col-12">
+                  <p-message *ngIf="selectedAccessLevel?.Value === '0' && isAddEditDeletePermissionSelected()" severity="warn"
+                             text="{{ user?.Tabs[1]?.Sections[0]?.Warning['_1'] }}"></p-message>
+                  <p-message *ngIf="selectedAccessLevel?.Value === '1'" severity="warn"
+                             text="{{ user?.Tabs[1]?.Sections[0]?.Warning['_1'] }}"></p-message>
+                  <p-message *ngIf="selectedAccessLevel?.Value === '10'" severity="warn"
+                             text="{{ user?.Tabs[1]?.Sections[0]?.Warning['_10'] }}"></p-message>
+                  <p-message *ngIf="selectedAccessLevel?.Value === '100'" severity="warn"
+                             text="{{ user?.Tabs[1]?.Sections[0]?.Warning['_100'] }}"></p-message>
+                </div>
+              </div>
+
+              <label class="label mt-4">{{ user?.Tabs[1].Sections[1].Title }}</label>
+              <div class="row" *ngIf="selectedAccessLevel?.Value != '-1' ">
+                <div *ngFor="let subArray of permissionList;" class="col-12 col-md-4">
+                  <div *ngFor="let item of subArray">
+                    <label class="checkbox" for="{{ item.Name }}">
+                      <input [disabled]="item.disable" type="checkbox" name="{{ item.Name }}" class="mr-1" [(ngModel)]="item.Value" (change)="onPermissionChange($event, item)">
+                      {{ item.Text }}
+                      <i *ngIf="item.Note" class="fas fa-question text-primary" tooltip="{{ item.Note }}"></i>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div [hidden]="selectedAccessLevel?.Value == '-1' ">
+                <label class="label mt-4">{{ user?.Tabs[1].Sections[2].Title }}</label>
+                <div class="row">
+                  <!--disableAccess First List -->
+                  <div class="col-12 col-md-4">
+                    <div *ngFor="let item of disableAccessFirstList">
+                      <label class="checkbox" for="{{ item.Name }}">
+                        <input type="checkbox" name="{{ item.Name }}" class="mr-1" [(ngModel)]="item.Value">
+                        {{ item.Text }}
+                        <i *ngIf="item.Note" class="fas fa-question text-primary" tooltip="{{ item.Note }}"></i>
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- disableAccess Second List -->
+                  <div class="col-12 col-md-4">
+                    <div *ngFor="let item of disableAccessSecondList">
+                      <label class="checkbox" for="{{ item.Name }}">
+                        <input type="checkbox" name="{{ item.Name }}" class="mr-1" [(ngModel)]="item.Value">
+                        {{ item.Text }}
+                        <i *ngIf="item.Note" class="fas fa-question text-primary" tooltip="{{ item.Note }}"></i>
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- disableAccess Third List -->
+                  <div class="col-12 col-md-4">
+                    <div *ngFor="let item of disableAccessThirdList">
+                      <label class="checkbox" for="{{ item.Name }}">
+                        <input type="checkbox" name="{{ item.Name }}" class="mr-1" [(ngModel)]="item.Value">
+                        {{ item.Text }}
+                        <i *ngIf="item.Note" class="fas fa-question text-primary" tooltip="{{ item.Note }}"></i>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row" *ngIf="selectedAccessLevel?.Value == '-1' ">
+                <div *ngFor="let subArray of permissionList;let i = index;"  class="col-12 " [hidden]="isHiddenMain(i)">
+                  <div *ngFor="let item of subArray" [hidden]="!(item.Name == 'ExtensionAutoFillCredentials' || item.Name == 'Mobile' || item.Name == 'ChromePasswordExtension') ">
+                    <label class="checkbox" for="{{ item.Name }}">
+                      <input [disabled]="item.disable" type="checkbox" name="{{ item.Name }}" class="mr-1" [(ngModel)]="item.Value" (change)="onPermissionChange($event, item)">
+                      {{ item.Text }}
+                      <i *ngIf="item.Note" class="fas fa-question text-primary" tooltip="{{ item.Note }}"></i>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-pane" id="tab-MFA">
+
+              <label class="label mt-4">{{ user?.Tabs[2]?.Sections[0]?.Title }}</label>
+              <div class="row">
+                <div *ngIf="user?.Tabs[2]?.Sections[0]?.PortalAuth" class="col-12 col-md-6">
+                  <label class="checkbox" for="{{ user?.Tabs[2]?.Sections[0]?.PortalAuth?.Name }}">
+                    <input type="checkbox" name="{{ user?.Tabs[2]?.Sections[0]?.PortalAuth?.Name }}" class="mr-1"
+                           [(ngModel)]="this.saveUserModel.PortalAuth" (change)="onMFAChange()">
+                    {{ user?.Tabs[2]?.Sections[0]?.PortalAuth?.Text }}
+                    <i *ngIf="user?.Tabs[2]?.Sections[0]?.PortalAuth?.Note" class="fas fa-question text-primary"
+                       tooltip="{{ user?.Tabs[2]?.Sections[0]?.PortalAuth?.Note }}"></i>
+                  </label>
+                  <a (click)="ResetMFA(user?.Tabs[2]?.Sections[0].PortalAuth.Name)" href="javascript:void(0)"
+                     class="ml-1">({{'langReset' | _translate }})</a>
+                  <a href="{{ user?.Tabs[2]?.Sections[0].PortalAuth.KBURL }}" target="_blank" class="ml-1">({{'langKB' | _translate }})</a>
+                </div>
+
+                <div *ngIf="user?.Tabs[2]?.Sections[0]['_2FA']" class="col-12 col-md-6">
+                  <label class="checkbox" for="{{ user?.Tabs[2]?.Sections[0]['_2FA']?.Name }}">
+                    <input type="checkbox" name="{{ user?.Tabs[2]?.Sections[0]['_2FA']?.Name }}" class="mr-1"
+                           [(ngModel)]=" this.saveUserModel.TwoFactorAuth" (change)="onMFAChange()">
+                    {{ user?.Tabs[2]?.Sections[0]['_2FA']?.Text }}
+                    <i *ngIf="user?.Tabs[2]?.Sections[0]['_2FA']?.Note" class="fas fa-question text-primary"
+                       tooltip="{{ user?.Tabs[2]?.Sections[0]['_2FA']?.Note }}"></i>
+                  </label>
+                  <a href="{{ user?.Tabs[2]?.Sections[0]['_2FA'].KBURL }}" target="_blank" class="ml-1">({{'langKB' | _translate }})</a>
+                </div>
+              </div>
+
+              <label class="label mt-4">{{ user?.Tabs[2]?.Sections[1]?.Title }}</label>
+              <div class="row">
+                <div *ngIf="isAuthAnvil && user?.Tabs[2]?.Sections[1]?.AuthAnvil" class="col-12 col-md-6">
+                  <label class="checkbox" for="AuthAnvil">
+                    <input type="checkbox" name="AuthAnvil" class="mr-1"
+                           [(ngModel)]="this.saveUserModel.AuthAnvil" (change)="onMFAChange()">
+                    {{ user?.Tabs[2]?.Sections[1]?.AuthAnvil?.Text }}
+                    <i *ngIf="user?.Tabs[2]?.Sections[1]?.AuthAnvil?.Note" class="fas fa-question text-primary"
+                       tooltip="{{ user?.Tabs[2]?.Sections[1]?.AuthAnvil?.Note }}"></i>
+                  </label>
+                </div>
+
+                <div *ngIf="user?.Tabs[2]?.Sections[1]?.GAuthRequired" class="col-12 col-md-6">
+                  <label class="checkbox" for="GAuthRequired">
+                    <input type="checkbox" name="GAuthRequired" class="mr-1"
+                           [(ngModel)]="this.saveUserModel.GAuthRequired" (change)="onMFAChange()">
+                    {{ user?.Tabs[2]?.Sections[1]?.GAuthRequired?.Text }}
+                    <i *ngIf="user?.Tabs[2]?.Sections[1]?.GAuthRequired?.Note" class="fas fa-question text-primary"
+                       tooltip="{{ user?.Tabs[2]?.Sections[1]?.GAuthRequired?.Note }}"></i>
+                  </label>
+                  <a (click)="ResetMFA(user?.Tabs[2]?.Sections[1]?.GAuthRequired.Name)" href="javascript:void(0)"
+                     class="ml-1">({{'langReset' | _translate }})</a>
+                </div>
+
+                <div *ngIf="user?.Tabs[2]?.Sections[1]?.Radius" class="col-12 col-md-6">
+                  <label class="checkbox" for="Radius">
+                    <input type="checkbox" name="Radius" class="mr-1" [(ngModel)]="this.saveUserModel.Radius"
+                           (change)="onMFAChange()">
+                    {{ user?.Tabs[2]?.Sections[1]?.Radius?.Text }}
+                    <i *ngIf="user?.Tabs[2]?.Sections[1]?.Radius?.Note" class="fas fa-question text-primary"
+                       tooltip="{{ user?.Tabs[2]?.Sections[1]?.Radius?.Note }}"></i>
+                  </label>
+                </div>
+
+                <div *ngIf="user?.Tabs[2]?.Sections[1]?.DuoAuthRequired && DuoAuthSettingList.length > 0" class="col-12">
+                  <label class="checkbox" for="DuoAuthRequired">
+                    <input [ngModelOptions]="{standalone: true}" type="checkbox" name="DuoAuthRequired" class="mr-1"
+                           [(ngModel)]="this.saveUserModel.DuoAuthRequired" (change)="onMFAChange()">
+                    {{ user?.Tabs[2]?.Sections[1]?.DuoAuthRequired?.Text }}
+                    <i *ngIf="user?.Tabs[2]?.Sections[1]?.DuoAuthRequired?.Note" class="fas fa-question text-primary"
+                       tooltip="{{ user?.Tabs[2]?.Sections[1]?.DuoAuthRequired?.Note }}"></i>
+                  </label>
+                  <!--<div *ngIf="this.saveUserModel.DuoAuthRequired" class="mt-1 text-danger">
+      {{'langDuoAddUserConfirmation' | _translate }}
+    </div>-->
+                </div>
+                <div *ngIf="this.saveUserModel.DuoAuthRequired && this.DuoAuthSettingList.length > 2"
+                     class="col-12 mt-2 mb-2 col-md-6">
+                  <label>{{'langDuoAuthAccount' | _translate }}</label>
+                  <p-dropdown [ngModelOptions]="{standalone: true}" [options]="DuoAuthSettingList" class="form-control-select"  filter="true"
+                              [(ngModel)]="this.saveUserModel.DuoAuthSettingID">
+                  </p-dropdown>
+                </div>
+
+                <div *ngIf="user?.Tabs[2]?.Sections[1]?.YubiKeyAuthRequired && YubiKeyAuthSettingList.length > 0" class="col-12">
+                  <label class="checkbox" for="YubiKeyAuthRequired">
+                    <input [ngModelOptions]="{standalone: true}" type="checkbox" name="YubiKeyAuthRequired" class="mr-1"
+                           [(ngModel)]="this.saveUserModel.YubiKeyAuthRequired" (change)="onMFAChange()">
+                    {{ user?.Tabs[2]?.Sections[1]?.YubiKeyAuthRequired?.Text }}
+                    <i *ngIf="user?.Tabs[2]?.Sections[1]?.YubiKeyAuthRequired?.Note" class="fas fa-question text-primary"
+                       tooltip="{{ user?.Tabs[2]?.Sections[1]?.YubiKeyAuthRequired?.Note }}"></i>
+                  </label>
+                </div>
+                <div *ngIf="this.saveUserModel.YubiKeyAuthRequired && this.YubiKeyAuthSettingList.length > 2"
+                     class="col-12 mt-2 mb-2 col-md-6">
+                  <label>{{'langYubiKeyAuthAccount' | _translate }}</label>
+                  <p-dropdown [ngModelOptions]="{standalone: true}" [options]="YubiKeyAuthSettingList" class="form-control-select" filter="true"
+                              [(ngModel)]="this.saveUserModel.YubiKeyAuthSettingID">
+                  </p-dropdown>
+                </div>
+              </div>
+
+              <div *ngIf="this.displayMFAError" class="row">
+                <div class="col-12">
+                  <p-message severity="warn" text="{{'langPleaseonlychooseoneformofMFAauthenticaton' | _translate }}"></p-message>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-pane" id="tab-SecurityGroups">
+              <div class="mt-4">
+                <label class="label ">{{ user?.Tabs[3]?.Title }}</label>
+                <app-help-link href="https://kb.siportal.com/?U=tDHRc5rT" tooltipContent="{{ 'langHelpSecurityGroups' | _translate }}"></app-help-link>
+              </div>
+
+              <div *ngFor="let item of user?.Tabs[3]?.SecurityGroups" class="col-12">
+                <label class="checkbox" for="{{ 'SecurityGroups' + item.GroupID }}">
+                  <input type="checkbox" name="{{ 'SecurityGroups' + item.GroupID }}" class="mr-1"
+                         [(ngModel)]="item.Selected">
+                  {{ item.GroupName }}
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" (click)="close()">{{'langBack' | _translate }}</button>
+            <button class="btn btn-success btn-fab">{{'langSave' | _translate }}</button>
+            <button class="btn btn-danger btn-fab" type="button" (click)="saveAndClose()">{{'langSaveClose' | _translate }}</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+</div>
+
+<add-contact #addContactModal (updateContact)="updateContact($event)"></add-contact>

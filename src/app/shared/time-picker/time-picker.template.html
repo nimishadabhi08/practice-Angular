@@ -1,0 +1,19 @@
+
+
+<div class="row">
+  <div class="col-3">
+    <input [(ngModel)]="field.FieldValueFrom" class="form-control" (change)="onChangeInput(true)"
+           [ngxTimepicker]="timePickerFrom">
+    <ngx-material-timepicker (timeSet)="onChange($event,true)" #timePickerFrom></ngx-material-timepicker>
+
+  </div>
+  <div class="mt-2 ml-2">
+    <span> to </span>
+  </div>
+  <div class="col-3">
+    <input [(ngModel)]="field.FieldValueTo" class="form-control"  (change)="onChangeInput(false)"
+           [ngxTimepicker]="timePickerTo">
+    <ngx-material-timepicker (timeSet)="onChange($event,false)" #timePickerTo></ngx-material-timepicker>
+  </div>
+</div>
+

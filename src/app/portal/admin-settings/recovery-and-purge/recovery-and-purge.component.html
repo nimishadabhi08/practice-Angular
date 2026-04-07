@@ -1,0 +1,302 @@
+<div class="widget" widget>
+  <header class="d-flex flex-row align-items-center justify-content-between">
+    <h2>
+      <span class="fw-semi-bold">
+        <i class="{{objectIcon}}"></i> {{ objectHeader }}
+      </span>
+    </h2>
+    <app-help-link href="https://kb.siportal.com/?U=vyQlQGS9" tooltipContent="{{ 'langHelpRecoveryAndPurge' | _translate }}"></app-help-link>
+    <!-- <button *ngIf="this.objectList && this.objectList?.length !== 0"
+      (click)="DeleteAll()" class="btn btn-danger btn-fab my-3">{{'Delete all below now!' | uppercase }}</button> -->
+  </header>
+  <div class="widget-body">
+    <ng-container>
+      <div *ngIf="this.objectList?.length === 0" class="mb-3">
+        <p-message severity="info" text="{{'langNothingtorecover' | _translate }}"></p-message>
+      </div>
+      <div class="input-group mb-2 grid-gilter-option">
+        <div class="input-group-prepend">
+          <div class="input-group-text"><i class="fa-fw fa fa-search"></i></div>
+        </div>
+        <input *ngIf="config.filtering"  #filter [ngTableFiltering]="config.filtering" (tableChanged)="changeFilter(config)"
+          class="form-control input-no-border bg-gray-lighter filter-grid" placeholder="{{'langFilter' | _translate }}" type="text" />
+        <div>
+          <button type="button" (click)="selectAll(true)" class="btn btn-default btn-sm ml-1">{{'langSelectMass' | _translate }} {{'langAll' | _translate }}</button>
+          <button type="button" (click)="selectAll()" class="btn btn-default btn-sm mx-1">{{'langDeselect' | _translate }} {{'langAll' | _translate }}</button>
+          <button type="button" (click)="deleteSelected()" class="btn bg-danger text-white btn-sm">{{'langPurge' | _translate }}</button>
+          <button type="button" (click)="recoverAll()" class="btn bg-success text-white btn-sm ml-1">{{'langRecover' | _translate }}</button>
+        </div>&nbsp;
+        <div class="btn-group" dropdown>
+          <button id="button-basic" dropdownToggle type="button"
+            class="btn btn-sm btn-default dropdown-toggle option-btn actions" aria-controls="dropdown-basic">
+            {{'langOptions' | _translate }} <i class="fa-fw fa fa-caret-down"></i>
+          </button>
+          <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
+            <li role="menuitem"><a class="dropdown-item" href="javascript:void(0)" (click)="printList()">{{'langPrint' | _translate }} {{'langList' | _translate }}</a>
+            </li>
+          </ul>
+        </div>&nbsp;
+        <p-multiSelect [options]="cols" [(ngModel)]="selectedColumns" optionLabel="header" (onPanelHide)="closed()"
+          selectedItemsLabel="{0} 
+		  {{'langColumns' | _translate | lowercase }}
+          {{'langSelected' | _translate | lowercase }}" 
+		  [style]="{minWidth: '200px'}" defaultLabel="{{'langChoose' | _translate }} {{'langColumns' | _translate }}"
+          class="space-moible-type">
+        </p-multiSelect>
+      </div>
+      <div class="primeng-datatable-container mobile-scroll-class">
+        <p-table #dataTable selectionMode="multiple" (onLazyLoad)="getObjects()" [value]="paginatedObjectList"
+          [paginator]="false" [lazy]="true" [responsive]="true" [scrollable]="true" ScrollWidth="100%"
+          rows="itemsPerPage" [(selection)]="selectedObjects">
+          <ng-template pTemplate="header">
+            <tr>
+              <!-- check -->
+              <th class="mass_delete_check"></th>
+              <!-- template -->
+              <th pSortableColumn="TemplateName" (click)="changeSort($event)" *ngIf="visibility('TemplateName')">
+                {{'langName' | _translate }}
+                <p-sortIcon field="TemplateName"></p-sortIcon>
+              </th>
+              <!-- user -->
+              <th pSortableColumn="username" (click)="changeSort($event)" *ngIf="visibility('username')">
+                {{'langName' | _translate }}
+                <p-sortIcon field="username"></p-sortIcon>
+              </th>
+              <!-- config -->
+              <th pSortableColumn="ciName" (click)="changeSort($event)" *ngIf="visibility('ciName')">
+                {{'langName' | _translate }}
+                <p-sortIcon field="ciName"></p-sortIcon>
+              </th>
+              <!-- config -->
+              <th pSortableColumn="HostName" (click)="changeSort($event)" *ngIf="visibility('HostName')">
+                {{'langDevice' | _translate }}
+                <p-sortIcon field="HostName"></p-sortIcon>
+              </th>
+              <!-- contact -->
+              <th pSortableColumn="FirstName" (click)="changeSort($event)" *ngIf="visibility('FirstName')">
+                {{'langFirstname' | _translate }}
+                <p-sortIcon field="FirstName"></p-sortIcon>
+              </th>
+              <!-- contact -->
+              <th pSortableColumn="LastName" (click)="changeSort($event)" *ngIf="visibility('LastName')">
+                {{'langLastname' | _translate }}
+                <p-sortIcon field="LastName"></p-sortIcon>
+              </th>
+              <!-- company -->
+              <th pSortableColumn="ClientName" (click)="changeSort($event)" *ngIf="visibility('ClientName')">
+                {{'langCompanyName' | _translate }}
+                <p-sortIcon field="ClientName"></p-sortIcon>
+              </th>
+              <th pSortableColumn="Name" (click)="changeSort($event)" *ngIf="visibility('Name')">
+                {{'langName' | _translate }}
+                <p-sortIcon field="Name"></p-sortIcon>
+              </th>
+              <!-- form -->
+              <th pSortableColumn="FormName" (click)="changeSort($event)" *ngIf="visibility('FormName')">
+                {{'langName' | _translate }}
+                <p-sortIcon field="FormName"></p-sortIcon>
+              </th>
+              <!-- form -->
+              <th pSortableColumn="Count" (click)="changeSort($event)" *ngIf="visibility('Count')">
+                {{'langFilledForms' | _translate }}
+                <p-sortIcon field="Count"></p-sortIcon>
+              </th>
+              <!-- list -->
+              <th pSortableColumn="ListName" (click)="changeSort($event)" *ngIf="visibility('ListName')">
+                {{'langName' | _translate }}
+                <p-sortIcon field="ListName"></p-sortIcon>
+              </th>
+              <!-- ip network -->
+              <th pSortableColumn="SubnetName" (click)="changeSort($event)" *ngIf="visibility('SubnetName')">
+                {{'langName' | _translate }}
+                <p-sortIcon field="SubnetName"></p-sortIcon>
+              </th>
+              <!-- kb -->
+              <th pSortableColumn="KBName" (click)="changeSort($event)" *ngIf="visibility('KBName')">
+                {{'langName' | _translate }}
+                <p-sortIcon field="KBName"></p-sortIcon>
+              </th>
+              <!-- form instance -->
+              <th pSortableColumn="formname" (click)="changeSort($event)" *ngIf="visibility('formname')">
+                {{'langForm' | _translate }}
+                <p-sortIcon field="formname"></p-sortIcon>
+              </th>
+              <!-- document -->
+              <th pSortableColumn="DocName" (click)="changeSort($event)" *ngIf="visibility('DocName')">
+                {{'langName' | _translate }}
+                <p-sortIcon field="DocName"></p-sortIcon>
+              </th>
+              <!-- document -->
+              <th pSortableColumn="FileName" (click)="changeSort($event)" *ngIf="visibility('FileName')">
+                {{'langFilename' | _translate }}
+                <p-sortIcon field="FileName"></p-sortIcon>
+              </th>
+              <th pSortableColumn="Company" (click)="changeSort($event)" *ngIf="visibility('Company')">
+                {{'langCompany' | _translate }}
+                <p-sortIcon field="Company"></p-sortIcon>
+              </th>
+              <!-- company -->
+              <th pSortableColumn="Slogan" (click)="changeSort($event)" *ngIf="visibility('Slogan')">
+                {{'langDescription' | _translate }}
+                <p-sortIcon field="Slogan"></p-sortIcon>
+              </th>
+              <th pSortableColumn="Description" (click)="changeSort($event)" *ngIf="visibility('Description')">
+                {{'langDescription' | _translate }}
+                <p-sortIcon field="Description"></p-sortIcon>
+              </th>
+              <!-- list -->
+              <th pSortableColumn="RGDescription" (click)="changeSort($event)" *ngIf="visibility('RGDescription')">
+                {{'langDescription' | _translate }}
+                <p-sortIcon field="RGDescription"></p-sortIcon>
+              </th>
+              <!-- config -->
+              <th pSortableColumn="ciDescription" (click)="changeSort($event)" *ngIf="visibility('ciDescription')">
+                {{'langDescription' | _translate }}
+                <p-sortIcon field="ciDescription"></p-sortIcon>
+              </th>
+              <th pSortableColumn="mod_date" (click)="changeSort($event)" *ngIf="visibility('mod_date')">
+                {{'langModifiedDate' | _translate }}
+                <p-sortIcon field="mod_date"></p-sortIcon>
+              </th>
+              <th pSortableColumn="DeletedByName" (click)="changeSort($event)" *ngIf="visibility('DeletedByName')">
+                {{'langDeletedBy' | _translate }}
+                <p-sortIcon field="DeletedByName"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('options')" class="width-option">
+                {{'langOptions' | _translate }}
+              </th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-record="$implicit" let-rowIndex="rowIndex">
+            <tr>
+              <!-- check -->
+              <td class="text-center mass_delete_check">
+                <p-checkbox [name]="'check'+rowIndex" binary="true" [(ngModel)]="record.checked">
+                </p-checkbox>
+              </td>
+              <!-- template -->
+              <td *ngIf="visibility('TemplateName')">
+                {{record.TemplateName}}
+              </td>
+              <!-- user -->
+              <td *ngIf="visibility('username')">
+                {{record.username}}
+              </td>
+              <!-- config -->
+              <td *ngIf="visibility('ciName')">
+                {{record.ciName}}
+              </td>
+              <!-- config -->
+              <td *ngIf="visibility('HostName')">
+                {{record.HostName}}
+              </td>
+              <!-- contact -->
+              <td *ngIf="visibility('FirstName')">
+                {{record.FirstName}}
+              </td>
+              <!-- contact -->
+              <td *ngIf="visibility('LastName')">
+                {{record.LastName}}
+              </td>
+              <!-- company -->
+              <td *ngIf="visibility('ClientName')">
+                {{record.ClientName}}
+              </td>
+              <td *ngIf="visibility('Name')">
+                {{record.Name}}
+              </td>
+              <!-- form -->
+              <td *ngIf="visibility('FormName')">
+                {{record.FormName}}
+              </td>
+              <!-- form -->
+              <td *ngIf="visibility('Count')">
+                {{record.Count}}
+              </td>
+              <!-- list -->
+              <td *ngIf="visibility('ListName')">
+                {{record.ListName}}
+              </td>
+              <!-- ip network -->
+              <td *ngIf="visibility('SubnetName')">
+                {{record.SubnetName}}
+              </td>
+              <!-- kb -->
+              <td *ngIf="visibility('KBName')">
+                {{record.KBName}}
+              </td>
+              <!-- form instance -->
+              <td *ngIf="visibility('formname')">
+                {{record.formname}}
+              </td>
+              <!-- document -->
+              <td *ngIf="visibility('DocName')">
+                {{record.DocName}}
+              </td>
+              <!-- document -->
+              <td *ngIf="visibility('FileName')">
+                {{record.FileName}}
+              </td>
+              <td *ngIf="visibility('Company')">
+                {{record.Company}}
+              </td>
+              <!-- company -->
+              <td *ngIf="visibility('Slogan')">
+                {{record.Slogan}}
+              </td>
+              <td *ngIf="visibility('Description')">
+                {{record.Description}}
+              </td>
+              <td *ngIf="visibility('RGDescription')">
+                {{record.RGDescription}}
+              </td>
+              <!-- config -->
+              <td *ngIf="visibility('ciDescription')">
+                {{record.ciDescription}}
+              </td>
+              <td *ngIf="visibility('mod_date')">
+                {{ moment(record?.mod_date).format(dateFormatForMoment) }} - {{ record?.mod_date | date: "HH:mm:ss a" }}
+              </td>
+              <td *ngIf="visibility('DeletedByName')">
+                {{record.DeletedByName}}
+              </td>
+              <td *ngIf="visibility('options')" class="width-option actions">
+                <span class="d-flex justify-content-center align-items-center">
+                  <a *ngIf="current_user.editpermissions" (click)="recoverObject(record)" href="javascript:void(0)" tooltip="{{'langRecover' | _translate }}"
+                     class="m-1 text-dark">
+                    <span class="fas fa-redo-alt"></span>
+                  </a>
+                  <a *ngIf="current_user.delpermissions" (click)="deleteObject(record)" href="javascript:void(0)" tooltip="{{'langDelete' | _translate }}"
+                     class="m-1 text-danger">
+                    <i class="fas fa-trash-alt"></i>
+                  </a>
+                </span>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+        <div class="primeng-no-data" *ngIf="paginatedObjectList?.length==0">
+          {{'langNoData' | _translate }}
+        </div>
+        <div class="primeng-paging-container">
+          <p-paginator #paginator [rows]="itemsPerPage" [totalRecords]="filteredObjectList?.length" *ngIf="isPaginator"
+            (onPageChange)="changePage($event)">
+          </p-paginator>
+          <pre class="card card-block card-header flex-direction-none align-items-center">
+            <span *ngIf="config.paging">{{'langPage' | _translate }}: {{page}} / {{numPages}}</span> &nbsp; 
+            <span>{{'langPer' | _translate }} {{'langPage' | _translate }}:</span> 
+            <select (change)="onPageLengthChange($event)" [value]="this.itemsPerPage">
+              <option *ngFor="let x of perPageList" [ngValue]="x" >{{x}}</option>
+            </select>
+          </pre>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>
+
+<app-confirmation [Show]="isConfirmation" [Id]="confirmationId" [Message]="confirmationMessage"
+  [MessageHeader]="confirmationMessageHeader" (confirm)="confirmationEvent($event)" (cancel)="closeConfirmation()">
+</app-confirmation>
+<iframe name="print_frame" width="0" height="0" frameborder="0" src="about:blank"></iframe>
+<print-list #printListModal></print-list>

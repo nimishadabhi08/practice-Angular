@@ -1,0 +1,45 @@
+<div class="menupopup menupopupshow" id="addButton">
+  <div class="container">
+    <div class="row">
+
+      <div class="col-12 mb-3" *ngIf="(step$ | async) === 0" id="main">
+        <form class="navbar-form p-0 mr-auto w-100" role="search">
+          <div class="form-group w-100">
+            <div class="input-group w-100 input-group-no-border">
+              <input class="form-control" #menupopupFilterEl [ngTableFiltering]="_config.filtering"
+                (tableChanged)="changeFilter(_config)" type="text"
+                     [disabled]="loading"
+                     [placeholder]="loading ? 'Initializing...' : 'Search for what you want to add...'">
+
+              <span class="input-group-append">
+                <span class="input-group-text">
+                  <i class="far fa-search"></i>
+                </span>
+              </span>
+
+              <span 
+                class="input-group-append cross-custom ml-1" 
+                (click)='closeModal()'>
+                <span class="close-button input-group-text text-secondary">ESC</span>
+              </span>
+
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- <ng-container [ngSwitch]="(step$ | async)"> -->
+        <app-select-import-action #selectImportComponent [step]="(step$ | async)"
+          [menupopupFilterEl]="menupopupFilterEl"
+          [objects]="objects"
+          (startImport)="step$.next(1); setType($event)"
+          (close)="closeModal()"
+          [filteredAccountList]="filteredAccountList"
+          (objectClick)="objectClick()">
+        </app-select-import-action>
+        <app-portal-import *ngIf="step$.value == 1" [type]="selectedType"></app-portal-import>
+      <!-- </ng-container> -->
+
+    </div>
+  </div>
+</div>

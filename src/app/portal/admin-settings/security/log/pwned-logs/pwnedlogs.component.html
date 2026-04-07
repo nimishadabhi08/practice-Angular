@@ -1,0 +1,141 @@
+<div class="widget" widget>
+  <div *ngIf="pwnedLogs" class="widget-body">
+
+    <header class="col-12 mb-3 overflowDropdown">
+      <div class="widget-controls head_btn_group d-flex flex-row align-items-center">
+        <button [routerLink]="['/app/admin-settings/site-settings/integrations/haveibeenpwned']" class="btn btn-default float-right" type="button">
+          <span>{{'langBacktoIntegrations' | _translate }}</span>
+        </button>
+      </div>
+      <h2>
+        <span class="fw-semi-bold">
+          <i class="fa fa-cabinet main-credential-icon"></i> {{ pwnedLogs?.Title }}
+        </span>
+      </h2>
+    </header>
+    <div class="tabbable tabs-right">
+      <ul class="nav nav-tabs">
+        <li class="nav-item">
+          <a class="nav-link active" href="#tab-passwordlist" data-toggle="tab">{{ pwnedLogs.Tabs[0].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#tab-contacts" data-toggle="tab">{{ pwnedLogs.Tabs[1].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#tab-addresses" data-toggle="tab">{{ pwnedLogs.Tabs[2].Title }}</a>
+        </li>
+      </ul>
+
+      <div class="tab-content space-mobile-remove">
+
+        <div class="tab-pane btn-eye active show" id="tab-passwordlist">
+          <p>{{'langPwnedCredentialsInfo' | _translate }}</p>
+          <table class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>{{'langName' | _translate }}</th>
+                <th>{{'langDescription' | _translate }}</th>
+                <th>{{'langType' | _translate }}</th>
+                <th>{{'langCompany' | _translate }}</th>
+                <th>{{'langIsPasswordPwned' | _translate }}</th>
+                <th>{{'langIsUsernamePwned' | _translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let log of pwnedLogs.Tabs[0].PasswordList">
+                <td>
+                  <span class="d-flex align-items-center">
+                    <i class="fa fa-1_5 fa-account"></i>
+                    <span class="ml-1 d-inline-block">
+                      <a *ngIf="log.detailURL"
+                         [routerLink]="[log.detailURL]"
+                         class="font-weight"
+                         (click)="stopPropagation($event)">
+                        {{log.itemName}}
+                      </a>
+                    </span>
+                  </span>
+                </td>
+                <td>{{ log.credentialDescription }}</td>
+                <td>{{ log.itemType }}</td>
+                <td>{{ log.itemCompany }}</td>
+                <td>
+                  <span *ngIf="log.IsPasswordPwned === true"><i class="fa fa-check" aria-hidden="true"></i></span>
+                </td>
+                <td>
+                  <span *ngIf="log.IsUserNamePwned == 'PWNED'" class="text-danger">
+                    <i class="fa fa-check" aria-hidden="true"></i>
+                  </span>
+                </td>
+              </tr>
+              <tr *ngIf="pwnedLogs.Tabs[0].PasswordList.length === 0">
+                <td colspan="6" class="text-center">{{'langNoData' | _translate }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-contacts">
+          <p>{{'langPwnedContactsInfo' | _translate }}</p>
+          <table class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>{{'langName' | _translate }}</th>
+                <th>{{'langType' | _translate }}</th>
+                <th>{{'langPhone' | _translate }}</th>
+                <th>{{'langMobile' | _translate }}</th>
+                <th>{{'langTelephone' | _translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let log of pwnedLogs.Tabs[1].Contacts">
+                <td>
+                  <span class="d-block align-items-center inline_text_icon">
+                    <i class="fa fa-1_5x mr-1 d-inline-block fa-contact"></i> <span class=" d-inline-block">
+                      <a [routerLink]="['/app', 'contacts', log.clientid, log.ContactID]" class="font-weight" (click)="stopPropagation($event)">
+                        {{log.FullName}}
+                      </a>
+                    </span>
+                  </span>
+                </td>
+                <td>{{ log.contactType }}</td>
+                <td>{{ log.Telephone }}</td>
+                <td>{{ log.Cell }}</td>
+                <td>{{ log.TechTel }}</td>
+              </tr>
+              <tr *ngIf="pwnedLogs.Tabs[1].Contacts.length === 0">
+                <td colspan="5" class="text-center">{{'langNoData' | _translate }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-addresses">
+          <p>{{'langPwnedAddressInfo' | _translate }}</p>
+          <table class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>{{'langAddress' | _translate }}</th>
+                <th>{{'langTelephone' | _translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let log of pwnedLogs.Tabs[2].Addresses">
+                <td>{{ log.Address }}</td>
+                <td>{{ log.Telephone }}</td>
+              </tr>
+              <tr *ngIf="pwnedLogs.Tabs[2].Addresses.length === 0">
+                <td colspan="2" class="text-center">{{'langNoData' | _translate }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+
+
+      </div>
+    </div>
+
+  </div>
+</div>
+

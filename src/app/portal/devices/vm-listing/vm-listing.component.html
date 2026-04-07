@@ -1,0 +1,122 @@
+<div bsModal #vmListingModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+    aria-labelledby="vm-listing-modal" aria-hidden="true">
+    <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+        <div class="modal-dialog modal-xl" id="full-popup">
+            <div class="modal-content" style="min-height: 500px;">
+
+                <div class="modal-header">
+                    <h4 id="dialog-events-name"
+                        class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+                        <span>{{ title }}</span>
+                    </h4>
+                    <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <table *ngIf="type === vmType.vCenterServer" class="table table-bordered table-striped">
+                        <thead>
+                          <tr>
+                            <th>{{'langVMName' | _translate }}</th>
+                            <th>{{'langCluster' | _translate }}</th>
+                            <th>{{'langHost' | _translate }}</th>
+                            <th>{{'langResourcePool' | _translate }}</th>
+                            <th>{{'langState' | _translate }}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr *ngFor="let item of vmList">
+                            <td>{{ item.VMName }}</td>
+                            <td>{{ item.Cluster }}</td>
+                            <td>{{ item.Host }}</td>
+                            <td>{{ item.ResourcePool }}</td>
+                            <td>{{ item.State }}</td>
+                          </tr>
+                        </tbody>
+                    </table>
+
+                    <table *ngIf="type === vmType.Cluster" class="table table-bordered table-striped">
+                        <thead>
+                          <tr>
+                            <th>{{'langVMName' | _translate }}</th>
+                            <th>{{'langCluster' | _translate }}</th>
+                            <th>{{'langHost' | _translate }}</th>
+                            <th>{{'langResourcePool' | _translate }}</th>
+                            <th>{{'langState' | _translate }}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr *ngFor="let item of vmList">
+                            <td>{{ item.VMName }}</td>
+                            <td>{{ item.vCenterServer }}</td>
+                            <td>{{ item.Host }}</td>
+                            <td>{{ item.ResourcePool }}</td>
+                            <td>{{ item.State }}</td>
+                          </tr>
+                        </tbody>
+                    </table>
+
+                    <table *ngIf="type === vmType.Datastore || type === vmType.NetworkName" class="table table-bordered table-striped">
+                        <thead>
+                          <tr>
+                            <th>{{'langVMName' | _translate }}</th>
+                            <th>vCenterServer</th>
+                            <th>{{'langHost' | _translate }}</th>
+                            <th>{{'langState' | _translate }}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr *ngFor="let item of vmList">
+                            <td>{{ item.VMName }}</td>
+                            <td>{{ item.vCenterServer }}</td>
+                            <td>{{ item.Host }}</td>
+                            <td>{{ item.State }}</td>
+                          </tr>
+                        </tbody>
+                    </table>
+
+                    <table *ngIf="type === vmType.Host" class="table table-bordered table-striped">
+                        <thead>
+                          <tr>
+                            <th>{{'langVMName' | _translate }}</th>
+                            <th>vCenterServer</th>
+                            <th>{{'langCluster' | _translate }}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr *ngFor="let item of vmList">
+                            <td>{{ item.VMName }}</td>
+                            <td>{{ item.vCenterServer }}</td>
+                            <td>{{ item.Cluster }}</td>
+                          </tr>
+                        </tbody>
+                    </table>
+
+                    <table *ngIf="type === vmType.ResourcePool" class="table table-bordered table-striped">
+                        <thead>
+                          <tr>
+                            <th>{{'langVMName' | _translate }}</th>
+                            <th>vCenterServer</th>
+                            <th>{{'langHost' | _translate }}</th>
+                            <th>{{'langState' | _translate }}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr *ngFor="let item of vmList">
+                            <td>{{ item.VMName }}</td>
+                            <td>{{ item.vCenterServer }}</td>
+                            <td>{{ item.Host }}</td>
+                            <td>{{ item.State }}</td>
+                          </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" (click)="close()">{{'langBack' | _translate }}</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

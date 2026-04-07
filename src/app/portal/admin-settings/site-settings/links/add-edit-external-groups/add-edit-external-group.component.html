@@ -1,0 +1,44 @@
+<div bsModal #addEditExternalGroupModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true" id="EditModal">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <form name="form" (ngSubmit)="onSubmit(false)" #f="ngForm" novalidate>
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content" style="min-height: 500px;">
+          <div class="modal-header">
+            <h4 id="dialog-events-name"
+                class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span *ngIf="this.isEdit">{{'langManage' | _translate }} {{incomingLinkExternalGroup.LinkGroupName}}</span>
+              <span *ngIf="!this.isEdit">{{'langAddExternalGroup' | _translate }}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+
+            <div class="row mt-4">
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langName' | _translate }}</label>
+                  <input type="text" name="GroupName" [(ngModel)]="groupName" class="form-control" #name="ngModel"
+                         [ngClass]="{ 'is-invalid': name.invalid && (name.dirty || name.touched) }" required
+                         maxlength="200">
+                  <div class="form-control-feedback" *ngIf="groupNameError || (name.errors && (name.dirty || name.touched))">
+                    <small *ngIf="name.errors.required || groupNameError" class="text-danger"> *{{'langPleaseprovidegroupname' | _translate }}</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" (click)="close()">{{'langBack' | _translate }}</button>
+            <button *ngIf="isEdit" class="btn btn-success btn-fab">{{'langSave' | _translate }}</button>
+            <button class="btn btn-danger btn-fab" type="button" (click)="saveAndClose()">
+              {{'langSaveClose' | _translate }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

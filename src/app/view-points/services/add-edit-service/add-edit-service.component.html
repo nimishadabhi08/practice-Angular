@@ -1,0 +1,54 @@
+<div bsModal #addEditServiceModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true" id="EditModal" (onHide)="onHide()"
+     [config]="{backdrop: 'static',  keyboard: false}">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <form name="form" (ngSubmit)="onSubmit()" #f="ngForm" novalidate>
+      <div class="modal-dialog modal-xl modal-xxl-width" id="full-popup">
+        <div class="modal-content" style="min-height: 500px;">
+          <div class="modal-header align-items-center justify-content-between">
+            <h4 id="dialog-events-name"
+                class="modal-title mt-0 d-flex w-100">
+              <button class="btn btn-danger btn-fab mr-2" type="button" (click)="saveAndClose()">{{'langSaveClose' | _translate}}</button>
+              <span>{{'langEdit' | _translate}} {{ 'langService' | _translate }}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="row">
+              <div class="col-12 mb-3">
+                <p>
+                  <small><i>{{'langservicedevicedescription' | _translate }}</i></small>
+                </p>
+              </div>
+              <div class="col-12 table-responsive">
+                <table class="table table-bordered">
+                  <thead>
+                    <tr>
+                      <th>{{'langService' | _translate }}</th>
+                      <th>{{'langDescription' | _translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let service of services; let i=index">
+                      <td>
+                        <p-checkbox [id]="'Service_'+i" [name]="'Service_'+i" [binary]="service.selected"
+                                    [(ngModel)]="service.selected">
+                        </p-checkbox>
+                        {{service.ServiceName}}
+                      </td>
+                      <td>
+                        <input type="text" class="form-control" [id]="'ServiceDescription_'+i" [name]="'ServiceDescription_'+i" [(ngModel)]="service.ServiceDescription" [readonly]="!service.selected">
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

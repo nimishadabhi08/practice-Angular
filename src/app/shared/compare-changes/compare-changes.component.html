@@ -1,0 +1,45 @@
+<div bsModal #compareChangeModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true" id="EditModal" 
+     [config]="{backdrop: 'static',  keyboard: false}">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+      <div class="modal-dialog">
+        <div class="modal-content" style="min-height: 500px;">
+          <div class="modal-header">
+            <h2>{{'langCompareOldNewValue' | _translate }}</h2>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="onHide()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="row">
+              <div class="col-12 table-responsive mobile-removewbrek">
+                <table class="table table-bordered table-striped" style="word-break:break-all; table-layout: fixed; width: 100%;">
+                  <tr>
+                    <td width="100%" colspan="2">
+                      <div class="align-item-center mb-2"><b>{{'langDifference' | _translate }}</b></div>
+                     <span class="col-12 overflow-auto spanWithLineBreak" [innerHTML]="diff"></span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td width="50%"><b>{{'langOldValue' | _translate }}</b></td>
+                    <td width="50%">
+                      <b> {{'langNewValue' | _translate }}</b>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td width="50%">
+                      <span class="col-12 overflow-auto spanWithLineBreak" [innerHTML]="oldValue"></span>
+                    </td>
+                    <td width="50%">
+                      <span class="col-12 overflow-auto spanWithLineBreak" [innerHTML]="newValue"></span>
+                    </td>
+                  </tr>
+                </table>
+              </div>
+            </div>
+          </div>
+         
+        </div>
+      </div>
+  </div>
+</div>

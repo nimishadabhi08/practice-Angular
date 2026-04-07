@@ -1,0 +1,185 @@
+<div 
+  class="widget" 
+  widget>
+  <div class="widget-body">
+
+    <widget-header 
+      icon="fa-cabinet" 
+      title="{{ authAnvilModel?.Title }}"
+      backLink="/app/admin-settings/site-settings/integrations" 
+      backText="{{'langBacktoIntegrations' | _translate }}">
+    </widget-header>
+
+    <div class="tabbable tabs-right">
+      <ul 
+        id="tabs33" 
+        class="nav nav-tabs">
+        <li class="nav-item">
+          <a 
+            class="nav-link active" 
+            href="#tab-Configuration" 
+            data-toggle="tab">
+            {{'langConfiguration' | _translate }}
+          </a>
+        </li>
+      </ul>
+
+      <div class="tab-content space-mobile-remove">
+
+        <div 
+          class="tab-pane btn-eye active show" 
+          id="tab-Configuration">
+
+          <form [formGroup]="configurationGroup">
+            <div class="row">
+              <div class="col-12 mb-3">
+                <a 
+                  href="{{ authAnvilModel?.KBURL }}"
+                  target="_blank">
+                  <img 
+                    src="{{ this.rootURL }}/img/kb.png" 
+                    alt="KB"
+                    class="pb-1 mr-1">
+                  {{ authAnvilModel?.KBTitle }}
+                </a>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <p-inputSwitch formControlName="enable"></p-inputSwitch>
+                  <label 
+                    class="label ml-4" 
+                    style="position: relative; bottom: 6px;">
+                    {{ authAnvilModel?.AuthAnvilEnable.Title }}
+                  </label>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ authAnvilModel?.AuthAnvilWeb.Title }}</label>
+                  <input 
+                    formControlName="website" 
+                    type="text" 
+                    name="website" 
+                    class="form-control" 
+                    required>
+                  <small class="text-secondary">{{ authAnvilModel?.AuthAnvilWeb.Note }}</small>
+                  <div *ngIf="website.invalid && (website.dirty || website.touched)">
+                    <div 
+                      class="text-danger" 
+                      *ngIf="website.errors.required">
+                      {{'langPleaseprovidewebsite' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ authAnvilModel?.AuthAnvilSiteID.Title }}</label>
+                  <input 
+                    formControlName="siteId" 
+                    type="text" 
+                    name="siteId" 
+                    class="form-control" 
+                    required>
+                  <small class="text-secondary">{{ authAnvilModel?.AuthAnvilSiteID.Note }}</small>
+                  <div *ngIf="siteId.invalid && (siteId.dirty || siteId.touched)">
+                    <div 
+                      class="text-danger" 
+                      *ngIf="website.errors.required">
+                      {{'langPleaseprovideSiteID' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <h4>{{ authAnvilModel?.AuthAnvilTestHeader }}</h4>
+                <h6>{{ authAnvilModel?.AuthAnvilTestSubHeader }}</h6>                
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ authAnvilModel?.AuthAnvilUser.Title }}</label>
+                  <input 
+                    formControlName="user" 
+                    type="text" 
+                    name="siteId" 
+                    class="form-control" 
+                    required>
+                  <div *ngIf="user.invalid && (user.dirty || user.touched)">
+                    <div 
+                      class="text-danger" 
+                      *ngIf="user.errors.required">
+                      {{'langProvideUsername' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ authAnvilModel?.AuthAnvilPIN.Title }}</label>
+                  <input 
+                    formControlName="pin" 
+                    type="text" 
+                    name="siteId" 
+                    class="form-control" 
+                    required>
+                  <div *ngIf="pin.invalid && (pin.dirty || pin.touched)">
+                    <div 
+                      class="text-danger" 
+                      *ngIf="pin.errors.required">
+                      {{'langPleaseprovideSiteID' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ authAnvilModel?.AuthAnvilPasscode.Title }}</label>
+                  <input 
+                    formControlName="passcode" 
+                    type="password" 
+                    name="siteId" 
+                    class="form-control" 
+                    required>
+                  <div *ngIf="passcode.invalid && (passcode.dirty || passcode.touched)">
+                    <div 
+                      class="text-danger" 
+                      *ngIf="passcode.errors.required">
+                      {{'langPleaseprovidePasscode' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <button 
+                  (click)="testAuthAnvil()" 
+                  class="btn btn-primary btn-fab">
+                  {{'langTestAuthAnvil' | _translate }}
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="row mt-4">
+          <div class="col-12 text-right">
+            <button 
+              (click)="updateSettings()" 
+              class="btn btn-primary btn-fab">
+               {{'langUpdate' | _translate }} {{'langSettings' | _translate }}
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <app-loader [Show]="loading"></app-loader>

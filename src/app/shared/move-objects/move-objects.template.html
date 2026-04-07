@@ -1,0 +1,150 @@
+<div bsModal #moveObjectModal="bs-modal" class="modal fade child-overlay" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true">
+  <div class="model fade in show  child-popup" role="dialog" aria-labelledby="dialog-auto-name">
+    <form>
+      <div class="modal-dialog modal-SM">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4>{{'langMove' | _translate }} {{'langSelected' | _translate}} {{type}}</h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="closeMoveModal()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body scroll-popupbody">
+            <div class="row">
+
+              <div class="col-12 mt-2" *ngIf="type === 'Client'">
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input"
+                         type="radio" name="clientMoveType"
+                         id="moveObjectsToClient"
+                         value="moveObjectsToClient"
+                         (change)="onCompanyMoveTypeChanged($event)"
+                         [(ngModel)]="moveType">
+                  <label class="form-check-label" for="moveObjectsToClient">{{ 'langMoveAllObjectsToCompany' | _translate }}</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input"
+                         type="radio"
+                         name="clientMoveType"
+                         id="moveToType"
+                         value="moveToType"
+                         (change)="onCompanyMoveTypeChanged($event)"
+                         [(ngModel)]="moveType">
+                  <label class="form-check-label" for="moveToType">{{ 'langMoveToType' | _translate }}</label>
+                </div>
+              </div>
+
+              <div class="col-12 mt-2" *ngIf="type !== 'Client'">
+                <div class="form-group">
+                  <label class="label">{{'langChange' | _translate }} {{'langCompany' | _translate }}</label>
+                  <company-search-bar name="company"
+                                      [selectedCompany]="selectedCompany?.clientName"
+                                      (selectedCompanyChange)="onCompanyChange($event)">
+                  </company-search-bar>
+                </div>
+              </div>
+
+              <div class="col-12 mt-2" *ngIf="type === 'Client' && moveType === 'moveObjectsToClient'">
+                <div class="form-group">
+                  <p-dropdown [options]="moveToclients"
+                              filter="true"
+                              appendTo="body"
+                              (onChange)="onCompanyChange()"
+                              name="clients"
+                              class="form-control-select"
+                              [(ngModel)]="moveclientId">
+                  </p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12 mt-2" *ngIf="type === 'Client' && moveType === 'moveToType'">
+                <div class="form-group">
+                  <p-dropdown [options]="typeOptions" name="typeOptions" filter="true"
+                              class="form-control-select select-type"
+                              (onChange)="getSubTypes()"
+                              appendTo="body"
+                              [(ngModel)]="moveTypeId">
+                  </p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12 mt-2" *ngIf="type != 'Site' && type != 'Cabinet' && type != 'IPNetwork' && type != 'Client'">
+                <div class="form-group">
+                  <label class="label" *ngIf="type != 'KB'">{{'langChange' | _translate }} {{type}} {{'langType' | _translate }}</label>
+                  <label class="label" *ngIf="type == 'KB'">{{'langChange' | _translate }} {{'langCategory' | _translate }}</label>
+                  <p-dropdown [options]="typeOptions" name="typeOptions" filter="true"
+                              class="form-control-select select-type"
+                              (onChange)="getSubTypes()"
+                              appendTo="body"
+                              [(ngModel)]="moveTypeId">
+                  </p-dropdown>
+                </div>
+              </div>
+
+              <div *ngIf="type=='Agreement' || type=='KB'" class="col-12 mt-2">
+                <div class="form-group">
+                  <label class="label" *ngIf="type != 'KB'">{{'langChange' | _translate }} {{type}} {{'langSubType' | _translate }}</label>
+                  <label class="label" *ngIf="type == 'KB'">{{'langChange' | _translate }} {{'langSubcategory' | _translate }}</label>
+                  <p-dropdown [options]="subTypeOptions" name="subTypeOptions" filter="true"
+                              class="form-control-select select-type"
+                              appendTo="body"
+                              [(ngModel)]="moveSubTypeId">
+                  </p-dropdown>
+                </div>
+              </div>
+
+              <div *ngIf="type=='Configuration'" class="col-12 mt-2">
+                <div class="form-group">
+                  <label class="label">{{'langChange' | _translate }} {{'langDevice' | _translate }}</label>
+                  <p-dropdown [options]="deviceList" name="deviceList" filter="true"
+                              class="form-control-select select-type"
+                              appendTo="body"
+                              [(ngModel)]="moveDeviceID">
+                  </p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12 mt-2" *ngIf="type != 'Site' && type != 'Cabinet' && type !='KB' && type != 'Client' && type != 'Configuration' && type != 'Document'">
+                <div class="form-group">
+                  <label>{{'langChange' | _translate }} {{'langSite' | _translate }}</label>
+                  <p-dropdown appendTo="body"
+                              name="selectedSite" [options]="siteList" filter="true" (onChange)="changeSite();"
+                              class="form-control-select" [(ngModel)]="moveSiteId"></p-dropdown>
+                </div>
+              </div>
+         
+              <div class="col-12 mt-2" *ngIf="displayFacilityCabinet() && type == 'Device'">
+                <label class="label">{{'langFacility' | _translate }}</label>
+                <div class="form-group">
+                  <p-dropdown appendTo="body" [options]="facilities" name="facilities" filter="true"
+                              class="form-control-select" [(ngModel)]="facilityID" (onChange)="changeFacility(); "></p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12 mt-2" *ngIf="displayFacilityCabinet() && type == 'Device'">
+                <div class="form-group">
+                  <label class="label">{{'langCabinet' | _translate }}</label>
+                  <p-dropdown appendTo="body" [options]="cabinets" name="cabinets" filter="true" class="form-control-select"
+                              [(ngModel)]="cabinetID">
+                  </p-dropdown>
+                </div>
+              </div>
+            </div>
+            
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-danger btn-fab mr-2" (click)="moveObjects()">{{'langMove' | _translate }}</button>
+            <button type="button" class="btn btn-secondary" (click)="closeMoveModal()">{{'langTrimCancel' | _translate }}</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<app-confirmation [Show]="isConfirmation"
+                  [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader"
+                  (confirm)="confirmationEvent($event)"
+                  (cancel)="closeConfirmation()">
+</app-confirmation>

@@ -1,0 +1,7 @@
+<type-list [headers]="typeHeaders" [types]="types" [icon]="icon" (editType)="editType($event)"
+           (deleteType)="deleteType($event)"></type-list>
+
+<add-edit-attribute-option #addEditAttributeOptionModal (submit)="onAddEditType($event)"></add-edit-attribute-option>
+<app-confirmation [Show]="isConfirmation" [Id]="confirmationId" [Message]="confirmationMessage"
+  [MessageHeader]="confirmationMessageHeader" (confirm)="confirmationEvent($event)" (cancel)="closeConfirmation()">
+</app-confirmation>

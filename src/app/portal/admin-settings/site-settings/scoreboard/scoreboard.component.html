@@ -1,0 +1,96 @@
+<div class="widget" widget>
+  <div *ngIf="scoreboardModel" class="widget-body">
+
+    <div class="row mx-3">
+      <header class="col-12 mb-3 overflowDropdown">
+
+        <div class="widget-controls head_btn_group text-right" dropdown>
+          <div class="btn-group" dropdown>
+            <button id="button-basic" dropdownToggle type="button"
+              class="btn btn-sm btn-default dropdown-toggle option-btn actions" aria-controls="dropdown-basic">
+              {{'langOptions' | _translate }} <i class="fa-fw fa fa-caret-down"></i>
+            </button>
+            <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
+              <li role="menuitem">
+                <a class="dropdown-item" href="javascript:void(0)" (click)="add()">
+                  <i class="fa fa-edit"> </i>
+                 {{'langAdd' | _translate }}
+                </a>
+              </li>
+            </ul>
+          </div>
+          <app-help-link href="https://kb.siportal.com/?U=duRGGoe8" tooltipContent="{{ 'langHelpScoreboard' | _translate }}"></app-help-link>
+        </div>
+
+        <h2>
+          <span class="fw-semi-bold">
+            <i class="{{ scoreboardModel.icon }}"></i> {{ scoreboardModel.name }}
+          </span>
+        </h2>
+      </header>
+    </div>
+
+    <div class="widget-body px-3">
+      <div class="row">
+        <div class="col-12 table-responsive">
+
+          <table class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th></th>
+                <th>{{'langScoreboardItem' | _translate }}</th>
+                <th>{{'langDescription' | _translate }}</th>
+                <th>{{'langCount' | _translate }}</th>
+                <th>{{'langPointValue' | _translate }}</th>
+                <th>{{'langPercentage' | _translate }}</th>
+                <th>{{'langOrder' | _translate }}</th>
+                <th>{{'langOptions' | _translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of scoreboardModel.datagrid">
+                <td class="{{ item.Color === colorEnum.Red ? 'text-center text-danger' : 'text-center text-success' }}"><i class="fa fa-circle"></i></td>
+                <td><a href="javascript:void(0);" (click)="redirectToObjectList(item.Description.ObjectType, item.Description.Link)">{{ item.Description.Title }}</a></td>
+                <td>{{ item.Description.Description }}</td>
+                <td>{{ item.Count }}</td>
+                <td>{{ item.PointValue }}</td>
+                <td>{{ item.Percentage }}</td>
+                <td>
+                  <p>
+                    <span style="position: relative; top: 0.7rem">
+                      {{ item.Order }}
+                    </span>
+                    <span (click)="movePosition(item, this.directionEnum.Previous)"
+                      class="float-right clear-right pointer">
+                      <i class="fas fa-sort-up"></i>
+                    </span>
+                    <span (click)="movePosition(item, this.directionEnum.Next)"
+                      class="float-right clear-right pointer">
+                      <i class="fas fa-sort-down"></i>
+                    </span>
+                  </p>
+                </td>
+                <td class="text-center">
+                  <a href="javascript:void(0);" class="m-1 text-dark" tooltip="{{'langEdit' | _translate }}" (click)="edit(item)"><i
+                      class="fas fa-edit"></i></a>
+                  <a href="javascript:void(0);" class="m-1 text-danger" tooltip="{{'langDelete' | _translate }}" (click)="delete(item)"><i
+                      class="fas fa-trash-alt"></i></a>
+                </td>
+              </tr>
+              <tr *ngIf="scoreboardModel.datagrid.length === 0">
+                <td colspan="8" class="text-center">{{'langNoData' | _translate }}</td>
+              </tr>
+            </tbody>
+          </table>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-loader [Show]="this.loading"></app-loader>
+<app-confirmation [Show]="isConfirmation" [Id]="confirmationId" [Message]="confirmationMessage"
+  [MessageHeader]="confirmationMessageHeader" (confirm)="confirmationEvent($event)"
+  (cancel)="closeConfirmation()"></app-confirmation>
+<add-edit-scoreboard-item (submit)="saveScoreboardItem($event)" #addEditScoreboardItem></add-edit-scoreboard-item>

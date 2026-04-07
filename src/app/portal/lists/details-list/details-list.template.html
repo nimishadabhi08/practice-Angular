@@ -1,0 +1,1356 @@
+<div class="widget" widget>
+  <header class="mb-3">
+    <h2>
+      <span class="fw-semi-bold">
+        <fa-icon icon="faLock"></fa-icon> <i class='fa fa-lock'></i> {{'langLists' | _translate }}
+      </span>
+    </h2>
+    <div class="widget-controls">
+      <button class="btn btn-secondary" (click)="close()">{{'langBack' | _translate }}</button> &nbsp;
+      <button class="btn btn-success btn-fab">{{'langSave' | _translate }}</button> &nbsp;
+      <button class="btn btn-danger btn-fab">{{'langSaveClose' | _translate }}</button>
+    </div>
+  </header>
+  <div class="widget-body">
+    <div class="row m-0">
+      <div class="col-12 col-sm-6 col-md-4">
+        <img src="/v4/assets/img/people/a1.jpg" class="img-fluid" />
+      </div>
+      <div class="col-12 col-sm-6 col-md-8">
+        <ul class="news-list stretchable row custom-news-list">
+          <li class="col-12 col-sm-6"><span class="icon bg-dark text-white"><i class="fa fa-home"></i></span>
+            <div class="news-item-info">
+              <h5 class="name m-0 mb-xs">{{'langAddress' | _translate }}</h5>
+              <p class="fs-mini">95 Sawyer Rd Waltham, MA, 2453</p>
+            </div>
+          </li>
+          <li class="col-12 col-sm-6"><span class="icon bg-dark text-white"><i class="fa fa-phone"></i></span>
+            <div class="news-item-info">
+              <h5 class="name m-0 mb-xs">{{'langBusinessPhone' | _translate }}</h5>
+              <p class="fs-mini"><a href="tel:5555555559">{{category?.Telephone | phone}}</a></p>
+            </div>
+          </li>
+          <li class="col-12 col-sm-6"><span class="icon bg-dark text-white"><i class="fa fa-print"></i></span>
+            <div class="news-item-info">
+              <h5 class="name m-0 mb-xs">{{'langBusinessFax' | _translate }}</h5>
+              <p class="fs-mini"><a href="tel:5555556670">{{category?.Telephone | phone}}</a></p>
+            </div>
+          </li>
+          <li class="col-12 col-sm-6"><span class="icon bg-dark text-white"><i class="fa fa-email"></i></span>
+            <div class="news-item-info">
+              <h5 class="name m-0 mb-xs">{{'langEmail' | _translate }}</h5>
+              <p class="fs-mini"><a href="tel:5555556670">{{category?.email}}</a></p>
+            </div>
+          </li>
+        </ul>
+      </div>
+      <!-- <div class="col-12">
+        <hr>
+      </div> -->
+      <div class="tabbable tabs-right w-100">
+        <ul id="tabs36" class="nav nav-tabs">
+          <li class="nav-item"><a class="nav-link active" href="#tab-general" data-toggle="tab">{{'langGeneral' | _translate }}</a>
+          </li>
+          <!-- <li class="nav-item"><a class="nav-link" href="#tab-contacttemplatesample2"
+              data-toggle="tab">ContactTemplateSample</a>
+          </li>
+          <li class="nav-item"><a class="nav-link" href="#tab-map" data-toggle="tab">Map</a>
+          </li> -->
+          <!-- <li class="nav-item"><a class="nav-link" href="#tab-relationship" data-toggle="tab"
+              (click)="getRelationShips()">Relationship</a>
+          </li> -->
+          <li class="nav-item"><a class="nav-link" href="#tab-logs" data-toggle="tab" (click)="getLogs()">{{'langLogs' | _translate }}</a>
+          </li>
+          <li class="nav-item"><a class="nav-link" href="#tab-interactions" data-toggle="tab"
+              (click)="getInteractions()">
+              <i class="fa fa-workhistory"></i>{{'langInteractions' | _translate }}</a>
+          </li>
+        </ul>
+        <div id="tabs35c" class="tab-content">
+          <div class="tab-pane active show" id="tab-general">
+            <div class="row">
+              <div class="col-12 col-sm-4">
+                <div class="form-group">
+                  <label class="label">{{'langContactName' | _translate }}</label>
+                  <input type="text" name="AName" class="form-control" value="test">
+                </div>
+              </div>
+              <div class="col-12 col-sm-4">
+                <div class="form-group">
+                  <label class="label">{{'langMiddleName' | _translate }}</label>
+                  <input type="text" name="AName" class="form-control" value="test">
+                </div>
+              </div>
+              <div class="col-12 col-sm-4">
+                <div class="form-group">
+                  <label class="label">{{'langLastname' | _translate }}</label>
+                  <input type="text" name="AName" class="form-control" value="test">
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="form-group">
+                  <label class="label">{{'langCompany' | _translate }}</label>
+                  <ng-select id="default-select" class="form-control p-0 border-trasnparent" [options]="select2Options"
+                    (valueChanged)="select2Changed($event)" [data]="getSelect2DefaultList()" [cssImport]="true">
+                  </ng-select>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="form-group">
+                  <label class="label">{{'langSite' | _translate }}</label>
+                  <ng-select id="default-select" class="form-control p-0 border-trasnparent" [options]="select2Options"
+                    (valueChanged)="select2Changed($event)" [data]="getSelect2DefaultList()" [cssImport]="true">
+                  </ng-select>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="form-group">
+                  <label class="label">{{'langType' | _translate }}</label>
+                  <div class="input-group">
+                    <ng-select id="default-select" [options]="select2Options" (valueChanged)="select2Changed($event)"
+                      [data]="getSelect2DefaultList()" [cssImport]="true"></ng-select>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="form-group">
+                  <label>&nbsp;</label>
+                  <br>
+                  <button class="btn btn-success btn-fab">
+                    {{'langAddnewcontacttype' | _translate }}
+                  </button>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="form-group">
+                  <label>{{'langTitleDescription' | _translate }}</label>
+                  <textarea class="form-control" rows="4"></textarea>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="fileinput fileinput-new" data-provides="fileinput">
+                  <div class="fileinput-new thumbnail" data-trigger="fileinput" style="width: 200px; height: 150px;">
+                    <img alt="..."
+                      src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTEiIGhlaWdodD0iMTQxIj48cmVjdCB3aWR0aD0iMTkxIiBoZWlnaHQ9IjE0MSIgZmlsbD0iI2VlZSIvPjx0ZXh0IHRleHQtYW5jaG9yPSJtaWRkbGUiIHg9Ijk1LjUiIHk9IjcwLjUiIHN0eWxlPSJmaWxsOiNhYWE7Zm9udC13ZWlnaHQ6Ym9sZDtmb250LXNpemU6MTJweDtmb250LWZhbWlseTpBcmlhbCxIZWx2ZXRpY2Esc2Fucy1zZXJpZjtkb21pbmFudC1iYXNlbGluZTpjZW50cmFsIj4xOTF4MTQxPC90ZXh0Pjwvc3ZnPg==">
+                  </div>
+                  <div class="fileinput-preview fileinput-exists thumbnail"
+                    style="max-width: 200px; max-height: 150px;"></div>
+                  <div>
+                    <span class="btn btn-default btn-file"><span class="fileinput-new">{{'langSelectImageFile' | _translate }}
+                        </span><span class="fileinput-exists">{{'langChange' | _translate }}</span><input type="file" name="..."></span>
+                    <a href="#" class="btn btn-default fileinput-exists" data-dismiss="fileinput">{{'langRemove' | _translate }}</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tab-pane" id="tab-contacttemplatesample2">
+            <div class="row">
+              <div class="col-12">
+                {{'langContactTemplateSample' | _translate }}
+              </div>
+            </div>
+          </div>
+          <div class="tab-pane" id="tab-map">
+            <div class="row">
+              <div class="col-12">
+                {{'langMap' | _translate }}
+              </div>
+            </div>
+          </div>
+          <!-- <div class="tab-pane" id="tab-relationship">
+            <div class="row text-center" *ngIf="relationshipInfo.length == 0">
+              No Data
+            </div>
+            <div class="row" *ngIf="accountRelations?.length != 0">
+              <div class="col-12">
+                <div class="row justify-content-between m-0 mb-3">
+                  <h4> Related Accounts</h4>
+                </div>
+              </div>
+              <div class="col-12">
+                <table class="table table-bordered table-striped">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Type</th>
+                      <th>Description</th>
+                      <th>Relationship</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let   accountRelation of accountRelations">
+                      <td> {{accountRelation?.name}}</td>
+                      <td>{{accountRelation?.type}}</td>
+                      <td> {{accountRelation?.description}}</td>
+                      <td> {{accountRelation?.type}} </td>
+                    </tr>
+                    <tr *ngIf="accountRelations.length == 0">
+                      <td colspan="4" class="text-center"> No Data</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="row" *ngIf="companyRelations?.length != 0">
+              <div class="col-12">
+                <div class="row justify-content-between m-0 mb-3">
+                  <h4> Related Companies</h4>
+                </div>
+              </div>
+              <div class="col-12">
+                <table class="table table-bordered table-striped">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Type</th>
+                      <th>Description</th>
+                      <th>Relationship</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let companyRelation of companyRelations">
+                      <td> {{companyRelation?.name}}</td>
+                      <td>{{companyRelation?.type}}</td>
+                      <td> {{companyRelation?.description}}</td>
+                      <td> {{companyRelation?.type}} </td>
+                    </tr>
+                    <tr *ngIf="companyRelations.length == 0">
+                      <td colspan="4" class="text-center"> No Data</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="row" *ngIf="agreementRelations?.length != 0">
+              <div class="col-12">
+                <div class="row justify-content-between m-0 mb-3">
+                  <h4> Related Agreements</h4>
+                </div>
+              </div>
+              <div class="col-12">
+                <table class="table table-bordered table-striped">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Type</th>
+                      <th>Description</th>
+                      <th>Relationship</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let agreement of agreementRelations">
+                      <td> {{agreement?.name}}</td>
+                      <td>{{agreement?.type}}</td>
+                      <td> {{agreement?.description}}</td>
+                      <td> {{agreement?.type}} </td>
+                    </tr>
+                    <tr *ngIf="agreementRelations.length == 0">
+                      <td colspan="4" class="text-center"> No Data</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="row" *ngIf="configObjectRelations?.length != 0">
+              <div class="col-12">
+                <div class="row justify-content-between m-0 mb-3">
+                  <h4> Related Configurations</h4>
+                </div>
+              </div>
+              <div class="col-12">
+                <table class="table table-bordered table-striped">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Type</th>
+                      <th>Description</th>
+                      <th>Relationship</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let config of configObjectRelations">
+                      <td> {{config?.name}}</td>
+                      <td>{{config?.type}}</td>
+                      <td> {{config?.description}}</td>
+                      <td> {{config?.type}} </td>
+                    </tr>
+                    <tr *ngIf="configObjectRelations.length == 0">
+                      <td colspan="4" class="text-center"> No Data</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="row" *ngIf="contactRelation?.length != 0">
+              <div class="col-12">
+                <div class="row justify-content-between m-0 mb-3">
+                  <h4> Related Contacts</h4>
+                </div>
+              </div>
+              <div class="col-12">
+                <table class="table table-bordered table-striped">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Type</th>
+                      <th>Description</th>
+                      <th>Relationship</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let contact of contactRelation">
+                      <td> {{contact?.name}}</td>
+                      <td>{{contact?.type}}</td>
+                      <td> {{contact?.description}}</td>
+                      <td> {{contact?.type}} </td>
+                    </tr>
+                    <tr *ngIf="contactRelation.length == 0">
+                      <td colspan="4" class="text-center"> No Data</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="row" *ngIf="facilityRelation?.length != 0">
+              <div class="col-12">
+                <div class="row justify-content-between m-0 mb-3">
+                  <h4> Related Facilities</h4>
+                </div>
+              </div>
+              <div class="col-12">
+                <table class="table table-bordered table-striped">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Type</th>
+                      <th>Description</th>
+                      <th>Relationship</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let facility of facilityRelation">
+                      <td> {{facility?.name}}</td>
+                      <td>{{facility?.type}}</td>
+                      <td> {{facility?.description}}</td>
+                      <td> {{facility?.type}} </td>
+                    </tr>
+                    <tr *ngIf="facilityRelation.length == 0">
+                      <td colspan="4" class="text-center"> No Data</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="row" *ngIf="ipNetworkRelation?.length != 0">
+              <div class="col-12">
+                <div class="row justify-content-between m-0 mb-3">
+                  <h4> Related Networks</h4>
+                </div>
+              </div>
+              <div class="col-12">
+                <table class="table table-bordered table-striped">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Type</th>
+                      <th>Description</th>
+                      <th>Relationship</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let network of ipNetworkRelation">
+                      <td> {{network?.name}}</td>
+                      <td>{{network?.type}}</td>
+                      <td> {{network?.description}}</td>
+                      <td> {{network?.type}} </td>
+                    </tr>
+                    <tr *ngIf="ipNetworkRelation.length == 0">
+                      <td colspan="4" class="text-center"> No Data</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="row" *ngIf="kbRelation?.length != 0">
+              <div class="col-12">
+                <div class="row justify-content-between m-0 mb-3">
+                  <h4> Related Kblists</h4>
+                </div>
+              </div>
+              <div class="col-12">
+                <table class="table table-bordered table-striped">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Type</th>
+                      <th>Description</th>
+                      <th>Relationship</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let kb of kbRelation">
+                      <td> {{kb?.name}}</td>
+                      <td>{{kb?.type}}</td>
+                      <td> {{kb?.description}}</td>
+                      <td> {{kb?.type}} </td>
+                    </tr>
+                    <tr *ngIf="kbRelation.length == 0">
+                      <td colspan="4" class="text-center"> No Data</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="row" *ngIf="deviceRelation?.length != 0">
+              <div class="col-12">
+                <div class="row justify-content-between m-0 mb-3">
+                  <h4> Related Devices</h4>
+                </div>
+              </div>
+              <div class="col-12">
+                <table class="table table-bordered table-striped">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Type</th>
+                      <th>Description</th>
+                      <th>Relationship</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let device of deviceRelation">
+                      <td> {{device?.name}}</td>
+                      <td>{{device?.type}}</td>
+                      <td> {{device?.description}}</td>
+                      <td> {{device?.type}} </td>
+                    </tr>
+                    <tr *ngIf="deviceRelation.length == 0">
+                      <td colspan="4" class="text-center"> No Data</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div> -->
+          <div class="tab-pane" id="tab-logs">
+            <div class="row">
+              <div class="col-12">
+                <div class="row justify-content-between m-0 mb-3">
+                  <h2><i class="fa fa-reorder"></i>{{'langLogs' | _translate }}</h2>
+                </div>
+              </div>
+              <div class="col-12">
+                <table class="table table-bordered table-striped">
+                  <thead>
+                    <tr>
+                      <th>{{'langDateTime' | _translate }}</th>
+                    <th>{{'langChangedBy' | _translate }}</th>
+                    <th>{{'langStatus' | _translate }}</th>
+                    <th>{{'langNotes' | _translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let log of logs?.Logs">
+                      <td>{{log.InUseDateTime}} {{ log?.InUseDateTime | date: "HH:mm:ss a" }}</td>
+                      <td>{{log.InoutUser}}</td>
+                      <td>{{log.Inout}}</td>
+                      <td>{{log.Notes}}</td>
+                    </tr>
+                    <tr *ngIf="logs?.Logs.length == 0">
+                      <td colspan="4" class="text-center">{{'langNoData' | _translate }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="tab-pane" id="tab-interactions">
+            <div class="row">
+              <div class="col-12">
+                <h2><i class="fa fa-workhistory"></i>{{'langInteractions' | _translate }}</h2>
+                <table class="table table-bordered table-striped">
+                  <thead>
+                    <tr>
+                      <th width="20%">{{'langName' | _translate }}</th>
+                      <th width="20%">{{'langDateTime' | _translate }}</th>
+                      <th>{{'langInteraction' | _translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let interaction of interactions; let i = index">
+                      <td width="20%">
+                        {{interaction.Name}}
+                      </td>
+                      <td width="20%">
+                        {{interaction.SubmitDate | date:'short' }}
+                      </td>
+                      <td>
+                        {{interaction.Note}}
+                      </td>
+                    </tr>
+                    <tr *ngIf="interactions.length == 0">
+                      <td colspan="4" class="text-center">{{'langNoData' | _translate }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- <div class="modal-content" >
+      <div class="modal-header">
+        <h4 id="dialog-events-name" class="modal-title pull-left">{{category.clientname}}</h4>
+        <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+            <div class="col-12 text-right">
+                <button type="button" class="btn btn-dark m-1 px-3">Edit</button>
+                <button type="button" class="btn btn-danger btn-fab m-1 px-3">Delete</button>
+                <button type="button" class="btn btn-success btn-fab m-1 px-3">Go To Company</button>                
+                <hr/>
+              </div>
+          <div class="col-12 col-sm-6 col-md-4">
+            <img src="/v4/assets/img/people/a1.jpg" class="img-fluid" />
+          </div>
+          <div class="col-12 col-sm-6 col-md-4">
+            <ul class="news-list stretchable">
+              <li><span class="icon bg-success text-white"><i class="fa fa-eye"></i></span>
+                <div class="news-item-info">
+                  <h5 class="name m-0 mb-xs">Status</h5>
+                  <p class="fs-mini">Active - Start Date: 2/4/2017</p>
+                </div>
+              </li>
+              <li><span class="icon bg-dark text-white"><i class="fa fa-building"></i></span>
+                <div class="news-item-info">
+                  <h5 class="name m-0 mb-xs">Main Site</h5>
+                  <p class="fs-mini">Main Site</p>
+                </div>
+              </li>
+              <li><span class="icon bg-dark text-white"><i class="fa fa-home"></i></span>
+                <div class="news-item-info">
+                  <h5 class="name m-0 mb-xs">Address</h5>
+                  <p class="fs-mini">95 Sawyer Rd Waltham, MA, 2453</p>
+                </div>
+              </li>
+              <li><span class="icon bg-dark text-white"><i class="fa fa-phone"></i></span>
+                <div class="news-item-info">
+                  <h5 class="name m-0 mb-xs">Business Phone</h5>
+                  <p class="fs-mini"><a href="tel:5555555559">{{category.Telephone}}</a></p>
+                </div>
+              </li>
+              <li><span class="icon bg-dark text-white"><i class="fa fa-print"></i></span>
+                <div class="news-item-info">
+                  <h5 class="name m-0 mb-xs">Business Fax</h5>
+                  <p class="fs-mini"><a href="tel:5555556670">{{category.Telephone}}</a></p>
+                </div>
+              </li>
+            </ul>
+          </div>
+          <div class="col-12 col-sm-12 col-md-4">
+            <ul class="news-list stretchable">
+              <li><span class="icon bg-dark text-white"><i class="fa fa-user"></i></span>
+                <div class="news-item-info">
+                  <h5 class="name m-0 mb-xs">Engineer</h5>
+                  <p class="fs-mini">William Shutters</p>
+                </div>
+              </li>
+              <li><span class="icon bg-dark text-white"><i class="fa fa-user"></i></span>
+                <div class="news-item-info">
+                  <h5 class="name m-0 mb-xs">Team</h5>
+                  <p class="fs-mini">&nbsp;</p>
+                </div>
+              </li>
+              <li><span class="icon bg-dark text-white"><i class="fa fa-users"></i></span>
+                <div class="news-item-info">
+                  <h5 class="name m-0 mb-xs">Manager</h5>
+                  <p class="fs-mini">William Shutters</p>
+                </div>
+              </li>
+              <li><span class="icon bg-dark text-white"><i class="fa fa-user"></i></span>
+                <div class="news-item-info">
+                  <h5 class="name m-0 mb-xs">Contact</h5>
+                  <p class="fs-mini">{{category.item}} {{category.email}}</p>
+                </div>
+              </li>
+            </ul>
+          </div>         
+        </div>
+      </div>
+    </div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 id="dialog-events-name" class="modal-title pull-left">TestReportingCompany - site - {{category.sitename}}</h4>
+        <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="row m-0">
+            <div class="col-12 text-right">
+                <button type="button" class="btn btn-dark m-1 px-3">Edit</button>
+                <button type="button" class="btn btn-danger btn-fab m-1 px-3">Delete</button>
+                <button type="button" class="btn btn-success btn-fab m-1 px-3">Go To Company</button>
+                <hr/>
+              </div>
+          <div class="col-12">
+            <div class="row m-0">
+              <div class="col-12 border p-4 mb-3">
+                <h2>Notes</h2>
+                <ol>
+                  <li>this is a test</li>
+                  <li>this is a test2</li>
+                  <li>this is a test312</li>
+                </ol>
+                <p>sda</p>
+                <p>asd</p>
+                <p>f</p>
+                <p>saf</p>
+                <p>as</p>
+                <p>df</p>
+                <p>sf</p>
+              </div>
+            </div>
+          </div>            
+        </div>
+        <div class="row m-0">
+          <div class="col-12">
+        <h2>Contact Groups</h2>
+        <table class="table table-bordered table-striped">
+          <thead>
+            <tr>
+              <th>Trouble Users</th>
+              <th>VIPs</th>
+              <th></th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+        </div>
+        <div class="tabbable tabs-right">
+          <ul id="tabs33" class="nav nav-tabs">
+            <li class="nav-item"><a class="nav-link active" href="#tab-devices" data-toggle="tab">
+              <i class="icon-host"></i> Devices (0)</a>
+            </li>
+            <li class="nav-item"><a class="nav-link" href="#tab-contacts" data-toggle="tab">
+              <i class="fa fa-contact"></i> Contacts (2)</a>
+            </li>
+            <li class="nav-item"><a class="nav-link" href="#tab-facilities" data-toggle="tab">
+              <i class="fa fa-facility"></i> Facilities (1)</a>
+            </li>
+            <li class="nav-item"><a class="nav-link" href="#tab-networks" data-toggle="tab">
+              <i class="fa fa-ipnetwork"></i> IP Networks (1)</a>
+            </li>
+            <li class="nav-item"><a class="nav-link" href="#tab-ssidc" data-toggle="tab">SSID</a>
+            </li>
+            <li class="nav-item"><a class="nav-link" href="#tab-testc1" data-toggle="tab">Test</a>
+            </li>
+            <li class="nav-item"><a class="nav-link" href="#tab-testc2" data-toggle="tab">Test</a>
+            </li>
+          </ul>
+          <div id="tabs34c" class="tab-content">
+            <div class="tab-pane active show" id="tab-devices">
+              <div class="row">
+                <div class="col-12">
+                  <div class="widget">
+                    <header>
+                      <h2><span class="fw-semi-bold"><i class="fi flaticon-server"></i> Devices</span></h2>
+                      <div class="widget-controls">
+                        <a data-widgster="expand" href="#" title="Expand" style="display: none;">
+                          <i class="fas fa-chevron-up"></i>
+                        </a>
+                        <a data-widgster="collapse" href="#" title="Collapse">
+                          <i class="fas fa-chevron-down"></i>
+                        </a>
+                        <a data-widgster="close" href="#" title="Close">
+                          <i class="fas fa-times"></i>
+                        </a>
+                      </div>
+                    </header>
+                    <div class="widget-body">
+                      <div class="input-group mb-2">
+                        <div class="input-group-prepend">
+                          <div class="input-group-text"><i class="fa-fw fa fa-search"></i></div>
+                        </div>
+                        <input class="form-control input-no-border bg-gray-lighter" placeholder="Filter" type="text">&nbsp; 
+                        <button aria-expanded="false" aria-haspopup="true" class="btn btn-sm btn-default dropdown-toggle" data-toggle="dropdown" type="button">Options <i class="fa-fw fa fa-caret-down"></i>
+                        </button>
+                        <div aria-labelledby="dropdownMenuLink" class="dropdown-menu">
+                          <a class="dropdown-item" href="javascript:void(0)">Add Device </a>
+                          <a class="dropdown-item" href="javascript:void(0)">Find Device</a>
+                          <a class="dropdown-item" href="javascript:void(0)">List Assigned Contact</a>
+                          <a class="dropdown-item" href="javascript:void(0)">List OS/SP</a>
+                          <a class="dropdown-item" href="javascript:void(0)">List Build/Version</a>
+                          <a class="dropdown-item" href="javascript:void(0)">List Serial/Tag</a>
+                          <a class="dropdown-item" href="javascript:void(0)">List Install/Warranty Dates</a>
+                          <a class="dropdown-item" href="javascript:void(0)">Mass Delete</a>
+                        </div>
+                      </div>
+                        <table class="table table-bordered table-striped" role="grid" style="width: 100%;">
+                          <thead>
+                            <tr role="row">
+                              <th> Device Type <i class="pull-right fa fa-chevron-up"></i></th>
+                              <th> Device</th>
+                              <th> Preferred Access</th>
+                              <th> Description</th>
+                              <th> Make </th>
+                              <th> Model </th>
+                              <th> Options</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr>
+                              <td></td>
+                              <td></td>
+                              <td></td>
+                              <td></td>
+                              <td></td>
+                              <td></td>
+                              <td></td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      <pagination class="pagination-sm ng-untouched ng-pristine ng-valid">
+                        <ul class="pagination pagination-sm">
+                          <li class="pagination-first page-item disabled"><a class="page-link" href="">First</a></li>
+                          <li class="pagination-prev page-item disabled"><a class="page-link" href="">Previous</a></li>
+                          <li class="pagination-page page-item active"><a class="page-link" href="">1</a></li>
+                          <li class="pagination-page page-item"><a class="page-link" href="">2</a></li>
+                          <li class="pagination-page page-item"><a class="page-link" href="">3</a></li>
+                          <li class="pagination-page page-item"><a class="page-link" href="">4</a></li>
+                          <li class="pagination-next page-item"><a class="page-link" href="">Next</a></li>
+                          <li class="pagination-last page-item"><a class="page-link" href="">Last</a></li>
+                        </ul>
+                      </pagination>
+                      <pre class="card card-block card-header line-height-0 flex-direction-none align-items-center">
+                        <span>Showing 0 to 0 of 0 entries</span> 
+                      </pre>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tab-pane" id="tab-contacts">
+              <div class="row">
+                <div class="col-12">
+                  <div class="widget">
+                    <header>
+                      <h2><span class="fw-semi-bold"><i class="fa fa-contact"></i> Contacts</span></h2>
+                      <div class="widget-controls">
+                        <a data-widgster="expand" href="#" title="Expand" style="display: none;">
+                          <i class="fas fa-chevron-up"></i>
+                        </a>
+                        <a data-widgster="collapse" href="#" title="Collapse">
+                          <i class="fas fa-chevron-down"></i>
+                        </a>
+                        <a data-widgster="close" href="#" title="Close">
+                          <i class="fas fa-times"></i>
+                        </a>
+                      </div>
+                    </header>
+                    <div class="widget-body">
+                      <div class="input-group mb-2">
+                        <div class="input-group-prepend">
+                          <div class="input-group-text"><i class="fa-fw fa fa-search"></i></div>
+                        </div>
+                        <input class="form-control input-no-border bg-gray-lighter" placeholder="Filter" type="text">&nbsp; 
+                        <button aria-expanded="false" aria-haspopup="true" class="btn btn-sm btn-default dropdown-toggle" data-toggle="dropdown" type="button">Options <i class="fa-fw fa fa-caret-down"></i>
+                        </button>
+                        <div aria-labelledby="dropdownMenuLink" class="dropdown-menu">
+                          <a class="dropdown-item" href="javascript:void(0)">Add Device </a>
+                          <a class="dropdown-item" href="javascript:void(0)">Find Device</a>
+                          <a class="dropdown-item" href="javascript:void(0)">List Assigned Contact</a>
+                          <a class="dropdown-item" href="javascript:void(0)">List OS/SP</a>
+                          <a class="dropdown-item" href="javascript:void(0)">List Build/Version</a>
+                          <a class="dropdown-item" href="javascript:void(0)">List Serial/Tag</a>
+                          <a class="dropdown-item" href="javascript:void(0)">List Install/Warranty Dates</a>
+                          <a class="dropdown-item" href="javascript:void(0)">Mass Delete</a>
+                        </div>
+                      </div>
+                        <table class="table table-bordered table-striped" role="grid" style="width: 100%;">
+                          <thead>
+                            <tr role="row">
+                              <th> Contact Type <i class="pull-right fa fa-chevron-up"></i></th>
+                              <th> Contact</th>
+                              <th> Description</th>
+                              <th> Email </th>
+                              <th> Phone </th>
+                              <th> Mobile </th>
+                              <th> Options</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr>
+                              <td><i class="fa fa-contact"></i> Contact</td>
+                              <td>A C</td>
+                              <td>Main Contact</td>
+                              <td>test@tes.cs</td>
+                              <td>32154682</td>
+                              <td>325-8522</td>
+                              <td>Manage</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      <pagination class="pagination-sm ng-untouched ng-pristine ng-valid">
+                        <ul class="pagination pagination-sm">
+                          <li class="pagination-first page-item disabled"><a class="page-link" href="">First</a></li>
+                          <li class="pagination-prev page-item disabled"><a class="page-link" href="">Previous</a></li>
+                          <li class="pagination-page page-item active"><a class="page-link" href="">1</a></li>
+                          <li class="pagination-page page-item"><a class="page-link" href="">2</a></li>
+                          <li class="pagination-page page-item"><a class="page-link" href="">3</a></li>
+                          <li class="pagination-page page-item"><a class="page-link" href="">4</a></li>
+                          <li class="pagination-next page-item"><a class="page-link" href="">Next</a></li>
+                          <li class="pagination-last page-item"><a class="page-link" href="">Last</a></li>
+                        </ul>
+                      </pagination>
+                      <pre class="card card-block card-header line-height-0 flex-direction-none align-items-center">
+                        <span>Showing 0 to 0 of 0 entries</span> 
+                      </pre>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tab-pane" id="tab-facilities">
+                <div class="row">
+                  <div class="col-12">
+                    <div class="widget">
+                      <header>
+                        <h2><span class="fw-semi-bold"><i class="fa fa-facility"></i> Facilities</span></h2>
+                        <div class="widget-controls">
+                          <a data-widgster="expand" href="#" title="Expand" style="display: none;">
+                            <i class="fas fa-chevron-up"></i>
+                          </a>
+                          <a data-widgster="collapse" href="#" title="Collapse">
+                            <i class="fas fa-chevron-down"></i>
+                          </a>
+                          <a data-widgster="close" href="#" title="Close">
+                            <i class="fas fa-times"></i>
+                          </a>
+                        </div>
+                      </header>
+                      <div class="widget-body">
+                        <div class="input-group mb-2">
+                          <div class="input-group-prepend">
+                            <div class="input-group-text"><i class="fa-fw fa fa-search"></i></div>
+                          </div>
+                          <input class="form-control input-no-border bg-gray-lighter" placeholder="Filter" type="text">&nbsp; 
+                          <button aria-expanded="false" aria-haspopup="true" class="btn btn-sm btn-default dropdown-toggle" data-toggle="dropdown" type="button">Options <i class="fa-fw fa fa-caret-down"></i>
+                          </button>
+                          <div aria-labelledby="dropdownMenuLink" class="dropdown-menu">
+                            <a class="dropdown-item" href="javascript:void(0)">Add Device </a>
+                            <a class="dropdown-item" href="javascript:void(0)">Find Device</a>
+                            <a class="dropdown-item" href="javascript:void(0)">List Assigned Contact</a>
+                            <a class="dropdown-item" href="javascript:void(0)">List OS/SP</a>
+                            <a class="dropdown-item" href="javascript:void(0)">List Build/Version</a>
+                            <a class="dropdown-item" href="javascript:void(0)">List Serial/Tag</a>
+                            <a class="dropdown-item" href="javascript:void(0)">List Install/Warranty Dates</a>
+                            <a class="dropdown-item" href="javascript:void(0)">Mass Delete</a>
+                          </div>
+                        </div>
+                          <table class="table table-bordered table-striped" role="grid" style="width: 100%;">
+                            <thead>
+                              <tr role="row">
+                                <th> facility Type <i class="pull-right fa fa-chevron-up"></i></th>
+                                <th> facility</th>
+                                <th> Contact</th>
+                                <th> Description </th>
+                                <th> Address </th>
+                                <th> City </th>
+                                <th> State</th>
+                                <th> users</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td>Building</td>
+                                <td>Faulity1</td>
+                                <td>Firstname M Cabral</td>
+                                <td>description of the facility</td>
+                                <td>6810 Old</td>
+                                <td>Lakeland</td>
+                                <td>FL</td>
+                                <td>500</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        <pagination class="pagination-sm ng-untouched ng-pristine ng-valid">
+                          <ul class="pagination pagination-sm">
+                            <li class="pagination-first page-item disabled"><a class="page-link" href="">First</a></li>
+                            <li class="pagination-prev page-item disabled"><a class="page-link" href="">Previous</a></li>
+                            <li class="pagination-page page-item active"><a class="page-link" href="">1</a></li>
+                            <li class="pagination-page page-item"><a class="page-link" href="">2</a></li>
+                            <li class="pagination-page page-item"><a class="page-link" href="">3</a></li>
+                            <li class="pagination-page page-item"><a class="page-link" href="">4</a></li>
+                            <li class="pagination-next page-item"><a class="page-link" href="">Next</a></li>
+                            <li class="pagination-last page-item"><a class="page-link" href="">Last</a></li>
+                          </ul>
+                        </pagination>
+                        <pre class="card card-block card-header line-height-0 flex-direction-none align-items-center">
+                          <span>Showing 0 to 0 of 0 entries</span> 
+                        </pre>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+            </div>
+            <div class="tab-pane" id="tab-networks">
+                <div class="row">
+                  <div class="col-12">
+                    <div class="widget">
+                      <header>
+                        <h2><span class="fw-semi-bold"><i class="fa fa-ipnetwork"></i> IP Networks</span></h2>
+                        <div class="widget-controls">
+                          <a data-widgster="expand" href="#" title="Expand" style="display: none;">
+                            <i class="fas fa-chevron-up"></i>
+                          </a>
+                          <a data-widgster="collapse" href="#" title="Collapse">
+                            <i class="fas fa-chevron-down"></i>
+                          </a>
+                          <a data-widgster="close" href="#" title="Close">
+                            <i class="fas fa-times"></i>
+                          </a>
+                        </div>
+                      </header>
+                      <div class="widget-body">
+                        <div class="input-group mb-2">
+                          <div class="input-group-prepend">
+                            <div class="input-group-text"><i class="fa-fw fa fa-search"></i></div>
+                          </div>
+                          <input class="form-control input-no-border bg-gray-lighter" placeholder="Filter" type="text">&nbsp; 
+                          <button aria-expanded="false" aria-haspopup="true" class="btn btn-sm btn-default dropdown-toggle" data-toggle="dropdown" type="button">Options <i class="fa-fw fa fa-caret-down"></i>
+                          </button>
+                          <div aria-labelledby="dropdownMenuLink" class="dropdown-menu">
+                            <a class="dropdown-item" href="javascript:void(0)">Add Device </a>
+                            <a class="dropdown-item" href="javascript:void(0)">Find Device</a>
+                            <a class="dropdown-item" href="javascript:void(0)">List Assigned Contact</a>
+                            <a class="dropdown-item" href="javascript:void(0)">List OS/SP</a>
+                            <a class="dropdown-item" href="javascript:void(0)">List Build/Version</a>
+                            <a class="dropdown-item" href="javascript:void(0)">List Serial/Tag</a>
+                            <a class="dropdown-item" href="javascript:void(0)">List Install/Warranty Dates</a>
+                            <a class="dropdown-item" href="javascript:void(0)">Mass Delete</a>
+                          </div>
+                        </div>
+                          <table class="table table-bordered table-striped" role="grid" style="width: 100%;">
+                            <thead>
+                              <tr role="row">
+                                <th> Network</th>
+                                <th> Network Address</th>
+                                <th> VLAN</th>
+                                <th> Devices </th>
+                                <th> IP Addresses </th>
+                                <th> Description </th>
+                                <th> Option</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td><i class="fa fa-ipnetwork"></i> Network Name</td>
+                                <td>192.168.15.0/24</td>
+                                <td>2</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>Description of the TestReportingCompany</td>
+                                <td>Manage</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        <pagination class="pagination-sm ng-untouched ng-pristine ng-valid">
+                          <ul class="pagination pagination-sm">
+                            <li class="pagination-first page-item disabled"><a class="page-link" href="">First</a></li>
+                            <li class="pagination-prev page-item disabled"><a class="page-link" href="">Previous</a></li>
+                            <li class="pagination-page page-item active"><a class="page-link" href="">1</a></li>
+                            <li class="pagination-page page-item"><a class="page-link" href="">2</a></li>
+                            <li class="pagination-page page-item"><a class="page-link" href="">3</a></li>
+                            <li class="pagination-page page-item"><a class="page-link" href="">4</a></li>
+                            <li class="pagination-next page-item"><a class="page-link" href="">Next</a></li>
+                            <li class="pagination-last page-item"><a class="page-link" href="">Last</a></li>
+                          </ul>
+                        </pagination>
+                        <pre class="card card-block card-header line-height-0 flex-direction-none align-items-center">
+                          <span>Showing 0 to 0 of 0 entries</span> 
+                        </pre>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+            </div>
+            <div class="tab-pane" id="tab-ssidc">
+              <div class="row">
+                <div class="col-12 col-lg-4">
+                  <div class="row">
+                    <div class="col-12">
+                      <h3>SSID1</h3>
+                      <hr>
+                    </div>
+                    <div class="col-12">
+                      <div class="form-group">
+                        <label><i class="fa fa-dot-circle-o"></i> SSID1</label>
+                        <div class="input-group input-group-transparent">
+                          <input class="form-control" type="text">
+                          <span class="input-group-append"><span class="input-group-text">
+                              <i class="fa fa-dot-circle-o"></i>
+                            </span>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="form-group">
+                        <label><i class="fa fa-eye-slash"></i> Security Mode</label>
+                        <p><small><i class="fa fa-info-circle"></i> &nbsp; <i>Options on encryption and
+                              authentication</i></small></p>
+                        <ng-select id="default-select" [options]="select2Options"
+                          (valueChanged)="select2Changed($event)" [data]="getSelect2DefaultList()"></ng-select>
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="form-group">
+                        <div class="d-flex align-items-center checkbox-ios">
+                          <label class="switch m-0 mr-2" for="checkbox-ios1">
+                            <input class="ios" type="checkbox" checked id="checkbox-ios1"><i></i>
+                          </label> Broadcast SSID
+                        </div>
+                        <p><small><i class="fa fa-info-circle"></i> &nbsp; <i>Checkbox to denote visibility of
+                              SSID</i></small></p>
+                        <label><i class="fa fa-cloud"></i> Optional VLAN ID</label>
+                        <div class="input-group input-group-transparent">
+                          <input class="form-control" type="text">
+                          <span class="input-group-append"><span class="input-group-text">
+                              <i class="glyphicon glyphicon-cloud"></i>
+                            </span>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-lg-4">
+                  <div class="row">
+                    <div class="col-12">
+                      <h3>SSID2</h3>
+                      <hr>
+                    </div>
+                    <div class="col-12">
+                      <div class="form-group">
+                        <label><i class="fa fa-dot-circle-o"></i> SSID2</label>
+                        <div class="input-group input-group-transparent">
+                          <input class="form-control" type="text">
+                          <span class="input-group-append"><span class="input-group-text">
+                              <i class="fa fa-dot-circle-o"></i>
+                            </span>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="form-group">
+                        <label><i class="fa fa-eye-slash"></i> Security Mode</label>
+                        <ng-select id="default-select" [options]="select2Options"
+                          (valueChanged)="select2Changed($event)" [data]="getSelect2DefaultList()"></ng-select>
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="form-group">
+                        <div class="d-flex align-items-center checkbox-ios">
+                          <label class="switch m-0 mr-2" for="checkbox-ios2">
+                            <input class="ios" type="checkbox" checked id="checkbox-ios2"><i></i>
+                          </label> Broadcast SSID
+                        </div>
+                        <label><i class="fa fa-cloud"></i> Optional VLAN ID</label>
+                        <div class="input-group input-group-transparent">
+                          <input class="form-control" type="text">
+                          <span class="input-group-append"><span class="input-group-text">
+                              <i class="glyphicon glyphicon-cloud"></i>
+                            </span>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-lg-4">
+                  <div class="row">
+                    <div class="col-12">
+                      <h3>SSID3</h3>
+                      <hr>
+                    </div>
+                    <div class="col-12">
+                      <div class="form-group">
+                        <label><i class="fa fa-dot-circle-o"></i> SSID3</label>
+                        <div class="input-group input-group-transparent">
+                          <input class="form-control" type="text">
+                          <span class="input-group-append"><span class="input-group-text">
+                              <i class="fa fa-dot-circle-o"></i>
+                            </span>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="form-group">
+                        <label><i class="fa fa-eye-slash"></i> Security Mode</label>
+                        <ng-select id="default-select" [options]="select2Options"
+                          (valueChanged)="select2Changed($event)" [data]="getSelect2DefaultList()"></ng-select>
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="form-group">
+                        <div class="d-flex align-items-center checkbox-ios">
+                          <label class="switch m-0 mr-2" for="checkbox-ios3">
+                            <input class="ios" type="checkbox" checked id="checkbox-ios3"><i></i>
+                          </label> Broadcast SSID
+                        </div>
+                        <label><i class="fa fa-cloud"></i> Optional VLAN ID</label>
+                        <div class="input-group input-group-transparent">
+                          <input class="form-control" type="text">
+                          <span class="input-group-append"><span class="input-group-text">
+                              <i class="glyphicon glyphicon-cloud"></i>
+                            </span>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tab-pane" id="tab-testc1">
+              <div class="row">
+                <div class="col-12">
+                  <h2>Test</h2>
+                  <hr>
+                </div>
+                <div class="col-12">
+                  <div class="form-group">
+                    <label>Test</label>
+                    <textarea class="form-control" rows="6"></textarea>
+                  </div> 
+                </div>
+              </div>
+            </div>
+            <div class="tab-pane" id="tab-testc2">
+              <div class="row">
+                <div class="col-12">
+                  <h2>Test</h2>
+                  <hr>
+                </div>
+                <div class="col-12">
+                  <div class="form-group">
+                    <label><i class="fa fa-ambulance"></i> Test</label>
+                    <div class="input-group input-group-transparent">
+                      <input class="form-control" type="text">
+                      <span class="input-group-append"><span class="input-group-text">
+                          <i class=" fa fa-ambulance"></i>
+                        </span>
+                      </span>
+                    </div>
+                  </div>                   
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-content popup-5">
+      <div class="modal-header">
+        <h4 id="dialog-events-name" class="modal-title pull-left">{{company}}</h4>
+        <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="row m-0">
+            <div class="col-12 text-right">
+                <button type="button" class="btn btn-dark m-1 px-3">Edit</button>
+                <button type="button" class="btn btn-danger btn-fab m-1 px-3">Delete</button>
+                <button type="button" class="btn btn-success btn-fab m-1 px-3">Go To Company</button>                
+                <hr/>
+              </div>
+          <div class="col-12 col-sm-6 col-md-4">
+            <img src="/v4/assets/img/people/a1.jpg" class="img-fluid" />
+          </div>
+          <div class="col-12 col-sm-6 col-md-8">
+            <ul class="news-list stretchable row custom-news-list">
+              <li class="col-12 col-sm-12 col-md-6">
+                <span class="icon bg-dark text-white"><i class="fa fa-building"></i></span>
+                <div class="news-item-info">
+                  <h5 class="name m-0 mb-xs">Main Site</h5>
+                  <p class="fs-mini">Main Site</p>
+                </div>
+              </li>
+              <li class="col-12 col-sm-12 col-md-6">
+                <span class="icon bg-dark text-white"><i class="fa fa-home"></i></span>
+                <div class="news-item-info">
+                  <h5 class="name m-0 mb-xs">Address</h5>
+                  <p class="fs-mini">95 Sawyer Rd Waltham, MA, 2453</p>
+                </div>
+              </li>
+              <li class="col-12 col-sm-12 col-md-6">
+                <span class="icon bg-dark text-white"><i class="fa fa-phone"></i></span>
+                <div class="news-item-info">
+                  <h5 class="name m-0 mb-xs">Business Phone</h5>
+                  <p class="fs-mini"><a href="tel:5555555559">{{category.Telephone}}</a></p>
+                </div>
+              </li>
+              <li class="col-12 col-sm-12 col-md-6">
+                <span class="icon bg-dark text-white"><i class="fa fa-print"></i></span>
+                <div class="news-item-info">
+                  <h5 class="name m-0 mb-xs">Business Fax</h5>
+                  <p class="fs-mini"><a href="tel:5555556670">{{category.Telephone}}</a></p>
+                </div>
+              </li>
+              <li class="col-12 col-sm-12 col-md-6">
+                <span class="icon bg-dark text-white"><i class="fa fa-phone"></i></span>
+                <div class="news-item-info">
+                  <h5 class="name m-0 mb-xs">Direct Number</h5>
+                  <p class="fs-mini">{{category.Telephone}}</p>
+                </div>
+              </li>
+              <li class="col-12 col-sm-12 col-md-6">
+                <span class="icon bg-dark text-white"><i class="fa fa-phone"></i></span>
+                <div class="news-item-info">
+                  <h5 class="name m-0 mb-xs">Home Phone</h5>
+                  <p class="fs-mini">{{category.Telephone}}</p>
+                </div>
+              </li>
+              <li class="col-12 col-sm-12 col-md-6">
+                <span class="icon bg-dark text-white"><i class="fa fa-phone"></i></span>
+                <div class="news-item-info">
+                  <h5 class="name m-0 mb-xs">Mobile</h5>
+                  <p class="fs-mini">{{category.Telephone}}</p>
+                </div>
+              </li>
+              <li class="col-12 col-sm-12 col-md-6">
+                <span class="icon bg-dark text-white"><i class="fa fa-email"></i></span>
+                <div class="news-item-info">
+                  <h5 class="name m-0 mb-xs">Email</h5>
+                  <p class="fs-mini">{{category.email}}</p>
+                </div>
+              </li>
+              <li class="col-12 col-sm-12 col-md-6">
+                <span class="icon bg-dark text-white"><i class="fa fa-email"></i></span>
+                <div class="news-item-info">
+                  <h5 class="name m-0 mb-xs">SMS Email Address</h5>
+                  <p class="fs-mini">{{category.email}} </p>
+                </div>
+              </li>
+              <li class="col-12 col-sm-12 col-md-6">
+                <span class="icon bg-dark text-white"><i class="fa fa-globe"></i></span>
+                <div class="news-item-info">
+                  <h5 class="name m-0 mb-xs">Website</h5>
+                  <p class="fs-mini">{{category.sitename}} </p>
+                </div>
+              </li>
+            </ul>
+          </div>
+          <div class="col-12">
+            <hr>
+          </div>
+          <div class="col-12">
+            <div class="row m-0">
+              <div class="col-12 border p-4 mb-3">
+                <h2>Notes</h2>
+                <ol>
+                  <li>this is a test</li>
+                  <li>this is a test2</li>
+                  <li>this is a test312</li>
+                </ol>
+                <p>sda</p>
+                <p>asd</p>
+                <p>f</p>
+                <p>saf</p>
+                <p>as</p>
+                <p>df</p>
+                <p>sf</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="tabbable tabs-right">
+              <ul id="tabs33" class="nav nav-tabs">
+                <li class="nav-item"><a class="nav-link active" href="#tab-skills2" data-toggle="tab">
+                  <i class="fa fa-magic"></i> Skills (2)</a>
+                </li>
+                <li class="nav-item"><a class="nav-link" href="#tab-assigned2" data-toggle="tab">Assigned Devices</a>
+                </li>
+                <li class="nav-item"><a class="nav-link" href="#tab-contacttemplatesample2" data-toggle="tab">ContactTemplateSample</a>
+                </li>
+                <li class="nav-item"><a class="nav-link" href="#tab-map2" data-toggle="tab">Map</a>
+                </li>
+              </ul>
+              <div id="tabs34c" class="tab-content">
+                <div class="tab-pane active show" id="tab-skills2">
+                  <div class="row">
+                    <div class="col-12">
+                      <table class="table table-bordered table-striped">
+                        <thead>
+                          <tr>
+                            <th>Skill Type</th>
+                            <th>Level</th>
+                            <th>Since</th>
+                            <th>Notes</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td>Exchange</td>
+                            <td>Expert</td>
+                            <td>2014</td>
+                            <td>Test Note 3 </td>
+                          </tr>
+                          <tr>
+                            <td>SQL</td>
+                            <td>Below Average </td>
+                            <td>2016</td>
+                            <td>Test Note</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+                <div class="tab-pane" id="tab-assigned2">
+                  <div class="row">
+                    <div class="col-12">
+                        No devices found for TestReportingCompany
+                    </div>
+                  </div>
+                </div>
+                <div class="tab-pane" id="tab-contacttemplatesample2">
+                  <div class="row">
+                    <div class="col-12">
+                    
+                    </div>
+                  </div>
+                </div>
+                <div class="tab-pane" id="tab-map2">
+                  <div class="row">
+                  <div class="col-12">
+                    Map
+                  </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div> -->
+  </div>
+</div>

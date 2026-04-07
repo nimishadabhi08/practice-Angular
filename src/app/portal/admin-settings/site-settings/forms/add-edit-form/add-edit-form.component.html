@@ -1,0 +1,554 @@
+<div bsModal #addEditFormModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true" id="EditModal">
+  <div *ngIf="this.formModel" class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <form name="form" (ngSubmit)="onSubmit()" #f="ngForm" novalidate>
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content" style="min-height: 500px;">
+
+          <div class="modal-header">
+            <h4 id="dialog-events-name"
+                class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span *ngIf="method === 'Edit'">{{'langEdit' | _translate }} {{'langForm' | _translate }}: {{ formModel.Title }}</span>
+              <span *ngIf="method === 'Add'">{{'langAdd' | _translate }} {{'langForm' | _translate }}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+
+          <div class="modal-body">
+
+            <div class="row">
+              <div class="col-12">
+                <div class="tabbable tabs-right">
+
+                  <ul id="tabs3" class="nav nav-tabs">
+                    <li class="nav-item">
+                      <a class="nav-link active" id="tabName-General" href="#tab-EditForm" data-toggle="tab">
+                        {{'langEdit' | _translate }} {{'langForm' | _translate }}
+                      </a>
+                    </li>
+                    <li class="nav-item">
+                      <a class="nav-link" id="tabName-Sections" href="#tab-Sections" data-toggle="tab"
+                         (click)="getSections()" [ngClass]="{'disabled': !itemId}">{{'langSections' | _translate }}</a>
+                    </li>
+                    <li class="nav-item">
+                      <a class="nav-link" id="tabName-Fields" href="#tab-Fields" data-toggle="tab" (click)="getFields()"
+                         [ngClass]="{'disabled': !itemId}">{{'langFields' | _translate }}</a>
+                    </li>
+                    <li class="nav-item">
+                      <a class="nav-link" id="tabName-Options" href="#tab-Options" data-toggle="tab"
+                         [ngClass]="{'disabled': !itemId}">{{'langOptions' | _translate }}</a>
+                    </li>
+                    <li class="nav-item">
+                      <a class="nav-link" id="tabName-Notifications" href="#tab-Notifications" data-toggle="tab"
+                         (click)="getNotifications()" [ngClass]="{'disabled': !itemId}">{{'langNotifications' | _translate }}</a>
+                    </li>
+                  </ul>
+
+                  <div id="tabs3c" class="tab-content scroll-popupbody" style="max-height: 600px;">
+                    <div [formGroup]="editFormGroup" class="tab-pane show active" id="tab-EditForm">
+                      <div *ngIf="!this.itemId" class="row mb-3">
+                        <div class="col-12">
+                          <p-message severity="info" text="{{'langPleasesavethistabtocontinue' | _translate }}"></p-message>
+                        </div>
+                      </div>
+
+                      <div class="row">
+                        <div class="col-12">
+                          <div class="form-group">
+                            <label class="label">{{'langForm' | _translate }} {{'langName' | _translate }}</label>
+                            <input formControlName="formName" type="text" name="formName" class="form-control" required>
+                            <div *ngIf="formName.invalid && (formName.dirty || formName.touched)">
+                              <div class="text-danger" *ngIf="formName.errors.required">
+                                {{'langPleaseprovideformname' | _translate }}
+                              </div>
+                              <div class="text-danger" *ngIf="formName.errors.maxlength">
+                                {{'lang250CharAllowed' | _translate }}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="col-12">
+                          <div class="form-group">
+                            <label>{{'langDescription' | _translate }}</label>
+                            <textarea formControlName="description" class="form-control" name="description"
+                                      row="5"></textarea>
+                          </div>
+                        </div>
+
+                        <div class="col-12">
+                          <div class="form-group">
+                            <label class="label">{{'langCompany' | _translate }}</label>
+                            <company-search-bar name="company"
+                                                [(selectedCompany)]="selectedCompany">
+                            </company-search-bar>
+                          </div>
+                        </div>
+
+                        <div class="col-12" *ngIf="addNewFormType === false">
+                          <div class="form-group">
+                            <label class="label">{{'langForm' | _translate }} {{'langType' | _translate }}</label>
+                            <div class="d-flex flex-row align-items-center">
+                              <p-dropdown formControlName="formType" [options]="formTypeOptions" filter="true"
+                                          class="form-control-select select-type"></p-dropdown>
+                              <button class="btn btn-fab btn-success mb-0 ml-2"
+                                      (click)="showNewFormTypeOptions()" role="button">
+                                <i class="fas fa-plus"></i>&nbsp;
+                                {{ 'langNewFormType' | _translate }}
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+
+                        <ng-container *ngIf="addNewFormType === true">
+                          <div class="col-12 d-flex align-items-center justify-content-end">
+                            <button class="btn btn-warning text-white mb-0" (click)="cancelNewFormType()" role="button">
+                              <i class="fas fa-times"></i>
+                            </button>
+                          </div>
+                          <div [formGroup]="newFormTypeGroup" class="col-12">
+                            <div class="form-group">
+                              <label class="label">{{ 'langNewFormTypeName' | _translate }}</label>
+                              <input formControlName="newFormTypeName" type="text" name="newFormTypeName" class="form-control"
+                                     placeholder="{{ 'langNewFormTypeNamePlaceholder' | _translate }}" required>
+                              <div *ngIf="newFormTypeName.invalid && (newFormTypeName.dirty || newFormTypeName.touched)">
+                                <div class="text-danger" *ngIf="newFormTypeName.errors.required">
+                                  {{ 'langPleaseProvideNewFormTypeName' | _translate }}
+                                </div>
+                                <div class="text-danger" *ngIf="newFormTypeName.errors.maxlength">
+                                  {{ 'lang250CharAllowed' | _translate }}
+                                </div>
+                              </div>
+                            </div>
+
+                            <div class="form-group">
+                              <label class="label">{{ 'langNewFormTypeDescription' | _translate }}</label>
+                              <input formControlName="newFormTypeDescription" type="text" name="newFormTypeDescription" class="form-control"
+                                     placeholder="{{ 'langNewFormTypeDescriptionPlaceholder' | _translate }}">
+                              <div *ngIf="newFormTypeDescription.invalid && (newFormTypeDescription.dirty || newFormTypeDescription.touched)">
+                                <div class="text-danger" *ngIf="newFormTypeDescription.errors.maxlength">
+                                  {{'lang250CharAllowed' | _translate }}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </ng-container>
+
+                        <div class="col-12">
+                          <div class="form-group">
+                            <label class="label mr-4">{{'langDisabled' | _translate }}</label>
+                            <p-inputSwitch formControlName="disabled" [style]="{'position': 'relative', 'top': '5px'}">
+                            </p-inputSwitch>
+                          </div>
+                        </div>
+
+                        <div class="col-12">
+                          <div class="form-group">
+                            <label class="label"></label>
+                            <div class="form-inline">
+                              <label class="checkbox" for="hideEmptyFields">
+                                <input tabindex="6" name="hideEmptyFields" type="checkbox"
+                                       formControlName="hideEmptyFields" class="mr-1">
+                                {{'langHideEmptyFieldForm' | _translate }}
+                              </label>
+                            </div>
+                          </div>
+                        </div>
+
+                      </div>
+                    </div>
+
+                    <div [formGroup]="addSectionGroup" class="tab-pane" id="tab-Sections">
+
+                      <div class="row">
+                        <div class="col-12">
+                          <div class="card col-12 border">
+                            <div class="card-header row">
+                              <div class="col-12">
+                                <div class="row justify-content-between m-0 ">
+                                  <h2 class="m-0 interaction-icon">
+                                    <i class="fa fa-lock"></i>
+                                    {{'langSections' | _translate }}
+                                  </h2>
+                                  <button type="button" class="btn btn-default justify-content-end align-items-center"
+                                          (click)="switchAddSection()" *ngIf="!isAddSectionOpen">
+                                    <i class="fa fa-plus"
+                                       tooltip="{{'langAdd' | _translate }}"></i>
+                                  </button>
+                                  <button type="button" class="btn btn-default justify-content-end align-items-center"
+                                          (click)="switchAddSection()" *ngIf="isAddSectionOpen ">
+                                    <i class="fa fa-times"
+                                       tooltip="{{'langClose' | _translate }}"></i>
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div class="card-body row" *ngIf="isAddSectionOpen">
+                              <div class="col-12 col-sm-6">
+                                <div class="form-group adjst-input-width">
+                                  <label>{{'langSectionName' | _translate }}</label>
+                                  <input formControlName="sectionName" type="text" name="sectionName"
+                                         class="form-control" required>
+                                  <div *ngIf="sectionName.invalid && (sectionName.dirty || sectionName.touched)">
+                                    <div class="text-danger" *ngIf="sectionName.errors.required">
+                                      {{'langPleaseprovidesectionname' | _translate }}
+                                    </div>
+                                  </div>
+                                </div>
+
+                              </div>
+                              <div class="col-12 col-sm-6">
+                                <div class="form-group">
+                                  <label>{{'langDescription' | _translate }}</label>
+                                  <input formControlName="sectionDescription" type="text" name="sectionDescription"
+                                         class="form-control">
+                                </div>
+                              </div>
+
+                              <div class="col-12">
+                                <button class="btn btn-primary btn-fab m-1" type="button" (click)="addSection()"
+                                        [disabled]="!addSectionGroup.valid">
+                                  {{'langAdd' | _translate }}
+                                </button>
+                              </div>
+
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="col-12">
+                          <table class="table table-bordered">
+                            <thead>
+                              <tr>
+                                <th>{{'langOrder' | _translate }}</th>
+                                <th>{{'langSectionName' | _translate }}</th>
+                                <th>{{'langDescription' | _translate }}</th>
+                                <th>{{'langOptions' | _translate }}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr *ngFor="let section of sectionsModel?.SectionList let i= index">
+                                <td>
+                                  <p>
+                                    <span style="position: relative; top: 0.7rem">
+                                      {{section.OrderNumber}}
+                                    </span>
+                                    <span (click)="movePosition(section, this.directionEnum.Previous)"
+                                          class="float-right clear-right pointer">
+                                      <i class="fas fa-sort-up"></i>
+                                    </span>
+                                    <span (click)="movePosition(section, this.directionEnum.Next)"
+                                          class="float-right clear-right pointer">
+                                      <i class="fas fa-sort-down"></i>
+                                    </span>
+                                  </p>
+                                </td>
+                                <td>
+                                  <span [innerHTML]="section.SectionName"></span>
+                                </td>
+                                <td>
+                                  {{section.Description}}
+                                </td>
+                                <td>
+                                  <a href="javascript:void(0)" tooltip="{{'langEdit' | _translate }}" class="m-1 text-dark">
+                                    <i class="fas fa-edit" (click)="editSection(section)"></i>
+                                  </a>
+                                  <a href="javascript:void(0)" tooltip="{{'langDelete' | _translate }}" class="m-1 text-danger">
+                                    <i class="fas fa-trash-alt" (click)="deleteSection(section)"></i>
+                                  </a>
+                                </td>
+                              </tr>
+                              <tr *ngIf="sectionsModel?.SectionList?.length == 0">
+                                <td colspan="4" class="text-center">{{'langNoData' | _translate }}</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+
+                      </div>
+
+                    </div>
+
+                    <div class="tab-pane" id="tab-Fields">
+                      <div *ngIf="fieldsModel?.Sections.length === 0" class="col-12">
+                        <h4>{{'langPleasegotothesectiontabtoaddasectionbeforeaddingfields' | _translate }}</h4>
+                      </div>
+
+                      <div *ngIf="fieldsModel?.Count !== 0" class="row">
+                        <div class="col-12">
+                          <div class="card col-12 border">
+                            <div class="card-header row">
+                              <div class="col-12">
+                                <div class="row justify-content-between m-0 ">
+                                  <h2 class="m-0 interaction-icon">
+                                    <i class="fa fa-lock"></i>
+                                    {{'langFields' | _translate }}
+                                  </h2>
+                                  <button type="button" class="btn btn-default justify-content-end align-items-center"
+                                          (click)="switchAddField()">
+                                    <i class="fa fa-plus"
+                                       tooltip="{{'langAdd' | _translate }}"></i>
+                                  </button>
+                                  <!--<button type="button" class="btn btn-default justify-content-end align-items-center"
+                                          (click)="switchAddField()" *ngIf="isAddFieldOpen ">
+                                    <i class="fa fa-times"
+                                       tooltip="{{'langClose' | _translate }}"></i>
+                                  </button>-->
+                                </div>
+                              </div>
+                            </div>
+
+
+                          </div>
+                        </div>
+                      </div>
+
+                      <div *ngFor="let section of fieldsModel?.Sections" class="row">
+                        <div class="col-12">
+                          <h4 [innerHTML]="section.SectionName"></h4>
+                        </div>
+                        <div class="col-12">
+                          <table class="table table-bordered">
+                            <thead>
+                              <tr>
+                                <th>{{'langOrder' | _translate }}</th>
+                                <th>{{'langField' | _translate }}</th>
+                                <th>{{'langDescription' | _translate }}</th>
+                                <th>{{'langField' | _translate }} {{'langType' | _translate }}</th>
+                                <th>{{'langRequired' | _translate }}</th>
+                                <th>{{'langOptions' | _translate }}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr *ngFor="let field of section.Fields let i= index">
+                                <td>
+                                  <p>
+                                    <span style="position: relative; top: 0.7rem">
+                                      {{field.OrderNumber}}
+                                    </span>
+                                    <span (click)="moveFieldPosition(section, field.FieldID, this.directionEnum.Previous)"
+                                          class="float-right clear-right pointer">
+                                      <i class="fas fa-sort-up"></i>
+                                    </span>
+                                    <span (click)="moveFieldPosition(section, field.FieldID, this.directionEnum.Next)"
+                                          class="float-right clear-right pointer">
+                                      <i class="fas fa-sort-down"></i>
+                                    </span>
+                                  </p>
+                                </td>
+                                <td>
+                                  <p (click)="editField(section.SectionID, field)" class="field-icon pt-2">
+                                    <span *ngIf="field.Icon">
+                                      <i class="{{ 'fas ' + field.Icon }}"></i>
+                                    </span>
+                                    <span>
+                                      {{field.Name}}
+                                    </span>
+                                  </p>
+                                </td>
+                                <td>
+                                  {{field.Description}}
+                                </td>
+                                <td>
+                                  {{field.FieldTypeName}}
+                                </td>
+                                <td>{{field.Required}}</td>
+                                <td>
+                                  <a href="javascript:void(0)" tooltip="{{'langEdit' | _translate }}" class="m-1 text-dark">
+                                    <i class="fas fa-edit"
+                                       (click)="editField(section.SectionID, field)"></i>
+                                  </a>
+                                  <a href="javascript:void(0)" tooltip="{{'langDelete' | _translate }}" class="m-1 text-danger">
+                                    <i class="fas fa-trash-alt" (click)="deleteField(field)"></i>
+                                  </a>
+                                </td>
+                              </tr>
+                              <tr *ngIf="section.Fields.length == 0">
+                                <td colspan="6" class="text-center">{{'langNoData' | _translate }}</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div [formGroup]="optionsGroup" class="tab-pane" id="tab-Options">
+                      <div class="row">
+                        <div class="col-12 mb-2">
+                          <div aria-live="polite" class="ui-message ui-widget ui-corner-all ui-message-warn">
+                            <span class="ui-message-icon pi pi-exclamation-triangle" ng-reflect-klass="ui-message-icon" ng-reflect-ng-class="pi pi-exclamation-triangle"></span>
+                            <span class="ui-message-text ng-star-inserted" [innerHTML]="optionsInfoText"></span>
+                          </div>
+                        </div>
+
+                        <div class="col-12">
+                          <div class="form-group">
+                            <p-inputSwitch formControlName="public" class="mr-2" (onChange)="getPublicValue()"
+                                           [style]="{'position': 'relative', 'top': '5px'}">
+                            </p-inputSwitch>
+                            <label class="label mr-4">{{'langPublic' | _translate }}</label>
+                          </div>
+                        </div>
+                        <ng-container *ngIf="formModel.Public === true">
+                          <div class="col-12">
+                            <div class="form-group">
+                              <p-inputSwitch (onChange)="onRequireFormInstanceDetailsChange()" formControlName="requireFormInstanceDetails" class="mr-2"
+                                             [style]="{'position': 'relative', 'top': '5px'}">
+                              </p-inputSwitch>
+                              <label class="label mr-4">
+                                {{'langPublicOptions' | _translate }}
+                              </label>
+                            </div>
+                          </div>
+
+                          <div class="col-12" *ngIf="canShowuseUserEmailAsSender">
+                            <div class="form-group">
+                              <p-inputSwitch formControlName="useUserEmailAsSender" class="mr-2"
+                                             [style]="{'position': 'relative', 'top': '5px'}">
+                              </p-inputSwitch>
+                              <label class="label mr-4">
+                                {{'langFormsUseUserEmailAsSender' | _translate }}
+                              </label>
+                            </div>
+                          </div>
+                        </ng-container>
+                        <div class="col-12" *ngIf="formModel.Public === true || getPublicValue()">
+                          <p>
+                            <b>
+                              <a href="javascript:void(0)" (click)="copyPermalinkToClipboard()">
+                                {{'langPublic' | _translate }}
+                                {{'langPermaLink' | _translate }}
+                              </a>
+                            </b>
+                          </p>
+                        </div>
+
+                        <div class="col-12">
+                          <p><b><a href="javascript:void(0)" (click)="exportFormData()">{{'langExportFormData' | _translate }}</a></b></p>
+                        </div>
+
+                      </div>
+                    </div>
+
+                    <div [formGroup]="notificationsGroup" class="tab-pane" id="tab-Notifications">
+                      <div class="row">
+                        <div class="col-12 mb-2">
+                          <div aria-live="polite" class="ui-message ui-widget ui-corner-all ui-message-warn">
+                            <span class="ui-message-icon pi pi-exclamation-triangle" ng-reflect-klass="ui-message-icon" ng-reflect-ng-class="pi pi-exclamation-triangle"></span>
+                            <span class="ui-message-text ng-star-inserted" [innerHTML]="notificationsInfoText"></span>
+                          </div>
+                        </div>
+
+                        <div class="col-12">
+                          <div class="form-group">
+                            <p-inputSwitch formControlName="notifyAdd" class="mr-2"
+                                           [style]="{'position': 'relative', 'top': '5px'}">
+                            </p-inputSwitch>
+                            <label class="label mr-4">{{'langSendNotificationsWhenFirstAdded' | _translate }} </label>
+                          </div>
+                        </div>
+
+                        <div class="col-12">
+                          <div class="form-group">
+                            <p-inputSwitch formControlName="notifyEdit" class="mr-2"
+                                           [style]="{'position': 'relative', 'top': '5px'}">
+                            </p-inputSwitch>
+                            <label class="label mr-4">{{'langSendNotificationsOnEdits' | _translate }}</label>
+                          </div>
+                        </div>
+
+                        <div class="col-12">
+                          <div class="form-group">
+                            <label>{{'langSenderEmailAddress' | _translate }}</label>
+                            <input formControlName="senderEmailAddress" type="email" name="senderEmailAddress"
+                                   class="form-control">
+                          </div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                          <div class="form-group">
+                            <label class="label">{{'langUser' | _translate }}</label>
+                            <p-dropdown formControlName="user" [options]="userOptions" filter="true"
+                                        class="form-control-select select-type"></p-dropdown>
+                          </div>
+                          <button (click)="addNotification(this.notificationEnum.Contact)" type="button"
+                                  class="btn btn-primary btn-fab">
+                            {{'langAddUser' | _translate }}
+                          </button>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                          <div class="form-group">
+                            <label class="label">{{'langGroup' | _translate }}</label>
+                            <p-dropdown formControlName="group" [options]="groupOptions" filter="true"
+                                        class="form-control-select select-type"></p-dropdown>
+                          </div>
+                          <button (click)="addNotification(this.notificationEnum.Group)" type="button"
+                                  class="btn btn-primary btn-fab">
+                            {{'langAdd' | _translate }} {{'langGroup' | _translate }}
+                          </button>
+                        </div>
+
+                        <div class="col-12">
+                          <div class="form-group">
+                            <label class="label">{{'langEmailSubject' | _translate }}</label>
+                            <p-dropdown formControlName="emailSubject" [options]="emailSubjectOptions" filter="true"
+                                        class="form-control-select select-type"></p-dropdown>
+                          </div>
+                        </div>
+
+                        <div class="col-12 table-responsive">
+                          <table class="table table-bordered table-striped">
+                            <thead>
+                              <tr>
+                                <th>{{'langUserGroup' | _translate }}</th>
+                                <th>{{'langOptions' | _translate }}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr *ngFor="let item of notificationsModel?.NotifyList">
+                                <td>{{ item.NotifyName }}</td>
+                                <td class="text-center">
+                                  <a href="javascript:void(0);" class="m-1 text-danger" tooltip="{{'langDelete' | _translate }}"
+                                     (click)="deleteNotification(item)"><i class="fas fa-trash-alt"></i></a>
+                                </td>
+                              </tr>
+                              <tr *ngIf="notificationsModel?.NotifyList.length == 0">
+                                <td colspan="2" class="text-center">{{'langNoData' | _translate }}</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+
+                      </div>
+                    </div>
+
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" (click)="close()">{{'langBack' | _translate }}</button>
+            <button class="btn btn-success btn-fab" type="button" (click)="save()">{{'langSave' | _translate }}</button>
+            <button class="btn btn-danger btn-fab" type="button" (click)="saveAndClose()">
+              {{'langSaveClose' | _translate }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<app-confirmation [Show]="isConfirmation" [Id]="confirmationId" [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader" (confirm)="confirmationEvent($event)" (cancel)="closeConfirmation()">
+</app-confirmation>
+<edit-form-section #editSectionModal (save)="editSectionConfirm($event)"></edit-form-section>
+<add-edit-form-field #addEditFormFieldModal (save)="addEditFormField($event)"></add-edit-form-field>

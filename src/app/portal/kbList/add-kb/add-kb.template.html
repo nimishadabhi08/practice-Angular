@@ -1,0 +1,160 @@
+<div class="widget" widget>
+	<header class="overflowDropdown d-flex flex-row align-items-center justify-content-between">
+		<div class="flex-1">
+			<h2 class="semi-bold mb-3 d-flex flex-row text-nowrap">
+				<i class="fa fa-kb"></i>
+				<span class="ml-1">{{'langAddKB' | _translate }}</span>
+			</h2>
+			<div style="display: inline-flex" *ngIf="!hideDescription">
+				<a class="hide-description" href="javascript:void(0)" (click)="hideHelp()">
+					&times;
+				</a>
+					<p class="d-none d-sm-block" [innerHTML]="'langeditkbdescription' | translate">
+				</p>
+			</div>
+		</div>
+		<app-help-link href="https://kb.siportal.com/?U=TxiD3UXn" tooltipContent="{{ 'langHelpAddKB' | _translate }}"></app-help-link>
+	</header>
+	<div class="widget-body">
+		<div class="row">
+			<div class="col-12 mb-2">
+				<div class="row mt-3">
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">{{'langKBName' | _translate }}<span class="required-icon">*</span></label>
+							<input type="text" class="form-control" name="kbName" #kbName="ngModel"
+										 [(ngModel)]="name" required maxlength="500" (ngModelChange)="checkLength('kbName',name)"
+										 [ngClass]="{'has-error': ((kbName.invalid || checkFieldValid(name)) && (kbName.dirty || kbName.touched || nameError))}">
+							<div class="form-control-feedback" *ngIf="kbNameLength">
+								<small class="text-danger">*{{'lang500CharAllowed' | _translate }}</small>
+							</div>
+							<div *ngIf ="((kbName.invalid || checkFieldValid(name)) && (kbName.dirty || kbName.touched || nameError))">
+								<div class="text-danger">
+									{{'langPleaseenterKBname' | _translate }}
+								</div>
+          </div>
+						</div>
+					</div>
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">
+								{{'langCompany' | _translate }}
+								({{'langOptionallyapplytoacompany' | _translate }})
+							</label>
+							<company-search-bar name="company"
+																	(click)="isRelationshipSearch = false"
+																	[selectedCompany]="relationshipAdd.relationshiptype"
+																	(selectedCompanyChange)="$event ? selectcompany($event, 3) : clearCompany()">
+							</company-search-bar>
+						</div>
+					</div>
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">{{'langCategory' | _translate }}<span class="required-icon">*</span></label>
+							<div class="input-group mb-0" *ngIf="isAddCategoryType == false">
+								<p-dropdown [options]="kbTypes" (ngModelChange)="getCategory()" name="kbTypes"
+														filter="true" (click)="onkbType()" class="form-control-select select-type" [(ngModel)]="kbTypeId"
+														required [ngClass]="{'has-error-dropdown': (kbTypeId == 0 || kbTypeId == null) && kbTypeError}">
+								</p-dropdown>
+								<div class="input-group-append">
+									<button type="button" class="btn btn-primary btn-fab"
+													*ngIf="(current_user.addpermissions && displayCategoryToUsers()) || allowAddingTypes()"
+													(click)="isAddCategoryType=true; isAddSubCategoryType=true; onkbType()">
+										<i class="fa fa-plus" tooltip="{{'langAdd' | _translate }}">
+										</i>
+									</button>
+								</div>
+							</div>
+
+							<div class="input-group mb-0" *ngIf="isAddCategoryType === true">
+								<input type="text" name="newCategoryType" class="form-control" [(ngModel)]="newCategoryType" required (click)="onkbType()"
+											 [ngClass]="{'has-error': ((newCategoryType == '' || newCategoryType == undefined) || checkFieldValid(newCategoryType) ) && kbTypeError}">
+
+								<div class="input-group-append">
+									<button type="button" class="btn btn-primary btn-fab" (click)="isAddCategoryType = false ; onkbType()">
+										<i class="fa fa-list" tooltip="Add"></i>
+									</button>
+								</div>
+							</div>
+
+							<div *ngIf="((kbTypeId==0||kbTypeId==null) && kbTypeError) && !isAddCategoryType">
+								<div class="text-danger">
+									{{'langPleaseSelectCategory' | _translate }}
+								</div>
+							</div>
+
+							<div *ngIf="((((newCategoryType == '' || newCategoryType == undefined) || checkFieldValid(newCategoryType) ) && kbTypeError) && isAddCategoryType)">
+								<div class="text-danger">
+									{{'langPleaseEnterCategory' | _translate }}
+								</div>
+							</div>
+
+						</div>
+					</div>
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">{{'langSubcategory' | _translate }}<span class="required-icon">*</span></label>
+							<div class="input-group mb-0" *ngIf="isAddSubCategoryType == false">
+								<p-dropdown [options]="kbSubTypes" name="kbSubTypes" filter="true"
+														class="form-control-select select-type" [(ngModel)]="kbSubTypeId" (click)="onkbsubType()"
+														required [ngClass]="{'has-error-dropdown': (kbSubTypeId==0||kbSubTypeId==null) && kbSubTypeError}">
+								</p-dropdown>
+								<div class="input-group-append">
+									<button type="button" class="btn btn-primary btn-fab"
+													*ngIf="(current_user.addpermissions && displayCategoryToUsers()) || allowAddingTypes()"
+													(click)="isAddSubCategoryType=true; onkbsubType();">
+										<i class="fa fa-plus" tooltip="{{'langAdd' | _translate }}">
+										</i>
+									</button>
+								</div>
+							</div>
+
+							<div class="input-group mb-0" *ngIf="isAddSubCategoryType === true">
+								<input type="text" name="newSubCategoryType" class="form-control" [(ngModel)]="newSubCategoryType" required (click)="onkbsubType()"
+											 [ngClass]="{'has-error': ( (newSubCategoryType == '' || newSubCategoryType == undefined )  || checkFieldValid(newSubCategoryType)) && kbSubTypeError}">
+
+								<div class="input-group-append">
+									<button type="button" class="btn btn-primary btn-fab" (click)="isAddSubCategoryType = false; onkbsubType()">
+										<i class="fa fa-list" tooltip="Add"></i>
+									</button>
+								</div>
+							</div>
+
+							<div *ngIf="((kbSubTypeId==0||kbSubTypeId==null) && kbSubTypeError) && !isAddSubCategoryType">
+								<div class="text-danger">
+									{{'langPleaseSelectSubCategory' | _translate }}
+								</div>
+							</div>
+
+							<div *ngIf="((((newSubCategoryType == '' || newSubCategoryType == undefined) || checkFieldValid(newSubCategoryType) ) && kbSubTypeError) && isAddSubCategoryType)">
+								<div class="text-danger">
+									{{'langPleaseEnterSubCategory' | _translate }}
+								</div>
+							</div>
+
+						</div>
+					</div>
+					<div class="col-12">
+						<div class="form-group">
+							<label class="label">{{'langDescription' | _translate }}</label>
+							<textarea class="form-control" name="Description" row="5"
+												[(ngModel)]="Description" maxlength="3000" #desc="ngModel"
+												[ngClass]="{ 'is-invalid': descLength }" (ngModelChange)="changeDesc()">
+                            </textarea>
+							<div class="form-control-feedback" *ngIf="descLength">
+								<small class="text-danger">*{{'lang3000CharAllowed' | _translate }}</small>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-12 text-right">
+						<button type="button" (click)="onSubmit(true)"  [disabled]="loader.loading"  class="btn btn-primary btn-fab mr-1">{{'langSaveAndAddMore' | _translate }}</button>
+						<button type="button" (click)="onSubmit(false)" [disabled]="loader.loading"   class="btn btn-primary btn-fab">{{'langSaveAndContinue' | _translate }}</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<add-edit-kbList #addEditKbListModal (_close)="addEditCloseEvent()"></add-edit-kbList>

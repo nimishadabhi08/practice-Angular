@@ -1,0 +1,180 @@
+<div class="widget" widget>
+  <div *ngIf="merakiModel" class="widget-body">
+
+    <header class="col-12 mb-3 overflowDropdown">
+      <div class="widget-controls head_btn_group d-flex flex-row align-items-center">
+        <button class="btn btn-default float-right ml-2 mr-2" type="button" (click)="showLog()" *ngIf="current_user?.CloudVersion">
+          <span>{{'langSyncLogs' | _translate }}</span>
+        </button>
+        <button [routerLink]="['/app/admin-settings/site-settings/integrations']" class="btn btn-default float-right" type="button">
+          <span>{{'langBacktoIntegrations' | _translate }}</span>
+        </button>
+        <app-help-link class="float-right" href="https://kb.siportal.com/?U=N6g3LERW" tooltipContent="{{ 'langHelpMerakiIntegration' | _translate }}"></app-help-link>
+      </div>
+      <h2>
+        <span class="fw-semi-bold">
+          <i class="fa fa-cabinet main-credential-icon"></i> {{ merakiModel?.Title }}
+        </span>
+      </h2>
+    </header>
+
+    <div class="tabbable tabs-right">
+      <ul class="nav nav-tabs">
+        <li class="nav-item">
+          <a (click)="getSetting()" class="nav-link active" href="#tab-setting" data-toggle="tab">{{ merakiModel.Tabs[0].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getSiteMappings()" [ngClass]="{'disabled': !configurationFilled}" class="nav-link" href="#tab-site-mappings" data-toggle="tab">{{ merakiModel.Tabs[1].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getDeviceTypeMappings()" [ngClass]="{'disabled': !configurationFilled}" class="nav-link" href="#tab-device-type-mappings" data-toggle="tab">{{ merakiModel.Tabs[2].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a [ngClass]="{'disabled': !configurationFilled}" class="nav-link" href="#tab-imoprt-devices" data-toggle="tab">{{ merakiModel.Tabs[3].Title }}</a>
+        </li>
+      </ul>
+
+      <div class="tab-content space-mobile-remove">
+
+        <div class="tab-pane btn-eye active show" id="tab-setting">
+          <div *ngIf="!this.configurationFilled" class="row mb-3">
+            <div class="col-12">
+              <p-message severity="info" text="{{'langPleasesavethistabtocontinue' | _translate }}"></p-message>
+            </div>
+          </div>
+          <form name="form" (ngSubmit)="onSubmit()" [formGroup]="merakiForm">
+            <div class="row mt-2">
+              <div class="col-12">
+                <div class="d-inline-flex align-items-center checkbox-ios ml-1">
+                  <label class="switch m-0 mr-2" for="checkbox-ios-account">
+                    <input formControlName="merakiEnable" class="ios"
+                           type="checkbox" [checked]="merakiModel.MerakiEnable.Value"
+                           id="checkbox-ios-account"><i></i>
+                  </label>
+                </div>
+                <label class="label" *ngIf="merakiModel.MerakiEnable.Title !== ''">{{ merakiModel.MerakiEnable.Title }}</label>
+                <label class="label" *ngIf="merakiModel.MerakiEnable.Title === ''">{{'langEnable' | _translate }} {{'langMeraki' | _translate }}</label>
+              </div>
+
+
+             
+
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ merakiModel.MerakiAPIKey.Title }}</label>
+                  <input formControlName="merakiApiKey" type="text" class="form-control" name="merakiApiKey"
+                         placeholder="{{ merakiModel.MerakiAPIKey.Placeholder }}">
+                  <div *ngIf="merakiApiKey.invalid && (merakiApiKey.dirty || merakiApiKey.touched)">
+                    <div class="text-danger" *ngIf="merakiApiKey.errors.maxlength">
+                      {{'langPleaseprovideapikey' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+
+            <div class="row mt-4">
+              <div class="col-12 text-right">
+                <button class="btn btn-primary btn-fab ml-2" type="button" (click)="testSetting()" [disabled]="!merakiForm.valid">{{'langtest' | _translate }} {{'langMeraki' | _translate }}</button>
+                <button class="btn btn-primary btn-fab ml-2" type="submit" [disabled]="!merakiForm.valid">{{'langUpdateSettings' | _translate }}</button>
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-site-mappings">
+          <table *ngIf="siteMappingsModel" class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>
+                  {{'langMeraki' | _translate }} {{'langSite' | _translate }}
+                </th>
+                <th>
+                  {{'langCompany' | _translate }}
+                </th>
+                <th>
+                  {{'langSite' | _translate }}
+                </th>
+              </tr>
+            </thead>
+            <tbody [formGroup]="siteMappingGroup">
+              <tr *ngFor="let row of siteMappingsModel?.ForeignSites" formGroupName="{{ row.ForeignSiteID }}">
+                <td>{{ row.ForeignSiteName }}</td>
+                <td style="display: contents;">
+                  <div class="m-2">
+                    <company-search-bar name="company"
+                                        [selectedCompany]="row.MappedClientName"
+                                        (selectedCompanyChange)="onCompanyChange($event, row.ForeignSiteID)">
+                    </company-search-bar>
+                  </div>
+                </td>
+                <td>
+                  <p-dropdown [options]="getSiteOptionsByForeignSiteID(row.ForeignSiteID)"
+                              formControlName="site"
+                              (onChange)="updateSiteMapping(row.ForeignSiteID)"
+                              filter="true" appendTo="body"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-device-type-mappings">
+          <table *ngIf="merakiDeviceTypeMappingModel" class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>
+                  {{'langMeraki' | _translate }} {{'langType' | _translate }}
+                </th>
+                <th>
+                  {{'langPortal' | _translate }} {{'langDeviceType' | _translate }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of (merakiDeviceTypeMappingModel && merakiDeviceTypeMappingModel.ForeignTypes)">
+                <td>{{ item.DeviceTypeName }}</td>
+                <td>
+                  <select (change)="deviceTypeMappingChange($event,item)" class="form-control" [(ngModel)]="item.DeviceTypeID" [name]="item.ForeignType">
+                    <option *ngFor="let d of deviceTypeOptions" [value]="d.value">{{d.label}}</option>
+                  </select>
+
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-imoprt-devices">
+          <div *ngIf="merakiModel && merakiModel?.MerakiAPIKey.Text != ''">
+            <div class="col-12 d-flex justify-content-start align-items-center all-tabs-show" *ngIf="merakiModel?.Tabs[3].MerakiDisableSiteSync.Display === true">
+              <form name="formImport" [formGroup]="merakiImportForm">
+                <div class="d-inline-flex align-items-center checkbox-ios ml-1 align-text-top">
+                  <label class="switch m-0 mr-2" for="checkbox-meraki-disable-site-sync">
+                    <input formControlName="merakiDisableSiteSync" class="ios" type="checkbox" [checked]="merakiModel.Tabs[3].MerakiDisableSiteSync.Value" (change)="updateDisableSiteSync($event.target.checked ? 'on' : 'off')"
+                           id="checkbox-meraki-disable-site-sync"><i></i>
+                  </label>
+                </div>
+                <label class="label">{{ merakiModel.Tabs[3].MerakiDisableSiteSync.Title }}</label>
+              </form>
+            </div>
+            <div class="col-12 mt-2">
+              <button class="btn btn-primary btn-fab" type="button" (click)="importDevices()">{{'langImport' | _translate }} {{'langObjectDevices' | _translate }}</button>
+            </div>
+            <div [innerHTML]="importDeviceResponse" class="col-12">
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<iframe-modal #iframeModal></iframe-modal>

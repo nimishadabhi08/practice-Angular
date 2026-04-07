@@ -1,0 +1,730 @@
+<div bsModal #addEditFieldModal="bs-modal" class="modal fade child-overlay" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true" [config]="{backdrop: 'static',  keyboard: false}">
+  <div class="model fade in show child-popup" role="dialog" aria-labelledby="dialog-auto-name">
+    <form #form="ngForm" (ngSubmit)="updateField(form)">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4 *ngIf="!isAdd">{{'langEdit' | _translate }} {{'langField' | _translate }}</h4>
+            <h4 *ngIf="isAdd">{{'langAdd' | _translate }} {{'langField' | _translate }}</h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="row">
+
+              <div class="col-12 col-md-6">
+                <div class="form-group">
+                  <label class="label">{{'langFieldName' | _translate }}</label>
+                  <div class="input-group">
+                    <input type="text" name="fieldName" [(ngModel)]="fieldName" class="form-control" #name="ngModel"
+                           required maxlength="256">
+                  </div>
+                  <div *ngIf="nameError || (name.invalid && (name.dirty || name.touched))">
+                    <div class="text-danger" *ngIf="name?.errors?.required">
+                      {{'langPleaseprovideFieldName' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div *ngIf="selectedSection" class="col-12 col-md-6">
+                <div class="form-group">
+                  <label class="label">{{'langSection' | _translate }}</label>
+                  <p-dropdown name="section" id="selectedSection" [options]="sectionOptions" filter="true"
+                              class="form-control-select" [(ngModel)]="selectedSection" (onChange)="onSectionChange($event)">
+                  </p-dropdown>
+                  <div *ngIf="sectionError">
+                    <div class="text-danger">
+                      {{'langPleasechooseaSection' | _translate }}
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+              <div *ngIf="selectedFieldType && selectedFieldType === 'keyvalue'" class="col-12 col-md-6">
+                <div class="form-group">
+                  <label>{{'langKeyName' | _translate }}</label>
+                  <input placeholder="Use this to rename 'Key'" [(ngModel)]="fieldkeyName" name="fieldkeyName" type="text" class="form-control">
+                </div>
+              </div>
+
+              <div *ngIf="selectedFieldType && selectedFieldType === 'keyvalue'" class="col-12 col-md-6">
+                <div class="form-group">
+                  <label>{{'langValueName' | _translate }}</label>
+                  <input placeholder="Use this to rename 'Value'" [(ngModel)]="fieldkeyValue" name="fieldkeyValue" type="text" class="form-control">
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label>{{'langDescription' | _translate }}</label>
+                  <textarea [(ngModel)]="fieldDescription" rows="5" name="FieldDescription" class="form-control"></textarea>
+                </div>
+              </div>
+
+              <div *ngIf="isAdd && selectedFieldType" [ngClass]="selectedFieldType== ''||selectedFieldType == '0'||selectedFieldType == 'keyvalue'||selectedFieldType == 'file' || selectedFieldType == 'password'|| selectedFieldType == 'object'||selectedFieldType == 'sheet' || selectedFieldType == 'drawdiagram' ? 'col-12' : 'col-6'">
+                <div class="form-group">
+                  <label class="label">{{'langField' | _translate }} {{'langType' | _translate }}</label>
+                  <p-dropdown name="fieldType" id="selectedFieldType" [options]="fieldTypeOptions" filter="true"
+                              class="form-control-select" [(ngModel)]="selectedFieldType" (onChange)="onFieldChange($event)">
+                  </p-dropdown>
+                  <div *ngIf="fieldTypeError">
+                    <div class="text-danger">
+                      {{'langPleaseselectaFieldType' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 col-md-6" *ngIf="isDefaultValueShow()==true">
+                <div class="form-group">
+                  <label class="label">{{'langDefaultFieldValue' | _translate }}</label>
+                  <div class="input-group">
+                    <input type="text" name="defaultFieldValue" [(ngModel)]="defaultFieldValue" class="form-control" #name="ngModel"
+                           maxlength="256">
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 col-md-6" *ngIf="selectedFieldType == 'date' && !addEditFieldModel?.IncludeTime.Value">
+                <label class="label">{{'langDefaultFieldValue' | _translate }}</label>
+                <datetime name="Adatetime" [id]="dateTime" [(ngModel)]="defaultFieldValue"
+                          [datepicker]="{ icon: 'fa fa-calendar', autoclose:true , autocomplete:false, format: dateFormatForNg2Datetime}"
+                          [timepicker]="false">
+                </datetime>
+              </div>
+              <div class="col-12 col-md-6 dateTimeCustom" *ngIf="selectedFieldType == 'date' && addEditFieldModel?.IncludeTime.Value">
+                <label class="label">{{'langDefaultFieldValue' | _translate }}</label>
+                <datetime name="Adatetime" [id]="dateTime" [(ngModel)]="defaultFieldValue"
+                          [datepicker]="{ icon: 'fa fa-calendar', autoclose:true , autocomplete:false, format: dateFormatForNg2Datetime}"
+                          [timepicker]="{ icon: 'fa fa-clock-o', format: 'HH:mm:ss', hourStep: 1, minuteStep: 1, showMeridian: true }">
+                </datetime>
+              </div>
+            
+              <div class="col-12 col-md-6" *ngIf="selectedFieldType == 'bool'">
+                <label class="label">{{'langDefaultFieldValue' | _translate }}</label>
+                <div class="d-inline-flex align-items-center checkbox-ios bool w-100">
+                  <label class="switch m-0 mr-2">
+                    <input class="ios" type="checkbox" name="toggle" [(ngModel)]="defaultFieldValue" /><i></i>
+                  </label>
+                </div>
+              </div>
+              <div class="col-12 col-md-6" *ngIf="selectedFieldType == 'timerange'">
+                <label class="label">{{'langDefaultFieldValue' | _translate }}</label>
+                <div class="row">
+                  <div class="col-3">
+                    <input [(ngModel)]="valueFrom" class="form-control" [ngModelOptions]="{standalone: true}"
+                           [ngxTimepicker]="timePickerFrom">
+                    <ngx-material-timepicker (timeSet)="onTimeRangeChange($event,'valueFrom')" #timePickerFrom></ngx-material-timepicker>
+
+                  </div>
+                  <div class="mt-2 ml-2">
+                    <span> to </span>
+                  </div>
+                  <div class="col-3">
+                    <input [(ngModel)]="valueTo" class="form-control" [ngModelOptions]="{standalone: true}"
+                           [ngxTimepicker]="timePickerTo">
+                    <ngx-material-timepicker (timeSet)="onTimeRangeChange($event,'valueTo')" #timePickerTo></ngx-material-timepicker>
+                  </div>
+                </div>
+
+
+              </div>
+
+              <div class="col-12 col-md-6" *ngIf="selectedFieldType == 'weekday'">
+                <label class="label">{{'langDefaultFieldValue' | _translate }}</label>
+                <p-multiSelect appendTo="body"
+                               [style]="{minWidth: '400px',width: '100%'}"
+                               [id]="weekDay"
+                               optionLabel="label"
+                               [options]="weekDay" [ngModelOptions]="{standalone: true}"
+                               [(ngModel)]="defaultFieldValue"
+                               defaultLabel="Select">
+                </p-multiSelect>
+              </div>
+              <!--<div class="col-12 col-md-6" *ngIf="selectedFieldType == 'option' && pullDown.length>0">
+                <label class="label">{{'langDefaultFieldValue' | _translate }}</label>
+                <p-dropdown [options]="pullDown" filter="true" name="pullDown" class="form-control-select" appendTo="body"
+                            [(ngModel)]="defaultFieldValue">
+                </p-dropdown>
+              </div>-->
+              <div class="col-12 col-md-6" *ngIf="selectedFieldType == 'multiSelect' && pullDown.length>0  && isMultiSelectShow">
+                <label class="label">{{'langDefaultFieldValue' | _translate }}</label>
+                <p-multiSelect [style]="{minWidth: '400px',width: '100%'}"
+                               [id]="multiselect"
+                               optionLabel="label"
+                               [options]="pullDown" [ngModelOptions]="{standalone: true}"
+                               *ngIf="pullDown"
+                               [(ngModel)]="defaultFieldValue"
+                               defaultLabel="Select"
+                               appendTo="body">
+                </p-multiSelect>
+              </div>
+              <div class="col-12" *ngIf="selectedFieldType == 'keyvalue'">
+                <label class="label">{{'langDefaultFieldValue' | _translate }}</label>
+                <ng-container>
+                  <button type="button"
+                          class="btn btn-default justify-content-end align-items-center"
+                          (click)="isAddkeyValue=true"
+                          tooltip="{{'langAdd' | _translate }}"
+                          *ngIf="!isAddkeyValue">
+                    <i class="fa fa-plus"></i>
+                  </button>
+                  <button type="button"
+                          class="btn btn-default justify-content-end align-items-center"
+                          (click)="isAddkeyValue=false"
+                          tooltip="{{'langDelete' | _translate }}"
+                          *ngIf="isAddkeyValue">
+                    <i class="fa fa-times"></i>
+                  </button>
+                </ng-container>
+                <div class="card col-12 border"
+                     *ngIf="isAddkeyValue">
+                  <div class="card-body row" *ngIf="isAddkeyValue">
+                    <div class="col-12">
+                      <div class="row mt-3">
+                        <div class="col-12 col-sm-5">
+                          <div class="form-group">
+                            <label class="label">{{fieldkeyName}}</label>
+                            <input type="text"
+                                   name="key"
+                                   class="form-control"
+                                   [(ngModel)]="key" />
+                          </div>
+                        </div>
+                        <div class="col-12 col-sm-5">
+                          <div class="form-group">
+                            <label class="label">{{fieldkeyValue}}</label>
+                            <textarea name="value"
+                                      class="form-control"
+                                      [(ngModel)]="value"
+                                      rows="3"></textarea>
+                          </div>
+                        </div>
+                        <div class="col-12 col-sm-2">
+                          <label>&nbsp;</label><br />
+                          <button type="button" *ngIf="isKeyValueUpdate==false"
+                                  class="btn btn-primary btn-fab m-1"
+                                  (click)="addKey()">
+                            {{'langAdd' | _translate }}
+                          </button>
+                        </div>
+                        <div class="col-12 col-sm-2">
+                          <label>&nbsp;</label><br />
+                          <button type="button" *ngIf="isKeyValueUpdate"
+                                  class="btn btn-primary btn-fab m-1"
+                                  (click)="updateKey()">
+                            {{'langUpdate' | _translate }}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-sm-12 table-responesive" [ngClass]="{ 'd-none': displayType  }" *ngIf="keyValueArray.length>0">
+                  <table class="table table-bordered key-value-table">
+                    <thead>
+                      <tr>
+                        <th width="40%"> {{fieldkeyName}}</th>
+                        <th width="40%">{{fieldkeyValue}}</th>
+                        <th width="20%">
+                          {{'langOptions' | _translate }}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let data of keyValueArray; let i = index">
+                        <td [innerHTML]="data.key"></td>
+                        <td>
+                          <pre [innerHTML]="data.value"></pre>
+                        </td>
+                        <td *ngIf="!displayType" class="text-center">
+                          <button class="btn btn-primary btn-fab" type="button" (click)="editKey(data,i);">
+                            {{'langEdit' | _translate }}
+                          </button>
+                          &nbsp;
+                          <button class="btn btn-primary btn-fab" type="button" (click)="deleteKey(data);">
+                            {{'langDelete' | _translate }}
+                          </button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="col-3">
+                <div class="form-group">
+                  <div class="form-inline">
+                    <div class="mr-4">
+                      <label class="checkbox" for="required">
+                        <input type="checkbox" name="required" class="mr-1"
+                               [(ngModel)]="addEditFieldModel?.Required.Value">
+                        <i></i>{{ addEditFieldModel?.Required?.Text }}
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-3" *ngIf="selectedFieldType == 'date'">
+                <div class="form-group">
+                  <div class="form-inline">
+                    <div class="mr-4">
+                      <label class="checkbox" for="IncludeTime">
+                        <input type="checkbox" name="IncludeTime" class="mr-1"
+                               [(ngModel)]="addEditFieldModel?.IncludeTime.Value">
+                        <i></i>{{ addEditFieldModel?.IncludeTime?.Text }}
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-4" *ngIf="selectedFieldType === 'object'  && addEditFieldModel?.FilterObjects">
+                <div class="form-group">
+                  <div class="form-inline">
+                    <div class="mr-4">
+                      <label class="checkbox" for="FilterObjects">
+                        <input type="checkbox" name="FilterObjects" class="mr-1" (change)="filterObjectsChecked()"
+                               [(ngModel)]="addEditFieldModel['FilterObjects'].Value">
+                        <i></i>{{ addEditFieldModel?.FilterObjects?.Text }}
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!--<div class="col-12" *ngIf="addEditFieldModel?.FilterObjects.Value">
+    <div class="form-group">
+      <label class="label">{{'langObjectType' | _translate }}</label>
+      <p-dropdown [(ngModel)]="objectType"
+                  [options]="objectTypeOptions"
+                  name="objectType"
+                  id="objectType"
+                  filter="true"
+                  class="form-control-select select-type"
+                  (onChange)="onObjectTypeChange($event)">
+      </p-dropdown>
+    </div>
+  </div>
+
+  <div class="col-12" *ngIf="addEditFieldModel?.FilterObjects.Value">
+    <div class="form-group">
+      <label class="label">{{'langObject' | _translate }}</label>
+      <p-dropdown [(ngModel)]="object"
+                  [options]="objectOptionsArray"
+                  name="object"
+                  id="Object"
+                  filter="true"
+                  class="form-control-select select-type">
+      </p-dropdown>
+
+    </div>
+  </div>-->
+
+              <div class="col-12 col-sm-4 col-md-5" *ngIf="addEditFieldModel?.FilterObjects && addEditFieldModel?.FilterObjects.Value">
+                <div class="input-group w-100  input-group-no-border search-border">
+                  <input type="text" name="relationship" class="form-control" #relation [(ngModel)]="searchValue"
+                         placeholder="{{'langEnterAccountContactDeviceEtctorelate' | _translate }}"
+                         (input)="delayAction(relation, searchAllObjects, [$event])"
+                         autocomplete="off">
+                  <span class="input-group-append">
+                    <span class="input-group-text">
+                      <i class="far fa-search"></i>
+                    </span>
+                  </span>
+                  <!--<div *ngIf="isRelationshipSearch" class="spinner-border spinner-border-sm"></div>-->
+                </div>
+                <div *ngIf="searchResult?.length > 0">
+                  <ul class="relation_li search-list dropwodn-style new_search mt-3">
+                    <li *ngFor="let result of searchResult" (click)="addObject(result)">
+                      <a class="result-list">
+                        <i [ngClass]="result.icon"> </i>
+                        <p>{{result?.caption}} </p>
+                        <p> {{result?.description}} </p>
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              <table class="table table-bordered ml-2 mr-2" id="objetListTable" *ngIf="filterObjectsForView.length>0">
+                <tbody id="objectListData">
+                  <tr *ngFor="let object of filterObjectsForView;let i=index">
+                    <td>
+                      {{object.ObjectCategory}} - {{object.ObjectName}}
+                    </td>
+                    <td>
+                      <a class="m-1 text-danger ng-star-inserted" (click)="deleteObject(object.ObjectID)" href="javascript:void(0)" ng-reflect-tooltip="Delete">
+                        <i class="fas fa-trash-alt" aria-hidden="true"></i>
+                      </a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <div *ngIf="selectedFieldType === 'ntext'" class="col-12">
+                <div class="form-group">
+                  <div class="form-inline">
+                    <div class="mr-4">
+                      <label class="checkbox" for="allowHTML">
+                        <input type="checkbox" name="allowHTML" class="mr-1"
+                               [(ngModel)]="addEditFieldModel?.AllowHTML.Value">
+                        <i></i>{{'langAllowHTML' | _translate }}
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+
+              <div *ngIf="showEnableWorkflow && selectedFieldType === 'bool'" class="col-12 mt-2 text-center">
+
+                <div class="form-group">
+                  <label class="checkbox" for="enableWorkflow">
+                    <input (change)="changeWorkflow()" type="checkbox" [ngModelOptions]="{standalone: true}"
+                           [(ngModel)]="enableWorkflow" id="enableWorkflow" name="enableWorkflow" class="mr-1">
+                    Enable Workflow 
+                  </label>
+                </div>
+                
+
+              </div>
+
+              <div class="col-12" *ngIf="showEnableWorkflow && enableWorkflow && selectedFieldType === 'bool'">
+                <div class="form-group">
+                  <label class="label"><b>Optional Workflow</b></label>
+                </div>
+              </div>
+
+              <div class="row col-12" *ngIf="showEnableWorkflow && enableWorkflow && selectedFieldType === 'bool'">
+                <div class="col-6">
+                  <div class="table-responsive">
+                    <table class="table table-bordered">
+                      <thead>
+                        <tr>
+                          <th>{{'langOptionsIfCheckedYes' | _translate }}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let section of yesSections">
+                          <td>
+                            <label class="checkbox">
+                              <input [ngModelOptions]="{standalone: true}"
+                                     [disabled]="section.disable"
+                                     [(ngModel)]="section.checked" type="checkbox"
+                                     name="YESSECTIONS" (change)="checkWorkflow(section)"
+                                     value="{{section.value}}"><i></i> <span class="ml-1" *ngIf="!section.checked">{{section.label}}</span>
+                            </label>
+
+                            <select [ngModelOptions]="{standalone: true}"
+                                    [(ngModel)]="section.hide" *ngIf="section.checked" class="ml-2">
+                              <option value="0">Hide {{section.label}}</option>
+                              <option value="1">Show {{section.label}}</option>
+                            </select>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="table-responsive">
+                    <table class="table table-bordered">
+                      <thead>
+                        <tr>
+                          <th>{{'langOptionsIfCheckedNo' | _translate }}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let section of noSections">
+                          <td>
+                            <label class="checkbox">
+                              <input [ngModelOptions]="{standalone: true}"
+                                     [(ngModel)]="section.checked" type="checkbox"
+                                     [disabled]="section.disable"
+                                     name="NOSECTIONS" (change)="checkWorkflow(section)"
+                                     value="{{section.value}}"><i></i> <span class="ml-1" *ngIf="!section.checked">{{section.label}}</span>
+                            </label>
+                            <select [ngModelOptions]="{standalone: true}" [(ngModel)]="section.hide"
+                                    *ngIf="section.checked" class="ml-2">
+                              <option value="0">Hide {{section.label}}</option>
+                              <option value="1">Show {{section.label}}</option>
+                            </select>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+
+
+              <!-- Pull Down Menu -->
+              <div *ngIf="selectedFieldType === 'option' || selectedFieldType === 'multiSelect'" class="w-100">
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{ (selectedFieldType === 'option' ? 'langAddPullDownValue' : 'langAddMultiSelectCheckboxValue') | _translate }}</label>
+                    <div class="input-group">
+                      <input type="text" id="elementId" [autofocus]="isValueAdd" name="pullDownValue" [(ngModel)]="pullDownValue" class="form-control"
+                             #pullDown="ngModel" maxlength="256">
+                    </div>
+                    <div *ngIf="pullDownValueError">
+                      <div class="text-danger">
+                        {{ (selectedFieldType === 'option' ? 'langPleaseprovideaPullDownValue' : 'langPleaseprovideaMultiSelectCheckboxValue') | _translate }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 text-right">
+                  <button (click)="addPullDownValue()" type="button" class="btn btn-success btn-fab">{{'langAdd' | _translate }} {{'langValue' | _translate }}</button>
+                </div>
+                <div class="col-12 table-responsive">
+                  <table class="table table-bordered table-striped">
+                    <thead>
+                      <tr>
+                        <th width="80%">{{ (selectedFieldType === 'option' ? 'langAddPullDownValue' : 'langAddMultiSelectCheckboxValue') | _translate }}</th>
+                        <th *ngIf="selectedFieldType === 'option'" width="10" class="text-center">{{'langDefault' | _translate }}</th>
+                        <th width="10" class="text-center">{{'langOrder' | _translate }}</th>
+                        <th width="10%" class="text-center">{{'langOptions' | _translate }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let option of addEditFieldModel.Options; let i = index">
+                        <td>
+                          <ng-container *ngIf="!option.IsEdit">
+                            {{ option.Option }}
+                          </ng-container>
+
+                          <ng-container *ngIf="option.IsEdit">
+                            <div class="input-group">
+                              <input type="text"
+                                     name="{{ option.Option }}-i"
+                                     [(ngModel)]="option.Option"
+                                     class="form-control"
+                                     required
+                                     maxlength="256">
+                              <div class="input-group-append">
+                                <button (click)="editFieldOption(option)"
+                                        type="button"
+                                        class="btn btn-success btn-fab">
+                                  {{'langSave' | _translate }}
+                                </button>
+                              </div>
+                            </div>
+                            <div class="form-control-feedback">
+                              <small class="text-warning">*The rename will take effect immediately. We will also rename the option in all existing filled templates that contain that value.</small>
+                            </div>
+                          </ng-container>
+                        </td>
+                        <td *ngIf="selectedFieldType === 'option'" class="text-center mb-0">
+                          <input type="checkbox" [ngModelOptions]="{standalone: true}" name="i" id="i" [(ngModel)]="option.default"
+                            [checked]="option.default" (change)="onPulldownDefaultChange(option)">
+                        </td>
+                        <td>
+                          <p class="text-center mb-0">
+                            <span (click)="movePosition(option, this.directionEnum.Previous)" class="pointer">
+                              <i class="fas fa-sort-up"></i>
+                            </span>
+                          </p>
+                          <p class="text-center mb-0">
+                            <span (click)="movePosition(option, this.directionEnum.Next)" class="pointer">
+                              <i class="fas fa-sort-down"></i>
+                            </span>
+                          </p>
+                        </td>
+                        <td class="text-center">
+                          <a href="javascript:void(0)"
+                             tooltip="{{'langEdit' | _translate }}"
+                             class="m-1 text-dark">
+                            <i class="fas fa-edit"
+                               (click)="allowEditFieldOption(option)">
+                            </i>
+                          </a>
+                          <a (click)="deletePullDownValue(option)" href="javascript:void(0)" class="m-1 text-danger">
+                            <i class="fas fa-trash-alt"></i>
+                          </a>
+                        </td>
+                      </tr>
+                      <tr *ngIf="addEditFieldModel.Options.length == 0">
+                        <td [attr.colspan]="selectedFieldType === 'option' ? 4 : 3" class="text-center">{{'langNoValuesFound' | _translate }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="col-12 mt-2 text-center" *ngIf="showEnableWorkflow && selectedFieldType === 'option'">
+                <div class="form-group">
+                  <label class="checkbox mr-2" for="enableWorkflow">
+                    <input (change)="changeWorkflow()" type="checkbox" [ngModelOptions]="{standalone: true}"
+                           [(ngModel)]="enableWorkflow" id="enableWorkflow" name="enableWorkflow" class="mr-1">
+                    Enable Workflow
+                  </label>
+
+                  <label class="checkbox ml-2" for="HideSectionsIfNoValueSelected">
+                    <input type="checkbox" [ngModelOptions]="{standalone: true}"
+                           [(ngModel)]="HideSectionsIfNoValueSelected" id="HideSectionsIfNoValueSelected" name="HideSectionsIfNoValueSelected" class="mr-1">
+                    {{'langHideSectionsIfNoValueSelected' | _translate }}
+                  </label>
+
+                </div>
+              </div>
+
+              <div class="col-12" *ngIf="showEnableWorkflow && enableWorkflow && selectedFieldType === 'option'">
+                <div class="form-group">
+                  <label class="label"><b>Optional Workflow</b></label>
+                </div>
+              </div>
+
+              <div class="col-12 mb-2" *ngIf="showEnableWorkflow && enableWorkflow && selectedFieldType === 'option'">
+                <!--<div class="col-12 p-0" >
+      <select [ngModelOptions]="{standalone: true}"
+              [(ngModel)]="selectedPullDownOption" class="form-control w-100">
+        <option value="">Select an option</option>
+        <ng-container *ngFor="let option of addEditFieldModel.Options">
+          <option [value]="parseOption(option.Option)">
+            {{option.Option}}
+          </option>
+        </ng-container>
+      </select>
+    </div>-->
+
+                <div *ngFor="let option of addEditFieldModel.Options" class="col-12 mt-2 p-0">
+                  <div class="table-responsive">
+                    <table class="table table-bordered">
+
+                      <thead>
+                        <tr>
+                          <th>OPTIONS IF VALUE "{{option.Option}}"</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let section of workflowSections[parseOption(option.Option)]">
+                          <td>
+                            <label class="checkbox">
+                              <input [ngModelOptions]="{standalone: true}"
+                                     [disabled]="section.disable"
+                                     [(ngModel)]="section.checked" type="checkbox"
+                                     name="YESSECTIONS" (change)="checkWorkflow(section)"
+                                     value="{{section.value}}"><i></i> <span class="ml-1" *ngIf="!section.checked">{{section.label}}</span>
+                            </label>
+
+                            <select [ngModelOptions]="{standalone: true}"
+                                    [(ngModel)]="section.hide" *ngIf="section.checked" class="ml-2">
+                              <option value="0">Hide {{section.label}}</option>
+                              <option value="1">Show {{section.label}}</option>
+                            </select>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+              </div>
+
+              <div class="col-12" *ngIf="selectedFieldType === 'option' || selectedFieldType === 'multiSelect'">
+                <div class="form-group">
+                  <div class="form-inline">
+                    <div class="mr-4">
+                      <label class="checkbox" for="required">
+                        <input type="checkbox" name="required" class="mr-1" [(ngModel)]="createOtherOption">
+                        {{ 'langAllowCreatingOptionWhenNotExisting' | _translate }}
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langIcon' | _translate }}</label>
+                  <input (keyup)="delayAction(searchIcon, handleSearchingIcon, [$event])" #searchIcon type="text" name="selectedIcon" class="form-control">
+                  <!--<p-dropdown name="icon" id="selectedIcon" [options]="iconOptions" filter="true"
+      class="form-control-select" [(ngModel)]="selectedIcon"></p-dropdown>-->
+                  <div class="row ml-1 mt-2" *ngIf="selectedIcon">
+                    <b>{{'langSelectedIcon' | _translate }} </b>:  <i class="{{selectedIcon}} mt-1 ml-2"></i>
+                  </div>
+                  <div class="row mt-3">
+                    <ng-container *ngFor="let icon of searchIconList">
+                      <div class="col-2 col-md-1 mb-2 field-icon-search" *ngIf="!checkValueisBrand(icon.id)"
+                           (click)="selectIcon('fa-solid',icon.id)">
+                        <p class="text-center mb-1"><span><i class="{{getIcon('fa-solid',icon.id)}}"></i></span></p>
+                        <p class="text-center" style="font-size: 0.9rem;">{{ icon.label }}</p>
+                      </div>
+                      <div class="col-2 col-md-1 mb-2 field-icon-search" *ngIf="!checkValueisBrand(icon.id)"
+                           (click)="selectIcon('fa-regular',icon.id)">
+                        <p class="text-center mb-1"><span><i class="{{getIcon('fa-regular',icon.id)}}"></i></span></p>
+                        <p class="text-center" style="font-size: 0.9rem;">{{ icon.label }}</p>
+                      </div>
+                      <div class="col-2 col-md-1 mb-2 field-icon-search" *ngIf="!checkValueisBrand(icon.id)"
+                           (click)="selectIcon('fa-light',icon.id)">
+                        <p class="text-center mb-1"><span><i class="{{getIcon('fa-light',icon.id)}}"></i></span></p>
+                        <p class="text-center" style="font-size: 0.9rem;">{{ icon.label }}</p>
+                      </div>
+                      <div class="col-2 col-md-1 mb-2 field-icon-search" *ngIf="!checkValueisBrand(icon.id)"
+                           (click)="selectIcon('fa-thin',icon.id)">
+                        <p class="text-center mb-1"><span><i class="{{getIcon('fa-thin',icon.id)}}"></i></span></p>
+                        <p class="text-center" style="font-size: 0.9rem;">{{ icon.label }}</p>
+                      </div>
+                      <div class="col-2 col-md-1 mb-2 field-icon-search" *ngIf="!checkValueisBrand(icon.id)"
+                           (click)="selectIcon('fa-duotone',icon.id)">
+                        <p class="text-center mb-1"><span><i class="{{getIcon('fa-duotone',icon.id)}}"></i></span></p>
+                        <p class="text-center" style="font-size: 0.9rem;">{{ icon.label }}</p>
+                      </div>
+                      <div class="col-2 col-md-1 mb-2 field-icon-search" *ngIf="!checkValueisBrand(icon.id)"
+                           (click)="selectIcon('fa-sharp fa-solid',icon.id)">
+                        <p class="text-center mb-1"><span><i class="{{getIcon('fa-sharp fa-solid',icon.id)}}"></i></span></p>
+                        <p class="text-center" style="font-size: 0.9rem;">{{ icon.label }}</p>
+                      </div>
+                      <div class="col-2 col-md-1 mb-2 field-icon-search" *ngIf="!checkValueisBrand(icon.id)"
+                           (click)="selectIcon('fa-sharp fa-regular',icon.id)">
+                        <p class="text-center mb-1"><span><i class="{{getIcon('fa-sharp fa-regular',icon.id)}}"></i></span></p>
+                        <p class="text-center" style="font-size: 0.9rem;">{{ icon.label }}</p>
+                      </div>
+                      <div class="col-2 col-md-1 mb-2 field-icon-search" *ngIf="checkValueisBrand(icon.id)"
+                           (click)="selectIcon('fa-sharp fa-light',icon.id,true)">
+                        <p class="text-center mb-1"><span><i class="{{getIcon('fa-sharp fa-light',icon.id,true)}}"></i></span></p>
+                        <p class="text-center" style="font-size: 0.9rem;">{{ icon.label }}</p>
+                      </div>
+                    </ng-container>
+                  </div>
+                </div>
+              </div>
+              <!--<p class="ml-3">
+    <a target="_blank" href="https://fontawesome.com/icons?d=gallery&s=regular"><b>{{'langIcon' | _translate }} {{'langList' | _translate}}</b></a>
+    <a target="_blank" href="https://www.loom.com/share/6322a3650fc3443abda8f2c0685ef755" class="ml-2"><b>{{'langInstructionsonhowtosearch' | _translate }}</b></a>
+  </p>-->
+              <!--<div class="col-12" *ngIf="selectedIcon">
+    <div class="form-group">
+      <label class="label">{{'langPreview' | _translate }} : </label>
+      <i class="{{ 'fas fa-1_5x mr-1 d-inline-block ' + iconPreview }}"></i>
+    </div>
+
+  </div>-->
+              <div class="col-12 text-right">
+                <button type="button" class="btn btn-secondary" (click)="close()">{{'langBack' | _translate }}</button>
+                <button type="submit" class="btn btn-success btn-fab ml-2">{{'langSave' | _translate }}</button>
+              </div>
+
+              <!--<div class="col-12">
+    <p-accordion [activeIndex]="0">
+      <p-accordionTab *ngFor="let iconGroup of addEditFieldModel?.Icons" header="{{ iconGroup?.Caption }}">
+        <div class="row">
+          <div *ngFor="let icon of iconGroup.Icons" class="col-2 col-md-1 mb-2 field-icon"
+               (click)="selectIcon(icon)">
+            <p class="text-center"><span><i class="{{ icon.Value.replace('fa', 'fas') }}"></i></span></p>
+            <p class="text-center" style="font-size: 0.9rem;">{{ icon.Text }}</p>
+          </div>
+        </div>
+      </p-accordionTab>
+    </p-accordion>
+  </div>-->
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

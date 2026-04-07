@@ -1,0 +1,227 @@
+<div class="widget" widget>
+  <div class="widget-body">
+
+    <div class="row mx-3">
+      <header class="col-12 mb-3 overflowDropdown d-flex flex-row align-items-center justify-content-between">
+        <h2>
+          <span class="fw-semi-bold">
+            <i class="fa fa-link main-credential-icon"></i> {{ linksModel?.Title }}
+          </span>
+        </h2>
+        <div class="widget-controls head_btn_group text-right">
+          <div class="btn-group" dropdown>
+            <button id="button-basic"
+                    dropdownToggle
+                    type="button"
+                    class="btn btn-sm btn-default dropdown-toggle option-btn actions"
+                    aria-controls="dropdown-basic">
+              {{'langOptions' | _translate }}
+              <i class="fa-fw fa fa-caret-down"></i>
+            </button>
+            <ul id="dropdown-basic"
+                *dropdownMenu
+                class="dropdown-menu"
+                role="menu"
+                aria-labelledby="button-basic">
+              <li role="menuitem">
+                <a class="dropdown-item"
+                   href="javascript:void(0)"
+                   (click)="onAddExternalGroup()">
+                  <i class="fa fa-edit"></i>
+                  {{'langAddExternalLinkGroup' | _translate }}
+                </a>
+              </li>
+              <li role="menuitem">
+                <a class="dropdown-item"
+                   href="javascript:void(0)"
+                   (click)="openAddLink()">
+                  <i class="fa fa-edit"></i>
+                  {{'langAddExternalLinks' | _translate }}
+                </a>
+
+              </li>
+            </ul>
+          </div>
+
+          <app-help-link href="https://kb.siportal.com/?U=OTCZYI9j" tooltipContent="{{ 'langHelpExternalLinks' | _translate }}"></app-help-link>
+        </div>
+
+      </header>
+    </div>
+    <div class="px-3">
+
+      <div class="mt-4 ">
+        <p-accordion  *ngIf="externalLinksGroup">
+          <p-accordionTab class="linkCustom" *ngFor="let item of externalLinksGroup">
+            <p-header>
+              <span>{{ item.LinkGroupName }}</span>
+              
+              <span class="float-right">
+
+                <i *ngIf="item.LinkGroupID != 0" class="fas fa-edit mr-2" (click)="onEdit($event, item)"></i>
+                <i *ngIf="item.LinkGroupID != 0" class="fas fa-trash-alt text-danger" (click)="onDelete($event, item)"></i>
+                <i class="fas fa-sort-up ml-1" (click)="moveGroupPosition($event,item, this.directionEnum.Previous)" *ngIf="item.LinkGroupID != 0"></i>
+                <i class="fas fa-sort-down mr-1 ml-1" (click)="moveGroupPosition($event,item,this.directionEnum.Next)" *ngIf="item.LinkGroupID != 0"></i>
+              </span>
+            </p-header>
+<div class="col-12 p-0">
+      <table class="table table-bordered p-0 mb-0">
+        <thead>
+          <tr>
+            <th>{{'langMENUITEM' | _translate }}</th>
+            <th>{{'langURL' | _translate }}</th>
+            <th>{{'langLinkTarget' | _translate }}</th>
+            <th>{{'langOptions' | _translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let link of (linksModel && linksModel.ExternalLinks);let i= index">
+            <ng-container *ngIf="item.LinkGroupID == link.LinkGroupID">
+              <td>
+                <span (click)="moveFieldPosition(link, this.directionEnum.Previous)"
+                      class="float-right clear-right pointer">
+                  <i class="fas fa-sort-up"></i>
+                </span>
+                <span (click)="moveFieldPosition(link,this.directionEnum.Next)"
+                      class="float-right clear-right pointer">
+                  <i class="fas fa-sort-down"></i>
+                </span>
+                {{ link.LinkTitle }}
+              </td>
+              <td>
+                {{ link.LinkURL }}
+              </td>
+              <td>
+                {{ targetMapping[link.LinkTarget] }}
+              </td>
+              <td>
+                <a href="javascript:void(0)" tooltip="{{'langEdit' | translate }}">
+                  <i class="fas fa-edit transparant_dark" (click)="openEditLink(link)">
+                  </i>
+                </a>
+                <a href="javascript:void(0)" tooltip="{{'langDelete' | translate }}" class="m-1 text-danger">
+                  <i class="fas fa-trash-alt " (click)="deleteLink(link)">
+                  </i>
+                </a>
+              </td>
+             </ng-container>
+</tr>
+
+        </tbody>
+      </table>
+    </div>
+          </p-accordionTab>
+        </p-accordion>
+      </div>
+
+    </div>
+    <!--<div class="tabbable tabs-right">
+      <ul id="tabs33" class="nav nav-tabs">
+        <li class="nav-item">
+          <a class="nav-link active" href="#tab-topRightLinks" data-toggle="tab">
+            {{'langTopRightLinks' | _translate }}
+          </a>
+        </li>
+      </ul>
+
+    </div>-->
+  </div>
+</div>
+
+<div bsModal #addLinkModel="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true">
+
+
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <form name="form" #f="ngForm" novalidate>
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content" style="min-height: 500px;">
+          <div class="modal-header">
+            <h4 id="dialog-events-name"
+                class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span>{{'langAddExternalGroupLink' | _translate }}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="closeAddLink()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+
+            <div class="row" [formGroup]="addLinkGroup">
+
+              <h6 class="col-12 mb-3">{{ linksModel?.Note }}</h6>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label>{{'langMENUITEM' | _translate }}</label>
+                  <input formControlName="menuItem" type="text" class="form-control" required>
+                  <div *ngIf="menuItem.invalid && (menuItem.dirty || menuItem.touched)">
+                    <div class="text-danger" *ngIf="menuItem.errors.required">
+                      {{'langPleaseprovideaMenuItem' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label>{{'langURL' | _translate }}</label>
+                  <input formControlName="url" type="text" class="form-control" required>
+                  <div *ngIf="url.invalid && (url.dirty || url.touched)">
+                    <div class="text-danger" *ngIf="url.errors.required">
+                      {{'langPleaseprovideaurl' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label>{{'langLinkTarget' | _translate }}</label>
+                  <p-dropdown [options]="linksModel?.LinkTarget.Options[0].RadioOptions"
+                              optionLabel="Text" optionValue="Value" placeholder="{{ 'langSelectLinkTarget' | _translate }}"
+                              name="opentype" [(ngModel)]="selectedLinkTarget" [ngModelOptions]="{standalone: true}"
+                              id="opentype" class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label>{{'langSelectExternalGroup' | _translate }}</label>
+                  <p-dropdown [options]="externalLinksGroup"
+                              optionLabel="LinkGroupName" optionValue="LinkGroupID" filter="true"
+                              [(ngModel)]="selectedExternalGroup" [ngModelOptions]="{standalone: true}"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+              </div>
+
+            </div>
+
+
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" (click)="closeAddLink()">{{'langBack' | _translate }}</button>
+            <button class="btn btn-danger btn-fab" type="button" (click)="addLink()">
+              {{'langSaveClose' | _translate }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+
+</div>
+<app-confirmation [Show]="isConfirmation" [Id]="confirmationId" [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader" (confirm)="confirmationEvent($event)" (cancel)="closeConfirmation()">
+</app-confirmation>
+
+
+<edit-link #editLinkComponent (save)="editLink($event)"
+           [linkTargets]="linksModel?.LinkTarget.Options[0].RadioOptions">
+</edit-link>
+
+<add-edit-external-group #addeditExternalgroup (_emitter)="getExternalLinksGroups()">
+</add-edit-external-group>

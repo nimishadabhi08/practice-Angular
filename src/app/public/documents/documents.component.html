@@ -1,0 +1,139 @@
+<div class="widget" widget>
+  <header class="d-flex flex-row align-items-center justify-content-between">
+    <h2>
+      <span class="fw-semi-bold d-flex flex-row align-items-center">
+        {{'langPublicDocuments' | _translate }}
+      </span>
+    </h2>
+  </header>
+  <div class="widget-body">
+    <ng-container *ngIf="isPublicPasswordRequired">
+      <app-public-login
+                        (onSubmit)="getPortalObjectList(true)"
+                        [response]="portalObjectListResponse.GlobalPublicPassword">
+
+      </app-public-login>
+    </ng-container>
+    <ng-container *ngIf="!isPublicPasswordRequired && portalObjectListResponse">
+      <div class="input-group mb-2 grid-gilter-option">
+        <div class="input-group-prepend">
+          <div class="input-group-text"><i class="fa-fw fa fa-search"></i></div>
+        </div>
+        <input #filter *ngIf="config.filtering" [ngTableFiltering]="config.filtering" (tableChanged)="changeFilter(config)"
+               class="form-control input-no-border bg-gray-lighter filter-grid" placeholder="{{'langFilter' | _translate }}" type="text" />&nbsp;
+        
+        <p-multiSelect [options]="cols" [(ngModel)]="selectedColumns" optionLabel="header"
+                       selectedItemsLabel="{0}
+					   {{'langColumns' | _translate | lowercase }}
+                       {{'langSelected' | _translate | lowercase }}"
+                       [style]="{minWidth: '200px'}" defaultLabel="{{'langChoose' | _translate }} {{'langColumns' | _translate }}">
+        </p-multiSelect>
+      </div>
+
+      <div class="primeng-datatable-container mobile-scroll-class">
+        <p-table #dataTable
+                 [lazy]="false"
+                 [value]="paginatedDocumentList" [paginator]="false"
+                 [responsive]="true" [scrollable]="true"
+                 ScrollWidth="100%" rows="itemsPerPage">
+          <ng-template pTemplate="header">
+            <tr>
+              <th pSortableColumn="DocumentType" (click)="changeSort($event)" *ngIf="visibility('DocumentType')">
+                {{'langType' | _translate }}
+                <p-sortIcon field="DocumentType"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('DocName')" pSortableColumn="DocName" (click)="changeSort($event)">
+                {{'langDocument' | _translate }}
+                <p-sortIcon field="DocName"></p-sortIcon>
+              </th>
+              <th *ngIf="isShowDeleteDocuments">
+                {{'langFilename' | _translate }}
+              </th>
+              <th *ngIf="visibility('clientname')" pSortableColumn="clientname" (click)="changeSort($event)">
+                {{'langCompany' | _translate }}
+                <p-sortIcon field="clientname"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('Description')" class="description-td" pSortableColumn="Description"
+                  (click)="changeSort($event)">
+                {{'langDescription' | _translate }}
+                <p-sortIcon field="Description"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('ModifiedBy')" pSortableColumn="ModifiedBy" (click)="changeSort($event)">
+                {{'langModifiedBy' | _translate }}
+                <p-sortIcon field="ModifiedBy"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('Modifieddate')" pSortableColumn="Modifieddate" (click)="changeSort($event)">
+                {{'langModifiedDate' | _translate }}
+                <p-sortIcon field="Modifieddate"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('classification')" pSortableColumn="classification" (click)="changeSort($event)">
+                {{'langClassification' | _translate }}
+                <p-sortIcon field="classification"></p-sortIcon>
+              </th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-record="$implicit" let-rowIndex="rowIndex">
+            <tr [ngClass]="record.InOut ? '' : 'inout' ">
+              <td (click)="detail($event, record)" *ngIf="visibility('DocumentType')">
+                <span class="d-flex align-items-center">
+                  <i class="fa fa-1_5x fa-file"></i>
+                  <span class="ml-1 d-inline-block">
+                    {{record.DocumentType}}
+                  </span>
+                </span>
+              </td>
+              <td (click)="detail($event, record)" *ngIf="visibility('DocName')">
+                <a *ngIf="record.clientid" [routerLink]="getDetailLink(record)" [queryParams]="getQueryStrings(record)"
+                   class="font-weight" (click)="stopPropagation($event)">
+                  {{record.DocName}}
+                  <img *ngIf="sharedService.isItemNewIn7Days(record?.SubmitDate)" [src]="appConfig.config.rootURL + '/portal3/img/new.png'" alt="">
+                </a>
+              </td>
+              <td *ngIf="isShowDeleteDocuments">
+                {{record.FileName}}
+              </td>
+              <td (click)="detail($event, record)" *ngIf="visibility('clientname')">
+                {{record.clientname}}
+              </td>
+              <td (click)="detail($event, record)" style="word-break:break-all" *ngIf="visibility('Description')"
+                  class="description-td">
+                {{record.Description}}
+              </td>
+              <td (click)="detail($event, record)" style="word-break:break-all" *ngIf="visibility('ModifiedBy')">
+                {{record.ModifiedBy}}
+              </td>
+              <td (click)="detail($event, record)" style="word-break:break-all" *ngIf="visibility('Modifieddate')">
+                {{ record?.Modifieddate ? moment(record?.Modifieddate).format(dateFormatForMoment) : '' }} {{ record.Modifiedtime ? (record.Modifiedtime | date: "HH:mm:ss a") : '' }}
+              </td>
+              <td (click)="detail($event, record)" *ngIf="visibility('classification')">
+                {{ record?.classification }}
+              </td>
+              
+            </tr>
+          </ng-template>
+        </p-table>
+        <div class="primeng-no-data" *ngIf="paginatedDocumentList?.length==0">
+          {{'langNoData' | _translate }}
+        </div>
+        <div class="primeng-paging-container">
+          <p-paginator #paginator [rows]="itemsPerPage" [totalRecords]="filteredDocumentList?.length"
+                       (onPageChange)="changePage($event,config)"></p-paginator>
+          <p class="card card-block card-header flex-direction-none align-items-center d-flex justify-content-between">
+            <span *ngIf="config.paging">{{'langPage' | _translate }}: {{page}} / {{numPages}}</span>
+            <span>
+              {{'langPer' | _translate }} {{'langPage' | _translate }}:
+              <select (change)="onPageLengthChange($event)" [value]="this.itemsPerPage">
+                <option *ngFor="let x of perPageList" [ngValue]="x">{{x}}</option>
+                <option [value]="deviceList?.length">{{'langAll' | _translate }}</option>
+              </select>
+            </span>
+            <span>
+              {{'langTotalRecords' | _translate }}: {{ deviceList?.length }}
+            </span>
+          </p>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>
+<app-loader [Show]="loading"></app-loader>

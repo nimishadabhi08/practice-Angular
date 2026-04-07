@@ -1,0 +1,45 @@
+<div class="widget" widget>
+
+  <div class="widget-body"
+       *ngIf="isEncryptionKeyRequired">
+    <ng-container *ngIf="isEncryptionKeyRequired">
+      <app-public-login isEncryptionKey="true" (onSubmit)="getFolderDetails(true)"
+                        [response]="folderResponse.EncryptionKey">
+
+      </app-public-login>
+    </ng-container>
+
+  </div>
+
+  <div class="widget-body"
+       *ngIf="!isEncryptionKeyRequired && folderResponse">
+
+    <div class="row m-auto">
+      <header class="col-12 mb-2 overflowDropdown">
+        <h2>
+          <span class="fw-semi-bold">
+            <div class="head-lockicn mr-2">
+              <i class='fa fa-folder'></i>
+            </div>
+            {{folderResponse?.FolderName}}
+          </span>
+        </h2>
+        <h4 class="sub-heading hidden-380">
+          {{folderResponse?.Description}}
+        </h4>
+      </header>
+    </div>
+
+    <div *ngIf="!isEncryptionKeyRequired" class="dropzone"
+         [dropzone]="uploadConfig"
+         (error)="onUploadError($event)"
+         (success)="onUploadSuccess($event)"></div>
+  </div>
+</div>
+
+<app-loader [Show]="loading"></app-loader>
+
+
+
+
+

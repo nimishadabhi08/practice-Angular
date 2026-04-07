@@ -1,0 +1,56 @@
+<!--Add Files -->
+<div bsModal #printListModal="bs-modal" class="modal fade child-overlay" tabindex="-1" role="dialog"
+  aria-labelledby="mySmallModalLabel" aria-hidden="true">
+  <div class="model fade in show  child-popup" role="dialog" aria-labelledby="dialog-auto-name">
+    <form>
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+          <div class="modal-header w-100 d-flex flex-row align-items-center justify-content-between">
+            <h4>{{'langSelectthefieldstoprintinthelabels' | _translate }}</h4>
+            <div>
+              <app-help-link href="https://kb.siportal.com/?U=wulI6SIV" tooltipContent="{{ 'langHelpPrintQrLabels' | _translate }}"></app-help-link>
+              <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+                <span aria-hidden="true">&times;</span>
+              </button>
+            </div>
+          </div>
+          <div class="modal-body scroll-popupbody">
+            <div class="row">
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langHeader' | _translate }} {{'langText' | _translate }}</label>
+                    <p-dropdown [options]="dropdowns" name="header" class="form-control-select" filter="true" *ngIf="showHide"
+                    [(ngModel)]="header"></p-dropdown>
+                </div>
+                <div class="form-group">
+                  <label class="label">{{'langDescription' | _translate }} 1</label>
+                  <p-dropdown  appendTo="body" [style]="{width: '100%'}" [options]="dropdowns" name="description1" class="form-control-select" filter="true" *ngIf="showHide"
+                    [(ngModel)]="description1"></p-dropdown>
+                </div>
+                <div class="form-group">
+                  <label class="label">{{'langDescription' | _translate }} 2</label>
+                  <p-dropdown  appendTo="body" [style]="{width: '100%'}" [options]="dropdowns" name="description2" class="form-control-select" filter="true" *ngIf="showHide"
+                    [(ngModel)]="description2"></p-dropdown>
+                </div>
+                <div class="form-group">
+                  <label class="label">{{'langDescription' | _translate }} 3</label>
+                  <p-dropdown  appendTo="body" [style]="{width: '100%'}" [options]="dropdowns" name="description3" class="form-control-select" filter="true" *ngIf="showHide"
+                    [(ngModel)]="description3"></p-dropdown>
+                </div>
+                <div class="form-group">
+                  <label class="label">{{'langDescription' | _translate }} 4</label>
+                  <p-dropdown  appendTo="body" [style]="{width: '100%'}" [options]="dropdowns" name="description4" class="form-control-select" filter="true" *ngIf="showHide"
+                    [(ngModel)]="description4"></p-dropdown>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" (click)="close()">{{'langTrimCancel' | _translate }}</button>
+            <button class="btn btn-success btn-fab" (click)="print()">{{'langPrint' | _translate }}</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

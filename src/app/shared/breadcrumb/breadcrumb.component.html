@@ -1,0 +1,43 @@
+<div class="breadcrumb-widget" *ngIf="breadcrumbVisible==true">
+  <div class="row">
+    <div class="col-12">
+      <p class="my-auto">
+        <ng-container *ngFor="let item of breadcrumb; let i = index">
+          <span>
+            <a *ngIf="i == 0" (click)="redirectDashboard(item)">
+              <i class="{{ getIcon(item.Icon) }}"></i>
+              {{ item.Value }}
+            </a>
+            <a *ngIf="i > 0" routerLink="/{{ getNavigateURL(item) }}" [queryParams]="getQueryString(item)">
+              <i class="{{ getIcon(item.Icon) }}"></i>
+              {{ item.Value }}
+            </a>
+          </span>
+          <span *ngIf="i !== breadcrumb.length-1" class="mx-2">
+            <i class="fas fa-angle-right"></i>
+          </span>
+        </ng-container>
+
+        <p-dropdown class="form-control-select d-none d-md-inline-block ml-1 fl_Right"
+                    [options]="objects"
+                    *ngIf="objects"
+                    [(ngModel)]="selectedObject"
+                    optionValue="value" filter="true"
+                    (onChange)="changeObject($event)">
+        </p-dropdown>
+
+      </p>
+    </div>
+
+    <div class="col-12 d-md-none">
+      <p-dropdown class="form-control-select d-inline-block"
+                  [options]="objects"
+                  *ngIf="objects"
+                  [(ngModel)]="selectedObject"
+                  optionValue="value" filter="true"
+                  (onChange)="changeObject($event)">
+      </p-dropdown>
+    </div>
+
+  </div>
+</div>

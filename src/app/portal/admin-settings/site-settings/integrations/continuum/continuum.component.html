@@ -1,0 +1,257 @@
+<div 
+  class="widget" 
+  widget>
+    <div class="widget-body">
+
+      <widget-header
+        logTitle="Continuum"          
+        icon="fa-cabinet" 
+        title="{{ continuumModel?.Title }}"
+        backLink="/app/admin-settings/site-settings/integrations" 
+        backText="{{'langBacktoIntegrations' | _translate }}">
+      </widget-header>
+
+      <div class="tabbable tabs-right">
+        <ul 
+          id="tabs33" 
+          class="nav nav-tabs">
+            <li class="nav-item">
+              <a 
+                (click)="getContinuumSettings()" 
+                class="nav-link active" 
+                href="#tab-Configuration"
+                data-toggle="tab">
+                {{'langConfiguration' | _translate }}
+              </a>
+            </li>
+            <li class="nav-item">
+              <a 
+                (click)="getSiteMappings()" 
+                [ngClass]="{'disabled': !configurationFilled}" 
+                class="nav-link" 
+                href="#tab-SiteMappings" 
+                data-toggle="tab">
+                {{'langSiteMappings' | _translate }}
+              </a>
+            </li>
+            <li class="nav-item">
+              <a 
+                (click)="getDeviceTypeMappings()" 
+                class="nav-link" 
+                [ngClass]="{'disabled': !configurationFilled}" 
+                href="#tab-DeviceTypeMappings" 
+                data-toggle="tab">
+                {{'langDeviceTypeMappings' | _translate }}
+              </a>
+            </li>
+            <li class="nav-item">
+              <a 
+                class="nav-link" 
+                [ngClass]="{'disabled': !configurationFilled}" 
+                href="#tab-ImportDevices" 
+                data-toggle="tab">
+                {{'langImport' | _translate }} {{'langObjectDevices' | _translate }}
+              </a>
+            </li>
+        </ul>
+
+        <div class="tab-content space-mobile-remove">
+
+          <div class="tab-pane btn-eye active show" id="tab-Configuration">
+            <div 
+              *ngIf="!this.configurationFilled" 
+              class="row mb-3">
+                <div class="col-12">
+                  <p-message 
+                    severity="info" 
+                    text="{{'langPleasesavethistabtocontinue' | _translate }}">
+                  </p-message>
+                </div>
+            </div>
+            
+            <form [formGroup]="configurationGroup">
+              <div class="row">
+                <div class="col-12">
+                  <div class="form-group">
+                    <p-inputSwitch formControlName="enableContinuum"></p-inputSwitch>                                        
+                    <label class="label ml-2">{{'langEnable' | _translate }} {{'langContinuum' | _translate }}</label>    
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{ continuumModel?.ContinuumKey.Title }}</label>
+                    <input 
+                      formControlName="apiKey" 
+                      type="password" 
+                      name="apiKey" 
+                      class="form-control" 
+                      required>
+                    <div *ngIf="apiKey.invalid && (apiKey.dirty || apiKey.touched)">
+                      <div 
+                        class="text-danger" 
+                        *ngIf="apiKey.errors.required">
+                        {{'langPleaseprovideapikey' | _translate }}.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="form-group">
+                    <p-inputSwitch formControlName="deletePortalDevices"></p-inputSwitch>
+                    <label 
+                      class="label ml-2" 
+                      style="position: relative; bottom: 6px;">
+                      {{ continuumModel?.ContinuumDeleteDevice.Text }}
+                    </label>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <button 
+                    (click)="testKey()" 
+                    class="btn btn-primary btn-fab">
+                    {{'langtest' | _translate }} {{'langContinuum' | _translate }}
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div 
+            class="tab-pane btn-eye" 
+            id="tab-SiteMappings">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>{{'langContinuum' | _translate }} {{'langSite' | _translate }}</th>
+                    <th>{{'langPortal' | _translate }} {{'langCompany' | _translate }}</th>
+                    <th>{{'langPortal' | _translate }} {{'langSite' | _translate }}</th>
+                  </tr>
+                </thead>
+                <tbody [formGroup]="siteMappingGroup">
+                  <tr *ngFor="let row of siteMappingsModel?.ForeignSites; let i = index" formGroupName="{{ i }}">
+                    <td>{{ row.ForeignSiteName }}</td>
+                    <td style="display: contents;">
+                      <div class="m-2">
+                        <company-search-bar
+                          name="company"
+                          [selectedCompany]="row.MappedClientName"
+                          (selectedCompanyChange)="onCompanyChange($event, i)">
+                        </company-search-bar>
+                      </div>
+                    </td>
+                    <td>
+                      <p-dropdown 
+                        formControlName="site" 
+                        [options]="getSiteOptionsByIdentifier(i)"
+                        (onChange)="onSiteChange($event, i)" 
+                        filter="true" 
+                        appendTo="body"
+                        class="form-control-select select-type">
+                      </p-dropdown>
+                    </td>
+                  </tr>
+                  <tr *ngIf="siteMappingsModel?.ForeignSites.length == 0">
+                    <td 
+                      colspan="3" 
+                      class="text-center">
+                      {{'langNoData' | _translate }}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+          </div>
+
+          <div 
+            class="tab-pane btn-eye" 
+            id="tab-DeviceTypeMappings">
+            <table class="table table-bordered table-striped">
+              <thead>
+                <tr>
+                  <th>{{'langContinuum' | _translate }} {{'langType' | _translate }}</th>
+                  <th>{{'langPortal' | _translate }} {{'langDeviceType' | _translate }}</th>
+                  <th>{{ 'langDHCP' | _translate }}</th>
+                </tr>
+              </thead>
+              <tbody [formGroup]="deviceTypeMappingGroup">
+                <tr *ngFor="let row of deviceTypeMappingsModel?.ForeignTypes; let i = index" formGroupName="{{ i }}">
+                  <td>{{ row.ForeignType }}</td>
+                  <td>
+                    <p-dropdown formControlName="deviceType"
+                                [options]="deviceTypeOptions"
+                                (onChange)="onDeviceTypeChange($event, i)"
+                                filter="true" appendTo="body"
+                                class="form-control-select select-type">
+                    </p-dropdown>
+                  </td>
+                  <td>
+                    <select formControlName="deviceDhcp"
+                            (change)="onDeviceDhcpChange($event, i)" class="form-control" name="dhcp_{{row.ForeignType}}">
+                      <option *ngFor="let d of dhcpOptions" [value]="d.value">{{d.label}}</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr *ngIf="deviceTypeMappingsModel?.ForeignTypes.length == 0">
+                  <td 
+                    colspan="3" 
+                    class="text-center">
+                    {{'langNoData' | _translate }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div 
+            class="tab-pane btn-eye" 
+            id="tab-ImportDevices">
+              <div class="row">
+                <div class="col-12 d-flex justify-content-start align-items-center all-tabs-show" *ngIf="continuumModel?.Tabs[3].ContinuumDisableSiteSync.Display === true">                  
+                  <form name="formImport" [formGroup]="continuumImportForm">
+                    <div class="d-inline-flex align-items-center checkbox-ios ml-1 align-text-top">                                    
+                        <label class="switch m-0 mr-2" for="checkbox-continuum-disable-site-sync">
+                          <input formControlName="continuumDisableSiteSync" class="ios" type="checkbox" [checked]="continuumModel.Tabs[3].ContinuumDisableSiteSync.Value" (change)="updateDisableSiteSync($event.target.checked ? 'on' : 'off')"
+                                id="checkbox-continuum-disable-site-sync"><i></i>
+                        </label>                      
+                    </div>
+                    <label class="label">{{ continuumModel.Tabs[3].ContinuumDisableSiteSync.Title }}</label>
+                  </form>
+                </div> 
+                <div class="col-12 mt-2">
+                  <button 
+                    (click)="importDevices()" 
+                    class="btn btn-primary btn-fab">{{'langImport' | _translate }} {{'langObjectDevices' | _translate }}</button>
+                </div>               
+                <div *ngIf="importDeviceResponse" class="col-12">
+                  <table class="table table-bordered table-striped">
+                    <thead>
+                      <tr>
+                        <th>{{'langSite' | _translate }}</th>
+                        <th>{{'langObjectDevices' | _translate }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let row of importDeviceResponse?.Response">
+                        <td>{{ row.Site }}</td>
+                        <td [innerHTML]="row.Response"></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+          </div>
+
+          <div class="row mt-4">
+            <div class="col-12 text-right">
+              <button 
+                (click)="updateSettings()" 
+                class="btn btn-primary btn-fab">{{'langUpdateSettings' | _translate }}</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+</div>

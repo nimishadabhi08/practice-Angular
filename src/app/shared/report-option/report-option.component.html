@@ -1,0 +1,40 @@
+<div bsModal #reportOptionModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true" id="reportOptionModal" (onHide)="hide()"
+     [config]="{backdrop: 'static',  keyboard: false}">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+      <div class="modal-dialog modal-xl" style="width: 550px;">
+        <div class="modal-content" style="min-height: 400px;">
+          <div class="modal-header">
+            <div class="d-flex w-100 flex-row flex-wrap">
+              <h4 id="dialog-events-name" class="modal-title mt-0 d-flex align-items-center justify-content-between">
+                <span class="word-break-unset w-unset">{{'langPrintOption' | _translate}}</span>
+              </h4>
+            </div>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="hide()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <h5>{{'langPrintOptionHeader' | _translate}}</h5>
+            <div class="row">
+              <div class="col-12">
+                <form>
+                  <label>
+                    <input type="radio" name="fruit" value="pdf" [(ngModel)]="reportoption"> {{'langPrintPDF' | _translate}}
+                  </label><br>
+
+                          <label>
+                            <input type="radio" name="fruit" value="html" [(ngModel)]="reportoption"> {{'langHTML' | _translate}}
+                          </label><br>
+                </form>
+              </div>
+            </div>
+            </div>
+          <div class="modal-footer">
+            <button class="btn btn-success btn-fab save-button" (click)="onPrintReport()">{{'langPrintReport' | _translate }}</button>
+            <button class="btn btn-secondary back-button" type="button" (click)="hidePrintReport()">{{'langBack' | _translate }}</button>
+          </div>
+        </div>
+      </div>
+  </div>
+</div>

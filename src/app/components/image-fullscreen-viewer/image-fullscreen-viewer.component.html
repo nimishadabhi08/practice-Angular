@@ -1,0 +1,17 @@
+<div class="full-screen click-container" @openClose (click)="onClose($event)">
+    <div class="top-toolbar click-container d-flex align-items-center">
+        <span class="text-white icon my-2">
+            <i class="fas fa-image"></i>
+        </span>
+        <div class="ml-2 d-flex flex-column text-white">
+        </div>
+        <div class="flex-1"></div>
+        <button class="btn close" (click)="onForceClose()">
+            <i class="fas fa-close"></i>
+        </button>
+    </div>
+    <div #img class="image-container click-container d-flex" [class.justify-content-center]="!isImgBiggerThanViewport()" (pan)="onPan($event)" (panend)="onPanEnd($event)">
+        <img style="margin: 0 auto; max-height: 100%; max-width: 100%;" #currentImage class="image-item" [src]="images && images.length > 0 && images[0]" draggable="false" [style.top.px]="currentTop" [style.left.px]="currentLeft">
+    </div>
+    <div class="bottom-toolbar click-container"></div>
+</div>

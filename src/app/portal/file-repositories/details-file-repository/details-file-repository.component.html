@@ -1,0 +1,67 @@
+  <div class="widget" widget>
+  <header *ngIf="repositoryFolder; else loading" class="d-flex flex-row align-items-center justify-content-between">
+    <h2>
+      <span class="fw-semi-bold d-flex flex-row align-items-center">
+        <i class="fas fa-folder mr-1"></i> {{ repositoryFolder?.Title }} - {{ repositoryFolder?.RepositoryName }}
+      </span>
+    </h2>
+  </header>
+  <ng-template #loading>
+    <header class="d-flex flex-row align-items-center justify-content-between">
+      <app-shimmering-loader width="350px" height="36px" class="pt-2"></app-shimmering-loader>
+    </header>
+  </ng-template>
+  <div class="widget-body" *ngIf="repositoryFolder; else contentLoading">
+    <mat-tree [dataSource]="dataSource" [treeControl]="treeControl">
+      <mat-tree-node *matTreeNodeDef="let node" matTreeNodePadding>
+        <span>{{ 'langEmptyDirectory' | _translate }}</span>
+      </mat-tree-node>
+      <mat-tree-node *matTreeNodeDef="let node; when: hasChild" matTreeNodePadding>
+        <button matTreeNodeToggle class="btn text-info" *ngIf="node.item.Type === 'folder'">
+          <i [ngClass]="{ 'fas': true, 'fa-chevron-right': !treeControl.isExpanded(node), 'fa-chevron-down': treeControl.isExpanded(node) }"></i>
+        </button>
+        <a href="{{node?.item?.URL}}">
+          <span class="btn text-info" (click)="onNodeClick(node)" *ngIf="node.item.Type === 'file'" tooltip="{{ 'langDownload' | _translate }}">
+            <i class="fas fa-file"></i>
+          </span>
+          <span class="btn text-info" *ngIf="node.item.Type === 'folder'">
+            <i class="fas fa-folder"></i>
+          </span>
+          <span class="mr-2 font-weight-bold" matTreeNodeToggle *ngIf="node.item.Type === 'folder'">{{ node?.item?.Name }}</span>
+          <span class="mr-2" *ngIf="node.item.Type === 'file'"><span class="font-weight-bold">{{ node?.item?.Name }}</span><span *ngIf="node?.item?.Size"> ({{ node?.item?.Size }})</span></span>
+        </a>
+          <mat-progress-bar *ngIf="node.isLoading"
+                          mode="indeterminate"
+                          class="example-tree-progress-bar"></mat-progress-bar>
+      </mat-tree-node>
+    </mat-tree>
+  </div>
+  <ng-template #contentLoading>
+    <div class="row pt-2">
+      <div class="col-12 my-1">
+        <app-shimmering-loader width="200px" height="14px"></app-shimmering-loader>
+      </div>
+      <div class="col-12 my-1">
+        <app-shimmering-loader width="200px" height="14px" class="pl-5"></app-shimmering-loader>
+      </div>
+      <div class="col-12 my-1">
+        <app-shimmering-loader width="200px" height="14px" class="pl-5"></app-shimmering-loader>
+      </div>
+      <div class="col-12 my-1">
+        <app-shimmering-loader width="200px" height="14px" class="pl-5"></app-shimmering-loader>
+      </div>
+      <div class="col-12 my-1">
+        <app-shimmering-loader width="200px" height="14px"></app-shimmering-loader>
+      </div>
+      <div class="col-12 my-1">
+        <app-shimmering-loader width="200px" height="14px" class="pl-5"></app-shimmering-loader>
+      </div>
+      <div class="col-12 my-1">
+        <app-shimmering-loader width="200px" height="14px" class="pl-5"></app-shimmering-loader>
+      </div>
+      <div class="col-12 my-1">
+        <app-shimmering-loader width="200px" height="14px" class="pl-5"></app-shimmering-loader>
+      </div>
+    </div>
+  </ng-template>
+</div>

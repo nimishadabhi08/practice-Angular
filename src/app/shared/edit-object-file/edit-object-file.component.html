@@ -1,0 +1,60 @@
+<!-- <div class="col-12 col-sm-6"> -->
+<ng-container>
+  <label class="label" *ngIf="type==''">{{'langFile' | _translate}}</label> <label class="label" *ngIf="type=='Contact'||type=='Device'">{{'langImage' | _translate}}</label>
+ 
+  <div
+
+       class="input-group">
+    <input
+           type="text"
+           class="form-control"
+           name="file"
+           [(ngModel)]="fileName"
+           readonly
+           (onChange)="fileNameChange.emit(fileName)">
+    <div class="input-group-append-separate">
+      <button
+              *ngIf="(fileDeleted || !fileName) && addPermission || clientId === 0"
+              type="button"
+              class="btn btn-primary btn-fab"
+              (click)="allowAddFile()"
+              tooltip="{{getTooltip('Add')}}">
+        <i class="fa fa-plus"></i>
+      </button>
+      <button
+              *ngIf="!fileDeleted && fileName && deletePermission"
+              type="button"
+              class="btn btn-primary btn-fab"
+              (click)="deleteFile(object)"
+              tooltip="{{getTooltip('Delete')}}">
+        <i class="fas fa-trash"></i>
+      </button>
+      <button
+              *ngIf="fileDeleted && fileNameRecover"
+              type="button"
+              class="btn btn-primary btn-fab"
+              (click)="recoverFile(object)"
+              tooltip="{{getTooltip('Recover')}}">
+        <i class="fa fa-undo"></i>
+      </button>
+    </div>
+  </div>
+
+  <div style="opacity:0">
+    <p-fileUpload #form
+                  height="100"
+                  *ngIf="isUpload"
+                  customUpload="true"
+                  [showUploadButton]="false"
+                  auto="true" [accept]="getAcceptFiles()"
+                  [showCancelButton]="false"
+                  (onSelect)="fileChange($event)"
+                  (uploadHandler)="addFile($event, form)"
+                  styleClass="edit-object-file">
+      <ng-template let-file pTemplate="file">
+        <div>{{file.name}}</div>
+      </ng-template>
+    </p-fileUpload>
+  </div>
+</ng-container>      
+  <!-- </div> -->

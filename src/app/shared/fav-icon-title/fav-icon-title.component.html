@@ -1,0 +1,30 @@
+<ng-container *ngIf="URLMetaData">
+  <div (mouseenter)="showHide()" (mouseleave)="showCard==false"  *ngIf="showType=='inline'">
+    <div style="background-color:white; border:1px solid grey; width:fit-content; border-radius:5px; padding:3px;">
+      <img style="margin-top:4px !important" class="favIconImg itportal-fav-icon" src={{iconLink}}>
+      <a target="_blank" data-skip="true" [href]="parseLink()">
+        <span style="position: relative; top: 1px; right: 3px;" class="ml-1">{{title}}</span>
+      </a>
+    </div>
+  </div>
+  <div (mouseenter)="showHide()" (mouseleave)="showCard==false"  *ngIf="showType=='link'">
+    <a target="_blank" [href]="parseLink()">{{link}}</a>
+  </div>
+
+  <ul class="main-div flip mt-1" *ngIf="showCard">
+    <li (click)="linkClick('link')">
+      <a class="active"  tooltip="Link"  href="javascript:void(0)" role="tab" aria-controls="description" aria-selected="true" style="padding: 10px;">
+        <svg width="32" height="32" [ngClass]="{'hoverClass': showType=='link'}" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" role="presentation"><rect x="6" y="15" width="20" height="2" rx="1" fill="currentColor"></rect></svg>
+      </a>
+    </li>
+    <li (click)="linkClick('inline')">
+      <a class="active" tooltip="Inline" href="javascript:void(0)" role="tab" aria-selected="false" style="padding: 10px;">
+        <svg width="32" height="32" [ngClass]="{'hoverClass': showType=='inline'}" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" role="presentation"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 12c-1.10457 0-2 .8954-2 2v4c0 1.1046.89543 2 2 2h16c1.1046 0 2-.8954 2-2v-4c0-1.1046-.8954-2-2-2H8Zm0 3c0-.5523.44772-1 1-1h2c.5523 0 1 .4477 1 1v2c0 .5523-.4477 1-1 1H9c-.55228 0-1-.4477-1-1v-2Zm5 1c0-.2761.2239-.5.5-.5h10c.2761 0 .5.2239.5.5s-.2239.5-.5.5h-10c-.2761 0-.5-.2239-.5-.5Z" fill="currentColor"></path></svg>
+      </a>
+    </li>
+  </ul>
+</ng-container>
+
+<a [href]="parseLink()" *ngIf="!URLMetaData" target="_blank">
+  {{link}}
+</a>

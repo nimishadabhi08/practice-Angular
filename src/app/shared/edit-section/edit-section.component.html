@@ -1,0 +1,47 @@
+<div bsModal #editSectionModal="bs-modal" class="modal fade child-overlay" tabindex="-1" role="dialog"
+  aria-labelledby="mySmallModalLabel" aria-hidden="true">
+  <div class="model fade in show sub-child-popup" role="dialog" aria-labelledby="dialog-auto-name">
+    <form>
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4>{{'langEdit' | _translate }} {{'langSection' | _translate }}</h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="row">
+              <div class="col-12">
+
+                <div class="form-group">
+                  <label class="label">{{'langSectionName' | _translate }}</label>
+                  <div class="input-group">
+                    <input type="text" name="sectionName" [(ngModel)]="sectionName" class="form-control" #name="ngModel" required maxlength="256">                    
+                  </div>
+                  <div *ngIf="name.invalid && (name.dirty || name.touched)">
+                    <div class="text-danger" *ngIf="name?.errors?.required">
+                      {{'langPleaseprovidesectionname' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 mb-1">
+                <div class="form-group">
+                  <label>{{'langDescription' | _translate }}</label>
+                  <input [(ngModel)]="sectionDescription" type="text" name="SectionDescription" class="form-control">
+                </div>
+              </div>
+
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" (click)="close()">{{'langBack' | _translate }}</button>
+            <button class="btn btn-success btn-fab" (click)="updateSection()">{{'langSave' | _translate }}</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

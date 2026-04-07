@@ -1,0 +1,23 @@
+i.fas {
+    padding: 6px;
+    cursor: pointer;
+}
+
+i.fas.fa-trash-alt {
+  color: #ff586b;
+}
+
+app-time-history-edit.editable {
+    z-index: 999;
+    background: #fff;
+    width: 700px;
+    display: block;
+    padding: 10px;
+    border-radius: 4px;
+    border: 1px solid #c8c8c8;
+    padding-bottom: 50px;
+}
+.panel-header
+{
+    width:100%;
+}

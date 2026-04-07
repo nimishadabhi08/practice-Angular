@@ -1,0 +1,180 @@
+
+<div bsModal #autoTaskModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true" id="EditModal" (onHide)="onHide()"
+     [config]="{backdrop: 'static',  keyboard: false}">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog modal-xl-custom">
+      <div class="modal-content" style="min-height: 900px;">
+        <div class="modal-header">
+          <h4 id="dialog-events-name" class="modal-title mt-0 d-flex align-items-center justify-content-between" *ngIf="autoTaskCustomerImportSettings">
+            {{autoTaskCustomerImportSettings.Title}}
+          </h4>
+          <button type="button" class="close pull-right" aria-label="Close" (click)="onHide()">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div style="padding-right:0px" class="col-12">
+            <button *ngIf="autoTaskCustomerImportSettings && autoTaskCustomerImportSettings.EnableDisableAutotaskSyncButtonText=='Disable Autotask Sync' && autoTaskCustomerImportSettings.AutotaskConfigurationSectionDisplay" (click)="enableDisableSync(0)" class="btn btn-danger btn-fab ml-0 mr-2 mb-3">
+              {{autoTaskCustomerImportSettings.EnableDisableAutotaskSyncButtonText}}
+            </button>
+            <button *ngIf="autoTaskCustomerImportSettings && autoTaskCustomerImportSettings.EnableDisableAutotaskSyncButtonText!='Disable Autotask Sync' && autoTaskCustomerImportSettings.AutotaskConfigurationSectionDisplay" (click)="enableDisableSync(1)" class="btn btn-primary btn-fab ml-0 mb-3">
+              {{autoTaskCustomerImportSettings.EnableDisableAutotaskSyncButtonText}}
+            </button>
+            <button *ngIf="autoTaskCustomerImportSettings && autoTaskCustomerImportSettings.EnableDisableAutotaskSyncButtonText=='Disable Autotask Sync' && autoTaskCustomerImportSettings.AutotaskConfigurationSectionDisplay" (click)="resyncPasswords()" class="btn btn-primary btn-fab ml-0 mb-3">
+              {{'langResyncCompany'| _translate}}
+            </button>
+            <button *ngIf="autoTaskCustomerImportSettings && autoTaskCustomerImportSettings.CheckAutotaskCompanyButtonDisplay && !autoTaskCustomerImportSettings.AutotaskConfigurationSectionDisplay" (click)="checkCompany()" class="btn btn-primary btn-fab ml-2 mb-3">
+              {{autoTaskCustomerImportSettings.CheckAutotaskCompanyButtonText}}
+            </button>
+          </div>
+          <div class="ml-3" *ngIf="autoTaskCustomerImportSettings && autoTaskCustomerImportSettings.AutotaskConfigurationSectionDisplay">
+            <b *ngIf="autoTaskCustomerImportSettings"> {{autoTaskCustomerImportSettings.Header}}</b>
+            <br>
+            <div class="col-4 mt-2" *ngIf="autoTaskCustomerImportSettings && autoTaskCustomerImportSettings.AutotaskConfigurationSectionDisplay">
+              <div class="row mb-2">
+                <div class="col-4">
+                  <span> {{'langDefaultSite'| _translate}}</span>
+                </div>
+                <div class="col-4">
+                  <p-dropdown (onChange)="onSelectedDefaultSiteChange()"  *ngIf="showDefaultSite && siteOptions" appendTo="body" name="selectedSite" [options]="siteOptions" filter="true"
+                              class="form-control-select" [(ngModel)]="selectedDefaultSite" [ngModelOptions]="{standalone: true}"></p-dropdown>
+                </div>
+              </div>
+
+              <a class="mt-2" title="{{autoTaskCustomerImportSettings.ATImportConfigurationsText}}"
+                 (click)="getATImportConfigurationsText()"
+                 href="javascript:void(0)">
+                {{'langImportAutotask'| _translate}}
+              </a>
+            </div>
+
+            <div class="mt-4 ml-2" *ngIf="ImportAutotaskConfigurations">
+              <h5>
+                {{ATImportConfigurations?.Title}}
+              </h5>
+              <hr />
+              <div style="padding-right:0px" class="col-12">
+                <button (click)="fieldMappings()" class="btn btn-primary btn-fab ml-1 mb-3" *ngIf="ATImportConfigurations?.ATCompanyFieldMappingsButtonText">
+                  {{ATImportConfigurations?.ATCompanyFieldMappingsButtonText}}
+                </button>
+              </div>
+              <span class="ml-3" *ngIf="ATImportConfigurations.Header"><b>{{ATImportConfigurations.Header}}</b></span><br />
+              <hr />
+              <div style="padding-right:0px" class="col-12">
+                
+                <button (click)="checkALL()" class="btn btn-primary btn-fab ml-2 mb-3" *ngIf="ATImportConfigurations?.CheckAllButtonText">
+                  {{ATImportConfigurations?.CheckAllButtonText}}
+                </button>
+                <button (click)="unCheckALL()" class="btn btn-primary btn-fab ml-2 mb-3" *ngIf="ATImportConfigurations?.UncheckAllButtonText">
+                  {{ATImportConfigurations?.UncheckAllButtonText}}
+                </button>
+                <button (click)="import()" class="btn btn-primary btn-fab ml-2 mb-3" *ngIf="ATImportConfigurations?.SubmitButtonText">
+                  {{ATImportConfigurations?.SubmitButtonText}}
+                </button>
+              </div>
+              <span class="ml-3" *ngIf="ImportAutotaskMessage"><b>{{ImportAutotaskMessage}}</b></span><br />
+              <span class="ml-3" *ngIf="ATImportConfigurations?.Note"><b>{{ATImportConfigurations.Note}}</b></span><br />
+              <div class="row mt-2 ml-1" *ngIf="autoTaskCustomerImportSettings">
+                <div class="col-3" *ngIf="ATImportConfigurations?.ATCongfurationType?.Title">
+                  <span>{{ATImportConfigurations.ATCongfurationType.Title}}</span>
+                </div>
+                <div class="col-3" *ngIf="typeOptions.length>0">
+                  <p-dropdown appendTo="body" name="selectedType" [options]="typeOptions" filter="true"
+                              (onChange)="filterConfiguration($event)"
+                              class="form-control-select" [(ngModel)]="selectedType" [ngModelOptions]="{standalone: true}"></p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12 table-responsive mt-2" style="height: 350px !important;" *ngIf="ATImportConfigurations?.ATDeviceTypes?.length > 0">
+                <table class="table table-bordered table-striped">
+                  <thead>
+                    <tr>
+                      <th>{{'langName' | _translate }}</th>
+                      <th>{{'langSerialNumber' | _translate }}</th>
+                      <th>{{'langModelNumber' | _translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody *ngFor="let deviceTypes of FilterATDeviceTypes; let i = index;">
+                    <tr>
+                      <td colspan="3">
+                        <b> {{deviceTypes.ATDeviceType}}</b>
+                        <span *ngIf="deviceTypes.ErrorText" style="color:red">   {{deviceTypes.ErrorText}}</span>
+                        <a href="javascript:void(0)" (click)="kbURL(deviceTypes.KBURL)" *ngIf="deviceTypes.ErrorText"> {{deviceTypes.KBText}} </a>
+                      </td>
+                    </tr>
+                    <tr *ngFor="let device of deviceTypes?.ATDevices; let d = index;">
+                      <td>
+                        <img src="{{baseURL}}/img/company.png" width="12" height="12" border="0" *ngIf="device.Disabled">
+                        <input *ngIf="!device.Disabled && (deviceTypes.ErrorText=='' && !deviceTypes.Disabled)" type="checkbox" class="mr-1 {{device.ATDeviceHostName}}" (change)="checkValue($event,i,d)" id="{{device.ATDeviceHostName}}" [checked]="device.checked">
+                         {{ device.ATDeviceHostName }}
+                      </td>
+                      <td>{{ device.ATDeviceSerial }}</td>
+                      <td>{{ device.ATDeviceModel }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+            </div>
+
+
+            <div class="mt-3 ml-3" *ngIf="fieldMapping">
+              <h5>
+                {{'langFieldMapping'| _translate }}
+              </h5>
+              <hr />
+              <div class="col-12 table-responsive" style="height: 500px !important;" *ngIf="fieldMapping?.FieldMappings?.length > 0">
+                <table class="table table-bordered ">
+                  <thead>
+                    <tr>
+                      <th>{{'langAutotaskField' | _translate }}</th>
+                      <th>{{'langportalField' | _translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody *ngFor="let field of fieldMapping?.FieldMappings">
+                    <tr>
+                      <td>{{field.AutotaskField}}</td>
+                      <td *ngIf="!field.Editable">{{field.PortalField}}</td>
+                      <td *ngIf="field.Editable">
+                        <table class="dropDownTable">
+                          <tr>
+                            <td width="10%">
+                              <p-dropdown appendTo="body" name={{field.AutotaskField}} (onChange)="changePortalField($event,field)" [options]="fieldMappingDropdown" filter="true"
+                                          class="form-control-select" [(ngModel)]="field.PortalField" [ngModelOptions]="{standalone: true}"></p-dropdown>
+                            </td>
+                            <td width="20%">
+                              <span *ngIf="field && field?.change">{{'langDone' | _translate }}</span>
+                            </td>
+                          </tr>
+                        </table>
+
+                      </td>
+                    </tr>
+
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+<app-modal-progress [max]="maxElements"
+                    [progress]="progressReport"
+                    title="{{ 'langResyncCompany' | _translate }}"
+                    [description]="currentReportItem"
+                    (cancel)="onReportCancel()"
+                    cancelTitle="{{ 'langWarning' | _translate }}"
+                    cancelText="{{ 'langCancelResyncCompany' | _translate }}"
+                    cancelButton="{{ 'langCancel' | _translate }}"
+                    [showCancelButton]="canCancel">
+
+</app-modal-progress>

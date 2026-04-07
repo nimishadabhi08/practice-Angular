@@ -1,0 +1,44 @@
+.link-item {
+    flex: 1;
+    margin: 0;
+    padding: 12px;
+}
+
+.link-item-handle {
+    cursor: move;
+    margin-left: 6px;
+}
+
+.columns-container {
+    background-color: #e9ecef;
+}
+
+div.main-container>div:nth-of-type(odd) {
+    background: #e0e0e0;
+  }
+
+.main-container div:nth-child(odd) {
+  p.transparant_dark {
+    color: black !important;
+  }
+}
+
+.main-container div:nth-child(odd) {
+  span i.transparant_dark {
+    color: black !important;
+  }
+}
+
+.main-container div:nth-child(odd) {
+  div a i.transparant_dark {
+    color: black !important;
+  }
+}
+
+p.transparant_dark_header {
+  color: black !important;
+}
+
+.text-danger i {
+  color: #FF586B !important;
+}

@@ -1,0 +1,30 @@
+export interface ConfigDatagridItem {
+  item: string;
+  itemImage: string;
+  port: null | string;
+  ConfigObjectID: number;
+  ciDescription: null | string;
+  sitename: null | string;
+  ConfigObjectTypeID: number;
+  itemType: string;
+  devicetype: null | string;
+  DeviceTypeID: number | null;
+  hostname: null | string;
+  DeviceID: number | null;
+  ConfigObjectIMG: string;
+  IPID: number | null;
+  Description: null | string;
+  DeviceIMG: string | null;
+  Make: null | string;
+  Model: null | string;
+  SiteID: number | null;
+  PrefferedAccess: null | string;
+  img: string | null;
+  ClientID: number;
+  ip: null | string;
+  clientname: string;
+  InOut: null;
+  inoutuser: null;
+  InOutNotes: null;
+  InOutDateTime: null;
+}

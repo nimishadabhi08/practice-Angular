@@ -1,0 +1,51 @@
+<div id="portalImportModal" bsModal #confirmActiveModal="bs-modal" class="modal fade sub-child-overlay" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true" [config]="{backdrop: 'static',  keyboard: false}">
+  <div class="model fade in show sub-child-popup" role="dialog" aria-labelledby="dialog-auto-name">
+    <form>
+      <div class="modal-dialog">
+        <div class="modal-content">
+
+          <div class="modal-header">
+            <h4 *ngIf="(type && type.Type)!='portalRotate'">{{'langImport' | _translate }} {{ type?.Title }}</h4>
+            <h4 *ngIf="(type && type.Type)=='portalRotate'">{{ type?.Title }}</h4>
+            <div class="pull-right d-flex flex-row align-items-center">
+              <app-help-link [href]="getHelpLink()" tooltipContent="{{ 'langHelpImportingObjectsXlsModal' | _translate }}" container="body"></app-help-link>
+              <button type="button" class="close" aria-label="Close" (click)="closeModal()">
+                <span aria-hidden="true">&times;</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="modal-body">
+            <!-- {{type.Type}} -->
+            <div [ngSwitch]="type?.Type" class="" *ngIf="!(successfulImport$ | async)">
+              <app-account *ngSwitchCase="'Account'"></app-account>
+              <app-agreement *ngSwitchCase="'Agreement'"></app-agreement>
+              <app-cabinet *ngSwitchCase="'Cabinet'"></app-cabinet>
+              <app-add-company *ngSwitchCase="'Client'"></app-add-company>
+              <app-configuration *ngSwitchCase="'Configuration'"></app-configuration>
+              <app-contact *ngSwitchCase="'Contact'"></app-contact>
+              <app-device *ngSwitchCase="'Device'"></app-device>
+              <app-document *ngSwitchCase="'Document'"></app-document>
+              <app-facility *ngSwitchCase="'Facility'"></app-facility>
+              <app-form-instance *ngSwitchCase="'Form Instance'"></app-form-instance>
+              <app-ip-network *ngSwitchCase="'IP Network'"></app-ip-network>
+              <app-kb *ngSwitchCase="'KB'"></app-kb>
+              <app-site *ngSwitchCase="'Site'"></app-site>
+              <app-relationships *ngSwitchCase="'Relationships'"></app-relationships>
+              <app-credentials-import *ngSwitchCase="'Credentials'"></app-credentials-import>
+              <app-ad-credentials-import *ngSwitchCase="'ADCredentials'"></app-ad-credentials-import>
+              <app-integration-autotask [showOnlyImportTab]="'true'" *ngSwitchCase="'AutoTask'"></app-integration-autotask>
+              <app-integration-connectwise [showOnlyImportTab]="'true'" *ngSwitchCase="'ConnectWise'"></app-integration-connectwise>
+              <app-portal-rotate *ngSwitchCase="'PortalRotate'"></app-portal-rotate>
+            </div>
+
+            <app-success-block *ngIf="successfulImport$ | async"></app-success-block>
+
+          </div>
+
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

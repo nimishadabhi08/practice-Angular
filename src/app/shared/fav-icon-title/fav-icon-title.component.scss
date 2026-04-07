@@ -1,0 +1,52 @@
+.favIconImg{
+    height: 20px !important;
+    width: 20px !important;
+    margin-top: 4px !important;
+}
+
+.main-div {
+  background-color: white;
+  padding: 0px;
+  border: 1px solid lightgray;
+  border-radius: 7px;
+  box-shadow: 0px 2px 5px 0px grey;
+}
+
+.bg-fa {
+  background-color: #1c4592;
+  padding: 5px;
+}
+
+ul {
+  display: inline-block;
+}
+
+ul li {
+  display: inline-block;
+  text-decoration: none;
+  list-style: none;
+}
+
+a {
+  text-decoration: none;
+}
+
+svg:hover {
+  background: #172B4D;
+  color: white;
+}
+.hoverClass {
+  color: white !important;
+  background-color: #172B4D !important;
+}
+
+.flip a {
+  padding: 5px !important;
+}
+.flip li {
+  padding: 1px 3px !important;
+}
+.flip {
+  border-radius: 6px !important;
+}
+svg{width:80% !important;}

@@ -1,0 +1,536 @@
+<breadcrumb [breadcrumb]="network?.Breadcrumb"
+            [objects]="objectsToBreadcrumb"
+            [selectedObject]="network?.SubnetID.toString()"
+            (changeObjectEvent)="sharedService.onChangeObject('ipnetworks', this.ClientID, $event)">
+</breadcrumb>
+<div class="widget" widget>
+  <header class="mb-3 overflowDropdown" *ngIf="isError && accessDeniedResponse == null">
+    <h2 class="text-danger" [innerHTML]="errorMessage"></h2>
+  </header>
+  <div class="widget-body" *ngIf="isError && accessDeniedResponse != null">
+    <access-denied [accessDeniedResponse]="accessDeniedResponse"></access-denied>
+  </div>
+  <div class="widget-body" *ngIf="!isError">
+    <div class="row m-auto">
+      <header class="col-12 mb-3 overflowDropdown">
+        <div class="widget-controls head_btn_group">
+          <button class="btn btn-secondary hide-mb" *ngIf="network?.EditPermissions" (click)="editModal()">
+            <i class="fa fa-edit"></i>
+            {{'langEdit' | _translate }}
+          </button> &nbsp;
+          <button class="btn btn-danger btn-fab hide-mb" *ngIf="network?.DelPermissions"
+                  (click)="deleteNetwork(network)">
+            <i class="far fa-trash"></i>
+            {{'langDelete' | _translate }}
+          </button> &nbsp;
+
+          <portal-details-options [permissions]="current_user" [options]="options" [CloneObjectID]="cabinetId" [CloneName]="network?.SubnetName" [CloneObjectType]="'IPNetwork'"
+                                  [TypeID]="cabinetId" [isReview]="true" (review)="onReview(cabinetId,ClientID,'IPNetwork',null,network?.FollowUpBy,network?.FollowUpDate)"
+                                  (edit)="editModal()" (delete)="deleteNetwork(network)" (accessList)="accessList(network, $event)">
+          </portal-details-options>
+          <app-help-link href="http://kb.siportal.com/?U=FyZuFzgL" tooltipContent="{{ 'langHelpIpNetworks' | _translate }}"></app-help-link>
+        </div>
+        <h2>
+          <span class="fw-semi-bold">
+            <div class="head-lockicn">
+              <fa-icon icon="faLock"></fa-icon> <i class='fa fa-lock'></i>
+            </div>
+            {{network?.Title}}
+          </span>
+        </h2>
+        <h4 class="sub-heading">
+          {{network?.Description | usescapeHTML }}
+        </h4>
+        <app-add-tags *ngIf="network"
+                      itemType="IPNetwork"
+                      [itemId]="network?.SubnetID"
+                      [(tags)]="network.ObjectTagInstances">
+        </app-add-tags>
+      </header>
+    </div>
+
+    <div class="tabbable tabs-right">
+      <ng-container *ngIf="network && network.Tabs && templateTabs">
+        <mobile-tab-selector [tabs]="network.Tabs"
+                             [isDetailTab]="true"
+                             [templateTabs]="templateTabs">
+        </mobile-tab-selector>
+      </ng-container>
+      <ul id="tabs33" class="nav nav-tabs d-none d-lg-flex">
+        <li class="nav-item">
+          <a id="tab-General-detail" class="nav-link active" href="#tab-General" data-toggle="tab">{{'langGeneral' | _translate }}</a>
+        </li>
+        <ng-container *ngFor="let template of templateTabs">
+          <li *ngIf="template.ShowInSeperateTab" class="nav-item" (click)="templateTab(template.TabID)">
+            <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-CustomTemplate-{{ template.TabID }}" data-toggle="tab">{{template.TabName}} <span *ngIf="template.Count > 1">({{ template.Count }})</span></a>
+          </li>
+        </ng-container>
+        <ng-container *ngFor="let template of network?.Tabs">
+          <li class="nav-item" *ngIf="template.TabType!='Templates' && template.TabName !='Drawings' && template.TabName!='Template Relationships' && template.TabName !='Sheets' && template.TabType!='CustomFields' && template.TabName != 'Forms' && template.TabName != 'Devices' && template.TabName != 'Relationships'" (click)="onTabClick(template)">
+            <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-{{template.TabName}}" data-toggle="tab">{{ template.TabName | tabName }} <span *ngIf="template.Count > 0">({{ template.Count }})</span></a>
+          </li>
+          <ng-container *ngIf="template.TabName=='Relationships'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-{{template.TabName}}" data-toggle="tab">{{ 'langRelationships' | _translate | tabName }} <span *ngIf="template.Count > 0">({{ template.Count }})</span></a>
+            </li>
+          </ng-container>
+          <ng-container *ngIf="template.TabName=='Forms'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-{{template.TabName}}" data-toggle="tab">{{template.TabName}} <span>({{ template.Count }})</span></a>
+            </li>
+          </ng-container>
+          <ng-container *ngIf="template.TabName=='Sheets' || template.TabName=='Drawings'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-{{template.TabName}}" data-toggle="tab">{{template.TabName}} <span *ngIf="template.Count > 0">({{ template.Count }})</span></a>
+
+            </li>
+          </ng-container>
+          <ng-container *ngIf="template.TabName=='Detailed Notes'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-detailed-notes" data-toggle="tab">{{template.TabName}} <span>({{ template.Count }})</span></a>
+            </li>
+          </ng-container>
+          <ng-container *ngIf="template.TabName=='Template Relationships'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a class="nav-link" href="#tab-template-relationships" data-toggle="tab">{{template.TabName}} <span>({{ template.Count }})</span></a>
+            </li>
+          </ng-container>
+        </ng-container>
+      </ul>
+      <div id="tabs34c" class="tab-content space-mobile-remove" *ngIf="network">
+        <div class="tab-pane active" id="tab-General">
+          <div class="row">
+            <div class="col-6 width-320only" *ngIf="network.SiteName || network.SiteTwoName || network.SubnetMask || network.Network || network.VLANID ||network.TotalIPs">
+              <div class="row">
+                <ul class="news-list stretchable">
+                  <li *ngIf="network.SiteName">
+                    <span class="icon bg-dark text-white">
+                      <i class="fa fa-building"></i>
+                    </span>
+                    <div class="news-item-info">
+                      <h6 class="name m-0 mb-1">{{'langSite' | _translate }}</h6>
+                      <p class="fs-mini">
+                        <a [routerLink]="goTo('sites', network.SiteID)">{{network?.SiteName}}</a>
+                      </p>
+                    </div>
+                  </li>
+                  <li *ngIf="network.SiteTwoName">
+                    <span class="icon bg-dark text-white">
+                      <i class="fa fa-building"></i>
+                    </span>
+                    <div class="news-item-info">
+                      <h6 class="name m-0 mb-1">{{'langSecondarySite' | _translate }}</h6>
+                      <p class="fs-mini">{{network?.SiteTwoName}}</p>
+                    </div>
+                  </li>
+                  <li *ngIf="network.SubnetMask">
+                    <span class="icon bg-dark text-white">
+                      <i class="fa fa-ipnetwork"></i>
+                    </span>
+                    <div class="news-item-info">
+                      <h6 class="name m-0 mb-1">{{'langSubnetSize' | _translate }} / {{'langSubnetMask' | _translate }}</h6>
+                      <p class="fs-mini">{{network?.SubnetMask}}</p>
+                    </div>
+                  </li>
+                  <li *ngIf="network.Network">
+                    <span class="icon bg-dark text-white">
+                      <i class="fa fa-ipnetwork"></i>
+                    </span>
+                    <div class="news-item-info">
+                      <h6 class="name m-0 mb-1">{{'langNetwork' | _translate }}</h6>
+                      <p class="fs-mini">{{network?.Network}}</p>
+                    </div>
+                  </li>
+                  <li *ngIf="network.VLANID">
+                    <span class="icon bg-dark text-white">
+                      <i class="fa fa-ipnetwork"></i>
+                    </span>
+                    <div class="news-item-info">
+                      <h6 class="name m-0 mb-1">{{'langVLANId' | _translate }}</h6>
+                      <p class="fs-mini">{{network?.VLANID}}</p>
+                    </div>
+                  </li>
+                  <li *ngIf="network.TotalIPs">
+                    <span class="icon bg-dark text-white">
+                      <i class="fa fa-ipnetwork"></i>
+                    </span>
+                    <div class="news-item-info">
+                      <h6 class="name m-0 mb-1">{{'langTotalIPs' | _translate }}</h6>
+                      <p class="fs-mini">{{network?.TotalIPs}}</p>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="col-6 width-320only">
+              <ul class="news-list stretchable">
+                <li *ngIf="network.IPVersion">
+                  <span class="icon bg-dark text-white">
+                    <i class="fa fa-ipnetwork"></i>
+                  </span>
+                  <div class="news-item-info">
+                    <h6 class="name m-0 mb-1">{{'langIpVersion' | _translate }}</h6>
+                    <p class="fs-mini">{{network?.IPVersion}}</p>
+                  </div>
+                </li>
+                <li *ngIf="(network.DHCPServerObject | json) != '{}'">
+                  <span class="icon bg-dark text-white">
+                    <i class="{{network?.DHCPServerObject?.Icon}}"></i>
+                  </span>
+                  <div class="news-item-info">
+                    <h6 class="name m-0 mb-1">{{'langDHCPServer' | _translate }}</h6>
+                    <p class="fs-mini" *ngIf="network?.DHCPServerObject?.DeviceID; else else_DHCPServerObject">
+                      {{network?.DHCPServerObject?.DeviceCaption}}
+                    </p>
+                    <ng-template #else_DHCPServerObject>
+                      <p class="fs-mini">{{network?.DHCPServerObject?.Value}}</p>
+                    </ng-template>
+                  </div>
+                </li>
+                <li *ngIf="(network.DNSServer1Object | json) != '{}'">
+                  <span class="icon bg-dark text-white">
+                    <i class="{{network?.DNSServer1Object?.Icon}}"></i>
+                  </span>
+                  <div class="news-item-info">
+                    <h6 class="name m-0 mb-1">{{'langDNSServer' | _translate }} 1</h6>
+                    <p class="fs-mini" *ngIf="network?.DNSServer1Object?.DeviceID; else else_DNSServer1Object">
+                      {{network?.DNSServer1Object?.DeviceCaption}}
+                    </p>
+                    <ng-template #else_DNSServer1Object>
+                      <p class="fs-mini">{{network?.DNSServer1Object?.Value}}</p>
+                    </ng-template>
+                  </div>
+                </li>
+                <li *ngIf="(network.DNSServer2Object | json) != '{}'">
+                  <span class="icon bg-dark text-white">
+                    <i class="{{network?.DNSServer2Object?.Icon}}"></i>
+                  </span>
+                  <div class="news-item-info">
+                    <h6 class="name m-0 mb-1">{{'langDNSServer' | _translate }} 2</h6>
+                    <p class="fs-mini" *ngIf="network?.DNSServer2Object?.DeviceID; else else_DNSServer2Object">
+                      {{network?.DNSServer2Object?.DeviceCaption}}
+                    </p>
+                    <ng-template #else_DNSServer2Object>
+                      <p class="fs-mini">{{network?.DNSServer2Object?.Value}}</p>
+                    </ng-template>
+                  </div>
+                </li>
+                <li *ngIf="(network.DefaultGatewayObject | json) != '{}'">
+                  <span class="icon bg-dark text-white">
+                    <i class="{{network?.DefaultGatewayObject?.Icon}}"></i>
+                  </span>
+                  <div class="news-item-info">
+                    <h6 class="name m-0 mb-1">{{'langDefaultGateway' | _translate }}</h6>
+                    <p class="fs-mini" *ngIf="network?.DefaultGatewayObject?.DeviceID; else else_DefaultGatewayObject">
+                      {{network?.DefaultGatewayObject?.DeviceCaption}}
+                    </p>
+                    <ng-template #else_DefaultGatewayObject>
+                      <p class="fs-mini">{{network?.DefaultGatewayObject?.Value}}</p>
+                    </ng-template>
+                  </div>
+                </li>
+                <li *ngIf="network.UsableIPs">
+                  <span class="icon bg-dark text-white">
+                    <i class="fa fa-ipnetwork"></i>
+                  </span>
+                  <div class="news-item-info">
+                    <h6 class="name m-0 mb-1">{{'langUsableIps' | _translate }}</h6>
+                    <p class="fs-mini">{{network?.UsableIPs}}</p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="col-12 mt-2">
+              <ng-container *ngIf="utilities.shouldDisplayRelationships(current_user)">
+                <relationship-table [title]="'Related Accounts'" [relations]="accountRelations"></relationship-table>
+                <relationship-table [title]="'Related Agreements'" [relations]="agreementRelations"></relationship-table>
+                <relationship-table [title]="'Related Companies'" [relations]="companyRelations"></relationship-table>
+                <relationship-table [title]="'Related Contacts'" [relations]="contactRelation"></relationship-table>
+                <relationship-table [title]="'Related Configurations'" [relations]="configObjectRelations"></relationship-table>
+                <relationship-table [title]="'Related Documents'" [relations]="documentRelation"></relationship-table>
+                <relationship-table [title]="'Related KBs'" [relations]="kbRelation"></relationship-table>
+                <relationship-table [title]="'Related Facilities'" [relations]="facilityRelation"></relationship-table>
+                <relationship-table [title]="'Related Networks'" [relations]="ipNetworkRelation"></relationship-table>
+                <relationship-table [title]="'Related Devices'" [relations]="deviceRelation"></relationship-table>
+                <relationship-table [title]="'Related Sites'" [relations]="siteRelation"></relationship-table>
+                <relationship-table [title]="'Related Cabinets'" [relations]="cabinetRelation"></relationship-table>
+              </ng-container>
+            </div>
+
+            <div class="col-12 mt-5 fr-view" *ngIf="network?.Notes || network?.NotesRevisionCount > 0">
+              <h3>
+                <i>
+                  {{'langNotes' | _translate }}
+                </i>
+              </h3>
+              <div class="mt-3" [innerHTML]="renderMarkdownToHtml(network?.Notes) | links:'newTab' | safeHtml | codeCopy | fullscreenImages | linksTitle"></div>
+              <div class="notes-revision" *ngIf="showRevision">
+                <!--<hr>
+          <select name="notes" (change)="onChange($event.target.value)">
+            <option value="">{{'langSelectRevision' | _translate }}</option>
+            <option *ngFor="let revision of notes?.NotesRevisions; let i = index" [value]="revision.RevisionText">
+              {{ moment(revision.SubmitDate).format(dateFormatForMoment) }} - {{ revision.SubmitTime }} - {{ revision.Name }} -
+              {{ revision.RevisionType }}
+            </option>
+          </select>
+          <div *ngIf="showRevisedText" class="mt-3" [innerHTML]="revisedText"></div>
+          <hr>-->
+                <note-revisions (_emitter)="refreshRestoredNote($event)" [notes]="notes"
+                                [dateFormatForMoment]="dateFormatForMoment"
+                                [itemId]="network.SubnetID"
+                                [itemType]="'IPNetwork'" #noteRevisions></note-revisions>
+              </div>
+            </div>
+            <div class="col-md-12" style="text-align:right">
+              <a *ngIf="network?.NotesRevisionCount > 0" (click)="getRevisions()" href="javascript:void(0)">
+                <i class="fa fa-lg fa-fw fa-history" aria-hidden="true"></i>
+                <i>{{'langRevisions' | _translate }}</i>
+              </a>
+            </div>
+          </div>
+
+          <!-- IPs list -->
+          <div class="row my-4">
+            <div class="col-12">
+              <h3>{{ 'langIPAddresses' | _translate }}</h3>
+            </div>
+            <div class="col-12">
+              <app-sorting-table [columns]="tableColumns" [data]="devicesValue">
+                <ng-template #row let-device="$implicit">
+                  <td sortingTableCell field="DeviceTypeID">
+                    <a [routerLink]="gotoDevices(device.DeviceTypeID)" [queryParams]="{ ClientID: ClientID }">
+                      {{ device.deviceType }}
+                    </a>
+                  </td>
+                  <td sortingTableCell field="hostname">
+                    <a [routerLink]="gotoDevices(device.DeviceTypeID, device.DeviceID,device)">
+                      {{ device.hostname}}
+                    </a>
+                  </td>
+                  <td sortingTableCell field="location">
+                    {{ device.location}}
+                  </td>
+                  <td sortingTableCell field="IPHref">
+
+                    <!--<img *ngIf="device.IPIcon && device.PreferredAccessURL" style="height: 19px;" src="{{ device.IPIcon }}">&nbsp;-->
+                    <!--<a [href]="sanitizeUrl(device.PreferredAccessURL)"
+              *ngIf="device.PreferredAccessURL" target="_blank" href="{{ device.PreferredAccessURL }}">{{ device.ip }}</a>-->
+                    <!--<img *ngIf="device?.IPIcon && device?.PreferredAccessURL" style="width: 15px" src="{{ device?.IPIcon }}">&nbsp;
+
+              <a (click)="stopPropagation($event)" *ngIf="device?.PreferredAccessURL" [href]="sanitizeUrl(device?.PreferredAccessURL)" target="_blank">
+                {{ device?.PreferredAccessTttle }}
+              </a>-->
+                    <img style="width: 15px"
+                         *ngIf="device?.IPIcon"
+                         [src]="device?.IPIcon" />
+
+                    <ng-container>
+                      <a [href]="device.PreferredAccessURL" target="_blank">
+                        {{ device?.ip }}
+                      </a>
+                    </ng-container>
+
+                    <!--<ng-template #else_block>
+
+                <ng-container *ngIf="(device?.IPHref != device?.IPLink && checkLink(device, true)); else else_block_2">
+                  <a [href]="sanitizeUrl(device.PreferredAccessURL)" target="_blank">
+                    {{ device?.ip }}
+                  </a>
+                </ng-container>
+
+                <ng-template #else_block_2>
+                  <ng-container *ngIf="(device?.IPHref != device?.IPLink && checkLink(device, true)); else else_block_3">
+                    <a [href]="sanitizeUrl(device.PreferredAccessURL)" target="_blank">
+                      {{ device?.ip }}
+                    </a>
+                  </ng-container>
+
+                  <ng-template #else_block_3>
+                    <a href="javascript:voi(0)" style="color: inherit; text-decoration: none !important; border-bottom: 0 !important">
+                      {{ device?.ip }}
+                    </a>
+                  </ng-template>
+
+                </ng-template>
+              </ng-template>-->
+                  </td>
+                  <td sortingTableCell field="Description" (click)="copyToClipboard($event)">
+                    {{device.Description}}
+                  </td>
+                  <td sortingTableCell field="Make" (click)="copyToClipboard($event)">
+                    {{ device.Make }}
+                  </td>
+                  <td sortingTableCell field="Model" (click)="copyToClipboard($event)">
+                    {{ device.Model }}
+                  </td>
+                </ng-template>
+              </app-sorting-table>
+            </div>
+          </div>
+          <ng-container *ngFor="let template of templateTabs">
+            <div *ngIf="template.ShowInGeneralTab">
+              <custom-template ShowInGeneralTab="true"
+                               [templateId]="template.TabID"
+                               [type]="'IPNetwork'"
+                               [Id]="network?.SubnetID"
+                               [clientId]="ClientID"
+                               [displayType]="'view'"
+                               (navigateToO365Event)="navigateToO365Event($event)"
+                               (toogleClickEvent)="toogleClickEvent(template)"
+                               [activeTabId]="template.TabID">
+              </custom-template>
+            </div>
+          </ng-container>
+          
+        </div>
+        <div class="tab-pane" id="tab-Relationships">
+          <div class="row text-center" *ngIf="relationshipInfo.length == 0">
+            {{'langNoData' | _translate }}
+          </div>
+          <div *ngIf="relationshipInfo.length > 0" class="col-12 pl-0 mb-3">
+            <button class="btn btn-primary btn-fab"
+                    (click)="showDiagram()">
+              {{'langViewDiagram' | _translate }}
+            </button>
+          </div>
+          <relationship-table [title]="'Related Accounts'" [relations]="accountRelations"></relationship-table>
+          <relationship-table [title]="'Related Agreements'" [relations]="agreementRelations"></relationship-table>
+          <relationship-table [title]="'Related Companies'" [relations]="companyRelations"></relationship-table>
+          <relationship-table [title]="'Related Contacts'" [relations]="contactRelation"></relationship-table>
+          <relationship-table [title]="'Related Configurations'" [relations]="configObjectRelations"></relationship-table>
+          <relationship-table [title]="'Related Documents'" [relations]="documentRelation"></relationship-table>
+          <relationship-table [title]="'Related KBs'" [relations]="kbRelation"></relationship-table>
+          <relationship-table [title]="'Related Facilities'" [relations]="facilityRelation"></relationship-table>
+          <relationship-table [title]="'Related Networks'" [relations]="ipNetworkRelation"></relationship-table>
+          <relationship-table [title]="'Related Devices'" [relations]="deviceRelation"></relationship-table>
+          <relationship-table [title]="'Related Sites'" [relations]="siteRelation"></relationship-table>
+          <relationship-table [title]="'Related Cabinets'" [relations]="cabinetRelation"></relationship-table>
+        </div>
+
+        <div class="tab-pane" id="tab-Interaction">
+          <interaction-view [interactions]="interactions"
+                            [dateFormatForMoment]="dateFormatForMoment"
+                            [followupByName]="network?.FollowupByName"
+                            [followupByDate]="network?.FollowUpDate">
+          </interaction-view>
+        </div>
+
+        <div class="tab-pane" id="tab-Changes">
+          <changes [changeInfo]="changeInfo"></changes>
+        </div>
+
+        <ng-container *ngFor="let template of templateTabs">
+          <div class="tab-pane" id="tab-CustomTemplate-{{ template.TabID }}">
+            <custom-template [templateId]="template.TabID"
+                             [type]="'IPNetwork'"
+                             [Id]="network.SubnetID"
+                             [clientId]="ClientID"
+                             [displayType]="'view'"
+                             (navigateToO365Event)="navigateToO365Event($event)"
+                             (toogleClickEvent)="toogleClickEvent(template)"
+                             [activeTabId]="activeTabId">
+            </custom-template>
+          </div>
+        </ng-container>
+
+
+
+        <div class="tab-pane" id="tab-Sheets">
+          <app-object-sheets *ngIf="isSheetTab"
+                             [item]="network"
+                             [itemId]="network.SubnetID"
+                             [dateFormatForMoment]="dateFormatForMoment"
+                             itemType="IPNetwork"
+                             submitType="Object"
+                             displayType="view">
+
+          </app-object-sheets>
+        </div>
+        <div class="tab-pane" id="tab-Drawings">
+          <app-object-drawings *ngIf="isDrawTab" [item]="network"
+                               [itemId]="network.SubnetID"
+                               [dateFormatForMoment]="dateFormatForMoment"
+                               itemType="IPNetwork"
+                               submitType="Object"
+                               displayType="view">
+          </app-object-drawings>
+        </div>
+        <div class="tab-pane" id="tab-detailed-notes">
+          <detailed-notes #detailedNotes></detailed-notes>
+        </div>
+        <div class="tab-pane" id="tab-template-relationships">
+          <template-relationship-table *ngIf="isTemplateRelationshipTab"
+                                       [itemId]="network.SubnetID"
+                                       itemType="IPNetwork">
+          </template-relationship-table>
+        </div>
+        <div class="tab-pane" id="tab-Logs">
+          <div class="row">
+            <div class="col-12">
+              <div class="row justify-content-between m-0 mb-3">
+                <h2><i class="fa fa-reorder"></i>{{'langLogs' | _translate }}</h2>
+              </div>
+            </div>
+            <div class="col-12 table-responsive">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>{{'langDateTime' | _translate }}</th>
+                    <th>{{'langChangedBy' | _translate }}</th>
+                    <th>{{'langStatus' | _translate }}</th>
+                    <th>{{'langNotes' | _translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let log of logs?.Logs">
+                    <td>
+                      {{ moment(log?.InUseDateTime).format(dateFormatForMoment) }} {{ log?.InUseDateTime | date: "HH:mm:ss a" }}
+                    </td>
+                    <td>
+                      {{log.InoutUser}}
+                    </td>
+                    <td>{{log.Inout}}</td>
+                    <td>{{log.Notes}}</td>
+                  </tr>
+                  <tr *ngIf="logs?.Logs.length == 0">
+                    <td colspan="4" class="text-center">{{'langNoData' | _translate }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      
+
+
+    </div>
+  </div>
+
+  <created-modified-footer [dateFormatForMoment]="dateFormatForMoment"
+                           [creatorName]="network?.SubmittedBy"
+                           [creationDateTime]="network?.UserTimezoneCreatedDateTime"
+                           [modifierName]="network?.ChangedBy"
+                           [modificationDateTime]="network?.UserTimezoneModifiedDateTime">
+  </created-modified-footer>
+
+</div>
+<add-edit-ipnetwork #addEditIpModal (_emitter)="getNetwork(true)"></add-edit-ipnetwork>
+<app-confirmation [Show]="isConfirmation"
+                  [Id]="confirmationId"
+                  [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader"
+                  [WithoutCancel]="this.confirmationWithoutCancel"
+                  [MessageIsHTML]="this.confirmationMessageIsHTML"
+                  [NoteCreator]="noteCreator"
+                  [ShowUpOnceADay]="showUpOnceADay"
+                  [NoteDate]="noteDate"
+                  (confirm)="confirmationEvent($event)"
+                  (cancel)="closeConfirmation()">
+</app-confirmation>
+<printer></printer>
+<relationship-diagram #relationShipDiagram></relationship-diagram>
+<display-passwords-unmasked (startPrintingEvent)="printPDF()"></display-passwords-unmasked>
+<app-review-interaction #reviewInteraction (_emitter)="getNetwork(true)"></app-review-interaction>

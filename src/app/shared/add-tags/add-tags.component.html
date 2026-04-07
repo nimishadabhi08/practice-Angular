@@ -1,0 +1,85 @@
+<div class="tags-container">
+    <div class="d-flex align-items-center position-relative" [class.flex-wrap]="readonly === true">
+        <span
+            *ngFor="let tag of tags"
+            class="badge badge-pill px-2 py-2 text-white mr-1 tag"
+            [style.background-color]="'#' + tag.BackColor"
+            (mouseenter)="onTagHovered(tag)"
+            (mouseleave)="onTagLeft(tag)">
+            {{ tag.ObjectTagName }}
+            <span *ngIf="hoveredTag?.ObjectTagInstanceID === tag.ObjectTagInstanceID && readonly === false"
+                class="remove-tag cursor-pointer" 
+                (click)="removeTag(tag)">
+                <i class="fas fa-times"></i>
+            </span>
+        </span>
+        <span
+            *ngIf="isAdding === true"
+            class="badge badge-pill px-2 py-2 text-dark mr-1 mb-1 shimmer">
+            {{ 'langLoading' | _translate }}
+        </span>
+        <button *ngIf="readonly === false"
+            type="button"
+            class="btn btn-info btn-fab m-1 rounded-circle"
+            (click)="openTagEditor()">
+            <i class="fa fa-plus"></i>
+        </button>
+        <div class="tag-input-container">
+            <div class="tags-editor" [class.tags-editor-dark]="isDark" [style.display]="tagEditorOpened === true ? 'block' : 'none'" clickOutside (clickOutside)="closeAll()">
+                <div class="row">
+                    <div class="col-12 d-flex align-items-center mb-1">
+                        <div class="form-group flex-grow-1 mb-0">
+                            <input type="text" class="form-control" [(ngModel)]="tagInput" (input)="onTagInput()" placeholder="{{ 'langSearchCreateTag' | _translate }}">
+                        </div>
+                        <button type="button"
+                            class="btn btn-transparent btn-fab mb-0 ml-1 rounded-circle close-button"
+                            [class.close-button-dark]="isDark === true"
+                            (click)="closeAll()">
+                            <i class="fa fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="col-12">
+                        <h5>{{ 'langResults' | _translate }}</h5>
+                    </div>
+                    <div class="col-12 d-flex flex-wrap align-items-center" *ngIf="loading === true">
+                        <span
+                            class="badge badge-pill px-2 py-2 text-dark mr-1 mb-1 shimmer">
+                            {{ 'langLoading' | _translate }}
+                        </span>
+                    </div>
+                    <div class="col-12 d-flex flex-wrap align-items-center" *ngIf="loading === false && filteredTags && filteredTags.length > 0; else newTag">
+                        <span
+                            *ngFor="let t of filteredTags"
+                            class="badge badge-pill px-2 py-2 text-white mr-1 mb-1 cursor-pointer"
+                            [style.background-color]="'#' + t.BackColor"
+                            (click)="assignTag(t)">
+                            {{ t.ObjectTagName }}
+                        </span>
+                    </div>
+                    <ng-template #newTag>
+                        <div *ngIf="loading === true" class="col-12 d-flex align-items-center justify-content-center"></div>
+                        <div *ngIf="loading === false" class="col-12 d-flex align-items-center justify-content-center">
+                            <p *ngIf="tagInput && tagInput.length > 0" class="m-0">{{ 'langSearchNoTags' | _translate }}</p>
+                            <p *ngIf="!tagInput || tagInput.length === 0" class="m-0">{{ 'langSearchNoInput' | _translate }}</p>
+                        </div>
+                    </ng-template>
+                    <hr />
+                    <div class="col-12 mt-3">
+                        <h5>{{ 'langSelectColor' | _translate }}</h5>
+                    </div>
+                    <div class="col-12 d-flex flex-wrap align-items-center">
+                        <span *ngFor="let color of colors" [style.background-color]="'#' + color.BackColor" class="color-button" (click)="selectColor(color)">
+                            <i class="fas fa-check" *ngIf="selectedColor && selectedColor.ColorID === color.ColorID"></i>
+                        </span>
+                    </div>
+                    <div class="col-12 text-right">
+                        <button type="button" class="btn btn-success btn-fab m-1" [disabled]="selectedColor === null" (click)="addTag(tagInput, selectedColor)">
+                            <i class="fa fa-plus"></i>
+                            &nbsp;{{ 'langNewTag' | _translate }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

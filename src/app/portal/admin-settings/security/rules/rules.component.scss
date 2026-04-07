@@ -1,0 +1,101 @@
+.criteria-selector {
+  list-style: none;
+}
+
+.dropdown {
+  margin-left: -0.25rem;
+}
+
+/*.dropdown-menu li {
+  line-height: 0.5rem;
+}*/
+
+.selected-criteria-option {
+  margin-left: 5rem;
+}
+
+.selected-criteria-option-text {
+  width: 2.8rem;
+  display: inline-block;
+  border-radius: 50%;
+  height: 2.8rem;
+  padding-top: 0.3rem;
+  border: 2px solid lightgray;
+  text-align: center;
+  color: gray;
+  position: relative;
+}
+
+.selected-criteria-option-text:before {
+  position: absolute;
+  border: 0.5px solid lightgray;
+  width: 0;
+  height: 1rem;
+  display: block;
+  content: '';
+  left: 50%;
+  bottom: 2.6rem;
+}
+
+.selected-criteria-option-text:after {
+  position: absolute;
+  border: 0.5px solid lightgray;
+  width: 0;
+  height: 1rem;
+  display: block;
+  content: '';
+  left: 50%;
+  top: 2.6rem;
+}
+
+.criteria-selector li a i .fa-plus {
+  color: #3599FF;
+  border-radius: 50%;
+  border: 2px solid #3599FF;
+  width: 2.8rem;
+  height: 2.8rem;
+}
+
+.criteria-selector li a i .fa-plus:before {
+  padding-left: 0.8rem;
+  padding-top: 0.8rem;
+  display: inline-block;
+}
+
+::ng-deep .date {
+  width: 100% !important;
+}
+
+::ng-deep.ng-touched.ng-invalid {
+  input {
+    border: 1px solid red;
+  }
+}
+
+.custom-date-input {
+  display: inline-block;
+  width: 50%;
+  height: 2.7rem !important;
+  position: relative;
+  top: 0.1rem;
+}
+
+.custom-date-dropdown {
+  display: inline-block;
+}
+.nav-link-custom {
+  padding: 0.5rem 4rem !important;
+}
+body.layout-zoom-small .dropdown-item-custom {
+  line-height: 0.20rem !important;
+}
+body.layout-zoom .dropdown-item-custom {
+  line-height: 0.20rem !important;
+}
+.dropdown-item-custom {
+  height: calc(1.7rem + 6px) !important;
+  line-height: 0.20rem !important;
+}
+.fa-plus {
+  font-size: 15.5px !important;
+}

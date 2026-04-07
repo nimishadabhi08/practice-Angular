@@ -1,0 +1,16 @@
+.checkboxObject{
+  width: 25px;
+  height: 25px;
+}
+.textboxObject {
+  width: 100%;
+  height: 35px;
+  border: 1px solid #b1a9a9;
+}
+.table-striped tbody tr:nth-of-type(odd) {
+  background-color: initial !important;
+}
+.objectName {
+  vertical-align: top;
+  font-size: medium;
+}

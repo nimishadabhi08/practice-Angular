@@ -1,0 +1,122 @@
+.tags-container {
+    .tags-editor {
+        position: absolute;
+        display: none;
+        min-width: 100%;
+        min-height: 200px;
+        width: 350px;
+        border-radius: 10px;
+        background-color: #fff;
+        z-index: 2000;
+        padding: 20px;
+        box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+
+        &-dark {
+          background: #404258;
+        }
+    
+        .color-button {
+            width: 32px;
+            height: 32px;
+            display: inline-block;
+            border-radius: 50%;
+            margin: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+        }
+    }
+    
+    .tag-input-container {
+        position: relative;
+    }
+}
+
+.close-button {
+  color: #555555;
+
+  &-dark {
+    color: #fff;
+  }
+}
+
+.tag {
+  position: relative;
+}
+
+.remove-tag {
+  width: 35px;
+  height: 35px;
+  top: 0;
+  right: 0;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.7);
+  color: #555555;
+  position: absolute;
+  transform: opacity ease-in-out 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shimmer {
+    background: #f6f7f8;
+    background-image: linear-gradient(to right, #f6f7f8 0%, #edeef1 20%, #f6f7f8 40%, #f6f7f8 100%);
+    background-repeat: no-repeat;
+    background-size: 800px 104px; 
+    display: inline-block;
+    position: relative; 
+
+    -webkit-animation-duration: 1s;
+    animation-duration: 1s;
+    -webkit-animation-fill-mode: forwards; 
+    animation-fill-mode: forwards; 
+    -webkit-animation-iteration-count: infinite;
+    animation-iteration-count: infinite;
+    -webkit-animation-name: placeholderShimmer;
+    animation-name: placeholderShimmer;
+    -webkit-animation-timing-function: linear;
+    animation-timing-function: linear;
+}
+
+.shimmer-light {
+    background: #fff;
+    background-image: linear-gradient(to right, #fff 0%, #edeef1 20%, #fff 40%, #fff 100%);
+    background-repeat: no-repeat;
+    background-size: 800px 104px; 
+    display: inline-block;
+    position: relative; 
+
+    -webkit-animation-duration: 1s;
+    animation-duration: 1s;
+    -webkit-animation-fill-mode: forwards; 
+    animation-fill-mode: forwards; 
+    -webkit-animation-iteration-count: infinite;
+    animation-iteration-count: infinite;
+    -webkit-animation-name: placeholderShimmer;
+    animation-name: placeholderShimmer;
+    -webkit-animation-timing-function: linear;
+    animation-timing-function: linear;
+}
+
+@-webkit-keyframes placeholderShimmer {
+    0% {
+      background-position: -468px 0;
+    }
+    
+    100% {
+      background-position: 468px 0; 
+    }
+}
+
+@keyframes placeholderShimmer {
+    0% {
+      background-position: -468px 0;
+    }
+    
+    100% {
+      background-position: 468px 0; 
+    }
+}

@@ -1,0 +1,20 @@
+<search-bar name="search"
+            (search)="search($event)"
+            [results]="results"
+            optionLabel="name"
+            (resultSelected)="onResultSelected($event)"
+            (clearResult)="onClearCompany()"
+            placeholder="{{ 'langPleaseenteracompanyname' | _translate }}"
+            [(ngModel)]="selectedCompany"
+            [readonly]="readonly"
+            [companyError]="companyError"
+            [isValidationRequired]="isValidationRequired"
+            [disabled]="disabled">
+</search-bar>
+<a *ngIf="showViewAll" class="view-all"
+    (click)="getAllCompany()">
+    {{'langViewAll' | translate}}
+</a>
+<app-company-view-all #viewAllCompanyModal [companyList]="companyList" [header]="header"
+    (selectedCompany)="selectedCompanyEvent($event)" (closeModal)="onCloseModal()">
+</app-company-view-all>

@@ -1,0 +1,300 @@
+<div class="widget" widget>
+  <div *ngIf="ateraModel" class="widget-body">
+
+    <header class="col-12 mb-3 overflowDropdown">
+      <div class="widget-controls head_btn_group d-flex flex-row align-items-center">
+        <button class="btn btn-default float-right ml-2 mr-2" type="button" (click)="showLog()" *ngIf="current_user?.CloudVersion">
+          <span>{{'langSyncLogs' | _translate }}</span>
+        </button>
+        <button [routerLink]="['/app/admin-settings/site-settings/integrations']" class="btn btn-default float-right" type="button">
+          <span>{{'langBacktoIntegrations' | _translate }}</span>
+        </button>
+        <app-help-link class="float-right" href="https://kb.siportal.com/?U=gVSqf5OJ" tooltipContent="{{ 'langHelpAteraIntegration' | _translate }}"></app-help-link>
+      </div>
+      <h2>
+        <span class="fw-semi-bold">
+          <i class="fa fa-cabinet main-credential-icon"></i> {{ ateraModel?.Title }}
+        </span>
+      </h2>
+    </header>
+
+    <div class="tabbable tabs-right">
+      <ul class="nav nav-tabs">
+        <li class="nav-item">
+          <a (click)="getSetting()" class="nav-link active" href="#tab-setting" data-toggle="tab">{{ ateraModel.Tabs[0].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getSiteMappings()" [ngClass]="{'disabled': !configurationFilled}" class="nav-link" href="#tab-site-mappings" data-toggle="tab">{{ ateraModel.Tabs[1].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getFolderMappings()" [ngClass]="{'disabled': !configurationFilled}" class="nav-link" href="#tab-folder-mappings" data-toggle="tab">{{ ateraModel.Tabs[2].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getDeviceTypeMappings()" [ngClass]="{'disabled': !configurationFilled}" class="nav-link" href="#tab-device-type-mappings" data-toggle="tab">{{ ateraModel.Tabs[3].Title }}</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" [ngClass]="{'disabled': !configurationFilled}" href="#tab-imoprt-contacts" data-toggle="tab">{{ ateraModel.Tabs[4].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [ngClass]="{'disabled': !configurationFilled}" href="#tab-imoprt-contracts" data-toggle="tab">{{ ateraModel.Tabs[5].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getImportDeviceSetting()" [ngClass]="{'disabled': !configurationFilled}" class="nav-link" href="#tab-imoprt-devices" data-toggle="tab">{{ ateraModel.Tabs[6].Title }}</a>
+        </li>
+      </ul>
+
+      <div class="tab-content space-mobile-remove">
+
+        <div class="tab-pane btn-eye active show" id="tab-setting">
+          <div *ngIf="!this.configurationFilled" class="row mb-3">
+            <div class="col-12">
+              <p-message severity="info" text="{{'langPleasesavethistabtocontinue_atera' | _translate }}"></p-message>
+            </div>
+          </div>
+          <form name="form" (ngSubmit)="onSubmit()" [formGroup]="ateraForm">
+            <div class="row mt-4">
+              <div class="col-8">
+                <div class="row">
+                  <div class="col">
+                    <p-inputSwitch formControlName="ateraEnable"></p-inputSwitch>
+                    <label class="label ml-4" style="position: relative; bottom: 6px;">{{ ateraModel.AteraEnable.Title }}</label>
+                  </div>
+
+                </div>
+                <div class="row">
+                  <div class="col">
+                    <p-inputSwitch formControlName="ateraContactSync"></p-inputSwitch>
+                    <label class="label ml-4" style="position: relative; bottom: 6px;">{{ ateraModel.AteraContactSync.Title }}</label>
+                  </div>
+                  <div class="col">
+                    <p-inputSwitch formControlName="ateraContractSync"></p-inputSwitch>
+                    <label class="label ml-4" style="position: relative; bottom: 6px;">{{ ateraModel.AteraContractSync.Title }}</label>
+                  </div>
+
+                </div>
+                <div class="row">
+                  <div class="col">
+                    <p-inputSwitch formControlName="ateraDeviceSync"></p-inputSwitch>
+                    <label class="label ml-4" style="position: relative; bottom: 6px;">{{ ateraModel.AteraDeviceSync.Title }}</label>
+                  </div>
+                  <div class="col">
+                    <p-inputSwitch formControlName="ateraClientCreate"></p-inputSwitch>
+                    <label class="label ml-4" style="position: relative; bottom: 6px;">{{ ateraModel.AteraClientCreate.Title }}</label>
+                  </div>
+
+                </div>
+              </div>
+
+              <div class="col-12 mt-2">
+                <div class="form-group">
+                  <label class="label">{{ ateraModel.AteraKey.Title }}</label>
+                  <input formControlName="ateraKey" type="text" class="form-control" name="ateraKey" placeholder="{{ ateraModel.AteraKey.Placeholder }}">
+                  <div *ngIf="ateraKey.invalid && (ateraKey.dirty || ateraKey.touched)">
+                    <div class="text-danger"
+                         *ngIf="ateraKey.errors.required">
+                      {{'langPleaseprovidekey' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ ateraModel.AteraDefaultContactType.Title }}</label>
+                  <div class="form-group">
+                    <p-dropdown formControlName="ateraDefaultContactType"
+                                [options]="defaultContactTypeOptions" filter="true"
+                                class="form-control-select select-type">
+                    </p-dropdown>
+                  </div>
+
+                  <div *ngIf="ateraDefaultContactType.invalid && (ateraDefaultContactType.dirty || ateraDefaultContactType.touched)">
+                    <div class="text-danger"
+                         *ngIf="ateraDefaultContactType.errors.required">
+                      {{'langPleaseselectadefaultcontacttype' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="row mt-4">
+              <div class="col-12 text-right">
+                <button class="btn btn-primary btn-fab ml-2" type="button" (click)="testSetting()" [disabled]="ateraKey.invalid">{{'langTestAtera' | _translate }}</button>
+                <button class="btn btn-primary btn-fab ml-2" type="submit" [disabled]="!ateraForm.valid">{{'langUpdateSettings' | _translate }}</button>
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-site-mappings">
+          <table *ngIf="ateraSiteMappingsModel" class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>
+                  {{'langAteraSite' | _translate }}
+                </th>
+                <th>
+                  {{'langPortal' | _translate }} {{'langCompany' | _translate }}
+                </th>
+                <th>
+                  {{'langPortal' | _translate }} {{'langSite' | _translate }}
+                </th>
+              </tr>
+            </thead>
+            <tbody [formGroup]="siteMappingGroup">
+              <tr *ngFor="let row of ateraSiteMappingsModel?.ForeignSites" formGroupName="{{ row.ForeignClientID }}">
+                <td>{{ row.ForeignSiteName }}</td>
+                <td style="display: contents;">
+                  <div class="m-2">
+                    <company-search-bar
+                      name="company"
+                      [selectedCompany]="row.MappedClientName"
+                      (selectedCompanyChange)="onCompanyChange($event, row.ForeignClientID)">
+                    </company-search-bar>
+                  </div>
+                </td>
+                <td>
+                  <p-dropdown [options]="getSiteOptionsByForeignSiteID(row.ForeignClientID)"
+                              formControlName="site"
+                              (onChange)="updateSiteMapping(row.ForeignClientID)"
+                              filter="true" appendTo="body"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-folder-mappings">
+          <table *ngIf="ateraFolderMappingsModel" class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>
+                  {{ 'langAteraFolder' | _translate }}
+                </th>
+                <th>
+                  {{ 'langForeignClientName' | _translate }}
+                </th>
+                <th>
+                  {{ 'langPortal' | _translate }} {{ 'langCompany' | _translate }}
+                </th>
+                <th>
+                  {{ 'langPortal' | _translate }} {{ 'langSite' | _translate }}
+                </th>
+              </tr>
+            </thead>
+            <tbody [formGroup]="folderMappingGroup">
+              <tr *ngFor="let row of ateraFolderMappingsModel?.ForeignFolders" formGroupName="{{ row.ForeignClientID }}">
+                <td>{{ row.ForeignFolderName }}</td>
+                <td>{{ row.ForeignClientName }}</td>
+                <td>
+                  <company-search-bar
+                    name="company"
+                    [selectedCompany]="row.MappedClientName"
+                    (selectedCompanyChange)="onFolderCompanyChange($event, row.ForeignClientID)">
+                  </company-search-bar>
+                </td>
+                <td>
+                  <p-dropdown [options]="getSiteOptionsByForeignSiteID(row.ForeignClientID)"
+                              formControlName="site"
+                              (onChange)="updateFolderMapping(row.ForeignClientID)"
+                              filter="true" appendTo="body"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-device-type-mappings">
+          <table *ngIf="ateraDeviceTypeMappingModel" class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>
+                  {{'langAteraType' | _translate }}
+                </th>
+                <th>
+                  {{'langPortal' | _translate }} {{'langDeviceType' | _translate }}
+                </th>
+                <th>
+                  {{'langDHCP' | _translate }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of ateraDeviceTypeMappingModel.ForeignTypes">
+                <td>{{ item.ForeignType }}</td>
+                <td>
+                  <select (change)="deviceTypeMappingChange($event,item,false)" class="form-control" [(ngModel)]="item.DeviceTypeID" [name]="item.ForeignTypeID">
+                    <option *ngFor="let d of deviceTypeOptions" [value]="d.value">{{d.label}}</option>
+                  </select>
+
+                </td>
+                <td>
+                  <select (change)="deviceTypeMappingChange($event,item,true)" class="form-control" name="dhcp_{{item.ForeignTypeID}}" [(ngModel)]="item.DHCP">
+                    <option *ngFor="let d of dhcpOptions" [value]="d.value">{{d.label}}</option>
+                  </select>
+
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-imoprt-contracts">
+          <div *ngIf="ateraModel && ateraModel?.AteraKey.Text != ''">
+            <div class="col-12" style="margin-left:-43px">
+              <button class="btn btn-primary btn-fab" type="button" (click)="importContracts()">{{'langImportContracts' | _translate }}</button>
+            </div>
+            <div [innerHTML]="importContractResponse" class="col-12" style="margin-left:-43px">
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-imoprt-contacts">
+          <div *ngIf="ateraModel && ateraModel?.AteraKey.Text != ''">
+            <div class="col-12" style="margin-left:-43px">
+              <button class="btn btn-primary btn-fab" type="button" (click)="importContacts()">{{'langImportContacts' | _translate }}</button>
+            </div>
+            <div [innerHTML]="importContactResponse" class="col-12" style="margin-left:-43px">
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-imoprt-devices">
+          <div *ngIf="ateraImportDeviceModel">
+            <div class="col-12">
+              <p-inputSwitch (onChange)="onToggleIntegrationSyncDeviceDeletion()" [(ngModel)]="ateraImportDeviceModel.AteraDeviceSyncDeletion.Value"></p-inputSwitch>
+              <label class="label ml-4" style="position: relative; bottom: 6px;">{{ ateraImportDeviceModel.AteraDeviceSyncDeletion.Title }}</label>
+            </div>
+
+            <div class="col-12">
+              <p-inputSwitch (onChange)="onToggleIntegrationSyncSite()" [(ngModel)]="ateraImportDeviceModel.AteraDisableSiteSync.Value"></p-inputSwitch>
+              <label class="label ml-4" style="position: relative; bottom: 6px;">{{ ateraImportDeviceModel.AteraDisableSiteSync.Title }}</label>
+            </div>
+
+            <div class="col-12">
+              <p-inputSwitch (onChange)="onToggleIntegrationSyncSNMPDevices($event)" [(ngModel)]="ateraImportDeviceModel.AteraSNMPDevicesSync.Value"></p-inputSwitch>
+              <label class="label ml-4" style="position: relative; bottom: 6px;">{{ ateraImportDeviceModel.AteraSNMPDevicesSync.Title }}</label>
+            </div>
+
+            <div class="col-12 mt-2">
+              <button class="btn btn-primary btn-fab" type="button" (click)="importDevices()">{{'langImport' | _translate }} {{'langObjectDevices' | _translate }}</button>
+            </div>
+            <div [innerHTML]="importDeviceResponse" class="col-12">
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+<iframe-modal #iframeModal></iframe-modal>

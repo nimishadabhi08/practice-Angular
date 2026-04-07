@@ -1,0 +1,34 @@
+<!-- Add Address -->
+<div bsModal #mapsModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true" id="EditModal" (onHide)="onHide()"
+     [config]="{backdrop: true, ignoreBackdropClick: false }"
+>
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name" style="margin-left: 261px;">
+    <div class="modal-dialog modal-xl">
+      <div *ngIf="canMapShow" class="modal-content">
+        <div class="modal-header">
+          <h4>{{ record?.label }}</h4>
+          <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <agm-map [latitude]="mapOptions.lat"
+          [longitude]="mapOptions.lng" [zoom]="mapOptions.zoom" [fitBounds]="true">
+          <agm-marker *ngFor="let data of markers" [latitude]="data.lat" [longitude]="data.lng" [agmFitBounds]="true">
+            <agm-info-window [disableAutoPan]="false">
+              <div>
+                <h5>
+                  <a style="color:blue;" (click)="goToSite(data)" href="javascript:void(0)">{{data.title}}</a>
+                </h5>
+                <p style="color:blue;">
+                  {{data.address}}
+                </p>
+              </div>
+            </agm-info-window>
+          </agm-marker>
+        </agm-map>
+
+      </div>
+    </div>
+  </div>
+</div>

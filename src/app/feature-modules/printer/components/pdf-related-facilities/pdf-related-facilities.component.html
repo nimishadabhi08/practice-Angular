@@ -1,0 +1,33 @@
+<div 
+    *ngIf="relatedFacilities?.length > 0" 
+    class="headerMargin">
+    <h3 class="underline">Facilities</h3>
+    <table class="table customTableBorderMain">
+    <thead>
+        <tr  class="customTableBorder">
+        <th class="customTableBorder">Facility Type</th>
+        <th class="customTableBorder">Name</th>
+        <th class="customTableBorder">Contact</th>
+        <th class="customTableBorder">Description</th>
+        <th class="customTableBorder">Address</th>
+        <th class="customTableBorder" *ngIf="type==''">City</th>
+        <th class="customTableBorder" *ngIf="type==''">State</th>
+        <th class="customTableBorder">Users</th>
+        <th class="customTableBorder">Notes</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr  class="customTableBorder" *ngFor="let item of relatedFacilities">
+        <td class="customTableBorder">{{ item.facilitytype }}</td>
+        <td class="customTableBorder">{{ item.Name }}</td>
+        <td class="customTableBorder">{{ item.FirstName }} {{ item.LastName }}</td>
+        <td class="customTableBorder">{{ item.Description }}</td>
+        <td class="customTableBorder">{{ item.address }}</td>
+        <td class="customTableBorder" *ngIf="type==''">{{ item.city }}</td>
+        <td class="customTableBorder" *ngIf="type==''">{{ item.state }}</td>
+        <td class="customTableBorder">{{ item.FacilityNumberOfPCs }}</td>
+        <td class="customTableBorder">{{ item.Description }}</td>
+        </tr>
+    </tbody>
+    </table>
+</div>

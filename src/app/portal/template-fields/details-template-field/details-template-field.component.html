@@ -1,0 +1,202 @@
+<div bsModal #detailsTemplateFieldModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+    aria-labelledby="mySmallModalLabel" aria-hidden="true" id="EditModal" [config]="{backdrop: 'static'}">
+    <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content" style="min-height: 500px;">
+                <div class="modal-header">
+                    <h4 id="dialog-events-name"
+                        class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+                        <span>{{ 'langEditTemplateFieldValues' | _translate }} - {{ fieldTypeName }}</span>
+                    </h4>
+                    <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="input-group mb-2 grid-gilter-option">
+                                <div class="input-group-prepend">
+                                    <div class="input-group-text">
+                                        <i class="fa-fw fa fa-search"></i>
+                                    </div>
+                                </div>
+                                <input #filter
+                                    *ngIf="config.filtering"
+                                    [ngTableFiltering]="config.filtering"
+                                    (tableChanged)="changeFilter(config)"
+                                    class="form-control input-no-border bg-gray-lighter filter-grid"
+                                    placeholder="{{'langFilter' | _translate }}" type="text" />
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="primeng-datatable-container mobile-scroll-class">
+                                <p-table #dataTable
+                                    [tableStyle]="{'table-layout':'auto'}"
+                                    [columns]="columns"
+                                    [value]="paginatedList"
+                                    [paginator]="false"
+                                    [responsive]="true"
+                                    [scrollable]="false"
+                                    rows="itemsPerPage"
+                                    [resizableColumns]="true"
+                                    [autoLayout]="true">
+                                    <ng-template pTemplate="header" let-columns>
+                                        <tr>
+                                            <th *ngFor="let c of columns" [pSortableColumn]="c.field"
+                                                (click)="changeSort($event)">
+                                                {{ c.langKey | _translate }}
+                                            </th>
+                                            <th>
+                                                {{ 'langOptions' | _translate }}
+                                            </th>
+                                        </tr>
+                                    </ng-template>
+                                    <ng-template pTemplate="body" let-record="$implicit" let-rowIndex="rowIndex" let-columns="columns">
+                                        <tr>
+                                            <ng-container *ngFor="let c of columns" [ngSwitch]="c.field">
+                                                <td *ngSwitchCase="'ItemValue'">
+                                                    <div *ngIf="!selectedField || selectedField.itemID !== record.itemID">
+                                                        {{ record?.ItemValue }}
+                                                    </div>
+                                                    <ng-container *ngIf="selectedField && selectedField.itemID === record.itemID" [ngSwitch]="field.fieldType">
+                                                        <ng-container *ngSwitchCase="FieldType.RText">
+                                                            <div class="form-group mb-0">
+                                                                <input class="form-control" type="text" #fieldItemValue [(ngModel)]="value">
+                                                            </div>
+                                                        </ng-container>
+                                                        <ng-container *ngSwitchCase="FieldType.Password">
+                                                            <div class="form-group mb-0">
+                                                                <input class="form-control" type="text" #fieldItemValue [(ngModel)]="value">
+                                                            </div>
+                                                        </ng-container>
+                                                        <ng-container *ngSwitchCase="FieldType.Hyperlink">
+                                                            <div class="form-group mb-0">
+                                                                <input class="form-control" type="text" #fieldItemValue [(ngModel)]="value">
+                                                            </div>
+                                                        </ng-container>
+                                                        <ng-container *ngSwitchCase="FieldType.Ntext">
+                                                            <div class="form-group mb-0">
+                                                                <textarea class="form-control" type="text" #fieldItemValue [(ngModel)]="value"></textarea>
+                                                            </div>
+                                                        </ng-container>
+                                                        <ng-container *ngSwitchCase="FieldType.Bool">
+                                                            <div class="form-group mb-0">
+                                                                <div class="d-inline-flex align-items-center checkbox-ios bool">
+                                                                    <label class="switch m-0 mr-2">
+                                                                        <input class="ios"
+                                                                            type="checkbox"
+                                                                            [(ngModel)]="value" /><i></i>
+                                                                    </label>
+                                                                </div>
+                                                            </div>
+                                                        </ng-container>
+                                                        <ng-container *ngSwitchCase="FieldType.Decimal">
+                                                            <div class="form-group mb-0">
+                                                                <input class="form-control" type="number" #fieldItemValue [(ngModel)]="value">
+                                                            </div>
+                                                        </ng-container>
+                                                        <ng-container *ngSwitchCase="FieldType.Integer">
+                                                            <div class="form-group mb-0">
+                                                                <input class="form-control" type="number" #fieldItemValue [(ngModel)]="value">
+                                                            </div>
+                                                        </ng-container>
+                                                        <ng-container *ngSwitchCase="FieldType.Date">
+                                                            <datetime [(ngModel)]="value"
+                                                                [timepicker]="false"  
+                                                                date-format="MM/DD/YYYY"
+                                                                parse-format="MM/DD/YYYY"
+                                                                [datepicker]="{ icon: 'fa fa-calendar', autoclose:true, placeholder:'Select Date', autocomplete:false, format: dateFormatForNg2Datetime }">
+                                                            </datetime>
+                                                        </ng-container>
+                                                        <ng-container *ngSwitchCase="FieldType.File">
+                                                            <p-fileUpload [name]="'field'+field.fieldid"
+                                                                height="100"
+                                                                customUpload="true"
+                                                                [showUploadButton]="false"
+                                                                auto="true"
+                                                                [showCancelButton]="false"
+                                                                (uploadHandler)="uploadFile($event, field, record)">
+                                                            <ng-template let-file pTemplate="file">
+                                                                <div>{{file.name}}</div>
+                                                            </ng-template>
+                                                        </p-fileUpload>
+                                                        </ng-container>
+                                                        <ng-container *ngSwitchDefault>
+                                                            <span></span>
+                                                        </ng-container>
+                                                    </ng-container>
+                                                </td>
+                                                <td *ngSwitchDefault>
+                                                    {{ record[c.field] }}
+                                                </td>
+                                            </ng-container>
+                                            <td>
+                                                <ng-container
+                                                    *ngIf="!selectedField || (selectedField?.itemID !== record.itemID)">
+                                                    <a href="javascript:void(0)" *ngIf="record.ItemValue && field.fieldType !== FieldType.Object"
+                                                        (click)="editValue(record)"
+                                                        tooltip="{{ 'langEdit' | _translate }}"
+                                                        class="m-1 text-info">
+                                                        <i class="fas fa-edit"></i>
+                                                    </a>
+                                                    <a href="javascript:void(0)" *ngIf="!record.ItemValue || field.fieldType === FieldType.Object"
+                                                        (click)="addValue(record)"
+                                                        tooltip="{{ 'langAdd' | _translate }}"
+                                                        class="m-1 text-success">
+                                                        <i class="fas fa-plus"></i>
+                                                    </a>
+                                                    <a href="javascript:void(0)" *ngIf="record.ItemValue && field.fieldType === FieldType.Object"
+                                                        (click)="removeValue(record)"
+                                                        tooltip="{{ 'langRemove' | _translate }}"
+                                                        class="m-1 text-danger">
+                                                        <i class="fas fa-trash"></i>
+                                                    </a>
+                                                </ng-container>
+                                                <div *ngIf="selectedField?.itemID === record.itemID"
+                                                    class="d-flex align-items-center">
+                                                    <a href="javascript:void(0)"
+                                                        class="btn btn-success text-dark mr-2 mb-0" *ngIf="value !== null && value !== undefined && field.fieldType !== FieldType.File"
+                                                        (click)="applyValue(record)">
+                                                        <span class="mr-1">{{ 'langApply' | _translate }}</span>
+                                                        <i class="fas fa-check"></i>
+                                                    </a>
+                                                    <a href="javascript:void(0)" class="text-danger"
+                                                        tooltip="{{ 'langCancel' | _translate }}"
+                                                        (click)="cancel(record)">
+                                                        <i class="fas fa-times"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </ng-template>
+                                </p-table>
+                                <div class="primeng-no-data" *ngIf="paginatedList?.length==0">
+                                    {{'langNoData' | _translate }}
+                                </div>
+                                <div class="primeng-paging-container">
+                                    <p-paginator #paginator [rows]="itemsPerPage" [totalRecords]="filteredList?.length"
+                                      (onPageChange)="changePage($event)">
+                                    </p-paginator>
+                                    <p class="card card-block card-header flex-direction-none d-flex justify-content-between align-items-center">
+                                        <span *ngIf="config.paging">{{'langPage' | _translate }}: {{page}} / {{numPages}}</span>
+                                        <span>
+                                            {{'langPer' | _translate }} {{'langPage' | _translate }}:
+                                            <select (change)="onPageLengthChange($event)" [value]="this.itemsPerPage">
+                                                <option *ngFor="let x of perPageList" [ngValue]="x">{{x}}</option>
+                                                <option [value]="list?.length">{{'langAll' | _translate }}</option>
+                                            </select>
+                                        </span>
+                                        <span>
+                                            {{'langTotalRecords' | _translate }}: {{ list?.length }}
+                                        </span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <add-object-field #addObjectFieldComponent [pageType]="'TEMPLATE'" (addEvent)="addObject($event)"></add-object-field>
+    </div>

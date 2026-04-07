@@ -1,0 +1,40 @@
+<!-- Add Address -->
+<div bsModal #addNewOption="bs-modal" class="modal fade child-overlay" tabindex="-1" role="dialog"
+  aria-labelledby="mySmallModalLabel" aria-hidden="true" [config]="{backdrop: 'static',  keyboard: false}">
+  <div class="model fade in show sub-child-popup" role="dialog" aria-labelledby="dialog-auto-name">
+    <form>
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4>{{ 'langAddValue' | _translate }}</h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="row">
+              <div class="col-12 col-sm-12">
+                <div class="form-group">
+                  <label class="label w-100">
+                    {{ 'langInsertNewValue' | _translate }}
+                  </label>
+                  <input
+                    #valueInput
+                    type="text"
+                    class="form-control"
+                    [(ngModel)]="value"
+                    [name]="'field'+field?.FieldID+'Other'"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" (click)="close()">{{ 'langBack' | _translate }}</button>
+            <button class="btn btn-success btn-fab" (click)="onSave()">{{ 'langSave' | _translate }}</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

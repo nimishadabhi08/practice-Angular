@@ -1,0 +1,312 @@
+<div class="widget" widget>
+  <div *ngIf="configurationImportModel" class="widget-body">
+
+    <widget-header [title]="configurationImportModel.name" [description]="configurationImportModel.description"
+      [icon]="configurationImportModel.icon"></widget-header>
+
+    <div class="row px-3">
+      <div class="col-12 mb-3">
+        <h4>{{'langChooseFileRepo' | _translate }}</h4>
+      </div>
+
+      <div class="col-12 table-responsive">
+        <table class="table table-bordered table-striped">
+          <thead>
+            <tr>
+              <th>{{'langName' | _translate }}</th>
+              <th>{{'langType' | _translate }}</th>
+              <th>{{'langPath' | _translate }}</th>
+              <th>{{'langUseThisRepo' | _translate }}</th>
+              <th>{{'langAction' | _translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of configurationImportModel.FileRepositories.FileRepositories">
+              <td>{{ item.Name }}</td>
+              <td>{{ item.ShareType }}</td>
+              <td>{{ item.Path }}</td>
+              <td>
+                <input type="radio" name="useThisRepository" id="{{'useThisRepository' + item.RepositoryID}}"
+                  value="{{ item.RepositoryID }}" [checked]="item.UseThisRepository === 'checked' ? true : false"
+                  (click)="useThisRepository(item)">
+              </td>
+              <td class="text-center">
+                <a href="javascript:void(0)" class="m-1 text-danger" (click)="deleteFileRepository(item)"><i
+                    class="fas fa-trash-alt"></i></a>
+              </td>
+            </tr>
+            <tr *ngIf="configurationImportModel.FileRepositories.FileRepositories.length === 0">
+              <td colspan="5" class="text-center">{{'langNoData' | _translate }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="col-12">
+        <button type="button" class="btn btn-primary btn-fab mr-2" (click)="importConfigurations()">{{'langImportConfigurationsFromRepo' | _translate }}
+          </button>
+        <button type="button" class="btn btn-primary btn-fab" (click)="openCreateNewRepositoryModal()">{{'langCreateNewRepo' | _translate }}
+         </button>
+      </div>
+    </div>
+
+    <div class="tabbable tabs-right mt-3">
+      <ul id="tabs33" class="nav nav-tabs">
+        <li class="nav-item">
+          <a class="nav-link active" href="#tab-importRules" data-toggle="tab">{{'langImportRules' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getQueue()" class="nav-link" href="#tab-queue" data-toggle="tab">{{'langQueue' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getLogs()" class="nav-link" href="#tab-logs" data-toggle="tab">{{'langLogs' | _translate }}</a>
+        </li>
+      </ul>
+
+      <div class="tab-content space-mobile-remove">
+
+        <!-- Import Rules -->
+        <div class="tab-pane btn-eye active show" id="tab-importRules">
+
+          <form name="form">
+            <div class="row">
+              <div class="col-12">
+                <div class="card col-12 border">
+                  <div class="card-header row">
+                    <div class="col-12">
+                      <div class="row justify-content-between m-0 mt-1">
+                        <h2 class="m-0 interaction-icon">{{'langAddImportRule' | _translate }}</h2>
+                        <button type="button" class="btn btn-default justify-content-end align-items-center"
+                          (click)="openAddRuleBox()" *ngIf="!addRuleBoxIsOpen"><i class="fa fa-plus"
+                            tooltip="{{'langAdd' | _translate }}"></i></button>
+                        <button type="button" class="btn btn-default justify-content-end align-items-center"
+                          (click)="closeAddRuleBox(true)" *ngIf="addRuleBoxIsOpen"><i class="fa fa-times"
+                            tooltip="{{'langClose' | _translate }}"></i></button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="card-body row" *ngIf="addRuleBoxIsOpen" [formGroup]="addRuleGroup">
+                    <div class="col-12">
+                      <div class="form-group">
+                        <label class="label">{{ importRulesModel?.RuleName.Title }}</label>
+                        <input formControlName="ruleName" type="text" class="form-control" required>
+                        <div *ngIf="ruleName.invalid && (ruleName.dirty || ruleName.touched)">
+                          <div class="text-danger" *ngIf="ruleName.errors.required">
+                           {{'langProvideName' | _translate }}
+                          </div>
+                          <div class="text-danger" *ngIf="ruleName.errors.maxlength">
+                            {{'lang50CharAllowed' | _translate }}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="col-12">
+                      <div class="form-group">
+                        <label class="label">{{ importRulesModel?.RuleType.Title }}</label>
+                        <div class="form-inline">
+                          <div *ngFor="let option of importRulesModel?.RuleType.Options[0].RadioOptions; let i = index;"
+                            class="form-check abc-radio mr-3">
+                            <input formControlName="ruleType" class="form-check-input" type="radio" name="ruleType"
+                              id="{{'ruleType' + i}}" value="{{option.Value}}">
+                            <label class="form-check-label" for="{{'ruleType' + i}}">{{ option.Text }}</label>
+                          </div> &nbsp; &nbsp;
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="col-12">
+                      <div class="form-group">
+                        <label class="label">{{ importRulesModel?.Import.Title }}</label>
+                        <div class="form-inline">
+                          <div *ngFor="let option of importRulesModel?.Import.Options[0].RadioOptions; let i = index;"
+                            class="form-check abc-radio mr-3">
+                            <input formControlName="import" class="form-check-input" type="radio" name="import"
+                              id="{{'import' + i}}" value="{{option.Value}}">
+                            <label class="form-check-label" for="{{'import' + i}}">{{ option.Text }}</label>
+                          </div> &nbsp; &nbsp;
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="col-12">
+                      <div class="form-group">
+                        <label>{{ importRulesModel?.Company.Title }}</label>
+                        <company-search-bar
+                          name="company"
+                          [(selectedCompany)]="selectedCompany">
+                        </company-search-bar>
+                      </div>
+                    </div>
+
+                    <div class="col-12">
+                      <div class="form-group">
+                        <label>{{ importRulesModel?.ItemType.Title }}</label>
+                        <p-dropdown formControlName="itemType" [options]="itemTypeOptions" filter="true"
+                          class="form-control-select"></p-dropdown>
+                      </div>
+                    </div>
+
+                    <div *ngIf="this.addRuleGroup.get('ruleType').value === '0'" class="col-12">
+                      <div class="form-group">
+                        <label class="label">Item</label>
+                        <div class="input-group w-100  input-group-no-border search-border">
+                          <input formControlName="item" type="text" name="item" class="form-control" #relation
+                            placeholder="{{'langEnter' | _translate }} {{'langItemName' | _translate }}..." (ngModelChange)="delayAction(relation, search, [$event])"
+                            (click)="isRelationshipSearch=false" required>
+                          <span class="input-group-append">
+                            <span class="input-group-text">
+                              <i class="far fa-search"></i>
+                            </span>
+                          </span>
+                          <div *ngIf="isSearchItem && !isItemSearch" class="spinner-border spinner-border-sm"></div>                          
+                        </div>
+                        <div *ngIf="item.invalid && (item.dirty || item.touched)">
+                          <div class="text-danger" *ngIf="item.errors.required">
+                            {{'langPleaseprovideanItem' | _translate }}
+                          </div>
+                        </div>
+
+                        <div *ngIf="searchResult?.length > 0 && !isItemSearch">
+                          <ul class="relation_li search-list dropwodn-style new_search">
+                            <li *ngFor="let result of searchResult">
+                              <a class="result-list" (click)="selectItem(result)">
+                                <i class="fa" [ngClass]="result.icon"> </i>
+                                <p>{{result?.name}} </p>
+                                <p> {{result?.description}} </p>
+                              </a>
+                            </li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="col-12">
+                      <button class="btn btn-primary btn-fab" type="button" (click)="addRule()">{{'langAdd' | _translate }}</button>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+
+            <div class="row">
+              <div class="col-12 table-responsive">
+                <table class="table table-bordered table-striped">
+                  <thead>
+                    <tr>
+                      <th>{{'langName' | _translate }}</th>
+                      <th>{{'langCompany' | _translate }}</th>
+                      <th>{{'langRuleType' | _translate }}</th>
+                      <th>{{'langImport' | _translate }}</th>
+                      <th>{{'langItemType' | _translate }}</th>
+                      <th>{{'langItem' | _translate }}</th>
+                      <th>{{'langClauses' | _translate }}</th>
+                      <th>{{'langOptions' | _translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let item of importRulesModel?.RuleList">
+                      <td>{{ item.Name }}</td>
+                      <td>{{ item.Company }}</td>
+                      <td>{{ item.RuleType }}</td>
+                      <td>{{ item.Import }}</td>
+                      <td>{{ item.ItemType }}</td>
+                      <td>{{ item.Item }}</td>
+                      <td>
+                        <a href="javascript:void(0)" (click)="getClauses(item)">{{'langClauses' | _translate }}</a>
+                      </td>
+                      <td class="text-center">
+                        <a href="javascript:void(0)" class="m-1 text-danger" (click)="deleteImportRule(item)"><i
+                            class="fas fa-trash-alt"></i></a>
+                      </td>
+                    </tr>
+                    <tr *ngIf="importRulesModel?.RuleList.length === 0">
+                      <td colspan="8" class="text-center">{{'langNoData' | _translate }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Queue -->
+        <div class="tab-pane btn-eye show" id="tab-queue">
+          <div class="row">
+            <div *ngIf="queueModel?.QueueList.length !== 0" class="col-12 table-responsive">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>{{'langFileNameCap' | _translate }}</th>
+                    <th>{{'langFileSize' | _translate }}</th>
+                    <th>{{'langFAILED' | _translate }} {{'langTime' | _translate }}</th>
+                    <th>Options <a href="javascript:void(0)" class="m-1" (click)="retryAllFiles()">({{'langRetryAllFiles' | _translate }})</a>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of queueModel?.QueueList">
+                    <td>{{ item.FileName }}</td>
+                    <td>{{ item.FileSize }}</td>
+                    <td>{{ item.FailedTime }}</td>
+                    <td class="text-center">
+                      <a (click)="retryQueue(item)" href="javascript:void(0)" class="m-1 text-dark">
+                        <i class="fas fa-redo-alt" tooltip="{{'langRetry' | _translate }}"></i>
+                      </a>
+                      <a (click)="deleteFileFromQueue(item)" href="javascript:void(0)" class="m-1 text-danger"><i
+                          class="fas fa-trash-alt" tooltip="{{'langDeleteFileFromQueue' | _translate }}"></i></a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div *ngIf="queueModel?.QueueList.length === 0" class="col-12">
+              <p-message severity="success" text="{{'langQueueisempty' | _translate }}"></p-message>
+            </div>
+          </div>
+        </div>
+
+        <!-- Logs -->
+        <div class="tab-pane btn-eye show" id="tab-logs">
+          <div class="row">
+            <div class="col-12 table-responsive">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>{{'langFileNameCap' | _translate }}</th>
+                    <th>{{'langProcessedTime' | _translate }}</th>
+                    <th>{{'langRuleName' | _translate }}</th>
+                    <th>{{'langItemName' | _translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of logsModel?.LogList">
+                    <td>{{ item.FileName }}</td>
+                    <td>{{ item.ProcessingTime }}</td>
+                    <td>{{ item.RuleName }}</td>
+                    <td>{{ item.ItemName }}</td>
+                  </tr>
+                  <tr *ngIf="logsModel?.LogList.length === 0">
+                    <td colspan="4" class="text-center">{{'langNoData' | _translate }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+    <app-confirmation [Show]="isConfirmation" [Id]="confirmationId" [Message]="confirmationMessage"
+    [MessageHeader]="confirmationMessageHeader" (confirm)="confirmationEvent($event)" (cancel)="closeConfirmation()">
+  </app-confirmation>
+  <create-repository-modal #createRepositoryModal (testRepositoryEvent)="testRepository($event)"
+    (submit)="createRepository($event)"></create-repository-modal>
+    <clauses #clausesModal (deleteClause)="deleteClause($event)" (addEditClause)="addEditClause($event)"></clauses>

@@ -1,0 +1,191 @@
+<div bsModal #addEditFileRepositoryModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true" id="EditModal">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <form name="form" (ngSubmit)="onSubmit()" #f="ngForm" novalidate>
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content" style="min-height: 500px;">
+          <div class="modal-header">
+            <h4 id="dialog-events-name"
+                class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span *ngIf="isEdit">{{'langEditFileRepository' | _translate }}</span>
+              <span *ngIf="!isEdit">{{'langAddFileRepository' | _translate }}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body mx-3">
+            <div class="row">
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ 'langName' | _translate }}</label>
+                  <input type="text" name="FileRepositoryName" [(ngModel)]="fileRepository.Name" class="form-control"
+                         #name="ngModel" [ngClass]="{ 'is-invalid': name.invalid && (name.dirty || name.touched) }" required
+                         maxlength="100" [tooltip]="nameTooltip" triggers="focus" containerClass="tooltip-md">
+                  <div class="form-control-feedback" *ngIf="name.errors && (name.dirty || name.touched)">
+                    <small *ngIf="name.errors.required" class="text-danger">
+                      *{{ 'langPleaseProvideFileRepositoryName' | _translate }}
+                    </small>
+                  </div>
+                  <ng-template #nameTooltip>
+                    <p>{{'langThenameuserswillseetoreferencethisrepository' | _translate }}</p>
+                  </ng-template>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langDescription' | _translate }}</label>
+                  <input type="text" name="FileRepositoryDescription" [(ngModel)]="fileRepository.Description"
+                         class="form-control" [tooltip]="descriptionTooltip" triggers="focus" containerClass="tooltip-md">
+                  <ng-template #descriptionTooltip>
+                    <p>{{ 'langDescribetheuseofthisrepository' | _translate }}</p>
+                  </ng-template>
+                </div>
+              </div>
+
+
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label>{{ 'langShareType' | _translate }}</label>
+                  <p-dropdown name="ShareType"
+                              [options]="shareTypeOptions"
+                              filter="true"
+                              class="form-control-select"
+                              [(ngModel)]="selectedShareType">
+                  </p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12 mb-3" *ngIf="selectedShareType === 4">
+                <label class="label">{{ 'langDisplayOn' | _translate }}</label>
+                <p-dropdown name="DisplayOn"
+                            [options]="displayOnOptions"
+                            filter="true"
+                            class="form-control-select"
+                            [(ngModel)]="selectedDisplayOn">
+                </p-dropdown>
+              </div>
+
+              <div class="col-12">
+                <label class="label">{{ 'langCompany' | _translate }}</label>
+                <div class="form-group search-container">
+                  <div class="input-group w-100 input-group-no-border search-border">
+                    <input autocomplete="off" style="padding-left:10px"
+                           [ngModelOptions]="{standalone: true}"
+                           [(ngModel)]="relationshipAdd.ClientName"
+                           type="text"
+                           class="sidebar-search-input form-control"
+                           #searchInput
+                           placeholder="Select Company"
+                           (input)="delayAction(searchInput, searchObject, [$event, 'Company', searchResult])">
+                  </div>
+
+                  <search-result (searchResultClickEvent)="onSearchSuggestionSelected($event)"
+                                 groupSearch="true" #searchResult></search-result>
+                </div>
+              </div>
+
+              <div class="col-12" *ngIf="selectedShareType != 4">
+                <div class="form-group">
+                  <label>{{ 'langAccount' | _translate }}</label>
+                  <p-dropdown name="AccountID"
+                              [options]="accountOptions"
+                              filter="true"
+                              class="form-control-select"
+                              [(ngModel)]="selectedAccount">
+                  </p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label>{{ 'langAccessLevel' | _translate }}</label>
+                  <p-dropdown name="AccessLevel"
+                              [options]="accessLevelOptions"
+                              filter="true"
+                              class="form-control-select"
+                              [(ngModel)]="selectedAccessLevel">
+                  </p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12" *ngIf="selectedShareType != 4">
+                <div class="form-group">
+                  <label class="label">{{'langPath' | _translate }}</label>
+                  <input type="text" name="FileRepositoryPath" [(ngModel)]="fileRepository.Path" class="form-control"
+                         #path="ngModel" [ngClass]="{ 'is-invalid': path.invalid && (path.dirty || path.touched) }" required
+                         maxlength="100" [tooltip]="pathTooltip" triggers="focus" containerClass="tooltip-md">
+                  <ng-template #pathTooltip>
+                    <p [innerHTML]="'langexamplefolder' | _translate">
+                    </p>
+                  </ng-template>
+                  <div class="form-control-feedback" *ngIf="path.errors && (path.dirty || path.touched)">
+                    <small *ngIf="path.errors.required" class="text-danger"> *{{'langPleaseprovideaPath' | _translate }}</small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12" *ngIf="selectedShareType == 4">
+                <div class="form-group">
+                  <label class="label">{{'langPath' | _translate }}</label>
+                  <div class="d-flex">
+                    <div class="input-group col-12 p-0 m-0">
+                      <input readonly cla type="text" name="FileRepositoryPath" [(ngModel)]="fileRepository.Path" class="form-control"
+                             #path="ngModel" [ngClass]="{ 'is-invalid': path.invalid && (path.dirty || path.touched) }" required
+                             maxlength="100" [tooltip]="pathTooltip" triggers="focus" containerClass="tooltip-md">
+
+                      <div class="input-group-append">
+                        <button (click)="broweSharePoint()" class="btn btn-secondary" type="button">{{'langBrowse' | _translate }}</button>
+
+                      </div>
+                    </div>
+
+                  </div>
+                  <ng-template #pathTooltip>
+                    <p [innerHTML]="'langexamplefolder' | _translate">
+                    </p>
+                  </ng-template>
+                  <div class="form-control-feedback" *ngIf="path.errors && (path.dirty || path.touched)">
+                    <small *ngIf="path.errors.required" class="text-danger"> *{{'langPleaseprovideaPath' | _translate }}</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" (click)="close()">{{'langBack' | _translate }}</button>
+            <button *ngIf="!isEdit && selectedShareType != 4" class="btn btn-default" type="button" (click)="testRepository()">{{ 'langTest' | _translate }}</button>
+            <button class="btn btn-success btn-fab" type="submit">{{'langSaveClose' | _translate }}</button>
+          </div>
+
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<div bsModal #selectSharePointPathModal="bs-modal" class="modal modal-fullscreen fade child-overlay" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true">
+  <div class="model fade in show child-popup" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog animated zoomInLeft">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4>{{'langSelectPath' | _translate }}</h4>
+          <button type="button" class="close pull-right" aria-label="Close" (click)="closeBrowseModal()">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body" style="overflow-y:auto;overflow-x:hidden">
+          <app-drive-explorer isSelection="true" #driveExplorer></app-drive-explorer>
+        </div>
+        <div class="modal-footer">
+          <button (click)="doSelectSharePointPath()" type="button" class="btn btn-success btn-fab">{{'langSubmit' | _translate}}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<app-loader [Show]="loading"></app-loader>

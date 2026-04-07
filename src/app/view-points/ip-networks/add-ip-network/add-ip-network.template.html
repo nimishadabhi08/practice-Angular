@@ -1,0 +1,129 @@
+<div class="widget" widget>
+  <header class="overflowDropdown">
+    <div class="d-flex flex-row align-items-center justify-content-between">
+      <h2 class="semi-bold mb-3"><i class="fa fa-ipnetwork"></i> {{'langAddIPNetwork' | _translate }} </h2>
+      <app-help-link href="http://kb.siportal.com/?U=FyZuFzgL" tooltipContent="{{ 'langHelpIpNetworks' | _translate }}"></app-help-link>
+    </div>
+    <div style="display: inline-flex" *ngIf="!hideDescription">
+      <a class="hide-description" href="javascript:void(0)" (click)="hideHelp()">
+        &times;
+      </a>
+      <p class="d-block" [innerHTML]="'langIPNetworkDescription' | translate">
+      </p>
+    </div>
+  </header>
+  <div class="widget-body">
+    <div class="row">
+      <div class="col-12 mb-2">
+        <div class="row mt-3">
+          <div class="col-12">
+            <div class="form-group">
+              <label class="label">{{'langNetworkName' | _translate }}</label>
+              <input type="text" class="form-control" name="networkName" #networkNameRef
+                     #networkName="ngModel" [(ngModel)]="name"
+                     [ngClass]="{'has-error': (((networkName.invalid || checkFieldValid(name)) && (networkName.dirty || networkName.touched || nameError)))}">
+              <div *ngIf="((networkName.invalid || checkFieldValid(name)) && (networkName.dirty || networkName.touched || nameError))">
+                <div class="text-danger">
+                  {{'langPleaseenteranetworkname' | _translate }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="form-group">
+              <label class="label">{{'langCompany' | _translate }}</label>
+              <company-search-bar name="company"  [companyError]="companyError" 
+                                  (click)="isRelationshipSearch = false" [isValidationRequired]="true"
+                                  [selectedCompany]="relationshipAdd.relationshiptype"
+                                  (selectedCompanyChange)="$event ? selectcompany($event, 3) : clearCompany()">
+              </company-search-bar>
+              <div class="mtn-14" *ngIf="companyError">
+                <div class="text-danger">
+                  {{'langPleasechoosethecompany' | _translate }}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="form-group">
+              <label class="label">{{'langSite' | _translate }}</label>
+              <app-entity-search-bar #siteEntitySearch
+                          [selectedEntity]="SiteName"
+                          searchType="site"
+                          [clientId]="selectedRelation?.clientId || null"
+                          placeholder="{{ 'langPleaseenterasitename' | _translate }}"
+                          (selectedEntityChange)="onSiteChange($event)">
+              </app-entity-search-bar>
+            </div>
+          </div>
+                   
+          <div class="col-12">
+            <div class="form-group">
+              <label class="label">{{'langNetworkAddress' | _translate }}</label>
+              <input type="text" class="form-control" name="networkAddress" #networkAddress="ngModel" 
+                     [(ngModel)]="address" required  [ngClass]="{'has-error': (((networkAddress.invalid || checkFieldValid(address)) && (networkAddress.dirty || networkAddress.touched || addressError)))}">
+              <div *ngIf="addressError || (networkAddress.invalid && (networkAddress.dirty || networkAddress.touched))">
+                <div class="text-danger" *ngIf="networkAddress?.errors?.required">
+                  {{'langPleaseenteranetworkaddress' | _translate }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+          <div class="col-12">
+            <div class="row">
+              <div class="col-lg-6 col-md-6 col-sm-4 col-xs-4 col-4">
+                <div class="form-group">
+                  <label class="label">{{ 'langIpVersion' | _translate }}</label>
+                  <p-dropdown [options]="ipVersionOptions" name="ipVersion"
+                              class="form-control-select mr-1 " filter="true"
+                              [(ngModel)]="ipVersion">
+                  </p-dropdown>
+                </div>
+              </div>
+              <div class="col-lg-6 col-md-6 col-sm-8 col-xs-8 col-8">
+                <div class="form-group" *ngIf="ipVersion === 'IPv4'">
+                  <label class="label">{{ 'langSubnetMask' | _translate }}</label>
+                  <p-dropdown [options]="ipNetworkTypes" name="ipNetworkTypes" filter="true" class="form-control-select select-type"
+                              [(ngModel)]="ipNetworkTypeId">
+                  </p-dropdown>
+                  <div *ngIf="maskError">
+                    <div class="text-danger">
+                      {{'langPleaseenterchooseasubnetmask' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-6 col-md-6 col-sm-4 col-xs-4 col-4">
+                <div class="form-group" *ngIf="ipVersion === 'IPv6'">
+                  <label class="label">{{ 'langSubnetMask' | _translate }}</label>
+                  <input type="text"
+                         placeholder="Ex /64"
+                         name="subnetMask"
+                         class="form-control"
+                         [(ngModel)]="ipv6SubnetMask"
+                         required>
+                </div>
+              </div>
+              </div>
+            </div>
+          <div class="col-12">
+            <div class="form-group">
+              <label class="label">{{'langDescription' | _translate }}</label>
+              <textarea class="form-control" name="Description" rows="5" [(ngModel)]="Description"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-12 text-right">
+            <button type="button" (click)="onSubmit(true)" [disabled]="submitting || loader.loading"   class="btn btn-primary btn-fab mr-1">{{'langSaveAndAddMore' | _translate }}</button>
+            <button type="button" (click)="onSubmit(false)" [disabled]="submitting || loader.loading"   class="btn btn-primary btn-fab">{{'langSaveAndContinue' | _translate }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<add-edit-ipnetwork #addEditIpModal (_close)="addEditCloseEvent()"></add-edit-ipnetwork>

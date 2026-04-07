@@ -1,0 +1,34 @@
+span.select2-dropdown {
+    width: 282px;
+}
+
+li.select2-results__option:hover {
+    background-color: #009da0;
+    color: #fff;
+}
+
+.relative-holder {
+    position: relative;
+}
+
+input[name="selected-company"] {
+    position: absolute;
+    top: 0;
+    opacity: 0;
+}
+
+input[name="company-search"] {
+    opacity: 1;
+}
+
+.active-focus input[name="selected-company"] {
+    opacity: 1;
+}
+
+.active-focus input[name="company-search"] {
+    opacity: 0;
+}
+
+.select2-container--open .select2-dropdown {
+    left: 15px;
+}

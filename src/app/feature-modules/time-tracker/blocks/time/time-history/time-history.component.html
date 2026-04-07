@@ -1,0 +1,61 @@
+<ng-container *ngIf="(timeHistory$ | async).length">
+
+<button data-toggle="collapse" class="widget panel-header ml-auto" data-target="#collapseTimeHistory">Click here to toggle Time History</button>    
+    <div class="widget collapse" id="collapseTimeHistory">                
+
+        <h4> {{'langTime' | _translate }} {{'langOpenHistory' | _translate }} </h4>
+
+        <p-table #dataTable selectionMode="multiple" [value]="(timeHistory$ | async)" [scrollable]="true"
+            [rowTrackBy]="trackBy" ScrollWidth="100%">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th width="80px">
+
+                    </th>
+                    <th>
+                        {{'langCompany' | _translate }}
+                    </th>
+                    <th class="description-td">
+                        {{'langIssue' | _translate }}
+                    </th>
+                    <th class="description-td" width="150px">
+                        {{'langStart' | _translate }}
+                    </th>
+                    <th class="description-td" width="150px">
+                       {{'langEnd' | _translate }}
+                    </th>
+                    <th width="80px">
+                       {{'langTime' | _translate }}
+                    </th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-record="$implicit" let-rowIndex="rowIndex">
+                <tr>
+                    <td width="80px">                        
+                        <i class="fas fa-trash-alt" (click)="deleteTimeRecord(record)"></i>
+                    </td>
+                    <td>
+                        {{ record.ClientName }}
+                    </td>
+                    <td class="description-td">
+                        {{ record.HostName }}
+                    </td>
+                    <td class="description-td" width="150px">
+                        {{ record.StartTime | date: 'hh:mm:ss' }}
+                    </td>
+                    <td class="description-td" width="150px">
+                        {{ record.EndTime | date: 'hh:mm:ss' }}
+                    </td>
+                    <td width="80px">
+                        {{ timeUtil.durationDiffrenceInMinutes(record.StartTime, record.EndTime) }}
+                    </td>
+                </tr>
+                <!--
+               <app-time-history-edit #timeEditField [ngClass]="{editable: timeEditField.edit }"
+                    (onSave)="updateTime($event, record, timeEditField)"></app-time-history-edit>                     
+                    -->
+            </ng-template>
+        </p-table>
+    </div>
+
+</ng-container>

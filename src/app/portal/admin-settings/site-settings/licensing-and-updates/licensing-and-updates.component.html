@@ -1,0 +1,293 @@
+<div *ngIf="licensingModel" class="widget" widget>
+  <div class="widget-body">
+
+    <div class="row mx-3">
+      <header class="col-12 mb-3 overflowDropdown d-flex flex-row align-items-center justify-content-between">
+        <h2>
+          <span class="fw-semi-bold">
+            <i class="fa fa-upload"></i> {{'langLicensingUpdates' | _translate }}
+          </span>
+        </h2>
+        <app-help-link href="https://kb.siportal.com/?U=mejnRwGD" tooltipContent="{{ 'langHelpLicensingAndUpdates' | _translate }}"></app-help-link>
+      </header>
+    </div>
+
+    <div class="tabbable tabs-right">
+      <ul id="tabs33" class="nav nav-tabs">
+        <li class="nav-item">
+          <a class="nav-link active" href="#tab-licensing" data-toggle="tab">{{'langLicensing' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#tab-updates" data-toggle="tab">{{'langUpdates' | _translate }}</a>
+        </li>
+      </ul>
+
+      <div class="tab-content space-mobile-remove">
+
+        <!-- Licensing -->
+        <div class="tab-pane btn-eye active show" id="tab-licensing">
+          <form name="form" [formGroup]="licensingGroup">
+
+            <div class="row">
+              <div class="col-12">
+                <label>{{ licensingModel.Tabs[0].Licensedto.Title }}</label>
+                <p>{{ licensingModel.Tabs[0].Licensedto.Text }}</p>
+              </div>
+
+              <div class="col-12 mt-2">
+                <label>{{ licensingModel.Tabs[0].LicenseExpires.Title }}</label>
+                <p>{{ licensingModel.Tabs[0].LicenseExpires.Text | date: "MM/dd/yyyy" }}</p>
+              </div>
+
+              <div class="col-12 mt-2">
+                <label>
+                  {{ licensingModel.Tabs[0].Users.Title }} | <span (click)="checkUsage()"
+                                                                   class="link">{{ licensingModel.Tabs[0].Users.CheckUserButtonText }}</span>
+                </label>
+                <p>{{ licensingModel.Tabs[0].Users.Text }}</p>
+              </div>
+
+              <div class="col-12 mt-2">
+                <div class="form-group">
+                  <label [innerHTML]="licensingModel.Tabs[0].LicenseFile.Title"></label>
+                  <p-fileUpload customUpload="true" (uploadHandler)="onUpload($event)" [showUploadButton]="false"
+                                [showCancelButton]="false" auto="true" accept=".lic" [files]="licenseFiles">
+                    <ng-template let-file pTemplate="file">
+                      <div>{{file.name}}</div>
+                    </ng-template>
+                  </p-fileUpload>
+                </div>
+
+              </div>
+
+              <div class="col-12 mt-2">
+                <label>{{ licensingModel.Tabs[0].AutoUpdateLicense.Text }}</label>
+                <p>
+                  <span>
+                    <p-inputSwitch formControlName="automateLicensing" (onChange)="onAutomateLicensingChange($event)">
+                    </p-inputSwitch>
+                  </span>
+                  <span style="position: relative; bottom: 6px; left: 6px;">
+                    {{ licensingModel.Tabs[0].AutoUpdateLicense.Note }}
+                  </span>
+                </p>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label>{{ licensingModel.Tabs[0].CustomerID.Title }}</label>
+                  <input type="text" name="customerId" class="form-control" required formControlName="customerId"
+                         required>
+                  <div *ngIf="customerId.invalid && (customerId.dirty || customerId.touched)">
+                    <div class="text-danger" *ngIf="customerId.errors.required">
+                      {{'langPleaseprovideaCustomerID' | _translate }}
+                    </div>
+                  </div>
+                  <p class="text-muted" [innerHTML]="licensingModel.Tabs[0].CustomerID.Note"></p>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="row">
+              <div class="col-12">
+                <button (click)="testCustomerId()" [disabled]="!licensingGroup.valid"
+                        class="btn btn-primary btn-fab mr-2" type="button">
+                  {{'langTestCustomerID' | _translate }}
+                </button>
+                <button (click)="updateSettings()" class="btn btn-primary btn-fab" type="button">
+                  {{'langUpdateSettings' | _translate }}
+                </button>
+              </div>
+            </div>
+
+            <div *ngIf="displayTestCustomerIdResponse" class="row">
+              <div class="col-12">
+                <p [innerHTML]="customerIdResponseMessage"></p>
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+        <!-- Updates -->
+        <div class="tab-pane btn-eye show" id="tab-updates">
+          <form [formGroup]="updatesGroup" class="mb-2">
+
+            <div class="row">
+              <div class="col-12">
+                <label>{{ licensingModel.Tabs[1].UpdateNotice.Text }}</label>
+              </div>
+              <div class="col-1">
+                <p-inputSwitch formControlName="getUpdates" (onChange)="onGetUpdatesChange($event)"
+                               [style]="{'position':'relative', 'top': '10px'}">
+                </p-inputSwitch>
+              </div>
+              <div class="col-10">
+                <p style="position: relative; top: 10px">{{ licensingModel.Tabs[1].UpdateNotice.Note }}</p>
+              </div>
+
+            </div>
+          </form>
+
+          <div *ngIf="!updateAvailable" class="row">
+            <div class="col-12">
+              <button (click)="checkForUpdates()" type="button" class="btn btn-primary btn-fab mr-2">{{'langCheckforupdates' | _translate }}</button>
+              <button (click)="checkForBetaUpdates()" type="button" class="btn btn-primary btn-fab mr-2">{{'langCheckforbetaupdates' | _translate }}</button>
+              <button (click)="restorePreviousVersion()" type="button" class="btn btn-primary btn-fab mr-2">{{'langRestorePreviousVersion' | _translate }}</button>
+            </div>
+          </div>  
+
+          <div *ngIf="updateStep1Text" class="row">
+            <div class="col-12">
+              <button (click)="updateStep1()" type="button" class="btn btn-primary btn-fab mr-2">{{ updateStep1Text }}</button>
+            </div>
+          </div>
+
+          <div *ngIf="updateStep2Text" class="row">
+            <div class="col-12">
+              <button type="button" class="btn btn-primary btn-fab mr-2">{{ updateStep2Text }}</button>
+            </div>
+          </div>
+
+          <div *ngIf="!restoreSuccess" class="row">
+            <div class="col-12">
+              <p class="text-danger" [innerHTML]="restoreConfigMessage"></p>
+            </div>
+          </div>
+
+          <div *ngIf="restoreSuccess" class="row">
+            <div class="col-12">
+              <p class="text-success" [innerHTML]="restoreConfigMessage"></p>
+            </div>
+          </div>
+
+          <div *ngIf="updateAvailable && !updateStep1ErrorMessage" class="row">
+            <div class="col-12">
+              <p class="text-success">{{'langUpdate' | _translate }} <a href="{{ updateDownloadURL }}" target="_blank">{{ updateNumber }}</a> {{'langisavailable' | _translate }}. <!--{{'langSomeItemsmayhaveprerequirements' | _translate }}--></p>
+            </div>
+          </div>
+
+          <div *ngIf="updateStep1ErrorMessage" class="row">
+            <div class="col-12">
+              <p class="text-danger" [innerHTML]="updateStep1ErrorMessage"></p>
+            </div>
+          </div>
+          <div *ngIf="updateErrorMessage" class="row">
+            <div class="col-12">
+              <p class="text-danger" [innerHTML]="updateErrorMessage"></p>
+            </div>
+          </div>
+          <ng-container *ngIf="paginatedObjectList && updateAvailable">
+            <div class="input-group mb-2 grid-gilter-option">
+              <div class="input-group-prepend">
+                <div class="input-group-text"><i class="fa-fw fa fa-search"></i></div>
+              </div>
+              <input *ngIf="config.filtering" [ngTableFiltering]="config.filtering" (tableChanged)="changeFilter(config)"
+                     class="form-control input-no-border bg-gray-lighter filter-grid" placeholder="Filter" type="text" />
+              <div>
+              </div>&nbsp;
+              <button class="btn btn-sm btn-default dropdown-toggle option-btn actions" type="button" data-toggle="dropdown"
+                      aria-haspopup="true" aria-expanded="false">
+                {{'langOptions' | _translate }} <i class="fa-fw fa fa-caret-down"></i>
+              </button>
+              <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
+                <a class="dropdown-item" href="javascript:void(0)" (click)="printList()">{{'langPrint' | _translate }} {{'langList' | _translate }}</a>
+              </div>&nbsp;
+              <p-multiSelect [options]="columns" [(ngModel)]="selectedColumns" optionLabel="header" (onPanelHide)="closed()"
+                             selectedItemsLabel="{0} {{'langColumns' | _translate | lowercase }} {{'langSelected' | _translate | lowercase }}" [style]="{minWidth: '200px'}"
+                             defaultLabel="{{'langChoose' | _translate }} {{'langColumns' | _translate }}"
+                             class="space-moible-type">
+              </p-multiSelect>
+            </div>
+            <div class="primeng-datatable-container mobile-scroll-class">
+              <p-table #dataTable selectionMode="multiple" [value]="paginatedObjectList"
+                       [paginator]="false" [lazy]="false" [responsive]="true" [scrollable]="true" ScrollWidth="100%"
+                       rows="itemsPerPage" [(selection)]="selectedObjects">
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th pSortableColumn="itemType" (click)="changeSort($event)" *ngIf="visibility('itemType')" width="20%">
+                      {{'langItemType' | _translate }}
+                      <p-sortIcon field="itemType"></p-sortIcon>
+                    </th>
+                    <th pSortableColumn="subType" (click)="changeSort($event)" *ngIf="visibility('subType')" width="20%">
+                      {{'langSubType' | _translate }}
+                      <p-sortIcon field="subType"></p-sortIcon>
+                    </th>
+                    <th pSortableColumn="description" (click)="changeSort($event)" *ngIf="visibility('description')" width="60%">
+                      {{'langDescription' | _translate }}
+                      <p-sortIcon field="description"></p-sortIcon>
+                    </th>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-record="$implicit" let-rowIndex="rowIndex">
+                  <tr>
+                    <td *ngIf="visibility('itemType')" width="20%">
+                      {{record.itemType}}
+                    </td>
+                    <td *ngIf="visibility('subType')" width="20%">
+                      {{record.subType}}
+                    </td>
+                    <td *ngIf="visibility('description')" width="60%">
+                      {{record.description}}
+                    </td>
+                  </tr>
+                </ng-template>
+              </p-table>
+              <div class="primeng-no-data" *ngIf="paginatedObjectList?.length==0">
+                {{'langNoData' | _translate }}
+              </div>
+              <div class="primeng-paging-container">
+                <p-paginator #paginator [rows]="itemsPerPage" [totalRecords]="filteredObjectList?.length"
+                             (onPageChange)="changePage($event)">
+                </p-paginator>
+                <pre class="card card-block card-header flex-direction-none align-items-center">
+                <span *ngIf="config.paging">{{'langPage' | _translate }}: {{page}} / {{numPages}}</span> &nbsp; 
+                <span>{{'langPer' | _translate }} {{'langPage' | _translate }}:</span> 
+                <select (change)="onPageLengthChange($event)" [value]="this.itemsPerPage">
+                <option *ngFor="let x of perPageList" [ngValue]="x">{{x}}</option>
+                  </select>
+                </pre>
+              </div>
+            </div>
+          </ng-container>
+
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <check-usage-modal #checkUsageModal></check-usage-modal>
+</div>
+<div bsModal #upgradeLogsModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel"
+     aria-hidden="true" id="EditModal">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog modal-xl" style="max-width:1300px !important">
+      <div class="modal-content" style="min-height: 500px !important">
+
+        <div class="modal-header">
+          <h4 id="dialog-events-name"
+              class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+            <span>{{'langUpgradeLogs' | _translate }}</span>
+          </h4>
+          <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+
+        <div class="modal-body px-4">
+          <div *ngIf="isUpgradeProcessing">
+			<textarea class="upgradeLogs" style="font-family: monospace;width:100%;background-color:black;color:green;border-color:white" readonly rows="25" cols="100" [(ngModel)]="upgradeLogs"></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button *ngIf="canShowRefreshButton" (click)="refresh()" type="button" class="btn btn-primary btn-fab mr-2">{{'langContinue' | _translate }}</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

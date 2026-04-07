@@ -1,0 +1,180 @@
+<div bsModal #ruleBreachLogsModal="bs-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel"
+     aria-hidden="true" id="EditModal">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog modal-xl" style="max-width:1300px !important">
+      <div class="modal-content" style="min-height: 500px;">
+
+        <div class="modal-header">
+          <h4 id="dialog-events-name"
+              class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+            <span>{{'langRuleBreachLogFor' | _translate }} {{ name }}</span>
+          </h4>
+          <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+
+        <div class="modal-body px-4">
+          <div class="primeng-datatable-container mobile-scroll-class">
+            <p-table #dataTable
+                     [value]="paginatedRuleBreachLogs"
+                     [scrollable]="true"
+                     ScrollWidth="100%"
+                     [responsive]="true">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th style="width:200px">{{'langUsername' | _translate }}</th>
+                  <th>{{'langReason' | _translate }}</th>
+                  <th style="width:200px">{{'langAction' | _translate }}</th>
+                  <th style="width:300px">{{'langBreachAt' | _translate }}</th>
+                  <th class="width-option">
+                    {{'langOptions' | _translate }}
+                  </th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body"
+                           let-record="$implicit"
+                           let-rowIndex="rowIndex">
+                <tr>
+                  <td style="width:200px">{{ record.UserName }}</td>
+                  <td>{{ record.Reason }}</td>
+                  <td style="width:200px">{{ record.ActionType }}</td>
+                  <td style="width:300px">{{ moment(record?.submitdate).format(dateFormatForMoment) }} {{ getTime(record) | date: 'HH:mm:ss' }}</td>
+                  <td class="width-option">
+                    <a (click)="viewLogInfo(record)" href="javascript:void(0)"
+                       class="m-1 text-dark">
+                      <span class="fas fa-eye"></span>
+                    </a>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+            <div class="primeng-no-data" *ngIf="ruleBreachLogs?.length==0">
+              {{'langNoData' | _translate }}
+            </div>
+            <div class="primeng-paging-container">
+              <p-paginator #paginator
+                           [rows]="itemsPerPage"
+                           [totalRecords]="ruleBreachLogs?.length"
+                           (onPageChange)="changePage($event)">
+              </p-paginator>
+              <p class="card card-block card-header flex-direction-none align-items-center d-flex justify-content-between">
+                <span *ngIf="config.paging">{{'langPage' | _translate }}: {{page}} / {{numPages}}</span>
+                <span>
+                  {{'langPer' | _translate }} {{'langPage' | _translate }}:
+                  <select (change)="onPageLengthChange($event)" [value]="this.itemsPerPage">
+                    <option *ngFor="let x of perPageList" [ngValue]="x">{{x}}</option>
+                    <option [value]="ruleBreachLogs?.length">{{'langAll' | _translate }}</option>
+                  </select>
+                </span>
+                <span>
+                  {{'langTotalRecords' | _translate }}: {{ ruleBreachLogs?.length }}
+                </span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" (click)="close()">{{'langCancel' | _translate }}</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div bsModal #ruleBreachLogInfoModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel"
+     aria-hidden="true" id="EditModal">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog modal-xl" style="max-width:1300px !important">
+      <div class="modal-content" style="min-height: 500px;">
+
+        <div class="modal-header">
+          <h4 id="dialog-events-name"
+              class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+            <span>{{selectedLog?.Reason}}</span>
+          </h4>
+          <button type="button" class="close pull-right" aria-label="Close" (click)="closeLogInfoModal()">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+
+        <div class="modal-body px-4">
+          <h5>{{'langAccessInfo' | _translate }}</h5>
+          <div class="primeng-datatable-container mobile-scroll-class">
+            <p-table #dataTable
+                     [value]="logAccessDetails"
+                     [scrollable]="true"
+                     ScrollWidth="100%"
+                     [responsive]="true">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th style="width:200px">{{'langDateTime' | _translate }}</th>
+                  <th style="width:150px">{{'langLogType' | _translate }}</th>
+                  <th style="width:200px">{{'langIP' | _translate }}</th>
+                  <th>{{'langClientName' | _translate }}</th>
+                  <th>{{'langObjectName' | _translate }}</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body"
+                           let-record="$implicit"
+                           let-rowIndex="rowIndex">
+                <tr>
+                  <td style="width:200px">{{ moment(record?.SubmitDate).format(dateFormatForMoment) }} {{ getLogInfoTime(record) | date: 'HH:mm:ss' }}</td>
+                  <td style="width:150px">{{ record.LogType }}</td>
+                  <td style="width:200px">{{ record.Host }}</td>
+                  <td>{{record.ClientName}}</td>
+                  <td>{{record.ObjectName}}</td>
+                </tr>
+              </ng-template>
+            </p-table>
+            <div class="primeng-no-data" *ngIf="logAccessDetails.length==0">
+              {{'langNoData' | _translate }}
+            </div>
+
+          </div>
+          <h5 class="mt-3">Access Log History</h5>
+          <div class="primeng-datatable-container mobile-scroll-class">
+            <p-table #dataTable
+                     [value]="logInfoData"
+                     [scrollable]="true"
+                     ScrollWidth="100%"
+                     [responsive]="true">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th style="width:200px">{{'langDateTime' | _translate }}</th>
+                  <th style="width:150px">{{'langLogType' | _translate }}</th>
+                  <th style="width:200px">{{'langIP' | _translate }}</th>
+                  <th>{{'langClientName' | _translate }}</th>
+                  <th>{{'langObjectName' | _translate }}</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body"
+                           let-record="$implicit"
+                           let-rowIndex="rowIndex">
+                <tr>
+                  <td style="width:200px">{{ moment(record?.SubmitDate).format(dateFormatForMoment) }} {{ getLogInfoTime(record) | date: 'HH:mm:ss' }}</td>
+                  <td style="width:150px">{{ record.LogType }}</td>
+                  <td style="width:200px">{{ record.Host }}</td>
+                  <td>{{record.ClientName}}</td>
+                  <td>{{record.ObjectName}}</td>
+                </tr>
+              </ng-template>
+            </p-table>
+            <div class="primeng-no-data" *ngIf="logInfoData.length==0">
+              {{'langNoData' | _translate }}
+            </div>
+
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" (click)="closeLogInfoModal()">{{'langCancel' | _translate }}</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

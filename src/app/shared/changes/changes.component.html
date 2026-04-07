@@ -1,0 +1,62 @@
+<div class="row">
+  <div class="col-12">
+    <div class="row justify-content-between m-0 mb-3">
+      <h2><i class="fa fa-reorder"></i>{{'langFieldChanges' | _translate }}</h2>
+    </div>
+  </div>
+  <div class="col-12 table-responsive mobile-removewbrek">
+    <table class="table table-bordered table-striped" style="word-break:break-all; table-layout: fixed; width: 100%;">
+
+      <tbody *ngFor="let change of changeInfo?.Changes">
+        <tr>
+          <th colspan="2">
+            <b>{{titleCaseWord(change.FieldName)}}</b> <span class="updateValue"> - {{change.UserName}} Updated value on {{ moment(change.UserTimezoneSubmitDateTime ? change.UserTimezoneSubmitDateTime : change.SubmitDate).format(dateFormatForMoment) }}  {{change.UserTimezoneSubmitDateTime ? change.UserTimezoneSubmitDateTime : change.SubmitTime | date: "HH:mm:ss a"}}</span>
+          </th>
+        </tr>
+        <tr>
+          <td width="50%">{{'langOldValue' | _translate }}</td>
+          <td width="50%">
+            {{'langNewValue' | _translate }}
+            <button class="btn btn-success text-white float-right" (click)="changeDiff(change)">Compare</button>
+          </td>
+        </tr>
+        <tr *ngIf="change.FieldName!='StartDate' && change.FieldName!='ExpireDate' && change.FieldName!='IssueDate' && change.FieldName!='InstallDate'  && change.FieldName!='FollowUpDate'  && change.FieldName!='InstallDate' && change.FieldName!='RetireDate'">
+          <td width="50%">
+            <span class="col-12 overflow-auto spanWithLineBreak" [innerHTML]="change.OldValue">
+            </span><br *ngIf="change.ReferenceOldValue" />
+            <span class="col-12 overflow-auto spanWithLineBreak" *ngIf="change.ReferenceOldValue"><b>{{'langFieldReference' | _translate }}:</b> {{change.ReferenceOldValue}}</span>
+          </td>
+          <td width="50%">
+            <span class="col-12 overflow-auto spanWithLineBreak" [innerHTML]="change.NewValue">
+            </span><br *ngIf="change.ReferenceNewValue" />
+            <span class="col-12 overflow-auto spanWithLineBreak" *ngIf="change.ReferenceNewValue"><b>{{'langFieldReference' | _translate }}:</b> {{change.ReferenceNewValue}}</span>
+          </td>
+        </tr>
+        <tr *ngIf="change.FieldName=='StartDate' || change.FieldName=='ExpireDate'  || change.FieldName=='IssueDate'  || change.FieldName=='InstallDate'  || change.FieldName=='FollowUpDate'  || change.FieldName=='InstallDate'  || change.FieldName=='RetireDate'">
+          <td width="50%">
+            <span class="col-12 overflow-auto spanWithLineBreak">
+              {{ moment(change.OldValue).format(dateFormatForMoment) }}
+            </span><br *ngIf="change.ReferenceOldValue" />
+            <span class="col-12 overflow-auto spanWithLineBreak" *ngIf="change.ReferenceOldValue"><b>{{'langFieldReference' | _translate }}:</b> {{change.ReferenceOldValue}}</span>
+          </td>
+          <td width="50%">
+            <span class="col-12 overflow-auto spanWithLineBreak">
+              {{ moment(change.NewValue).format(dateFormatForMoment) }}
+            </span><br *ngIf="change.ReferenceNewValue" />
+            <span class="col-12 overflow-auto spanWithLineBreak" *ngIf="change.ReferenceNewValue"><b>{{'langFieldReference' | _translate }}:</b> {{change.ReferenceNewValue}}</span>
+          </td>
+        </tr>
+        <tr>
+        </tr>
+      </tbody>
+
+      <tbody>
+        <tr *ngIf="changeInfo?.Changes.length == 0">
+          <td class="text-center">{{'langNoData' | _translate }}</td>
+        </tr>
+      </tbody>
+
+    </table>
+  </div>
+</div>
+<compare-changes #compareChangeModal></compare-changes>

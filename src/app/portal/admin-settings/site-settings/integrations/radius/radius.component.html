@@ -1,0 +1,106 @@
+<div class="widget" widget>
+  <div *ngIf="radiusModel" class="widget-body">
+
+    <widget-header icon="fa-cabinet" title="{{ radiusModel?.Title }}"
+                   backLink="/app/admin-settings/site-settings/integrations" backText="{{'langBacktoIntegrations' | _translate }}">
+    </widget-header>
+
+    <div class="tabbable tabs-right">
+      <div class="m-3">
+        <form name="form" (ngSubmit)="onSubmit()" [formGroup]="radiusForm">
+          <div class="row mt-4">
+            <div class="col-12">
+              <div class="row">
+                <div class="col-3">
+                  <p-inputSwitch formControlName="radiusEnable"></p-inputSwitch>
+                  <label class="label ml-4" style="position: relative; bottom: 6px;">{{'langIntegrate' | _translate }} {{'langRadius' | _translate }}</label>
+                </div>
+                <div class="col-9">
+                  <p class="d-none d-sm-block">
+                    <img src="./assets/icon/favicon-16x16.png">&nbsp;
+                    <a href="{{ radiusModel.KBURL }}" target="_blank">{{ radiusModel.KBTitle }}</a>
+                  </p>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-3">
+                  <p-inputSwitch formControlName="radiusPrimaryAuth"></p-inputSwitch>
+                  <label class="label ml-4" style="position: relative; bottom: 6px;">{{'langPrimaryAuth' | _translate }}?</label>
+                </div>
+                <div class="col-9">
+                  <label class="label"><b>{{ radiusModel.RadiusPrimaryAuth.Note }}</b></label>
+                </div>
+
+              </div>
+
+            </div>
+
+
+
+            <div class="col-12">
+              <div class="form-group">
+                <label class="label">{{ radiusModel.RadiusServer.Title }}</label>
+                <input formControlName="radiusServer" type="text" class="form-control" name="radiusServer" placeholder="{{ radiusModel.RadiusServer.Placeholder }}">
+                
+              </div>
+            </div>
+
+            <div class="col-12">
+              <div class="form-group">
+                <label class="label">{{ radiusModel.RadiusServer2.Title }}</label>
+                <input formControlName="radiusServer2" type="text" class="form-control" name="radiusServer2" placeholder="{{ radiusModel.RadiusServer2.Placeholder }}">
+                
+              </div>
+            </div>
+
+
+            <div class="col-12">
+              <div class="form-group">
+                <label class="label">{{ radiusModel.RadiusPreSharedKey.Title }}</label>
+                <input formControlName="radiusPreSharedKey" type="text" class="form-control" name="radiusPreSharedKey" placeholder="{{ radiusModel.RadiusPreSharedKey.Placeholder }}">
+                
+              </div>
+            </div>
+
+            <div class="col-12">
+              <div class="form-group">
+                <label class="label"><b>{{ radiusModel.TestHeader }}</b></label><br />
+                <label class="label"><b>{{ radiusModel.TestNote }}</b></label>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <div class="form-group">
+                <label class="label">{{ radiusModel.RadiusUser.Title }}</label>
+                <input formControlName="radiusUser" type="text" class="form-control" name="radiusUser" placeholder="{{ radiusModel.RadiusUser.Placeholder }}">
+                
+              </div>
+            </div>
+
+
+            <div class="col-12">
+              <div class="form-group">
+                <label class="label">{{ radiusModel.RadiusPasscode.Title }}</label>
+                <input type="password" maxlength="256" formControlName="radiusPassCode" class="form-control" name="radiusPassCode" placeholder="{{ radiusModel.RadiusPasscode.Placeholder }}">
+                
+              </div>
+            </div>
+
+          </div>
+          <div class="row mt-4">
+            <div class="col-12 text-right">
+              <button class="btn btn-primary btn-fab ml-2"
+                      type="button" (click)="testSetting()"
+                      [disabled]="!radiusForm.valid">{{'langtest' | _translate }} {{'langRadius' | _translate }}</button>
+              <button class="btn btn-primary btn-fab ml-2" type="submit"
+                      [disabled]="radiusPreSharedKey.invalid 
+                      || radiusServer.invalid"> {{'langUpdate' | _translate }} {{'langSettings' | _translate }}</button>
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>

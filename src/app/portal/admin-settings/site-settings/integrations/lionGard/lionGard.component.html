@@ -1,0 +1,229 @@
+<div 
+  class="widget" 
+  widget>
+    <div *ngIf="lionGardModel" class="widget-body">
+
+      <widget-header 
+        icon="fa-cabinet" 
+        title="{{ lionGardModel?.Title }}"
+        logTitle ="VSA"
+        backLink="/app/admin-settings/site-settings/integrations" 
+        backText="{{'langBacktoIntegrations' | _translate }}">
+      </widget-header>
+
+      <div class="tabbable tabs-right">
+        <ul 
+          id="tabs33" 
+          class="nav nav-tabs">
+            <li class="nav-item">
+              <a (click)="getSettings()"
+                 class="nav-link active"
+                 href="#tab-Configuration"
+                 data-toggle="tab">
+                {{lionGardModel.Tabs[0].Title}}
+              </a>
+            </li>
+            <li class="nav-item">
+              <a (click)="getSiteMappings()"
+                 class="nav-link"
+                 href="#tab-SiteMappings"
+                 data-toggle="tab">
+                {{lionGardModel.Tabs[1].Title}}
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link"
+                 href="#tab-ImportDevices"
+                 data-toggle="tab">
+                {{lionGardModel.Tabs[2].Title}}
+              </a>
+            </li>
+        </ul>
+
+        <div class="tab-content space-mobile-remove">
+
+          <div class="tab-pane btn-eye active show" id="tab-Configuration">
+            <form [formGroup]="configurationGroup">
+              <div class="row">
+                <div class="col-12">
+                  <div class="form-group">
+                    <p-inputSwitch formControlName="Enable"></p-inputSwitch>
+                    <label class="label ml-4"
+                           style="position: relative; bottom: 6px;">
+                      {{'langEnable' | _translate }} {{'langLionGard' | _translate }}
+                    </label>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{'langAPIURL' | _translate }}</label>
+                    <input formControlName="APIURL"
+                           type="text"
+                           name="apiUrl"
+                           class="form-control"
+                           required>
+                    <div *ngIf="APIURL.invalid && (APIURL.dirty || APIURL.touched)">
+                      <div class="text-danger"
+                           *ngIf="APIURL.errors.required">
+                        {{'langPleaseprovideAPIURL' | _translate }}.
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{'langAccessKey' | _translate }}</label>
+                    <input formControlName="AccessKey"
+                           type="text"
+                           name="AccessKey"
+                           class="form-control" required>
+                    <div *ngIf="AccessKey.invalid && (AccessKey.dirty || AccessKey.touched)">
+                      <div class="text-danger"
+                           *ngIf="AccessKey.errors.required">
+                        {{'langPleaseprovideAccessKey' | _translate }}.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{'langSecret' | _translate }}</label>
+                    <input formControlName="Secret"
+                           type="text"
+                           name="Secret"
+                           class="form-control"
+                           required>
+                    <div *ngIf="Secret.invalid && (Secret.dirty || Secret.touched)">
+                      <div class="text-danger"
+                           *ngIf="Secret.errors.required">
+                        {{'langPleaseprovideSecret' | _translate }}.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{'langDefault' | _translate }} {{'langDeviceType' | _translate }}</label>
+                    <p-dropdown formControlName="DefaultDeviceType"
+                                [options]="defaultDeviceTypeOptions"
+                                filter="true"
+                                class="form-control-select select-type">
+                    </p-dropdown>
+                  </div>
+                </div>
+
+              </div>
+            </form>
+            <div class="row mt-4">
+              <div class="col-12 text-right">
+                <button (click)="testSetting()"
+                        class="btn btn-primary btn-fab mr-2">
+                  {{'langTest' | _translate }}
+                </button>
+
+                <button (click)="updateSettings()"
+                        class="btn btn-primary btn-fab">
+                  {{'langUpdate' | _translate }} {{'langSettings' | _translate }}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div 
+            class="tab-pane btn-eye" 
+            id="tab-SiteMappings">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>{{'langEnviornment' | _translate }}</th>
+                    <th>{{'langCompany' | _translate }}</th>
+                    <th>{{'langSite' | _translate }}</th>
+                  </tr>
+                </thead>
+                <tbody [formGroup]="siteMappingGroup">
+                  <tr *ngFor="let row of siteMappingsModel?.ForeignSites; let i = index" formGroupName="{{ i }}">
+                    <td>{{ row.ForeignSiteName }}</td>
+                    <td style="display: contents;">
+                      <div class="m-2">
+                        <company-search-bar
+                          name="company"
+                          [selectedCompany]="row.MappedClientName"
+                          (selectedCompanyChange)="onCompanyChange($event, i)">
+                        </company-search-bar>
+                      </div>
+                    </td>
+                    <td>
+                      <p-dropdown 
+                        formControlName="site" 
+                        [options]="getSiteOptionsByIdentifier(i)"
+                        (onChange)="onSiteChange($event, i)" 
+                        filter="true" 
+                        appendTo="body"
+                        class="form-control-select select-type">
+                      </p-dropdown>
+                    </td>
+                  </tr>
+                  <tr *ngIf="siteMappingsModel?.ForeignSites.length == 0">
+                    <td 
+                      colspan="3" 
+                      class="text-center">
+                      {{'langNoData' | _translate }}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+          </div>
+
+
+          <div class="tab-pane btn-eye"
+               id="tab-ImportDevices">
+            <div class="row">
+              <div class="col-12">
+                <button [disabled]="selectedmappedGroupCount > 0" (click)="importDevices()"
+                        class="btn btn-primary btn-fab">
+                  {{'langImport' | _translate }} {{'langObjectDevices' | _translate }}
+                </button>
+              </div>
+              <div class="col-12 mt-3">
+                <table *ngIf="mappedGroupModel != null && mappedGroupList.length>0" class="table table-bordered table-striped">
+                  <thead>
+                    <tr>
+                      <th>
+                        {{mappedGroupModel?.Title}}
+                      </th>
+                      <th style="width:100px">
+
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let item of mappedGroupList">
+                      <td style="width:80px;">{{ item.Name }}</td>
+                      <td *ngIf="item.DevicesImported" class="justify-content-center d-flex">
+                        <span class="text-success mt-1">{{'langSuccess' | _translate }}</span>
+                        <i class="fa fa-eye ml-2 m-2" title="Click to view imported devices" style="cursor:pointer" aria-hidden="true" (click)="viewImportDevice(item)"></i>
+                      </td>
+                      <td style="width:100px;text-align:center" *ngIf="!item.DevicesImported">
+                        <span class="spinner"><i class="fa fa-spinner fa-spin" *ngIf="item.Message == ''"></i></span>
+                        <span class="text-danger" *ngIf="item.Message != ''">{{item.Message}}</span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          </div>
+
+          
+
+        </div>
+      </div>
+    </div>
+
+  

@@ -1,0 +1,205 @@
+<div *ngIf="displayType=='edit'" class="card col-12 border">
+  <div class="card-header row custom-card-header">
+    <div class="col-12">
+      <div class="row justify-content-between m-0 ">
+        <h2 class="m-0 pt-1">{{'langSheets' | _translate }}</h2>
+        <div>
+          <button type="button" class="btn btn-default m-1 justify-content-end align-items-center"
+                  (click)="isAddSheet=true" *ngIf="current_user.addpermissions && !isAddSheet">
+            <i class="fa fa-plus" tooltip="{{'langAdd' | _translate }}"></i>
+          </button>
+          <button type="button" class="btn btn-default m-1 justify-content-end align-items-center"
+                  (click)="isAddSheet=false" *ngIf="current_user.addpermissions && isAddSheet ">
+            <i class="fa fa-times" tooltip="{{'langClose' | _translate }}"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card-body row" *ngIf="isAddSheet">
+    <div class="col-12">
+      <div class="row mt-3">
+        <div class="col-lg-4 col-sm-12 col-md-4 col-xs-12">
+          <div class="form-group">
+            <label>{{'langName' | _translate }}</label>
+            <input type="text" name="sheetName" [(ngModel)]="sheetName" class="form-control">
+          </div>
+        </div>
+        <div class="col-lg-4 col-sm-12 col-md-4 col-xs-12">
+          <div class="form-group">
+            <label>{{'langDescription' | _translate }}</label>
+            <input type="text" name="sheetDec" [(ngModel)]="sheetDescription"
+                   class="form-control">
+          </div>
+        </div>
+        <div class="col-lg-4 col-sm-12 col-md-4">
+          <label>&nbsp;</label><br />
+          <button type="button" class="btn btn-primary btn-fab m-1"
+                  (click)="addNewSheet()">
+            {{'langAdd' | _translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col-12">
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <th>{{'langName' | _translate}}</th>
+          <th>{{'langDescription' | _translate}}</th>
+          <th *ngIf="displayType=='view'">{{'langlastModifiedBy' | _translate}}</th>
+          <th *ngIf="displayType=='view'">{{'langModifiedAt' | _translate}}</th>
+          <th>{{'langOptions' | _translate}}</th>
+        </tr>
+      </thead>
+      <tbody *ngIf="displayType=='edit'">
+        <ng-container *ngFor="let sheet of sheetValue; let i=index">
+          <tr>
+            <td>
+              <input type="text" [name]="'sheetName_'+i" (change)="updateSheet('SheetName',sheet)"
+                     [(ngModel)]="sheet.Name" class="form-control">
+            </td>
+            <td>
+              <input type="text" [name]="'folderDescription_'+i"
+                     (change)="updateSheet('Description',sheet)" [(ngModel)]="sheet.Description"
+                     class="form-control">
+            </td>
+            <td>
+              <a class="m-1 text-danger" *ngIf="current_user.delpermissions  || current_user.editpermissions"
+                 (click)="deleteSheet(sheet)" tooltip="{{'langDelete' | _translate }}">
+                <i class="fas fa-trash-alt"></i>
+              </a>
+              <a [queryParams]="{displaytype: displayType}"
+                 [routerLink]="['/sheet', getSheetLink(sheet.SheetID)]"
+                 target="_blank"
+                      class="btn btn-primary btn-fab m-1 p-1">
+                {{'langSheet' | _translate }}
+              </a>
+            </td>
+          </tr>
+        </ng-container>
+
+        <tr *ngIf="sheetValue?.length == 0">
+          <td colspan="4" class="text-center">{{'langNoData' | _translate }}</td>
+        </tr>
+      </tbody>
+      <tbody *ngIf="displayType=='view'">
+        <ng-container *ngFor="let sheet of sheetValue; let i=index">
+          <tr>
+            <td>
+              {{sheet.Name}}
+            </td>
+            <td>
+              {{sheet.Description}}
+            </td>
+            <td>
+              {{sheet?.ModifiedBy || ''}}
+            </td>
+            <td>
+              <span *ngIf="sheet?.ModifiedDate">
+                {{ moment(sheet?.ModifiedDate).format(dateFormatForMoment) }}
+                {{ sheet?.ModifiedTime | date: 'HH:mm:ss a' }}
+              </span>
+            </td>
+            <td>
+              <span *ngIf="sheet?.SubmitDate">
+                {{ moment(sheet?.SubmitDate).format(dateFormatForMoment) }}
+                {{ sheet?.SubmitTime | date: 'HH:mm:ss a' }}
+              </span>
+            </td>
+            <td>
+              <a [queryParams]="{displaytype: displayType}"
+                 [routerLink]="['/sheet', getSheetLink(sheet.SheetID)]"
+                 target="_blank"
+                 class="btn btn-primary btn-fab m-1 p-1"
+                 *ngIf="current_user.addpermissions">
+                {{'langView' | _translate }}
+              </a>
+              <a [queryParams]="{displaytype: 'edit'}"
+                 [routerLink]="['/sheet', getSheetLink(sheet.SheetID)]"
+                 target="_blank"
+                 class="btn btn-primary btn-fab m-1 p-1">
+                {{'langEdit' | _translate }}
+              </a>
+              <button type="button"
+                      class="btn btn-primary btn-fab m-1 p-1"
+                      *ngIf="sheet.RevisionCount > 0"
+                      (click)="displayRevisions(sheet)">
+                {{'langRevisions' | _translate }}
+              </button>
+            </td>
+          </tr>
+        </ng-container>
+
+        <tr *ngIf="sheetValue?.length == 0">
+          <td colspan="4" class="text-center">{{'langNoData' | _translate }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+<app-confirmation [Show]="isConfirmation"
+                  [Id]="confirmationId"
+                  [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader"
+                  (confirm)="confirmationEvent($event)"
+                  (cancel)="closeConfirmation()">
+</app-confirmation>
+
+<div bsModal #sheetRevisionsModal="bs-modal" class="modal fade child-overlay" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true">
+  <div class="model fade in show  child-popup" role="dialog" aria-labelledby="dialog-auto-name">
+    <form>
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4>Revisions for {{selectedSheet?.Name}}</h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="closeRevisionModal()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body scroll-popupbody">
+            <table class="table table-bordered">
+              <thead>
+                <tr>
+                  <th>Submit By</th>
+                  <th>Submit At</th>
+                  <th>{{'langOptions' | _translate}}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <ng-container *ngFor="let revision of sheetRevisions; let i=index">
+                  <tr>
+                    <td>
+                      {{revision.SubmitBy}}
+                    </td>
+                    <td>
+                      {{ moment(revision?.SubmitDate).format(dateFormatForMoment) }}
+                      {{ revision?.SubmitTime | date: 'HH:mm:ss a' }}
+                    </td>
+                    <td>
+                      <a [queryParams]="{displaytype: 'view',revision : true}"
+                         [routerLink]="['/sheet', getSheetLink(revision.RevisionID)]"
+                         target="_blank"
+                         class="btn btn-primary btn-fab m-1 p-1">
+                        {{'langView' | _translate }}
+                      </a>
+                    </td>
+                  </tr>
+                </ng-container>
+              </tbody>
+            </table>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="closeRevisionModal()">{{'langCancel' | _translate }}</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

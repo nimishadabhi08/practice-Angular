@@ -1,0 +1,25 @@
+<div class="col-12 table-responsive">
+    <table class="table table-bordered table-striped">
+      <thead>
+        <tr>
+          <th *ngFor="let item of headers" [innerHTML]="item"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of subTypes">
+          <td>
+            {{ item.SubTypeName }}
+          </td>
+          <td>{{ item.TypeName }}</td>
+          <td class="text-center">
+            <a (click)="this.editSubType.emit(item)" href="javascript:void(0)" class="m-1 text-dark" tooltip="{{'langEdit' | _translate }}">
+              <span class="fas fa-edit"></span>
+            </a>
+            <a (click)="this.deleteSubType.emit(item)" href="javascript:void(0)" class="m-1 text-danger" tooltip="{{'langDelete' | _translate }}">
+              <i class="fas fa-trash-alt"></i>
+            </a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>

@@ -1,0 +1,161 @@
+<div class="widget" widget>
+	<header class="overflowDropdown d-flex flex-row align-items-center justify-content-between">
+		<div class="flex-1">
+			<h2 class="semi-bold mb-3 d-flex flex-row text-nowrap">
+				<i class="fa fa-contact"></i>
+				<span class="ml-1">{{'langAddContact' | _translate }}</span>
+			</h2>
+			<div style="display: inline-flex" *ngIf="!hideDescription">
+				<a class="hide-description" href="javascript:void(0)" (click)="hideHelp()">
+				&times;
+				</a>
+				<p class="d-none d-sm-block" [innerHTML]="'langV4Contacts' | translate">
+				</p>
+			</div>
+		</div>
+		<app-help-link href="https://kb.siportal.com/?U=15695076532351" tooltipContent="{{ 'langHelpAddContact' | _translate }}"></app-help-link>
+	</header>
+	<div class="widget-body">
+		<div class="row">
+			<div class="col-12 mb-2">
+				<div class="row mt-3">
+					<div class="col-12">
+						<div class="form-group">
+							<label class="label">{{'langContactName' | _translate }}<span class="required-icon">*</span></label>
+							<div class="row">
+								<div class="col-12 col-sm-4">
+									<div class="form-group">
+										<input #contactFirstName type="text" name="firstname" #firstname="ngModel"
+													 [(ngModel)]="firstName" class="form-control mb-0" placeholder="{{'langFirstname' | _translate }}" (ngModelChange)="changeFirstName()"
+													 required maxlength="100"  [ngClass]="{'has-error': (((firstname.invalid || checkFieldValid(firstName)) && (firstname.dirty || firstname.touched || nameError)) || firstnameLength)}" >
+												<div class="form-control-feedback" *ngIf="firstnameLength">
+													<small class="text-danger">*{{'lang100CharAllowed' | _translate }}</small>
+												</div>
+												<div *ngIf="((firstname.invalid || checkFieldValid(firstName)) && (firstname.dirty || firstname.touched || nameError))">
+													<div class="text-danger">
+														{{'langPleaseenterthefirstnameforthecontact' | _translate }}
+													</div>
+												</div>
+									</div>
+								</div>
+								<div class="col-12 col-sm-4">
+									<div class="form-group">
+										<input type="text" name="middlename" #middlename="ngModel"
+													 [(ngModel)]="middleName" class="form-control" placeholder="{{'langMiddleInitial' | _translate }}">
+									</div>
+								</div>
+								<div class="col-12 col-sm-4">
+									<div class="form-group">
+										<input type="text" name="lastname" #lastname="ngModel" [(ngModel)]="lastName"
+													 class="form-control" placeholder="{{'langLastname' | _translate }}">
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">{{'langEmail' | _translate }}</label>
+							<input type="email" class="form-control" name="Email" #Email="ngModel" [(ngModel)]="email"
+										 maxlength="250" (ngModelChange)="changeEmail()" email="true">
+							<div *ngIf="emailError && email.length > 0" [ngClass]="'error'" class="text-danger">
+								Email not valid.
+							</div>
+							<div class="form-control-feedback" *ngIf="emailAddressLength">
+								<small class="text-danger"> *{{'lang250CharAllowed' | _translate }} </small>
+							</div>
+						</div>
+					</div>
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">{{'langType' | _translate }}<span class="required-icon">*</span></label>
+
+							<div class="input-group mb-0" *ngIf="!isAddContactType">
+								<p-dropdown [options]="contactTypes" name="contactTypes" filter="true"
+														class="form-control-select select-type" [(ngModel)]="contactTypeId" [ngClass]="{'has-error-dropdown': (contactTypeId == 0 || contactTypeId == null) && typeError}" (click)="onContactTypeChange()">
+								</p-dropdown>
+								<div class="input-group-append">
+									<button type="button" class="btn btn-primary btn-fab"
+													*ngIf="(current_user.AccessLevel==100 && current_user.addpermissions) || allowAddingTypes()"
+													(click)="isAddContactType=true">
+										<i class="fa fa-plus" tooltip="{{'langAdd' | _translate }}"></i>
+									</button>
+								</div>
+							</div>
+
+							<div class="input-group mb-0" *ngIf="isAddContactType">
+								<input type="text" name="newContactType" class="form-control" [(ngModel)]="newType"
+											 required [ngClass]="{'has-error': (newType == ''|| checkFieldValid(newType))}">
+
+								<div class="input-group-append">
+									<button type="button" class="btn btn-primary btn-fab" (click)="isAddContactType = false; onContactTypeChange()">
+										<i class="fa fa-list" tooltip="Add"></i>
+									</button>
+								</div>
+							</div>
+
+							<div *ngIf="((contactTypeId == 0||contactTypeId == null) && typeError) && !isAddContactType">
+								<div class="text-danger">
+									{{'langChooseType' | _translate }}
+								</div>
+							</div>
+
+							<div *ngIf="((newType == ''|| checkFieldValid(newType)) && isAddContactType)">
+								<div class="text-danger">
+									{{'langProvideType' | _translate }}
+								</div>
+							</div>
+
+						</div>
+					</div>
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">{{'langCompany' | _translate }}<span class="required-icon">*</span></label>
+							<company-search-bar name="company" [companyError]="companyError"   [isValidationRequired]="true"
+																	(click)="isRelationshipSearch = false"
+																	[selectedCompany]="relationshipAdd.relationshiptype"
+																	(selectedCompanyChange)="$event ? selectcompany($event,'') : clearCompany()">
+							</company-search-bar>
+							<div class="mtn-14" *ngIf="companyError">
+								<div class="text-danger">
+									{{'langPleasechoosethecompany' | _translate }}
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">{{'langSite' | _translate }}</label>
+							<app-entity-search-bar #siteEntitySearch
+                                        [selectedEntity]="SiteName"
+                                        searchType="site"
+                                        [clientId]="selectedRelation?.clientId || null"
+                                        placeholder="{{ 'langPleaseenterasitename' | _translate }}"
+                                        (selectedEntityChange)="onSiteChange($event)">
+                            </app-entity-search-bar>
+						</div>
+					</div>
+
+					<div class="col-12">
+						<div class="form-group">
+							<label class="label">{{'langTitleDescription' | _translate }}</label>
+							<textarea class="form-control" rows="4" name="contactDescription"
+												[(ngModel)]="Description" maxlength="100"
+												(ngModelChange)="checkLength()"></textarea>
+							<div class="form-control-feedback" *ngIf="descriptionLength">
+								<small class="text-danger">*{{'lang100CharAllowed' | _translate }}</small>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-12 text-right">
+						<button type="button" (click)="onSubmit(true)" [disabled]="submitting || loader.loading"  class="btn btn-primary btn-fab mr-1">{{'langSaveAndAddMore' | _translate }}</button>
+						<button type="button" (click)="onSubmit(false)" [disabled]="submitting || loader.loading"  class="btn btn-primary btn-fab">{{'langSaveAndContinue' | _translate }}</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<add-edit-contact #addEditContactModal (_close)="addEditCloseEvent()"></add-edit-contact>

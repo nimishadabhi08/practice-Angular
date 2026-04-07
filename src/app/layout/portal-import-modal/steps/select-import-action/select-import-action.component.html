@@ -1,0 +1,155 @@
+<ng-container  *ngIf="step == 0">
+  <div class="col-12 mt-3">          
+      <p-table *ngIf="showObjectLists" #dataTable selectionMode="multiple" [value]="filteredAccountList"
+          [scrollable]="true" ScrollWidth="100%">
+          <ng-template pTemplate="header" class="ui-table-thead">
+              <tr>
+                  <th>
+                      {{'langType' | _translate }}
+                  </th>
+                  <th>
+                      {{'langObject' | _translate }}
+                  </th>
+                  <th>
+                      {{'langDescription' | _translate }}
+                  </th>
+              </tr>
+          </ng-template>
+          <ng-template pTemplate="body" class="ui-table-tbody" let-record="$implicit" let-rowIndex="rowIndex">
+              <tr style="color:white;">
+                  <td (click)="cellClick(record)">
+                      {{record.ObjectType}}
+                  </td>
+                  <td (click)="cellClick(record)">
+                      {{record.Object}}
+                  </td>
+                  <td (click)="cellClick(record)">
+                      {{record.Description}}
+                  </td>
+              </tr>
+          </ng-template>
+      </p-table>    
+  </div>
+  
+  <div class="col-12" *ngIf="!showObjectLists">
+  
+      <div class="row d-sm-none">
+          <div class="col-12">
+              <ul>
+                  <li *ngFor="let object of importTypes$ | async">
+                      <button type="button" class="btn btn-secondary btn-sm mr-3 btn-block" (click)="addForms(object)">{{'langAdd' | _translate }}
+                          {{object[0]?.Title}}</button>
+                  </li>
+              </ul>
+          </div>
+      </div>
+  
+      <div class="row d-none d-sm-flex">
+  
+          <div class="col-6" *ngIf="showDetails">
+              <div class="row object_description">
+                  <div class="col-12">
+                      <h2 *ngIf="objectForm.Type.toLowerCase() !== 'cabinets'; else displayCabinetHeading">
+                          {{objectForm.Title}}
+                      </h2>
+                      <ng-template #displayCabinetHeading>
+                          <h2>
+                             {{'langCabinet' | _translate }}
+                          </h2>
+                      </ng-template>
+                      <hr />
+                  </div>
+                  <div class="col-12">
+                      <p [innerHTML]="objectForm.Description"></p>
+  
+                      <ng-container *ngIf="objectForm.Type !== 'Relationships' && objectForm.Type !== 'Credentials'">
+                          <button *ngIf="objectForm.Type !== 'Cabinets'; else displayAddCabinet" type="button"
+                              class="btn btn-secondary btn-sm mr-3" (click)="addForms(objectForm)">{{'langAdd' | _translate }}
+                              {{objectForm.Title}}</button>
+                          <ng-template #displayAddCabinet>
+                              <button type="button" class="btn btn-secondary btn-sm mr-3" (click)="addForms(objectForm)">{{'langAddCabinet' | _translate }}
+                                 </button>
+                          </ng-template>
+                      </ng-container>
+
+                      <ng-container *ngIf="objectForm.Type === 'Form Instance1'; else originalObjectFormType">
+                          <button type="button" class="btn btn-secondary btn-sm" (click)="importForms(objectForm)">{{'langImport' | _translate }}
+                              {{'langForm' | _translate }}</button>
+                      </ng-container>
+
+                      
+
+                      <ng-template #originalObjectFormType>
+                        <button type="button" class="btn btn-secondary btn-sm" (click)="startImport.emit(objectForm);">{{'langImport' | _translate }}
+                          {{getPluralType(objectForm.Title)}}</button>
+
+                        <button *ngIf="objectForm.Type === 'Credentials' && canShowADCredentials" type="button" class="btn btn-secondary btn-sm ml-2" (click)="startImport.emit(objectForm2);">
+                          {{'langImport' | _translate }}
+                          AD Credentials
+                        </button>
+
+
+                        <button *ngIf="objectForm.Type === 'Credentials' && canShowADCredentials" type="button" class="btn btn-secondary btn-sm ml-2" (click)="startImport.emit(objectForm3);">
+                          {{'langPortalRotate' | _translate }}
+                        </button>
+
+                      </ng-template>
+  
+                  </div>
+              </div>
+          </div>
+          <div class="col-6" *ngIf="!showDetails">
+              <div class="row object_description" [class.pl-2]="isSidebarLarge">
+                  <div class="col-12">
+                      <h2>
+                         {{'langWhatWouldYouLikeToAdd' | _translate }}
+                      </h2>
+                      <hr />
+                  </div>
+                  <div class="col-12">
+                      <p>{{'langSelectImportActionNote1' | _translate }}</p>
+                      <p>{{'langSelectImportActionNote2' | _translate }}</p>
+                      <a class="help-link" href="https://kb.siportal.com/?U=15694378939931" target="_blank">{{'langHelpImportingObjectsXls' | _translate }}</a>
+                  </div>
+              </div>
+          </div>
+  
+          <div class="col-6">
+            <ul *ngIf="(importTypes$ | async).length" class="row m-0">
+              <ng-container *ngFor="let object of importTypes$ | async; let i = index;">
+                <div class="col-4" *ngIf="object[0]?.Type != 'Relationships' && object[0]?.Type != 'Credentials'">
+                  <div class="row">
+                    <li [class.list_active]="i == objectId" class="object_list" (click)="forms(object, i)">
+                      <div class="big-circle">
+                        <i class="{{object[0]?.Icon}}"></i>
+                        <p *ngIf="object[0]?.Type.toLowerCase() !== 'cabinets'; else displayCabinetParagraph">
+                          {{ object[0]?.Title }}
+                        </p>
+                        <ng-template #displayCabinetParagraph>
+                          <p>
+                            {{'langCabinet' | _translate }}
+                          </p>
+                        </ng-template>
+                      </div>
+                    </li>
+                  </div>
+                </div>
+                <div class="col-4" *ngIf="(object[0]?.Type == 'Relationships' || object[0]?.Type == 'Credentials')">
+                  <div class="row">
+                    <li [class.list_active]="i == objectId" class="object_list" (click)="forms(object, i)">
+                      <div class="big-circle">
+                        <i class="{{object[0]?.Icon}}"></i>
+                        <p *ngIf="object[0]?.Type.toLowerCase() !== 'cabinets'; else displayCabinetParagraph">
+                          {{ object[0]?.Title }}
+                        </p>
+                      </div>
+                    </li>
+                  </div>
+                </div>
+              </ng-container>
+            </ul>
+        </div>
+
+      </div>
+  </div>
+</ng-container>

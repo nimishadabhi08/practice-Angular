@@ -1,0 +1,29 @@
+.lightbox {
+  .lb-outerContainer {
+    background-color: transparent;
+  }
+
+  .lb-dataContainer {
+    .lb-data {
+      .lb-closeContainer {
+        display: flex;
+        flex-direction: row-reverse;
+
+        .lightbox-rotate-button {
+          font-size: 28px;
+          margin: 0 6px;
+
+          &[hidden] {
+            display: inline !important;
+            opacity: .3;
+            pointer-events: none;
+          }
+        }
+
+        .rotate-right {
+          transform: scaleX(-1);
+        }
+      }
+    }
+  }
+}

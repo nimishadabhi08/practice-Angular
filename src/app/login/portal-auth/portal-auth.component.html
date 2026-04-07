@@ -1,0 +1,163 @@
+<div class="row justify-content-center">
+  <div [ngClass]="{ 'col-xl-8 col-lg-8 col-md-12 col-sm-12': data?.PortalAuthSetup === false, 'col-xl-4 col-md-6 col-10': data?.PortalAuthSetup === true }">
+    <section class="widget widget-login animated fadeInUp mt-4">
+      <header class="text-center">
+        <span *ngIf="settings?.PortalAuthEnabled === true" style="font-weight:bold;font-size:16px">&nbsp;{{ 'langPortalAuth' | translate }}</span>
+        <span *ngIf="settings?.PortalAuthEnabled === false" style="font-weight:bold;font-size:16px">&nbsp;{{ 'langPasswordPolicyPortalAuthDisabled' | translate }}</span>
+      </header>
+      <div class="widget-body">
+        <!-- Setup for the Portal Auth application -->
+        <form *ngIf="!PAUTHTemp && data?.PortalAuthSetup === false && settings?.PortalAuthEnabled === true" class="login-form" [formGroup]="portalAuthSetupFormGroup">
+          <div class="row">
+            <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+              <video class="mw-100 h-auto" controls autoplay loop>
+                <source src="https://ac.siportal.com/portal3/img/portalauth.mp4" type="video/mp4">
+                Your browser does not support the video tag.
+              </video>
+            </div>
+            <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+              <div class="form-group">
+                <span class="mb-2">{{ 'langItPortalAuthAppSecretKey' | translate }}</span>
+                <input formControlName="secretKey" class="form-control" type="text" tabindex="0" placeholder="{{ 'langSecretKey' | translate }}" required [autofocus]="true" />
+                <div *ngIf="secretKey.invalid && (secretKey.dirty || secretKey.touched)">
+                  <div class="text-danger"
+                       *ngIf="secretKey.errors.required">
+                    {{ 'langPleaseprovidesecretkey' | translate }}
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <span class="mb-2">{{ 'langOneTimePasswordInstructions' | translate }}</span>
+                <input formControlName="setupOtp" class="form-control" type="text" tabindex="1" placeholder="{{ 'langOneTimePassword' | translate }}" required />
+                <div *ngIf="setupOtp.invalid && (setupOtp.dirty || setupOtp.touched)">
+                  <div class="text-danger"
+                       *ngIf="setupOtp.errors.required">
+                    {{ 'langPleaseProvideOtp' | translate }}
+                  </div>
+                </div>
+              </div>
+              
+              <alert *ngIf="showTestSuccessMessage === true" type="success" [dismissible]="true" (onClosed)="onClosePortalTestMessage($event)">
+                <span class="font-weight-bold">{{ 'langSuccess' | translate }}</span>&nbsp;{{ 'langSecretAndOtpValid' | translate }}
+              </alert>
+              <button *ngIf="testPortalSuccess === false" type="button" title="Test"
+                      class="btn btn-block btn-info text-white" (click)="onTestClick($event)">
+                {{ 'langClickToTest' | translate }}
+              </button>
+              <button *ngIf="testPortalSuccess === true" type="button" title="Test"
+                      class="btn btn-block btn-success text-white" (click)="onSubmitSecretOtp($event)">
+                {{ 'langSignIn' | translate }}
+              </button>
+            </div>
+            <div class="col-12 mt-2">
+              <alert type="info" [dismissible]="false">
+                <span class="font-weight-bold">{{ 'langItPortalAuthAppInstructions' | translate }}</span>
+                <ul>
+                  <li>{{ 'langPortalAuthStep1' | translate }}</li>
+                  <li>{{ 'langPortalAuthStep2' | translate }}</li>
+                  <li>{{ 'langPortalAuthStep3' | translate }}</li>
+                  <li>{{ 'langPortalAuthStep4' | translate }}</li>
+                  <li>{{ 'langPortalAuthStep5' | translate }}</li>
+                  <li>{{ 'langPortalAuthStep6' | translate }}</li>
+                  <li>{{ 'langPortalAuthStep7' | translate }}</li>
+                </ul>
+              </alert>
+            </div>
+          </div>
+        </form>
+
+        <!-- After setup / login by using Portal Auth app -->
+        <form class="login-form" *ngIf="data?.PortalAuthSetup === true" [formGroup]="portalAuthFormGroup">
+          <div *ngIf="settings?.PortalAuthEnabled === true" class="row">
+            <div class="col-12">
+              <div class="form-group">
+                <input autofocus formControlName="otp" type="text" class="form-control" name="otp" placeholder="{{ 'langOneTimePassword' | translate }}">
+                <div *ngIf="otp.invalid && (otp.dirty || otp.touched)">
+                  <div class="text-danger" *ngIf="otp.errors.required">
+                    {{ 'langPleaseprovideonetimepassword' | translate }}.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Only allow to generate 5 passwords after login if DisableRemember2FACode is false in settings -->
+              <div class="row" *ngIf="1==2">
+                <div class="col-12 d-flex justify-content-between align-items-center">
+                  <div class="form-check widget-login-info">
+                    <input class="form-check-input" type="checkbox" id="chkGenerateTempPassword" [ngModelOptions]="{standalone: true}"
+                           [(ngModel)]="generateTempPassword"
+                           name="chkGenerateTempPassword">
+                    <label class="form-check-label" for="chkGenerateTempPassword">{{'langGeneratefivebackuppasswordsafterlogin' | translate }}</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row" *ngIf="data?.DisplayTempPasswords">
+                <div class="col-12 d-flex justify-content-between align-items-center">
+                  <div class="form-check widget-login-info">
+                    <input class="form-check-input" type="checkbox" id="chkGenerateTempPassword" [ngModelOptions]="{standalone: true}"
+                           [(ngModel)]="generateTempPassword"
+                           name="chkGenerateTempPassword">
+                    <label class="form-check-label" for="chkGenerateTempPassword">{{'langGeneratefivebackuppasswordsafterlogin' | translate }}</label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sign in button -->
+              <div class="clearfix">
+                <div class="btn-toolbar float-right m-t-1">
+                  <button type="button" class="btn btn-inverse btn-sm" (click)="signIn($event)">
+                    {{'langSignin' | translate }}
+                  </button>
+                </div>
+              </div>
+
+              <div class="alert alert-info" *ngIf="settings?.DisableRemember2FACode === false" role="alert">
+                <strong>Info</strong>  {{'langBackuppasswordscanbeusedabove' | translate }}
+              </div>
+
+              <alert *ngIf="showOtpInvalidMessage === true" type="danger" [dismissible]="true" (onClosed)="onInvalidMessageClose($event)">
+                <strong>Error</strong> {{ 'langInvalidOtp' | translate }}
+              </alert>
+            </div>
+          </div>
+          <div *ngIf="settings?.PortalAuthEnabled === false" class="row">
+            <div class="col-12">
+              <alert type="danger" [dismissible]="false">
+                <strong>Error</strong> {{ 'langPasswordPolicyPortalAuthDisabledDesc' | translate }}
+              </alert>
+            </div>
+          </div>
+        </form>
+
+        <form class="login-form mt-lg" *ngIf="PAUTHTemp">
+          <div class="row" *ngIf="backupCodes.length == 0">
+            <div class="col-12 d-flex justify-content-between align-items-center">
+              <div class="form-check widget-login-info">
+                <input (change)="GenerateTP()" class="form-check-input" type="checkbox" [ngModelOptions]="{standalone: true}"
+                       [(ngModel)]="generateTempPasswordConfirm"
+                       name="chkGenerateTempPasswordConfirm">
+                <label style="letter-spacing:1px !important" class="form-check-label"
+                       for="chkGenerateTempPasswordConfirm">{{'langClicktogeneratethefivepasswords' | translate }}</label>
+              </div>
+            </div>
+          </div>
+          <div class="form-group mt-2" *ngIf="backupCodes.length == 0">
+            <div class="alert alert-warning" role="alert">
+              <strong>{{'langWarning' | translate }}</strong> {{'langbackupmessage' | translate }}.
+            </div>
+          </div>
+          <div class="form-group text-center" *ngIf="backupCodes.length > 0">
+            <h4 *ngFor="let code of backupCodes">{{ code }}</h4>
+          </div>
+          <div class="clearfix">
+            <div class="btn-toolbar float-right m-t-1">
+              <button (click)="continue()" type="button" class="btn btn-inverse btn-sm">
+                <i *ngIf="loading" class="fa fa-gear fa-1x fa-spin"></i> {{'langContinue' | translate }}
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+</div>

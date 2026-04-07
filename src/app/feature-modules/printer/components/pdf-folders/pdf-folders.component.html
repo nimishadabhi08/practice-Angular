@@ -1,0 +1,33 @@
+<div
+  *ngIf="folders?.length > 0" 
+  class="headerMargin">
+  <h3 class="underline">Folders</h3>
+  <div *ngFor="let folder of folders">
+    <h4 class="h4fontsizeNone sectionName">
+      {{ folder.Name }} <ng-container *ngIf="folder.Description"> - {{ folder.Description }} </ng-container> 
+    </h4>
+    <div *ngIf="folder.Files.length > 0">
+      <table class="table customTableBorderMain">
+        <thead>
+          <tr class="customTableBorder">
+            <th class="customTableBorder">File Name</th>
+            <th class="customTableBorder">Description</th>
+            <th class="customTableBorder">Submit By</th>
+            <th class="customTableBorder">Submit Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="customTableBorder" *ngFor="let item of folder.Files">
+            <td class="customTableBorder">{{item?.FileName}}</td>
+            <td class="customTableBorder">{{item?.Description}}</td>
+            <td class="customTableBorder">{{item?.SubmitBy}}</td>
+            <td class="customTableBorder">
+              {{ moment(item?.SubmitDate).format(dateFormatForMoment) }}
+              {{ item?.SubmitTime | date: 'HH:mm:ss a' }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

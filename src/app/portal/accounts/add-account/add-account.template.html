@@ -1,0 +1,144 @@
+<div class="widget" widget>
+	<header class="overflowDropdown d-flex flex-row align-items-center justify-content-between">
+		<div class="flex-1">
+			<h2 class="semi-bold mb-3 d-flex flex-row text-nowrap">
+				<i class="fa fa-account"></i>
+				<span class="ml-1">{{'langAddAccount' | _translate }}</span>
+			</h2>
+			<div style="display: inline-flex" *ngIf="!hideDescription">
+				<a class="hide-description" href="javascript:void(0)" (click)="hideHelp()">
+					&times;
+				</a>
+				<p class="d-none d-sm-block" [innerHTML]="'varaccountdescription' | translate"></p>
+			</div>
+		</div>
+		<app-help-link href="https://kb.siportal.com/?U=LKdJAu5k" tooltipContent="{{ 'langHelpAddAccount' | _translate }}"></app-help-link>
+	</header>
+	<div class="widget-body">
+		<div class="row">
+			<div class="col-12 mb-2">
+				<div class="row mt-3">
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">{{'langAccountName' | _translate }}<span class="required-icon">*</span></label>
+							<input type="text" class="form-control" 
+										 #accountName="ngModel" [(ngModel)]="accountname"
+										 required maxlength="100" (ngModelChange)="checkLength('accountname',accountname)"
+										 name="Name"  #Name="ngModel"  [ngClass]="{'has-error': (((Name.invalid || checkFieldValid(accountname)) && (Name.dirty || Name.touched || nameError)) || accountNameLength)}" />
+							<div class="form-control-feedback" *ngIf="accountNameLength">
+								<small class="text-danger">*{{'lang100CharAllowed' | _translate }}</small>
+							</div>
+							<div *ngIf="((Name.invalid || checkFieldValid(accountname)) && (Name.dirty || Name.touched || nameError))">
+								<div class="text-danger">
+									{{'langPleaseprovideanaccountname' | _translate }}
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">{{'langAccountType' | _translate }}<span class="required-icon">*</span></label>
+
+							<div class="input-group mb-0" *ngIf="!isAddAccountType">
+								<p-dropdown [options]="accountTypes" name="accountTypes" filter="true"
+														class="form-control-select select-type" [(ngModel)]="accountTypeId" #accountType="ngModel"
+														(click)="onAccountChange()" [ngClass]="{'has-error-dropdown': (accountTypeId == 0 || accountTypeId == null) && typeError}">
+								</p-dropdown>
+								<div class="input-group-append">
+									<button type="button" class="btn btn-primary btn-fab"
+													*ngIf="(current_user.AccessLevel==100 && current_user.addpermissions) || allowAddingTypes()"
+													(click)="isAddAccountType=true">
+										<i class="fa fa-plus" tooltip="{{'langAdd' | _translate }}"></i>
+									</button>
+								</div>
+							</div>
+
+							<div class="input-group mb-0" *ngIf="isAddAccountType">
+								<input type="text" name="newAccountType" class="form-control " required [(ngModel)]="newType"
+											 [ngClass]="{'has-error': (newType == '' || checkFieldValid(newType))}">
+
+								<div class="input-group-append">
+									<button type="button" class="btn btn-primary btn-fab" (click)="isAddAccountType = false; onAccountChange()">
+										<i class="fa fa-list" tooltip="Add"></i>
+									</button>
+								</div>
+							</div>
+
+
+							<div *ngIf="((accountTypeId == 0||accountTypeId == null) && typeError) && !isAddAccountType">
+								<div class="text-danger">
+									{{'langPleasechoosetheaccounttype' | _translate }}
+								</div>
+							</div>
+
+							<div *ngIf="((newType == ''|| checkFieldValid(newType)) && isAddAccountType)">
+								<div class="text-danger">
+									{{'langPleaseprovidetheaccounttype' | _translate }}
+								</div>
+							</div>
+						</div>
+
+					</div>
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">{{'langCompany' | _translate }}<span class="required-icon">*</span></label>
+							<company-search-bar name="company" [companyError]="companyError"   [isValidationRequired]="true"
+																	(click)="isRelationshipSearch = false"
+																	[selectedCompany]="relationshipAdd.relationshiptype"
+																	(selectedCompanyChange)="$event ? selectcompany($event,'') : clearCompany()">
+							</company-search-bar>
+							<div class="mtn-14" *ngIf="companyError">
+								<div class="text-danger">
+									{{'langPleasechoosethecompany' | _translate }}
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">{{'langSite' | _translate }}</label>
+							<app-entity-search-bar #siteEntitySearch
+                                        [selectedEntity]="SiteName"
+                                        searchType="site"
+                                        [clientId]="selectedRelation?.clientId || null"
+                                        placeholder="{{ 'langPleaseenterasitename' | _translate }}"
+                                        (selectedEntityChange)="onSiteChange($event)">
+                            </app-entity-search-bar>		
+						</div>
+					</div>
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">{{'langDevice' | _translate }}</label>
+							<app-entity-search-bar #devicesEntitySearch
+                                        [selectedEntity]="DeviceName"
+                                        searchType="device"
+                                        [clientId]="selectedRelation?.clientId || null"
+                                        placeholder="{{ 'langPleaseenteradevicesname' | _translate }}"
+                                        (selectedEntityChange)="onDevicesChange($event)">
+                            </app-entity-search-bar>
+						</div>
+					</div>
+					<div class="col-12 col-sm-12">
+						<div class="form-group">
+							<label class="label">{{'langDescription' | _translate }}</label>
+							<textarea class="form-control" name="Description" row="5" [(ngModel)]="Description"
+												(ngModelChange)="changeDesc()"
+												maxlength="250" #desc="ngModel" [ngClass]="{ 'is-invalid': descLength }">
+							          </textarea>
+							<div class="form-control-feedback" *ngIf="descLength">
+								<small class="text-danger"> *{{'lang250CharAllowed' | _translate }} </small>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-12 text-right">
+						<button type="button" (click)="onSubmit(true)" [disabled]="submitting || loader.loading"  class="btn btn-primary btn-fab mr-1">{{'langSaveAndAddMore' | _translate }}</button>
+						<button type="button" (click)="onSubmit(false)" [disabled]="submitting || loader.loading"  class="btn btn-primary btn-fab">{{'langSaveAndContinue' | _translate }}</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<add-edit-account #addEditAccountModal (_close)="addEditCloseEvent()"></add-edit-account>

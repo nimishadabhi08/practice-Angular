@@ -1,0 +1,135 @@
+<div bsModal #editClauseModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+  aria-labelledby="mySmallModalLabel" aria-hidden="true" id="EditModal">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-content" style="min-height: 500px;">
+
+        <div class="modal-header">
+          <h4 id="dialog-events-name" class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+            <span>{{'langEditClause' | _translate }}</span>
+          </h4>
+          <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+
+        <div class="modal-body px-4">
+          <form name="form" [formGroup]="editClauseGroup">
+            <div class="row">
+              <div class="col-12">
+                <div class="form-group">
+                  <label>{{ clausesModel?.ClauseType.Title }}</label>
+                  <p-dropdown formControlName="clauseType" [options]="clauseTypeOptions"  filter="true"
+                              class="form-control-select"></p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label>{{ clausesModel?.Description.Title }}</label>
+                  <input formControlName="description" type="text"
+                         class="form-control" placeholder="{{ clausesModel?.Description.Placeholder }}">
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label>{{ clausesModel?.NumberOfPasswordAccess.Title }}</label>
+                  <input numbersOnly formControlName="numberOfPasswordAccess" type="number"
+                         class="form-control" placeholder="{{ clausesModel?.NumberOfPasswordAccess.Placeholder }}">
+                </div>
+              </div>
+
+              <div class="col-4" *ngIf="editClauseGroup.value.clauseType == 1">
+                <div class="form-group">
+                  <label>{{ clausesModel?.AccessBefore.Title }}</label>
+                  <datetime formControlName="accessBefore" class="par-time-picker" [datepicker]="false"
+                            [timepicker]="{ icon: 'fa fa-clock-o' }">
+                  </datetime>
+                </div>
+              </div>
+
+              <div class="col-8" *ngIf="editClauseGroup.value.clauseType == 1">
+                <div class="form-group">
+                  <label>{{ clausesModel?.AccessAfter.Title }}</label>
+
+                  <datetime formControlName="accessAfter" class="par-time-picker" [datepicker]="false"
+                            [timepicker]="{ icon: 'fa fa-clock-o' }">
+                  </datetime>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="form-group">
+                  <label>{{ clausesModel?.NumberOfCompanyAccess.Title }}</label>
+                  <input numbersOnly formControlName="numberOfCompanyAccess" type="number"
+                         class="form-control" placeholder="{{ clausesModel?.NumberOfCompanyAccess.Placeholder }}">
+                </div>
+              </div>
+
+              <div class="col-12" *ngIf="editClauseGroup.value.clauseType == 2">
+                <div class="form-group">
+                  <label>{{ clausesModel?.WithInHours.Title }}</label>
+                  <input numbersOnly formControlName="withinHours" type="text"
+                         class="form-control" placeholder="{{ clausesModel?.WithInHours.Placeholder }}">
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label>{{'langAppliedToUserTypes' | _translate }}</label>
+                  <p-dropdown formControlName="userType" [options]="userTypeOptions" filter="true"
+                              class="form-control-select"></p-dropdown>
+
+                </div>
+              </div>
+
+              <div class="col-6">
+                <div class="form-group">
+                  <label>{{'langAppliedToUser' | _translate }}</label>
+                  <p-dropdown formControlName="userID" [options]="userOptions" filter="true"
+                              class="form-control-select"></p-dropdown>
+
+                </div>
+              </div>
+
+              <div class="col-6">
+                <div class="form-group">
+                  <div class="form-group">
+                    <label>{{'langAppliedToGroup' | _translate }}</label>
+                    <p-dropdown formControlName="groupID" [options]="groupOptions" filter="true"
+                                class="form-control-select"></p-dropdown>
+
+                  </div>
+
+
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label>{{ clausesModel?.ActionType.Title }}</label>
+                  <p-dropdown formControlName="actionType" [options]="actionTypeOptions" filter="true"
+                              class="form-control-select"></p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12" *ngIf="editClauseGroup.value.actionType == 1">
+                <div class="form-group">
+                  <label>{{ clausesModel?.NotificationEmail.Title }}</label>
+                  <input formControlName="notificationEmail" type="text"
+                         class="form-control" placeholder="{{ clausesModel?.NotificationEmail.Placeholder }}">
+                </div>
+              </div>
+            </div>            
+          </form>
+        </div>
+        
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" (click)="close()">{{'langClose' | _translate }}</button>
+          <button class="btn btn-success btn-fab" type="button" (click)="onEditClause()">{{'langSaveClose' | _translate }}</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

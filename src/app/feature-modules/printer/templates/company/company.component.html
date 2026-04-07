@@ -1,0 +1,85 @@
+<div #content
+     class="content d-none">
+  <ng-container *ngIf="object?.AccessDenied==true||object?.AccessDenied=='true'">
+
+    <!-- Wrap content to contain header/footer on every page -->
+    <table class="paging no-borders page-break" cellspacing="0" cellpadding="0">
+      <thead><tr><td>&nbsp;</td></tr></thead>
+      <tbody>
+        <tr>
+          <td>
+            <div class="content-body">
+              <pdf-header [itemType]="'Companys'"
+                          [title]="getTitle(object?.AccessErrorAdminNotes)"
+                          [description]="">
+              </pdf-header>
+              <h4 *ngIf="object?.Message"
+                  [innerHTML]="object?.Message">
+              </h4>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+      <tfoot *ngIf="displayFooter"><tr><td>&nbsp;</td></tr></tfoot>
+    </table>
+
+  </ng-container>
+  <ng-container *ngIf="object?.AccessDenied!=true||object?.AccessDenied!='true'">
+
+    <!-- Wrap content to contain header/footer on every page -->
+    <table class="paging no-borders" cellspacing="0" cellpadding="0"
+           [ngClass]="LinebreakCompany == false ? '' : 'page-break' ">
+      <thead><tr><td>&nbsp;</td></tr></thead>
+      <tbody>
+        <tr>
+          <td>
+            <div [ngClass]="LinebreakCompany == false ? '' : 'content-body' ">
+              <pdf-header [itemType]="'Company'"
+                          [title]="object?.Title"
+                          description="{{ object?.Abbreviation }} {{ object?.slogan }}">
+              </pdf-header>
+
+              <div class="mt-1">
+                <div *ngIf="checkGeneralValueExist()">
+                  <pdf-general-item [item]="generalItems">
+                  </pdf-general-item>
+                </div>
+
+
+                <h3 *ngIf="object && object.notes" class="underline">Notes</h3>
+                <div [innerHTML]="renderMarkdownToHtml(object?.Notes) |  safeHtml"  class="greyText"></div>
+
+
+                <ng-container *ngIf="object.RemoteAccess">
+                  <p class="mt-1">Remote Access:</p>
+                  <div [innerHTML]="object?.RemoteAccess" class="greyText"></div>
+                </ng-container>
+              </div>
+
+              <pdf-relationships [relationships]="relationships"></pdf-relationships>
+
+              <div class="mt-1"></div>
+
+              <!-- Custom templates -->
+              <ng-container *ngFor="let customTemplate of this.customTemplates">
+                <div class="headerMargin" *ngIf="chekedValueExits(customTemplate)">
+                  <h3 class="underline"><b>{{ customTemplate.title }}</b></h3>
+
+                  <printer-custom-template [dateFormatForMoment]="this.dateFormatForMoment"
+                                           [sections]="customTemplate.sections">
+                  </printer-custom-template>
+                </div>
+              </ng-container>
+              <pdf-related-forms [dateFormatForMoment]="dateFormatForMoment" [relatedForms]="relatedForms"></pdf-related-forms>
+
+            </div>
+          </td>
+        </tr>
+      </tbody>
+      <tfoot *ngIf="displayFooter"><tr><td>&nbsp;</td></tr></tfoot>
+    </table>
+  </ng-container>
+  <footer class="footer" *ngIf="displayFooter">
+    <img [src]="footerImg" class="logo" alt="logo" />
+  </footer>
+</div>

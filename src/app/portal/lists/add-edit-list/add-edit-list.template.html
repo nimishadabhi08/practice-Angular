@@ -1,0 +1,628 @@
+<div bsModal #addEditListModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+  aria-labelledby="mySmallModalLabel" aria-hidden="true">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <form *ngIf="isOptionHtml">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4 id="dialog-events-name"
+              class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+			  <button class="btn btn-danger btn-fab" type="button" (click)="saveAndClose()">{{'langSaveClose' | _translate}} </button>&nbsp;&nbsp;
+			  <span>{{'langEdit' | _translate}}
+                {{forms?.company}}</span>
+              <!-- <div class="d-flex justify-content-end align-items-center all-tabs-show">
+                <small>{{'langDisplayAllTabs' | _translate }}</small>
+                <div class="d-inline-flex align-items-center checkbox-ios ml-3">
+                  <label class="switch m-0 mr-2" for="checkbox-ios-list">
+                    <input class="ios" type="checkbox" (click)="saveTab()" [checked]="isTab" id="checkbox-ios-list"><i></i>
+                  </label>
+                </div>
+              </div> -->
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="row">
+              <div class="col-12">
+                <div class="tabbable tabs-right">
+                  <ul id="tabs3" class="nav nav-tabs">
+                    <li class="nav-item"><a class="nav-link active" href="#tab-general" data-toggle="tab">{{'langGeneral' | _translate }}</a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="#tab-notes" data-toggle="tab">{{'langNotesEditor' | _translate }}</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#tab-lists" data-toggle="tab">{{'langLists' | _translate }}</a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="#tab-accounts" data-toggle="tab">{{'langObjectAccounts' | _translate }}</a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="#tab-agreements" data-toggle="tab">{{'langAgreements' | _translate }}</a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="#tab-companies" data-toggle="tab">{{'langCompanies' | _translate }}</a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="#tab-contacts" data-toggle="tab">{{'langObjectContacts' | _translate }}</a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="#tab-configurations"
+                        data-toggle="tab">{{'langConfigItems' | _translate }}</a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="#tab-documents" data-toggle="tab">{{'langDocuments' | _translate }}</a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="#tab-devices" data-toggle="tab">{{'langDevices' | _translate }}</a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="#tab-interaction"
+                        data-toggle="tab">{{'langInteraction' | _translate }}</a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="#tab-security"
+                        data-toggle="tab">{{'langSecurity' | _translate }}</a>
+                    </li>
+                  </ul>
+                  <div id="tabs3c" class="tab-content">
+                    <div class="tab-pane active show" id="tab-general">
+                      <div class="row">
+                        <div class="col-12 col-sm-6">
+                          <div class="form-group">
+                            <label class="label">{{'langKBName' | _translate }}</label>
+                            <input type="text" name="AName" class="form-control">
+                          </div>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                          <div class="form-group">
+                            <label for="datetimepicker2i">{{'langExpires' | _translate }}</label>
+                            <datetime name="datetime" id="datetimepicker2i" [datepicker]="{ icon: 'fa fa-calendar', autoclose:true, placeholder:'Select Date',
+                                clearBtn: true, autocomplete:false, todayHighlight: true}" [timepicker]="false">
+                            </datetime>
+                          </div>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                          <div class="form-group">
+                            <label class="label">{{'langCompany' | _translate }} <a href="javascript:void(0)">({{'langMakeKbGlobal' | _translate }})</a></label>
+                            <ng-select id="default-select" [options]="select2Options"
+                              (valueChanged)="select2Changed($event)" [data]="getSelect2DefaultList()"
+                              [cssImport]="true"></ng-select>
+                          </div>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                          <div class="form-group">
+                            <label class="label">{{'langURIPath' | _translate }}</label>
+                            <input type="text" name="ANumber" class="form-control">
+                          </div>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                          <div class="form-group">
+                            <label class="label">{{'langCategory' | _translate }}</label>
+                            <div class="input-group">
+                              <ng-select id="default-select" class="form-control p-0 border-trasnparent"
+                                [options]="select2Options" (valueChanged)="select2Changed($event)"
+                                [data]="getSelect2DefaultList()" [cssImport]="true"></ng-select>
+                              <div class="input-group-append">
+                                <button class="btn btn-success btn-fab">{{'langNewCategory' | _translate }}</button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                          <div class="form-group">
+                            <label class="label">{{'langSubcategory' | _translate }}</label>
+                            <div class="input-group">
+                              <ng-select id="default-select" class="form-control p-0 border-trasnparent"
+                                [options]="select2Options" (valueChanged)="select2Changed($event)"
+                                [data]="getSelect2DefaultList()" [cssImport]="true"></ng-select>
+                              <div class="input-group-append">
+                                <button class="btn btn-success btn-fab">{{'langNewSubcategory' | _translate }}</button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                          <div class="form-group">
+                            <label>{{'langAccess' | _translate }}</label>
+                            <div class="form-check abc-checkbox abc-checkbox-info abc-checkbox-circle">
+                              <input class="form-check-input" id="checkbox8" type="checkbox" checked>
+                              <label class="form-check-label" for="checkbox8">
+                                {{'langHidethiskbfromcompanyusers' | _translate }}
+                              </label>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                          <div class="form-group">
+                            <label class="label">{{'langPublic' | _translate }}</label>
+                            <div class="form-inline">
+                              <div class="form-check abc-radio mr-3">
+                                <input class="form-check-input" type="radio" name="radio1" id="radio1" value="option1"
+                                  checked>
+                                <label class="form-check-label" for="radio1">{{'langYes' | _translate }}</label>
+                              </div> &nbsp; &nbsp;
+                              <div class="form-check abc-radio">
+                                <input class="form-check-input" type="radio" name="radio1" id="radio2" value="option2">
+                                <label class="form-check-label" for="radio2">{{'langNo' | _translate }}</label>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                          <div class="form-group">
+                            <label>{{'langDescription' | _translate }}</label>
+                            <textarea class="form-control" rows="5"></textarea>
+                          </div>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                          <div class="fileinput fileinput-new" data-provides="fileinput">
+                            <div class="fileinput-new thumbnail" data-trigger="fileinput"
+                              style="width: 200px; height: 150px;">
+                              <img alt="..."
+                                src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTEiIGhlaWdodD0iMTQxIj48cmVjdCB3aWR0aD0iMTkxIiBoZWlnaHQ9IjE0MSIgZmlsbD0iI2VlZSIvPjx0ZXh0IHRleHQtYW5jaG9yPSJtaWRkbGUiIHg9Ijk1LjUiIHk9IjcwLjUiIHN0eWxlPSJmaWxsOiNhYWE7Zm9udC13ZWlnaHQ6Ym9sZDtmb250LXNpemU6MTJweDtmb250LWZhbWlseTpBcmlhbCxIZWx2ZXRpY2Esc2Fucy1zZXJpZjtkb21pbmFudC1iYXNlbGluZTpjZW50cmFsIj4xOTF4MTQxPC90ZXh0Pjwvc3ZnPg==">
+                            </div>
+                            <div class="fileinput-preview fileinput-exists thumbnail"
+                              style="max-width: 200px; max-height: 150px;"></div>
+                            <div>
+                              <span class="btn btn-default btn-file"><span class="fileinput-new">{{'langSelectImageFile' | _translate }}
+                                  </span><span class="fileinput-exists">{{'langChange' | _translate }}</span><input type="file"
+                                  name="..."></span>
+                              <a href="javascript:void(0)" class="btn btn-default fileinput-exists" data-dismiss="fileinput">{{'langRemove' | _translate }}</a>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="tab-pane" id="tab-notes">
+                      <!-- <div [froalaEditor]="options()" name="Notes">
+                        </div> -->
+                    </div>
+                    <div class="tab-pane" id="tab-lists">
+                      <div class="row">
+
+                        <div class="col-12">
+                          <table class="table table-border">
+                            <thead>
+                              <tr>
+                                <th>{{'langGeneral' | _translate }}</th>
+                                <th>{{'langDrive' | _translate }}</th>
+                                <th>{{'langNotes' | _translate }}</th>
+                                <th>{{'langDate' | _translate }}</th>
+                                <th>{{'langAction' | _translate }}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td><input type="text" name="AName" class="form-control"></td>
+                                <td> <input type="text" name="AName" class="form-control"></td>
+                                <td> <input type="text" name="AName" class="form-control"></td>
+                                <td> <input type="text" name="AName" class="form-control"></td>
+                                <td>
+                                  <button class="btn btn-primary btn-fab">{{'langAdd' | _translate }}</button>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="tab-pane" id="tab-accounts">
+                      <div class="row">
+
+                        <div class="col-12">
+                          <table class="table table-border">
+                            <thead>
+                              <tr>
+                                <th>{{'langObjectAccounts' | _translate }}</th>
+                                <th>{{'langDrive' | _translate }}</th>
+                                <th>{{'langNotes' | _translate }}</th>
+                                <th>{{'langDate' | _translate }}</th>
+                                <th>{{'langAction' | _translate }}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td>
+                                  <ng-select id="default-select" [options]="select2Options"
+                                    (valueChanged)="select2Changed($event)" [data]="getSelect2DefaultList()"></ng-select>
+                                </td>
+                                <td> <input type="text" name="AName" class="form-control"></td>
+                                <td> <input type="text" name="AName" class="form-control"></td>
+                                <td> <input type="text" name="AName" class="form-control"></td>
+                                <td>
+                                  <button class="btn btn-primary btn-fab">{{'langAdd' | _translate }}</button>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="tab-pane" id="tab-agreements">
+                      <div class="row">
+
+                        <div class="col-12">
+                          <table class="table table-border">
+                            <thead>
+                              <tr>
+                                <th>{{'langObjectAgreements' | _translate }}</th>
+                                <th>{{'langDrive' | _translate }}</th>
+                                <th>{{'langNotes' | _translate }}</th>
+                                <th>{{'langDate' | _translate }}</th>
+                                <th>{{'langAction' | _translate }}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td>
+                                  <ng-select id="default-select" [options]="select2Options"
+                                    (valueChanged)="select2Changed($event)" [data]="getSelect2DefaultList()"></ng-select>
+                                </td>
+                                <td> <input type="text" name="AName" class="form-control"></td>
+                                <td> <input type="text" name="AName" class="form-control"></td>
+                                <td> <input type="text" name="AName" class="form-control"></td>
+                                <td>
+                                  <button class="btn btn-primary btn-fab">{{'langAdd' | _translate }}</button>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="tab-pane" id="tab-companies">
+                      <div class="row">
+
+                        <div class="col-12">
+                          <table class="table table-border">
+                            <thead>
+                              <tr>
+                                <th>{{'langCompanies' | _translate }}</th>
+                                <th>{{'langDrive' | _translate }}</th>
+                                <th>{{'langNotes' | _translate }}</th>
+                                <th>{{'langDate' | _translate }}</th>
+                                <th>{{'langAction' | _translate }}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td>
+                                  <ng-select id="default-select" [options]="select2Options"
+                                    (valueChanged)="select2Changed($event)" [data]="getSelect2DefaultList()"></ng-select>
+                                </td>
+                                <td> <input type="text" name="AName" class="form-control"></td>
+                                <td> <input type="text" name="AName" class="form-control"></td>
+                                <td> <input type="text" name="AName" class="form-control"></td>
+                                <td>
+                                  <button class="btn btn-primary btn-fab">{{'langAdd' | _translate }}</button>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="tab-pane" id="tab-contacts">
+                      <div class="row">
+
+                        <div class="col-12">
+                          <table class="table table-border">
+                            <thead>
+                              <tr>
+                                <th>{{'langObjectContacts' | _translate }}</th>
+                                <th>{{'langDrive' | _translate }}</th>
+                                <th>{{'langNotes' | _translate }}</th>
+                                <th>{{'langDate' | _translate }}</th>
+                                <th>{{'langAction' | _translate }}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td>
+                                  <ng-select id="default-select" [options]="select2Options"
+                                    (valueChanged)="select2Changed($event)" [data]="getSelect2DefaultList()"></ng-select>
+                                </td>
+                                <td> <input type="text" name="AName" class="form-control"></td>
+                                <td> <input type="text" name="AName" class="form-control"></td>
+                                <td> <input type="text" name="AName" class="form-control"></td>
+                                <td>
+                                  <button class="btn btn-primary btn-fab">{{'langAdd' | _translate }}</button>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="tab-pane" id="tab-configurations">
+                      <div class="row">
+
+                        <div class="col-12">
+                          <table class="table table-border">
+                            <thead>
+                              <tr>
+                                <th>{{'langConfigItems' | _translate }}</th>
+                                <th>{{'langDrive' | _translate }}</th>
+                                <th>{{'langNotes' | _translate }}</th>
+                                <th>{{'langDate' | _translate }}</th>
+                                <th>{{'langAction' | _translate }}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td>
+                                  <ng-select id="default-select" [options]="select2Options"
+                                    (valueChanged)="select2Changed($event)" [data]="getSelect2DefaultList()"></ng-select>
+                                </td>
+                                <td> <input type="text" name="AName" class="form-control"></td>
+                                <td> <input type="text" name="AName" class="form-control"></td>
+                                <td> <input type="text" name="AName" class="form-control"></td>
+                                <td>
+                                  <button class="btn btn-primary btn-fab">{{'langAdd' | _translate }}</button>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="tab-pane" id="tab-documents">
+                      <div class="row">
+
+                        <div class="col-12">
+                          <table class="table table-border">
+                            <thead>
+                              <tr>
+                                <th>{{'langDocuments' | _translate }}</th>
+                                <th>{{'langDrive' | _translate }}</th>
+                                <th>{{'langNotes' | _translate }}</th>
+                                <th>{{'langDate' | _translate }}</th>
+                                <th>{{'langAction' | _translate }}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td>
+                                  <ng-select id="default-select" [options]="select2Options"
+                                    (valueChanged)="select2Changed($event)" [data]="getSelect2DefaultList()"></ng-select>
+                                </td>
+                                <td> <input type="text" name="AName" class="form-control"></td>
+                                <td> <input type="text" name="AName" class="form-control"></td>
+                                <td> <input type="text" name="AName" class="form-control"></td>
+                                <td>
+                                  <button class="btn btn-primary btn-fab">{{'langAdd' | _translate }}</button>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="tab-pane" id="tab-devices">
+                      <div class="row">
+                        <div class="col-12">
+                          <table class="table table-border">
+                            <thead>
+                              <tr>
+                                <th>{{'langDevices' | _translate }}</th>
+                                <th>{{'langDrive' | _translate }}</th>
+                                <th>{{'langNotes' | _translate }}</th>
+                                <th>{{'langDate' | _translate }}</th>
+                                <th>{{'langAction' | _translate }}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td>
+                                  <ng-select id="default-select" [options]="select2Options"
+                                    (valueChanged)="select2Changed($event)" [data]="getSelect2DefaultList()"></ng-select>
+                                </td>
+                                <td> <input type="text" name="AName" class="form-control"></td>
+                                <td> <input type="text" name="AName" class="form-control"></td>
+                                <td> <input type="text" name="AName" class="form-control"></td>
+                                <td>
+                                  <button class="btn btn-primary btn-fab">{{'langAdd' | _translate }}</button>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="tab-pane" id="tab-interaction">
+                      <div class="row">
+                        <div class="col-12 col-sm-6">
+                          <div class="form-group">
+                            <label class="label">{{'langFollowUpRequiredbyOptional' | _translate }}</label>
+                            <input type="text" name="AName" class="form-control" value="test">
+                          </div>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                          <div class="form-group">
+                            <label class="label">{{'langFollowUpDateOptional' | _translate }}</label>
+                            <datetime name="datetime" id="datetimepicker2i" [datepicker]="{ icon: 'fa fa-calendar', autoclose:true, placeholder:'Select Date',
+                                  clearBtn: true, autocomplete:false, todayHighlight: true}" [timepicker]="false">
+                            </datetime>
+                          </div>
+                        </div>
+                        <div class="col-12">
+                          <div class="form-group">
+                            <label class="label">{{'langInteractionNotes' | _translate }}</label>
+                            <textarea class="form-control"></textarea>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="tab-pane" id="tab-security">
+                      <p>
+                        {{'langListInteractionText' | _translate }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" (click)="close()">{{'langBack' | _translate }}</button>
+            <button class="btn btn-success btn-fab">{{'langSave' | _translate }}</button>
+            <button class="btn btn-danger btn-fab">{{'langSaveClose' | _translate }}</button>
+          </div>
+        </div>
+      </div>
+    </form>
+    <form *ngIf="!isOptionHtml">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4 id="dialog-events-name" class="modal-title pull-left">{{'langManage' | _translate }} {{forms?.company}}</h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="row">
+              <div class="col-12">
+                <div class="tabbable tabs-right">
+                  <ul id="tabs3" class="nav nav-tabs">
+                    <li class="nav-item"><a class="nav-link active" href="#tab-general" data-toggle="tab">{{'langGeneral' | _translate }}</a>
+                    </li>
+
+                    <li class="nav-item"><a class="nav-link" href="#tab-noteseditor" data-toggle="tab">{{'langNotesEditor' | _translate }}
+                        </a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="#tab-folders" data-toggle="tab">{{'langFolders' | _translate }}</a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="#tab-interaction" data-toggle="tab"
+                        (click)="getInteractionsForList()">{{'langInteraction' | _translate }}</a>
+                    </li>
+                  </ul>
+                  <div id="tabs3c" class="tab-content">
+                    <div class="tab-pane active show" id="tab-general">
+                      <div class="row">
+                        <div class="col-12">
+                          <div class="form-group">
+                            <label class="label">{{'langFormName' | _translate }}</label>
+                            <textarea class="form-control" row="4"></textarea>
+                          </div>
+                        </div>
+                        <div class="col-12">
+                          <div class="form-group">
+                            <label class="label">{{'langCompany' | _translate }}</label>
+                            <ng-select id="default-select" [options]="select2Options"
+                              (valueChanged)="select2Changed($event)" [data]="getSelect2DefaultList()"
+                              [cssImport]="true"></ng-select>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="tab-pane" id="tab-noteseditor">
+
+                    </div>
+                    <div class="tab-pane" id="tab-folders">
+                      <div class="row">
+                        <div class="col-12">
+                          <table class="table table-bordered">
+                            <thead>
+                              <tr>
+                                <th colspan="3">{{'langAddNewFolder' | _translate }}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td>
+                                  <input type="text" class="form-control">
+                                </td>
+                                <td>
+                                  <input type="text" class="form-control">
+                                </td>
+                                <td>
+                                  <button class="btn btn-primary btn-fab">{{'langAddFolder' | _translate }}</button>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="tab-pane" id="tab-interaction">
+                      <div class="row">
+                        <div class="col-12">
+                          <div class="row justify-content-between m-0 mb-3">
+                            <h2><i class="fa fa-workhistory"></i>{{'langInteractions' | _translate }}</h2>
+                            <button class="btn btn-default justify-content-end align-items-center"
+                              (click)="isAddInteraction=true"><i class="fa fa-plus"></i></button>
+                          </div>
+                        </div>
+                        <div class="col-12">
+                          <table class="table table-bordered">
+                            <thead>
+                              <tr>
+                                <th width="20%">{{'langName' | _translate }}</th>
+                                <th width="20%">{{'langDateTime' | _translate }}</th>
+                                <th>{{'langInteraction' | _translate }}</th>
+                                <th>{{'langOptions' | _translate }}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr *ngFor="let interaction of interactions; let i = index">
+                                <td width="20%">
+                                  {{interaction.Name}}
+                                </td>
+                                <td width="20%">
+                                  {{interaction.SubmitDate | date:'short' }}
+                                </td>
+                                <td>
+                                  {{interaction.Note}}
+                                </td>
+                                <td>
+                                  <a href="javascript:void(0)" (click)="delete(interaction,i)"
+                                    class="m-1 text-danger"><i class="fas fa-trash-alt"></i></a>
+                                </td>
+                              </tr>
+                              <tr *ngIf="interactions.length == 0">
+                                <td colspan="4" class="text-center">{{'langNoData' | _translate }}</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                          <div class="row mt-3" *ngIf="isAddInteraction">
+                            <div class="col-12 col-sm-6">
+                              <div class="form-group">
+                                <label class="label">{{'langFollowUpRequiredbyOptional' | _translate }}</label>
+                                <input type="text" name="AName" class="form-control" value="test">
+                              </div>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                              <div class="form-group">
+                                <label class="label">{{'langFollowUpDateOptional' | _translate }}</label>
+                                <datetime name="datetime" id="datetimepicker2i" [datepicker]="{ icon: 'fa fa-calendar', autoclose:true, placeholder:'Select Date',
+                                      clearBtn: true, autocomplete:false, todayHighlight: true}" [timepicker]="false">
+                                </datetime>
+                              </div>
+                            </div>
+                            <div class="col-12">
+                              <div class="form-group">
+                                <label class="label">{{'langInteractionNotes' | _translate }}</label>
+                                <textarea class="form-control"></textarea>
+                              </div>
+                            </div>
+                            <div class="col-12">
+                              <label>&nbsp;</label><br />
+                              <button class="btn btn-danger btn-fab m-1 float-right"
+                                (click)="isAddInteraction=false">{{'langClose' | _translate }}</button>
+                              <button class="btn btn-primary btn-fab m-1 float-right">{{'langAdd' | _translate }}</button>
+
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" (click)="close()">{{'langBack' | _translate }}</button>
+            <button class="btn btn-success btn-fab">{{'langSave' | _translate }}</button>
+            <button class="btn btn-danger btn-fab">{{'langSaveClose' | _translate }}</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<edit-list-relationship #editRelationshipModal> </edit-list-relationship>

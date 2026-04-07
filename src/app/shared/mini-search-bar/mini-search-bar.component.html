@@ -1,0 +1,9 @@
+<p-autoComplete class="mini-search-bar" [(ngModel)]="searchTerm" [suggestions]="results" [field]="nameKey" (completeMethod)="search($event.query)" (onSelect)="onSelect($event)"
+    [placeholder]="placeholder">
+    <ng-template let-item pTemplate="item">
+        <a class="d-flex flex-row align-items-center mini-search-bar-link" [routerLink]="getRouterLink(item)">
+            <i class="{{ item.icon }}"></i>
+            <span class="ml-1">{{ item.name }}</span>
+        </a>
+    </ng-template>
+</p-autoComplete>

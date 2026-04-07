@@ -1,0 +1,4 @@
+export enum CompanyActions {
+    ADD_COMPANY_TYPE = 'ADD_COMPANY_TYPE',
+    ADD_COMPANY_STATUS = 'ADD_COMPANY_STATUS',
+}

@@ -1,0 +1,353 @@
+<div class="d-flex flex-row align-items-center justify-content-between">
+  <div class="page-title d-flex flex-row align-items-center">
+    <h1>
+
+      <i class="fa-solid fa-warehouse-full mr-2"></i> {{ 'langSynopsis' | _translate }}
+
+    </h1>
+  </div>
+</div>
+
+
+
+<!-- Synopsis Section -->
+<div class="row">
+  <div class="col-lg-12 col-12" *ngIf="synopsis">
+    <section widget class="widget">
+      <header class="d-flex flex-row align-items-center justify-content-between">
+        <h4>
+          <i class="fa-solid fa-warehouse-full mr-2"></i>  {{'langSynopsis' | _translate }}
+          <div (click)="openSynopsisSelector()" class="cursor-pointer d-inline">
+            <i class="fal fa-cog fa-lg"></i>
+          </div>
+        </h4>
+        <app-help-link href="https://kb.siportal.com/?U=JZRJx9Nl" tooltipContent="{{ 'langHelpSynopsis' | _translate }}" tooltipContentPosition="left"></app-help-link>
+      </header>
+
+      <div class="widget-body synopsis">
+
+        <div class="row">
+          <div class="col-12">
+            <h5>{{synopsis?.General?.Caption}}</h5>
+          </div>
+          <div class="mob-synopsis-container">
+            <div class="row synopsis_row_color m-0" *ngFor="let item of (synopsis.General?.newItems || [])" style="margin-bottom:unset">
+              <ng-container *ngFor="let elem of item">
+                <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border" *ngIf="elem && elem.Caption!=''">
+                  <i [ngClass]="elem.Icon"></i>
+                  <a *ngIf="elem.ClassID" [routerLink]="utilities.getGeneralSynopsisLink(elem)" [queryParams]="{ClassID: elem.ClassID,ClientID:ClientID}"> {{elem.Caption}} ({{elem.Count}})</a>
+                  <a *ngIf="!elem.ClassID" [routerLink]="utilities.getGeneralSynopsisLink(elem)" [queryParams]="{ClientID:ClientID}"> {{elem.Caption}} ({{elem.Count}})</a>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+          <br />
+          <br />
+
+        </div>
+
+        <ng-container *ngFor="let key of synopsis | keyvalue">
+          <div *ngIf="key.value.SearchType == 'Account-Class' && checkCount(key.value.Count)" class="row">
+            <div class="col-12">
+              <h5><i [ngClass]="key.value.Icon"></i><a [routerLink]="['/app', 'accounts']" [queryParams]="{ClassID: key.value.ClassID,ClientID:ClientID}">{{key.value.Count}} {{key.value.Caption}}</a></h5>
+            </div>
+            <div class="mob-synopsis-container">
+
+              <div class="row synopsis_row_color m-0" *ngFor="let item of key.value.newItems" style="margin-bottom:unset">
+                <ng-container *ngFor="let elem of item">
+                  <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border" *ngIf="elem && elem.Name!=''">
+                    <i [ngClass]="elem.Icon"></i>
+                    <a [routerLink]="['/app', 'accounts', elem.AccountTypeID]"  [queryParams]="{ClientID:ClientID}"> {{elem.Name}} ({{elem.Count}})</a>
+                  </div>
+                </ng-container>
+              </div>
+            </div>
+
+          </div>
+        </ng-container>
+
+        <div class="row" *ngIf="checkCount(synopsis?.Accounts?.Count)">
+          <div class="col-12">
+            <h5><i [ngClass]="synopsis?.Accounts?.Icon"></i><a [routerLink]="['/app', 'accounts']"[queryParams]="{ClientID:ClientID}" > {{synopsis.Accounts?.Count}} {{synopsis.Accounts?.Caption}}</a></h5>
+          </div>
+          <div class="mob-synopsis-container">
+            <div class="row synopsis_row_color m-0" *ngFor="let item of synopsis.Accounts?.newItems" style="margin-bottom:unset">
+              <ng-container *ngFor="let elem of item">
+                <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border" *ngIf="elem && elem.Name!=''">
+                  <i [ngClass]="elem.Icon"></i>
+                  <a [routerLink]="['/app', 'accounts', elem.AccountTypeID]" [queryParams]="{ClientID:ClientID}"> {{elem.Name}} ({{elem.Count}})</a>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+
+        </div>
+
+        <ng-container *ngFor="let key of synopsis | keyvalue">
+          <div *ngIf="key.value.SearchType == 'Agreement-Class' && checkCount(key.value.Count)" class="row">
+            <div class="col-12">
+              <h5><i [ngClass]="key.value.Icon"></i><a [routerLink]="['/app', 'agreements']" [queryParams]="{ClassID: key.value.ClassID,ClientID:ClientID}">{{key.value.Count}} {{key.value.Caption}}</a></h5>
+            </div>
+            <div class="mob-synopsis-container">
+              <div class="row synopsis_row_color m-0" *ngFor="let item of key.value.newItems" style="margin-bottom:unset">
+                <ng-container *ngFor="let elem of item">
+                  <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border" *ngIf="elem && elem.Name!=''">
+                    <i [ngClass]="elem.Icon"></i>
+                    <a [routerLink]="['/app', 'agreements', elem.AgreementTypeID]" [queryParams]="{ClientID:ClientID}"> {{elem.Name}} ({{elem.Count}})</a>
+                  </div>
+                </ng-container>
+              </div>
+            </div>
+
+
+          </div>
+        </ng-container>
+
+        <div class="row" *ngIf="checkCount(synopsis?.Agreements?.Count)">
+          <div class="col-12">
+            <h5><i [ngClass]="synopsis?.Agreements?.Icon"></i><a [routerLink]="['/app', 'agreements']" [queryParams]="{ClientID:ClientID}"> {{synopsis.Agreements?.Count}} {{synopsis.Agreements?.Caption}}</a></h5>
+          </div>
+
+          <div class="mob-synopsis-container">
+            <div class="row synopsis_row_color m-0" *ngFor="let item of synopsis.Agreements?.newItems" style="margin-bottom:unset">
+              <ng-container *ngFor="let elem of item">
+                <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border" *ngIf="elem && elem.Name!=''">
+                  <i [ngClass]="elem.Icon"></i>
+                  <a [routerLink]="['/app', 'agreements', elem.AgreementTypeID]" [queryParams]="{ClientID:ClientID}"> {{elem.Name}} ({{elem.Count}})</a>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+
+        </div>
+
+        <ng-container *ngFor="let key of synopsis | keyvalue">
+          <div *ngIf="key.value.SearchType == 'Contact-Class' && checkCount(key.value.Count)" class="row">
+            <div class="col-12">
+              <h5><i [ngClass]="key.value.Icon"></i><a [routerLink]="['/app', 'contacts']" [queryParams]="{ClassID: key.value.ClassID,ClientID:ClientID}">{{key.value.Count}} {{key.value.Caption}}</a></h5>
+            </div>
+
+            <div class="mob-synopsis-container">
+              <div class="row synopsis_row_color m-0" *ngFor="let item of key.value.newItems" style="margin-bottom:unset">
+                <ng-container *ngFor="let elem of item">
+                  <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border" *ngIf="elem && elem.Name!=''">
+                    <i [ngClass]="elem.Icon"></i>
+                    <a [routerLink]="['/app', 'contacts', elem.ContactTypeID]" [queryParams]="{ClientID:ClientID}"> {{elem.Name}} ({{elem.Count}})</a>
+                  </div>
+                </ng-container>
+              </div>
+            </div>
+
+
+          </div>
+        </ng-container>
+
+        <div class="row" *ngIf="checkCount(synopsis?.Contacts?.Count)">
+          <div class="col-12">
+            <h5><i [ngClass]="synopsis?.Contacts?.Icon"></i><a [routerLink]="['/app', 'contacts']"  [queryParams]="{ClientID:ClientID}"> {{synopsis.Contacts?.Count}} {{synopsis.Contacts?.Caption}}</a></h5>
+          </div>
+
+
+          <div class="mob-synopsis-container">
+            <div class="row synopsis_row_color m-0" *ngFor="let item of synopsis.Contacts?.newItems" style="margin-bottom:unset">
+              <ng-container *ngFor="let elem of item">
+                <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border" *ngIf="elem && elem.Name!=''">
+                  <i [ngClass]="elem.Icon"></i>
+                  <a [routerLink]="['/app', 'contacts', elem.ContactTypeID]"  [queryParams]="{ClientID:ClientID}"> {{elem.Name}} ({{elem.Count}})</a>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+
+        </div>
+
+        <ng-container *ngFor="let key of synopsis | keyvalue">
+          <div *ngIf="key.value.SearchType == 'Device-Class' && checkCount(key.value.Count)" class="row">
+            <div class="col-12">
+              <h5><i [ngClass]="key.value.Icon"></i><a [routerLink]="['/app', 'devices']" [queryParams]="{ClassID: key.value.ClassID,ClientID:ClientID}">{{key.value.Count}} {{key.value.Caption}}</a></h5>
+            </div>
+
+
+            <div class="mob-synopsis-container">
+              <div class="row synopsis_row_color m-0" *ngFor="let item of key.value.newItems" style="margin-bottom:unset">
+                <ng-container *ngFor="let elem of item">
+                  <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border" *ngIf="elem && elem.Name!=''">
+                    <i [ngClass]="elem.Icon"></i>
+                    <a [routerLink]="['/app', 'devices', elem.DeviceTypeID]"  [queryParams]="{ClientID:ClientID}"> {{elem.Name}} ({{elem.Count}})</a>
+                  </div>
+                </ng-container>
+              </div>
+            </div>
+
+
+          </div>
+        </ng-container>
+
+        <div class="row" *ngIf="checkCount(synopsis?.Devices?.Count)">
+          <div class="col-12">
+            <h5><i [ngClass]="synopsis?.Devices?.Icon"></i><a [routerLink]="['/app', 'devices']" [queryParams]="{ClientID:ClientID}"> {{synopsis.Devices?.Count}} {{synopsis.Devices?.Caption}}</a></h5>
+          </div>
+
+
+          <div class="mob-synopsis-container">
+            <div class="row synopsis_row_color m-0" *ngFor="let item of synopsis.Devices?.newItems" style="margin-bottom:unset">
+              <ng-container *ngFor="let elem of item">
+                <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border" *ngIf="elem && elem.Name!=''">
+                  <i [ngClass]="elem.Icon"></i>
+                  <a [routerLink]="['/app', 'devices', elem.DeviceTypeID]" [queryParams]="{ClientID:ClientID}"> {{elem.Name}} ({{elem.Count}})</a>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+
+        </div>
+        <div class="row" *ngIf="checkCount(synopsis?.Services?.Count)">
+          <div class="col-12">
+            <h5><i [ngClass]="synopsis.Services?.Icon"></i>{{synopsis.Services?.Count}} {{synopsis.Services?.Caption}}</h5>
+          </div>
+
+
+          <div class="mob-synopsis-container">
+            <div class="row synopsis_row_color m-0" *ngFor="let item of synopsis.Services?.newItems" style="margin-bottom:unset">
+              <ng-container *ngFor="let elem of item">
+                <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border" *ngIf="elem && elem.Name!=''">
+                  <i [ngClass]="elem.Icon"></i>
+                  <a [routerLink]="['/app', 'services', elem.ServiceNameID]" [queryParams]="{ClientID:ClientID}"> {{elem.Name}} ({{elem.Count}})</a>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+
+
+        </div>
+
+        <ng-container *ngFor="let key of synopsis | keyvalue">
+          <div *ngIf="key.value.SearchType == 'Document-Class' && checkCount(key.value.Count)" class="row">
+            <div class="col-12">
+              <h5><i [ngClass]="key.value.Icon"></i><a [routerLink]="['/app', 'documents']" [queryParams]="{ClassID: key.value.ClassID,ClientID:ClientID}">{{key.value.Count}} {{key.value.Caption}}</a></h5>
+            </div>
+
+
+            <div class="mob-synopsis-container">
+              <div class="row synopsis_row_color m-0" *ngFor="let item of key.value.newItems" style="margin-bottom:unset">
+                <ng-container *ngFor="let elem of item">
+                  <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border" *ngIf="elem && elem.Name!=''">
+                    <i [ngClass]="elem.Icon"></i>
+                    <a [routerLink]="['/app', 'documents', elem.DocumentTypeID]" [queryParams]="{ClientID:ClientID}"> {{elem.Name}} ({{elem.Count}})</a>
+                  </div>
+                </ng-container>
+              </div>
+            </div>
+
+          </div>
+        </ng-container>
+
+        <div class="row" *ngIf="checkCount(synopsis?.Documents?.Count)">
+          <div class="col-12">
+            <h5>
+              <i [ngClass]="synopsis.Documents.Icon"></i><a [routerLink]="['/app', 'documents']"  [queryParams]="{ClientID:ClientID}"> {{synopsis.Documents.Count}} {{synopsis.Documents.Caption}}</a>
+            </h5>
+          </div>
+
+
+          <div class="mob-synopsis-container">
+            <div class="row synopsis_row_color m-0" *ngFor="let item of synopsis.Documents.newItems" style="margin-bottom:unset">
+              <ng-container *ngFor="let elem of item">
+                <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border" *ngIf="elem && elem.Name!=''">
+                  <i [ngClass]="elem.Icon"></i>
+                  <a [routerLink]="['/app', 'documents', elem.DocumentTypeID]"  [queryParams]="{ClientID:ClientID}"> {{elem.Name}} ({{elem.Count}})</a>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+
+        </div>
+
+        <ng-container *ngFor="let key of synopsis | keyvalue">
+          <div *ngIf="key.value.SearchType == 'ConfigObject-Class' && checkCount(key.value.Count)" class="row">
+            <div class="col-12">
+              <h5><i [ngClass]="key.value.Icon"></i><a [routerLink]="['/app', 'configurations']" [queryParams]="{ClassID: key.value.ClassID,ClientID:ClientID}">{{key.value.Count}} {{key.value.Caption}}</a></h5>
+            </div>
+
+
+            <div class="mob-synopsis-container">
+              <div class="row synopsis_row_color m-0" *ngFor="let item of key.value.newItems" style="margin-bottom:unset">
+                <ng-container *ngFor="let elem of item">
+                  <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border" *ngIf="elem && elem.Name!=''">
+                    <i [ngClass]="elem.Icon"></i>
+                    <a [routerLink]="['/app', 'configurations', elem.ConfigObjectTypeID]" [queryParams]="{ClientID:ClientID}">
+                      {{elem.Name}} ({{elem.Count}})
+                    </a>
+                  </div>
+                </ng-container>
+              </div>
+            </div>
+
+          </div>
+        </ng-container>
+
+
+        <div class="row" *ngIf="checkCount(synopsis?.Configs?.Count)">
+          <div class="col-12">
+            <h5><i [ngClass]="synopsis.Configs?.Icon"></i><a [routerLink]="['/app', 'configurations']" [queryParams]="{ClientID:ClientID}">{{synopsis.Configs?.Count}} {{synopsis.Configs?.Caption}}</a></h5>
+          </div>
+
+          <div class="mob-synopsis-container">
+            <div class="row synopsis_row_color m-0" *ngFor="let item of synopsis.Configs?.newItems" style="margin-bottom:unset">
+              <ng-container *ngFor="let elem of item">
+                <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border" *ngIf="elem && elem.Name!=''">
+                  <i [ngClass]="elem.Icon"></i>
+                  <a [routerLink]="['/app', 'configurations', elem.ConfigObjectTypeID]" [queryParams]="{ClientID:ClientID}">
+                    {{elem.Name}} ({{elem.Count}})
+                  </a>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+
+        </div>
+
+        <ng-container *ngFor="let key of synopsis | keyvalue">
+          <div *ngIf="key.value.SearchType == 'KB-Class' && checkCount(key.value.Count)" class="row">
+            <div class="col-12">
+              <h5><i [ngClass]="key.value.Icon"></i><a [routerLink]="['/app', 'kbs']" [queryParams]="{ClassID: key.value.ClassID,ClientID:ClientID}">{{key.value.Count}} {{key.value.Caption}}</a></h5>
+            </div>
+
+            <div class="mob-synopsis-container">
+              <div class="row synopsis_row_color m-0" *ngFor="let item of key.value.newItems" style="margin-bottom:unset">
+                <ng-container *ngFor="let elem of item">
+                  <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border" *ngIf="elem && elem.Name!=''">
+                    <i [ngClass]="elem.Icon"></i>
+                    <a [routerLink]="['/app', 'kbs', elem.KBCategoryID]" [queryParams]="{ClientID:ClientID}"> {{elem.Name}} ({{elem.Count}})</a>
+                  </div>
+                </ng-container>
+              </div>
+            </div>
+
+
+          </div>
+        </ng-container>
+
+        <div class="row" *ngIf="checkCount(synopsis?.KBs?.Count)">
+          <div class="col-12">
+            <h5><i [ngClass]="synopsis.KBs?.Icon"></i><a [routerLink]="['/app', 'kbs']" [queryParams]="{ClientID:ClientID}"> {{synopsis.KBs?.Count}} {{synopsis.KBs?.Caption}}</a></h5>
+          </div>
+
+          <div class="mob-synopsis-container">
+            <div class="row synopsis_row_color m-0" *ngFor="let item of synopsis.KBs?.newItems" style="margin-bottom:unset">
+              <ng-container *ngFor="let elem of item">
+                <div class="synopsis_col_color col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12 synopsis_col border" *ngIf="elem && elem.Name!=''">
+                  <i class="fa {{ elem.Icon }}"></i>
+                  <a [routerLink]="['/app', 'kbs', elem.KBCategoryID]" [queryParams]="{ClientID:ClientID}">
+                    {{elem.Name}} ({{elem.Count}})
+                  </a>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<synopsis-selector (selectSynopsisEvent)="onselectSynopsisEvent($event, true)"></synopsis-selector>

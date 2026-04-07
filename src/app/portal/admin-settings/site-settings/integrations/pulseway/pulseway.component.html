@@ -1,0 +1,336 @@
+<div class="widget" widget>
+  <div *ngIf="pulsewayModel" class="widget-body">
+
+    <widget-header icon="fa-cabinet" title="{{ pulsewayModel?.Title }}" logTitle="Pulseway"
+                   backLink="/app/admin-settings/site-settings/integrations" backText="{{'langBacktoIntegrations' | _translate }}">
+    </widget-header>
+
+    <div class="tabbable tabs-right">
+      <ul class="nav nav-tabs">
+        <li class="nav-item">
+          <a (click)="getSetting()" class="nav-link active" href="#tab-setting" data-toggle="tab">{{ pulsewayModel.Tabs[0].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getSiteMappings()" [ngClass]="{'disabled': !configurationFilled}" class="nav-link" href="#tab-site-mappings" data-toggle="tab">{{ pulsewayModel.Tabs[1].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getDeviceTypeMappings()" [ngClass]="{'disabled': !configurationFilled}" class="nav-link" href="#tab-device-type-mappings" data-toggle="tab">{{ pulsewayModel.Tabs[2].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a [ngClass]="{'disabled': !configurationFilled}" class="nav-link" href="#tab-imoprt-devices" data-toggle="tab">{{ pulsewayModel.Tabs[3].Title }}</a>
+        </li>
+      </ul>
+
+      <div class="tab-content space-mobile-remove">
+
+        <div class="tab-pane btn-eye active show" id="tab-setting">
+          <div *ngIf="!this.configurationFilled" class="row mb-3">
+            <div class="col-12">
+              <p-message severity="info" text="{{'langPleasesavethistabtocontinue' | _translate }}"></p-message>
+            </div>
+          </div>
+          <form name="form" (ngSubmit)="onSubmit()" [formGroup]="pulsewayForm">
+            <div class="row mt-2">
+              <div class="col-12 d-flex justify-content-start align-items-center all-tabs-show">
+                <div class="d-inline-flex align-items-center checkbox-ios ml-1 text-align-top">
+                  <label class="switch m-0 mr-2" for="checkbox-ios-account">
+                    <input formControlName="pulsewayEnable" class="ios"
+                           type="checkbox" [checked]="pulsewayModel.PulsewayEnable.Value"
+                           id="checkbox-ios-account"><i></i>
+                  </label>
+                </div>
+                <label class="label" *ngIf="pulsewayModel.PulsewayEnable.Title !== ''">{{ pulsewayModel.PulsewayEnable.Title }}</label>
+                <label class="label" *ngIf="pulsewayModel.PulsewayEnable.Title === ''">{{'langEnable' | _translate }} {{'langPulseway' | _translate }}</label>
+              </div>
+
+
+
+              <div class="col-12 mt-2">
+                <div class="form-group">
+                  <label class="label">{{ pulsewayModel.PulsewayServer.Title }}</label>
+                  <input formControlName="pulsewayServer"
+                         type="text"
+                         class="form-control"
+                         name="pulsewayServer"
+                         placeholder="{{ pulsewayModel.PulsewayServer.Placeholder }}">
+                  <div *ngIf="pulsewayServer.invalid && (pulsewayServer.dirty || pulsewayServer.touched)">
+                    <div class="text-danger" *ngIf="pulsewayServer.errors.maxlength">
+                      {{'langPleaseprovideserver' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ 'langPulsewayTokenId' | _translate }}</label>
+                  <input formControlName="pulsewayUsername"
+                         type="text"
+                         class="form-control"
+                         name="pulsewayUsername"
+                         placeholder="{{ pulsewayModel.PulsewayUsername.Placeholder }}">
+                  <div *ngIf="pulsewayUsername.invalid && (pulsewayUsername.dirty || pulsewayUsername.touched)">
+                    <div class="text-danger" *ngIf="pulsewayUsername.errors.maxlength">
+                      {{'langProvideTokenId' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ 'langPulsewayTokenSecret' | _translate }}</label>
+                  <input formControlName="pulsewayPassword"
+                         type="password"
+                         class="form-control"
+                         name="pulsewayPassword"
+                         placeholder="{{ pulsewayModel.PulsewayPassword.Placeholder }}">
+                  <div *ngIf="pulsewayPassword.invalid && (pulsewayPassword.dirty || pulsewayPassword.touched)">
+                    <div class="text-danger" *ngIf="pulsewayPassword.errors.maxlength">
+                      {{'langProvideTokenSecret' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ pulsewayModel.PulsewayDefaultDeviceType.Title }}</label>
+                  <div class="form-group">
+                    <p-dropdown formControlName="pulsewayDefaultDeviceType"
+                                [options]="defaultDeviceTypeOptions" filter="true"
+                                class="form-control-select select-type">
+                    </p-dropdown>
+                  </div>
+                  <div *ngIf="pulsewayDefaultDeviceType.invalid && (pulsewayDefaultDeviceType.dirty || pulsewayDefaultDeviceType.touched)">
+                    <div class="text-danger" *ngIf="pulsewayDefaultDeviceType.errors.maxlength">
+                      {{'langPleaseselectadefaultdevicetype' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+
+            <div class="row mt-4">
+              <div class="col-12 text-right">
+                <button class="btn btn-primary btn-fab ml-2" type="button" (click)="testSetting()" [disabled]="pulsewayServer.invalid || pulsewayUsername.invalid || pulsewayPassword.invalid">{{'langTestPulseway' | _translate }}</button>
+                <button class="btn btn-primary btn-fab ml-2" type="submit" [disabled]="!pulsewayForm.valid">{{'langUpdate' | _translate }} {{'langSettings' | _translate }}</button>
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-site-mappings">
+          <table *ngIf="siteMappingsModel" class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>
+                  {{'langConfigurationType' | _translate }}
+                </th>
+                <th>
+                  {{'langCompany' | _translate }}
+                </th>
+                <th>
+                  {{'langSite' | _translate }}
+                </th>
+              </tr>
+            </thead>
+            <tbody [formGroup]="siteMappingGroup">
+              <tr *ngFor="let row of siteMappingsModel?.ForeignSites" formGroupName="{{ row.ForeignSiteID }}">
+                <td>{{ row.ForeignClientName }}</td>
+                <td style="display: contents;">
+                  <div class="m-2">
+                    <company-search-bar name="company"
+                                        [selectedCompany]="row.MappedClientName"
+                                        (selectedCompanyChange)="onCompanyChange($event, row.ForeignSiteID)">
+                    </company-search-bar>
+                  </div>
+                </td>
+                <td>
+                  <p-dropdown [options]="getSiteOptionsByForeignSiteID(row.ForeignSiteID)"
+                              formControlName="site"
+                              (onChange)="updateSiteMapping(row.ForeignSiteID)"
+                              filter="true" appendTo="body"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-device-type-mappings">
+          <form name="form" (ngSubmit)="submitDeviceTypeMappingRule()" [formGroup]="pulsewayNewDeviceMappingRuleForm">
+            <table *ngIf="pulsewayDeviceTypeMappingModel" class="table table-bordered table-striped">
+              <thead>
+                <tr>
+                  <th>
+                    {{'langForeignField' | _translate }}
+                  </th>
+                  <th>
+                    {{'langFilter' | _translate }}
+                  </th>
+                  <th>
+                    {{'langValue' | _translate }}
+                  </th>
+                  <th>
+                    {{'langDeviceTypes' | _translate }}
+                  </th>
+                  <th>
+                    {{'langOptions' | _translate }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <select class="form-control" formControlName="pulsewayDeviceForeignField" name="pulsewayDeviceForeignField">
+                      <option *ngFor="let d of pulsewayDeviceTypeMappingModel.Dropdowns[0].ForeignField" [value]="d.Value">{{d.Text}}</option>
+                    </select>
+                  </td>
+                  <td>
+                    <select class="form-control" formControlName="pulsewayDeviceTypeMappingFilter" name="pulsewayDeviceTypeMappingFilter">
+                      <option *ngFor="let d of pulsewayDeviceTypeMappingModel.Dropdowns[1].FilterType" [value]="d.Value">{{d.Text}}</option>
+                    </select>
+                  </td>
+                  <td>
+                    <input type="text" class="form-control" formControlName="pulsewayDeviceTypeMappingFilterValue" name="pulsewayDeviceTypeMappingFilterValue">
+                  </td>
+                  <td>
+                    <select class="form-control" formControlName="pulsewayDeviceType" name="pulsewayDeviceType">
+                      <option *ngFor="let d of pulsewayDeviceTypeMappingModel.Dropdowns[2].DeviceTypes" [value]="d.DeviceTypeID">{{d.DeviceTypeCingular}}</option>
+                    </select>
+                  </td>
+                  <td class="text-center">
+                    <button type="submit" class="btn btn-success btn-fab ml-2" style="margin-top:5px" [disabled]="!pulsewayNewDeviceMappingRuleForm.valid">{{'langAdd' | _translate }}</button>
+                  </td>
+                </tr>
+                <tr *ngFor="let item of pulsewayDeviceTypeMappingModel.MappingRules">
+                  <td>{{ item.ForeignField }}</td>
+                  <td>{{ item.FilterType }}</td>
+                  <td>{{ item.FilterValue }}</td>
+                  <td>{{ getDeviceTypeName(item.DeviceTypeID) }}</td>
+                  <td class="text-center">
+                    <a href="javascript:void(0);" class="m-1 text-dark" tooltip="{{'langEdit' | _translate }}" (click)="editDevicTypeMapping(item)">
+                      <i class="fas fa-edit"></i>
+                    </a>
+                    <a href="javascript:void(0);" class="m-1 text-danger" tooltip="{{'langDelete' | _translate }}" (click)="deleteDeviceMappingRule('Delete Device Mapping Rule', item)">
+                      <i class="fas fa-trash-alt"></i>
+                    </a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </form>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-imoprt-devices">
+          <div *ngIf="pulsewayModel && pulsewayModel?.PulsewayServer.Text != ''">
+            <div class="col-12 d-flex justify-content-start align-items-center all-tabs-show" >
+              <form name="formImport" [formGroup]="pulsewayImportForm">
+                <div class="d-inline-flex align-items-center checkbox-ios ml-1 align-text-top" *ngIf="pulsewayModel?.Tabs[3].PulsewayDisableSiteSync.Display === true">
+                  <label class="switch m-0 mr-2" for="checkbox-pulseway-disable-site-sync">
+                    <input formControlName="pulsewayDisableSiteSync" class="ios" type="checkbox" [checked]="pulsewayModel.Tabs[3].PulsewayDisableSiteSync.Value" (change)="updateDisableSiteSync($event.target.checked ? 'on' : 'off')"
+                           id="checkbox-pulseway-disable-site-sync"><i></i>
+                  </label>
+                </div>
+                <label class="label">{{ pulsewayModel.Tabs[3].PulsewayDisableSiteSync.Title }}</label>
+                <br />
+                <div class="mt-2">
+                  <div class="d-inline-flex align-items-center checkbox-ios ml-1 align-text-top" *ngIf="pulsewayModel?.Tabs[3].PulsewayCustomFields.Display === true">
+                    <label class="switch m-0 mr-2" for="checkbox-pulseway-custom-site-sync">
+                      <input formControlName="pulsewayCustomFields" class="ios" type="checkbox" [checked]="pulsewayModel.Tabs[3].PulsewayCustomFields.Value" (change)="updateCustomSiteSync($event.target.checked ? 'on' : 'off')"
+                             id="checkbox-pulseway-custom-site-sync"><i></i>
+                    </label>
+                  </div>
+                  <label class="label">{{ pulsewayModel.Tabs[3].PulsewayCustomFields.Title }}</label>
+                </div>
+              </form>
+            </div>
+            <div class="col-12 mt-2">
+              <button class="btn btn-primary btn-fab" type="button" (click)="importDevices()">{{'langImport' | _translate }} {{'langObjectDevices' | _translate }}</button>
+            </div>
+            <div [innerHTML]="importDeviceResponse" class="col-12" style="margin-left:-43px">
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<app-confirmation [Show]="isConfirmation" [Id]="confirmationId" [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader" (confirm)="confirmationEvent($event)" (cancel)="closeConfirmation()">
+</app-confirmation>
+
+<div bsModal #deviceMappingRuleModal="bs-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel"
+     aria-hidden="true" id="EditModal">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog modal-xl">
+      <form name="form" (ngSubmit)="updateDeviceTypeMappingRule()" [formGroup]="pulsewayEditDeviceMappingRuleForm">
+        <div class="modal-content" style="min-height: 500px;">
+          <div class="modal-header">
+            <h4 class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span>{{'langEditDeviceMappingRule' | _translate }}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+
+            <div class="row mt-4">
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langForeignField' | _translate }}</label>
+                  <p-dropdown formControlName="pulsewayEditDeviceForeignField"
+                              [options]="deviceMappingForeignFieldOptions" filter="true"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langFilter' | _translate }}</label>
+                  <p-dropdown formControlName="pulsewayEditDeviceTypeMappingFilter"
+                              [options]="deviceMappingFilterOptions" filter="true"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langFilter' | _translate }} {{'langValue' | _translate }}</label>
+                  <input formControlName="pulsewayEditDeviceTypeMappingFilterValue" type="text" class="form-control" name="pulsewayEditDeviceTypeMappingFilterValue">
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langDeviceType' | _translate }}</label>
+                  <p-dropdown formControlName="pulsewayEditDeviceType"
+                              [options]="deviceTypeOptions" filter="true"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-primary btn-fab ml-2" type="submit" [disabled]="!pulsewayEditDeviceMappingRuleForm.valid">{{'langUpdateMappingRule' | _translate }}</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+

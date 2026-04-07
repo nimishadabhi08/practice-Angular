@@ -1,0 +1,105 @@
+<div *ngIf="APIKeys" class="widget" widget>
+  <div class="widget-body">
+    <div class="row mx-3">
+
+      <header class="col-12 header_custom">
+        <div class="d-flex flex-row align-items-center justify-content-between">
+          <h2>
+            <span class="fw-semi-bold d-flex flex-row align-items-center">
+              <i class="fa fa-key main-credential-icon mr-1"></i> {{ APIKeys.Title }}
+            </span>
+          </h2>
+          <app-help-link href="https://kb.siportal.com/?U=BPZ1bwtY" tooltipContent="{{ 'langHelpGenerateApiKey' | _translate }}"></app-help-link>
+        </div>
+        <div style="display: inline-flex;">
+          <a class="hide-description" *ngIf="!hideDescription" href="javascript:void(0)" (click)="hideHelp()">
+            &times;
+          </a>
+          <p *ngIf="!hideDescription && headerDescription" [innerHTML]="headerDescription" class="d-block"></p>
+        </div>
+      </header>
+
+
+    </div>
+
+    <div class="px-2 mt-4">
+      <form name="form" (ngSubmit)="onSubmit(form)" #form="ngForm" novalidate>
+
+        <label class="label">{{'langDescription' | _translate }}</label>
+        <div class="input-group">
+          <input type="text" class="form-control" [(ngModel)]="description" name="description" #apiDescription="ngModel" required>
+          <div class="input-group-append">
+            <button class="btn btn-primary btn-fab" type="submit">{{ APIKeys.GenerateButtonText }}</button>
+          </div>
+        </div>
+        <div *ngIf="apiDescription.invalid && (apiDescription.dirty || apiDescription.touched)">
+          <div class="text-danger" *ngIf="apiDescription?.errors?.required">
+            {{'langPleaseProvideDescription' | _translate }}
+          </div>
+        </div>
+
+
+      </form>
+
+      <div class="form-group">
+        <label class="label mr-4">
+          {{APIKeys.AllowSameNames.Text}}
+        </label>
+        <p-inputSwitch class="mr-2"  [(ngModel)]="APIKeys.AllowSameNames.Value"
+                        (onChange)="onAllowSameNamesChange()" 
+                       [style]="{'position': 'relative', 'top': '5px'}">
+        </p-inputSwitch>
+      </div>
+
+      <!-- Valid Keys -->
+      <div class="tab-pane btn-eye show" id="tab-list-global-acls">
+
+        <div class="row">
+          <div class="col-12 mb-3">
+            <h4>{{ APIKeys.APIKeysTitle }}</h4>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-12">
+            <div class="table-responsive">
+              <table class="table table-bordered table-striped">
+                <tbody>
+                  <tr>
+                    <th>{{'langDescription' | _translate }}</th>
+                    <th>{{'langLastConnectedIP' | _translate }}</th>
+                    <th>{{'langDateTime' | _translate }}</th>
+                    <th>{{'langOptions' | _translate }}</th>
+                  </tr>
+                  <tr *ngFor="let item of APIKeys.APIKeys">
+                    <td>
+                      {{ item.Description }}
+                      <span style="margin-left:5px" *ngIf="item.RequireUpdate == true" class="text-danger">({{'langUpdateRequired' | _translate }})</span>
+                    </td>
+                    <td>{{ item.LastConnectedIP }}</td>
+                    <td>{{ item?.LastConnectedIPdatetime ? moment(item?.LastConnectedIPdatetime).format(dateFormatForMoment) : '' }} {{ item?.LastConnectedIPdatetime ? (item?.LastConnectedIPdatetime | date: "HH:mm:ss a") : '' }}</td>
+                    <td class="text-center">
+                      <a href="javascript:void(0);" class="m-1 text-danger" tooltip="{{'langDelete' | _translate }}"
+                         (click)="deleteAPIKey(item)"><i class="fas fa-trash-alt"></i></a>
+                    </td>
+                  </tr>
+                  <tr *ngIf="APIKeys.APIKeys.length < 2">
+                    <td colspan="4" class="text-center">{{'langNoData' | _translate }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+<app-confirmation [Show]="isConfirmation" [Id]="confirmationId" [Message]="confirmationMessage"
+  [MessageHeader]="confirmationMessageHeader" (confirm)="confirmationEvent($event)" (cancel)="closeConfirmation()">
+</app-confirmation>
+<copy-to-clipboard-modal [Show]="shouldDisplayCopyToClipboardModal" [TextToCopy]="newAPIKey" [Message]="copyToClipboardMessage"
+  [MessageHeader]="copyToClipboardMessageHeader" (copy)="confirmationEvent($event)" (cancel)="closeConfirmation()">
+</copy-to-clipboard-modal>

@@ -1,0 +1,49 @@
+<div bsModal #selection="bs-modal" class="modal fade child-overlay" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true">
+  <div class="model fade in show  child-popup" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog modal-SM">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4>{{'langSelectMass' | _translate}} {{'langOption' | _translate }}</h4>
+          <button type="button" class="close pull-right" aria-label="Close" (click)="closeSelectionModal()">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body scroll-popupbody">
+          <div class="row justify-content-center align-items-center" style="text-align:center">
+            <div class="row col-12 justify-content-center align-items-center" style="text-align:center">
+              <button class="btn btn-secondary btn-fab" type="button" (click)="selectChoice('o365View',true)">
+                <img style="width:20px;height:20px"
+                     class="file-image mr-2" src="/portal3/img/o365.ico"> {{'langViewinMicrosoftOfficeOnline' | _translate }}
+              </button>
+            </div>
+            <div class="row col-12 justify-content-center align-items-center" style="text-align:center">
+              <button class="btn btn-secondary btn-fab"  type="button" (click)="selectChoice('o365',true)">
+                <img style="width:20px;height:20px"
+                     class="file-image mr-2" src="/portal3/img/o365.ico"> {{'langEditinMicrosoftOfficeOnline' | _translate }}
+              </button>
+            </div>
+            <div class="row col-12 justify-content-center align-items-center" style="text-align:center">
+              <button class="btn btn-secondary btn-fab ml-3"  type="button" (click)="selectChoice('download',true)">
+                <i class="fa fa-download"></i> {{'langDownload' | _translate }}
+              </button>
+            </div>
+          </div>
+          <div class="d-flex flex-row justify-content-center align-items-center" style="text-align:center">
+            <div class="form-check mt-2">
+              <input class="form-check-input" id="rememberChoice" [(ngModel)]="rememberChoice" type="checkbox">
+              <label class="form-check-label" for="rememberChoice">
+                {{'langRememberMyChoice' | _translate }}
+              </label>
+            </div>
+          </div>
+          <div class="d-flex flex-row justify-content-center align-items-center" style="text-align:center">
+            <div class="col-md-12 mt-2">
+              <i style="word-break: break-word">{{'langYouCanChageYourPreference' | _translate }}</i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

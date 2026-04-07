@@ -1,0 +1,45 @@
+<div bsModal #moveSiteModal="bs-modal" class="modal fade child-overlay" tabindex="-1" role="dialog"
+		 aria-labelledby="mySmallModalLabel" aria-hidden="true">
+	<div class="model fade in show  child-popup" role="dialog" aria-labelledby="dialog-auto-name">
+		<form>
+			<div class="modal-dialog modal-xl">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h4>Delete Site</h4>
+						<button type="button" class="close pull-right" aria-label="Close" (click)="closeDeleteSite()">
+							<span aria-hidden="true">&times;</span>
+						</button>
+					</div>
+					<div class="modal-body scroll-popupbody">
+						<div class="row">
+							<div class="col-12 mb-2">
+								<p>
+									{{ moveNote }}
+								</p>
+							</div>
+
+							<div class="col-12">
+								<p>
+									{{ moveText }}
+								</p>
+								<p-dropdown [options]="moveSites" [panelStyle]="{'max-width': '0px', overflow: 'hidden'}"
+														[appendTo]="documentBody" name="clients" class="form-control-select"
+														[(ngModel)]="moveSiteId" itemSize="30">
+								</p-dropdown>
+								<div class="form-control-feedback" *ngIf="moveSiteError">
+									<small class="text-danger">
+										*Please select site
+									</small>
+								</div>
+								<div class="mt-3">
+									<button type="button" class="btn btn-danger btn-fab mr-2" (click)="moveDeleteSite()">Move</button>
+									<button type="button" class="btn btn-secondary" (click)="closeDeleteSite()">Cancel</button>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</form>
+	</div>
+</div>

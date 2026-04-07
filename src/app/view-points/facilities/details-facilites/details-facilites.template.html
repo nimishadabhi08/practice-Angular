@@ -1,0 +1,590 @@
+<breadcrumb [breadcrumb]="facility?.Breadcrumb"
+            [objects]="objectsToBreadcrumb"
+            [selectedObject]="facility?.FacilityID.toString()"
+            (changeObjectEvent)="sharedService.onChangeObject('facilities', this.ClientID, $event)">
+</breadcrumb>
+<div class="widget" widget>
+  <header class="mb-3 overflowDropdown" *ngIf="isError && accessDeniedResponse == null">
+    <h2 class="text-danger" [innerHTML]="errorMessage"></h2>
+  </header>
+  <div class="widget-body" *ngIf="isError && accessDeniedResponse != null">
+    <access-denied [accessDeniedResponse]="accessDeniedResponse"></access-denied>
+  </div>
+  <div class="widget-body" *ngIf="!isError">
+    <div class="row" *ngIf="facility && facility.AlertActive">
+      <div class="col-12">
+        <div class="alert alert-danger bg-red text-white h6" [innerHTML]="facility?.AlertActive"></div>
+      </div>
+    </div>
+    <div class="row m-auto">
+      <header class="col-12 mb-3 overflowDropdown">
+        <div class="widget-controls head_btn_group">
+          <button class="btn btn-secondary hide-mb" *ngIf="facility?.EditPermissions" (click)="editModal()">
+            <i class="fa fa-edit"></i>
+            {{'langEdit' | _translate }}
+          </button> &nbsp;
+          <button class="btn btn-danger btn-fab hide-mb" *ngIf="facility?.DelPermissions"
+                  (click)="deleteFacility(facility)">
+            <i class="far fa-trash"></i>
+            {{'langDelete' | _translate }}
+          </button> &nbsp;
+
+          <portal-details-options [permissions]="current_user" [options]="options" [CloneObjectID]="facilityId" [CloneName]="facility?.Name"
+                                  [CloneObjectType]="'Facility'" [CloneTypeID]="facility?.FacilityTypeID" [isReview]="true" (review)="onReview(facilityId,ClientID,'Facility',null,facility?.FollowUpBy,facility?.FollowUpDate)"
+                                  (edit)="editModal()" (delete)="deleteFacility(facility)" (accessList)="accessList(facility, $event)">
+          </portal-details-options>
+
+        </div>
+        <h2>
+          <span class="fw-semi-bold">
+            <div class="head-lockicn">
+              <fa-icon icon="faLock"></fa-icon> <i class='fa fa-lock'></i>
+            </div>
+            {{facility?.Title}}
+          </span>
+        </h2>
+        <h4 class="sub-heading">
+          {{facility?.Description | usescapeHTML }}
+        </h4>
+        <app-add-tags *ngIf="facility"
+                      itemType="Facility"
+                      [itemId]="facility?.FacilityID"
+                      [(tags)]="facility.ObjectTagInstances">
+        </app-add-tags>
+      </header>
+    </div>
+
+    <div class="tabbable tabs-right">
+      <ng-container *ngIf="facility && facility.Tabs && templateTabs">
+        <mobile-tab-selector [tabs]="facility.Tabs"
+                             [isDetailTab]="true"
+                             [templateTabs]="templateTabs">
+        </mobile-tab-selector>
+      </ng-container>
+      <ul id="tabs33" class="nav nav-tabs d-none d-lg-flex">
+        <li class="nav-item">
+          <a class="nav-link active" id="tab-General-detail" href="#tab-General" data-toggle="tab">{{'langGeneral' | _translate }}</a>
+        </li>
+        <ng-container *ngFor="let template of templateTabs">
+          <li *ngIf="template.ShowInSeperateTab" class="nav-item" (click)="templateTab(template.TabID)">
+            <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-CustomTemplate-{{ template.TabID }}" data-toggle="tab">{{template.TabName}} <span *ngIf="template.Count > 1">({{ template.Count }})</span></a>
+          </li>
+        </ng-container>
+        <ng-container *ngFor="let template of facility?.Tabs">
+          <li class="nav-item" (click)="onTabClick(template)" *ngIf="template.TabType!='Templates' && template.TabName !='Drawings' && template.TabName!='Template Relationships' && template.TabName !='Sheets' && template.TabType!='CustomFields' && template.TabName !='Map' && template.TabName != 'Forms' && template.TabName != 'Relationships'">
+            <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-{{template.TabName}}" data-toggle="tab">{{ template.TabName | tabName }} <span *ngIf="template.Count > 0">({{ template.Count }})</span></a>
+          </li>
+          <ng-container *ngIf="template.TabName=='Relationships'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-{{template.TabName}}" data-toggle="tab">{{ 'langRelationships' | _translate | tabName }}<span *ngIf="template.Count > 0">({{ template.Count }})</span></a>
+            </li>
+          </ng-container>
+          <ng-container *ngIf="template.TabName=='Forms'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-{{template.TabName}}" data-toggle="tab">{{template.TabName}} <span>({{ template.Count }})</span></a>
+            </li>
+          </ng-container>
+          <ng-container *ngIf="template.TabName=='Map'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-Map" data-toggle="tab">{{template.TabName}}</a>
+            </li>
+          </ng-container>
+          <ng-container *ngIf="template.TabName=='Sheets' || template.TabName=='Drawings'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-{{template.TabName}}" data-toggle="tab">{{template.TabName}}<span *ngIf="template.Count > 0">({{ template.Count }})</span></a>
+
+            </li>
+          </ng-container>
+          <ng-container *ngIf="template.TabName=='Detailed Notes'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-detailed-notes" data-toggle="tab">{{template.TabName}} <span>({{ template.Count }})</span></a>
+            </li>
+          </ng-container>
+          <ng-container *ngIf="template.TabName=='Template Relationships'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a class="nav-link" href="#tab-template-relationships" data-toggle="tab">{{template.TabName}} <span>({{ template.Count }})</span></a>
+            </li>
+          </ng-container>
+        </ng-container>
+      </ul>
+      <div id="tabs34c" class="tab-content space-mobile-remove" *ngIf="facility">
+        <div class="tab-pane btn-eye active show" id="tab-General">
+
+          <div class="row">
+            <div class="col-6 width-320only" *ngIf="facility.fax||facility.telephone|| facility.address1 || facility.address2 || facility.city">
+              <div class="row">
+                <ul class="news-list stretchable">
+                  <li *ngIf="facility.address1 || facility.address2 || facility.city">
+                    <span class="icon bg-dark text-white">
+                      <i class="fa fa-home">
+                      </i>
+                    </span>
+                    <a target="_blank" href="{{getAddressLink(facility?.address1,facility?.address2,facility?.city,facility?.state,facility?.zip)}}">
+                      <div class="news-item-info">
+                        <h6 class="name m-0 mb-1">{{'langAddress' | _translate }}</h6>
+                        <p class="fs-mini mb-0" *ngIf="facility.address1"> {{facility?.address1}}</p>
+                        <p class="fs-mini mb-0" *ngIf="facility.address2"> {{facility?.address2}}</p>
+                        <p class="fs-mini" *ngIf="facility.city || facility.state || facility.zip ">
+                          {{facility?.city}}, {{facility?.state}} {{facility?.zip}}
+                        </p>
+                      </div>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+              <div class="row">
+                <ul class="news-list stretchable">
+                  <li *ngIf="facility.telephone">
+                    <span class="icon bg-dark text-white">
+                      <i class="fa fa-phone"></i>
+                    </span>
+                    <div class="news-item-info">
+                      <h6 class="name m-0 mb-1">{{'langPhone' | _translate }}</h6>
+                      <p class="fs-mini">
+                        <a href="tel:{{facility?.telephone | phone}}">{{facility?.telephone}}</a>
+                      </p>
+                    </div>
+                  </li>
+                  <li *ngIf="facility.fax">
+                    <span class="icon bg-dark text-white">
+                      <i class="fa fa-print"></i>
+                    </span>
+                    <div class="news-item-info">
+                      <h6 class="name m-0 mb-1">{{'langFax' | _translate }}</h6>
+                      <p class="fs-mini"><a href="tel:{{facility?.fax}}">{{facility?.fax}}</a></p>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="col-6 width-320only">
+              <ul class="news-list stretchable">
+                <li *ngIf="facility.ContactName">
+                  <span class="icon bg-dark text-white">
+                    <i class="fa fa-contact"></i>
+                  </span>
+                  <div class="news-item-info">
+                    <h6 class="name m-0 mb-1">{{'langContact' | _translate }}</h6>
+                    <p class="fs-mini">
+                      <a [routerLink]="goToContact()">{{facility?.ContactName}}</a>
+                    </p>
+                  </div>
+                </li>
+                <li *ngIf="facility.SiteNumberOfPCs">
+                  <span class="icon bg-dark text-white">
+                    <i class="fa fa-contact"></i>
+                  </span>
+                  <div class="news-item-info">
+                    <h6 class="name m-0 mb-1">{{'langNumberofUsers' | _translate }}</h6>
+                    <p class="fs-mini">
+                      <a href="tel:{{facility?.FacilityNumberOfPCs}}">{{facility?.FacilityNumberOfPCs}}</a>
+                    </p>
+                  </div>
+                </li>
+
+                <li *ngIf="facility.Diagram">
+                  <span class="icon bg-dark text-white">
+                    <i class="fa fa-download"></i>
+                  </span>
+                  <div class="news-item-info">
+                    <h6 class="name m0 mb-1 mt-0">{{'langDiagram' | _translate }}</h6>
+                    <p class="fs-mini">
+                      <a href="{{baseURL}}/portal3/ajax-updates/?rID=DownloadDoc&DocumentID={{facility?.Diagram}}&ClientID={{facility?.ClientID}}"
+                         target="_blank">{{facility?.filename}}</a>
+                    </p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="col-12 mt-2">
+              <ng-container *ngIf="utilities.shouldDisplayRelationships(current_user)">
+                <relationship-table [title]="'Related Accounts'" [relations]="accountRelations"></relationship-table>
+                <relationship-table [title]="'Related Agreements'" [relations]="agreementRelations"></relationship-table>
+                <relationship-table [title]="'Related Companies'" [relations]="companyRelations"></relationship-table>
+                <relationship-table [title]="'Related Contacts'" [relations]="contactRelation"></relationship-table>
+                <relationship-table [title]="'Related Configurations'" [relations]="configObjectRelations"></relationship-table>
+                <relationship-table [title]="'Related Documents'" [relations]="documentRelation"></relationship-table>
+                <relationship-table [title]="'Related KBs'" [relations]="kbRelation"></relationship-table>
+                <relationship-table [title]="'Related Facilities'" [relations]="facilityRelation"></relationship-table>
+                <relationship-table [title]="'Related Networks'" [relations]="ipNetworkRelation"></relationship-table>
+                <relationship-table [title]="'Related Devices'" [relations]="deviceRelation"></relationship-table>
+                <relationship-table [title]="'Related Sites'" [relations]="siteRelation"></relationship-table>
+                <relationship-table [title]="'Related Cabinets'" [relations]="cabinetRelation"></relationship-table>
+              </ng-container>
+            </div>
+
+            <div class="col-12 fr-view" *ngIf="facility?.Notes || facility?.NotesRevisionCount > 0">
+              <h3>
+                <i>
+                  {{'langNotes' | _translate }}
+                </i>
+              </h3>
+              <div class="mt-3" [innerHTML]="renderMarkdownToHtml(facility?.Notes) | links:'newTab' | safeHtml | codeCopy | fullscreenImages | linksTitle"></div>
+              <div class="notes-revision" *ngIf="showRevision">
+                <!--<hr>
+          <select name="notes" (change)="onChange($event.target.value)">
+            <option value="">{{'langSelectRevision' | _translate }}</option>
+            <option *ngFor="let revision of notes?.NotesRevisions; let i = index" [value]="revision.RevisionText">
+              {{ moment(revision.SubmitDate).format(dateFormatForMoment) }} - {{ revision.SubmitTime }} - {{ revision.Name }} -
+              {{ revision.RevisionType }}
+            </option>
+          </select>
+          <div *ngIf="showRevisedText" class="mt-3" [innerHTML]="revisedText"></div>-->
+                <note-revisions (_emitter)="refreshRestoredNote($event)" [notes]="notes"
+                                [dateFormatForMoment]="dateFormatForMoment"
+                                [itemId]="facilityId"
+                                [itemType]="'Faciltiy'" #noteRevisions></note-revisions>
+              </div>
+            </div>
+            <div class="col-md-12 mt-4" *ngIf="current_user?.DisplayAdditionalCredentialsInGeneralTab==true  && (credentialValue && credentialValue.LocalCredentials && credentialValue.LocalCredentials.length>0) || (credentialValue && credentialValue.grouped && credentialValue.grouped.length>0 )">
+              <credentials-view-tab #credentialViewTab
+                                    [objResponse]="facility"
+                                    [passwordAccess]="PasswordAccess"
+                                    [credentials]="credentialValue"
+                                    [currentUser]="current_user"
+                                    itemType="Facility"
+                                    [itemId]="facilityId"
+                                    [clientId]="ClientID">
+              </credentials-view-tab>
+            </div>
+            <div class="col-md-12" style="text-align:right">
+              <a *ngIf="facility?.NotesRevisionCount > 0" (click)="getRevisions()" href="javascript:void(0)">
+                <i class="fa fa-lg fa-fw fa-history" aria-hidden="true"></i>
+                <i>{{'langRevisions' | _translate }}</i>
+              </a>
+            </div>
+
+            <ng-container *ngFor="let template of templateTabs">
+              <div *ngIf="template.ShowInGeneralTab">
+                <custom-template ShowInGeneralTab="true"
+                                 [templateId]="template.TabID"
+                                 [type]="'Facility'"
+                                 [Id]="facilityId"
+                                 [clientId]="ClientID"
+                                 [displayType]="'view'"
+                                 (navigateToO365Event)="navigateToO365Event($event)"
+                                 (toogleClickEvent)="toogleClickEvent(template)"
+                                 [activeTabId]="template.TabID">
+                </custom-template>
+              </div>
+            </ng-container>
+            
+          </div>
+
+        </div>
+        <div class="tab-pane" id="tab-Relationships">
+          <div class="row text-center" *ngIf="relationshipInfo.length == 0">
+            {{'langNoData' | _translate }}
+          </div>
+          <div *ngIf="relationshipInfo.length > 0" class="col-12 pl-0 mb-3">
+            <button class="btn btn-primary btn-fab"
+                    (click)="showDiagram()">
+              {{'langViewDiagram' | _translate }}
+            </button>
+          </div>
+          <relationship-table [title]="'Related Accounts'" [relations]="accountRelations"></relationship-table>
+          <relationship-table [title]="'Related Agreements'" [relations]="agreementRelations"></relationship-table>
+          <relationship-table [title]="'Related Companies'" [relations]="companyRelations"></relationship-table>
+          <relationship-table [title]="'Related Contacts'" [relations]="contactRelation"></relationship-table>
+          <relationship-table [title]="'Related Configurations'" [relations]="configObjectRelations"></relationship-table>
+          <relationship-table [title]="'Related Documents'" [relations]="documentRelation"></relationship-table>
+          <relationship-table [title]="'Related KBs'" [relations]="kbRelation"></relationship-table>
+          <relationship-table [title]="'Related Facilities'" [relations]="facilityRelation"></relationship-table>
+          <relationship-table [title]="'Related Networks'" [relations]="ipNetworkRelation"></relationship-table>
+          <relationship-table [title]="'Related Devices'" [relations]="deviceRelation"></relationship-table>
+          <relationship-table [title]="'Related Sites'" [relations]="siteRelation"></relationship-table>
+          <relationship-table [title]="'Related Cabinets'" [relations]="cabinetRelation"></relationship-table>
+        </div>
+        <div class="tab-pane" id="tab-Folders">
+          <div class="row">
+            <div class="col-12">
+              <p class="text-right"><a (click)="expandAll()">({{showDiv ? 'Hide' : 'Expand'}} {{'langAll' | _translate }} {{'langFolders' | _translate }})</a></p>
+              <div class="card col-12 border" *ngFor="let folder of folderValue?.Folders; let i = index">
+                <div class="card-header row">
+                  <div class="col-12">
+                    <div class="row justify-content-between m-0 ">
+                      <h3 class="d-inline-block pr-3 col-12">
+                        <a href="javascript:void(0)" (click)="setFolderTab('list')" class="mr-2">
+                          <i class="fa fa-list"></i>
+                        </a>
+                        <a class="mr-2"
+                           href="{{baseURL}}/portal3/ajax-updates/?rID=DownloadFolderObject&ClientID={{ClientID}}&ItemID={{facilityId}}&ItemType=Facility&FolderID={{folder.FolderID}}"
+                           target="_blank">
+                          <i class="fa fa-download"></i>
+                        </a>
+                        <a href="javascript:void(0)" (click)="setFolderTab('gallery');fetchFolderGallery(folder)"
+                           class="mr-2" *ngIf="folder.FileCountImage">
+                          <i class="fa fa-picture-o"></i>
+                        </a>
+                        {{folder.Name}}
+                        &nbsp;
+                        <small>
+                          <a [id]="i" (click)="expandSingle(i)">({{folder.Files.length}}) {{'langFiles' | _translate }} </a>
+                        </small>
+                        <span class="pull-right word-break">{{folder.Description}}</span>
+                      </h3>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div [id]="'name_'+i" class="col-12 folder-list justify-content-between p-3"
+                       [style.display]="(showDiv == true) ? 'block' : 'none'">
+                    <ng-container *ngIf="activeFolderTab === 'list'">
+                      <files-table [folder]="folder"
+                                   [dateFormatForMoment]="dateFormatForMoment"
+                                   (navigateToO365Event)="navigateToO365Event($event)">
+                      </files-table>
+                    </ng-container>
+                    <ng-container *ngIf="activeFolderTab === 'gallery'">
+                      <div class="gallery" *ngIf="folder.gallery">
+                        <app-gallery [gallery]="folder.gallery"></app-gallery>
+                      </div>
+                    </ng-container>
+                    <div class="text-center" *ngIf="folder?.Files?.length==0">{{'langNoData' | _translate }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="tab-Interaction">
+          <interaction-view [interactions]="interactions"
+                            [dateFormatForMoment]="dateFormatForMoment"
+                            [followupByName]="facility?.FollowupByName"
+                            [followupByDate]="facility?.FollowUpDate">
+          </interaction-view>
+        </div>
+
+        <div *ngIf="canShowMap" class="tab-pane" id="tab-Map">
+          <agm-map style="height: 400px;"
+                   (mapReady)="mapReady($event)"
+                   [zoom]="zoom"
+                   [fullscreenControl]="true"
+                   [fullscreenControlOptions]="screenOptions"
+                   [mapTypeControl]="true"
+                   [latitude]="this.lat"
+                   [longitude]="this.lng"
+                   [center]="this.lat">
+            <agm-marker *ngFor="let m of locations; let i = index"
+                        [title]="title"
+                        [latitude]="m.latitude"
+                        [longitude]="m.longitude"
+                        [agmFitBounds]="fitbound"
+                        (mouseOver)="onMouseOver(m.address, $event)">
+              <agm-info-window>
+                <strong>{{ m.objectname }}</strong>
+                <br>
+                <span>
+                  {{ m.address }}
+                </span>
+              </agm-info-window>
+            </agm-marker>
+          </agm-map>
+        </div>
+
+        <div class="tab-pane" id="tab-Credentials">
+          <credentials-view-tab #credentialViewTab
+                                [objResponse]="facility"
+                                [passwordAccess]="PasswordAccess"
+                                [credentials]="credentialValue"
+                                [currentUser]="current_user"
+                                itemType="Facility"
+                                [itemId]="facilityId"
+                                [clientId]="ClientID">
+          </credentials-view-tab>
+        </div>
+
+        <div class="tab-pane" id="tab-Changes">
+          <changes [changeInfo]="changeInfo"></changes>
+        </div>
+
+        <ng-container *ngFor="let template of templateTabs">
+          <div class="tab-pane" id="tab-CustomTemplate-{{ template.TabID}}">
+            <custom-template [templateId]="template.TabID"
+                             [type]="'Facility'"
+                             [Id]="facilityId"
+                             [clientId]="ClientID"
+                             [displayType]="'view'"
+                             (navigateToO365Event)="navigateToO365Event($event)"
+                             (toogleClickEvent)="toogleClickEvent(template)"
+                             [activeTabId]="activeTabId">
+            </custom-template>
+          </div>
+        </ng-container>
+
+        <div class="tab-pane" id="tab-Devices">
+          <div class="row">
+            <div class="col-12">
+              <app-sorting-table [columns]="columns" [data]="devicesValue">
+                <ng-template #row let-device="$implicit">
+                  <td sortingTableCell field="deviceType">
+                    <a [routerLink]="gotoDevices(device.DeviceTypeID)" [queryParams]="{ ClientID: ClientID }">{{device.deviceType}}</a>
+                  </td>
+                  <td sortingTableCell field="hostname">
+                    <a [routerLink]="gotoDevices(device.DeviceTypeID, device.DeviceID)">{{device.hostname}}</a>
+                  </td>
+                  <td sortingTableCell field="location">{{device.location}}</td>
+                  <td sortingTableCell field="ip">{{device.ip}}</td>
+                  <td sortingTableCell field="Description">{{device.dDescription}}</td>
+                  <td sortingTableCell field="Make">{{device.Make}}</td>
+                  <td sortingTableCell field="Model">{{device.Model}}</td>
+
+                </ng-template>
+              </app-sorting-table>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="tab-Forms">
+          <div *ngIf="relatedForms && relatedForms?.Forms.length > 0">
+            <related-forms-table [dateFormatForMoment]="dateFormatForMoment"
+                                 [this.ClientID]="this.ClientID"
+                                 [relatedForms]="relatedForms.Forms"></related-forms-table>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="tab-Cabinets">
+          <div class="row">
+            <div class="col-12">
+              <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+                  <tbody>
+                    <tr>
+                      <th>{{'langCabinet' | _translate }}</th>
+                      <th>{{'langContact' | _translate }}</th>
+                      <th>{{'langDescription' | _translate }}</th>
+                      <th>{{'langAddress' | _translate }}</th>
+                      <th>{{'langCity' | _translate }}</th>
+                      <th>{{'langState' | _translate }}</th>
+                    </tr>
+                    <tr *ngFor="let cabinet of cabinetList; let i = index">
+                      <td (click)="copyToClipboard($event)">
+                        <a [routerLink]="goToCabinet(cabinet.SiteID)">
+                          {{ cabinet.Name }}
+                        </a>
+                      </td>
+                      <td (click)="copyToClipboard($event)">
+                        <a [routerLink]="goToContact(cabinet.ContactID)">
+                          {{ cabinet.FirstName }} {{ cabinet.LastName }}
+                        </a>
+                      </td>
+                      <td (click)="copyToClipboard($event)">{{ cabinet.Description }}</td>
+                      <td (click)="copyToClipboard($event)">{{ cabinet.address }}</td>
+                      <td (click)="copyToClipboard($event)">{{ cabinet.city }}</td>
+                      <td (click)="copyToClipboard($event)">{{ cabinet.state }}</td>
+                    </tr>
+                    <tr *ngIf="this.cabinetList.length == 0">
+                      <td colspan="6" class="text-center">{{'langNoCabinets' | _translate }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="facility?.ClientID && facility?.Diagram" class="tab-pane" id="tab-Diagram">
+          <div class="row">
+            <div class="col-12">
+              <img style="max-width: 100%;"
+                   src="{{baseURL}}/portal3/ajax-updates/?rID=Image&ClientID={{facility?.ClientID}}&DocumentID={{facility?.Diagram}}">
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="tab-Sheets">
+          <app-object-sheets *ngIf="isSheetTab"
+                             [item]="facility"
+                             [itemId]="facility.FacilityID"
+                             [dateFormatForMoment]="dateFormatForMoment"
+                             itemType="Facility"
+                             submitType="Object"
+                             displayType="view">
+
+          </app-object-sheets>
+        </div>
+        <div class="tab-pane" id="tab-Drawings">
+          <app-object-drawings *ngIf="isDrawTab" [item]="facility"
+                               [itemId]="facility.FacilityID"
+                               [dateFormatForMoment]="dateFormatForMoment"
+                               itemType="Facility"
+                               submitType="Object"
+                               displayType="view">
+          </app-object-drawings>
+        </div>
+        <div class="tab-pane" id="tab-detailed-notes">
+          <detailed-notes #detailedNotes></detailed-notes>
+        </div>
+        <div class="tab-pane" id="tab-template-relationships">
+          <template-relationship-table *ngIf="isTemplateRelationshipTab"
+                                       [itemId]="facility.FacilityID"
+                                       itemType="Facility">
+          </template-relationship-table>
+        </div>
+        <div class="tab-pane" id="tab-Logs">
+          <div class="row">
+            <div class="col-12">
+              <div class="row justify-content-between m-0 mb-3">
+                <h4><i class="fa fa-reorder"></i>{{'langLogs' | _translate }}</h4>
+              </div>
+            </div>
+            <div class="col-12 table-responsive">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>{{'langDateTime'| _translate }}</th>
+                    <th>{{'langChangedBy' | _translate }}</th>
+                    <th>{{'langStatus' | _translate }}</th>
+                    <th>{{'langNotes' | _translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let log of logs?.Logs">
+                    <td>{{ moment(log.InUseDateTime).format(dateFormatForMoment) }} {{ log.InUseDateTime | date: "HH:mm:ss a" }}</td>
+                    <td>{{log.InoutUser}}</td>
+                    <td>{{log.Inout}}</td>
+                    <td>{{log.Notes}}</td>
+                  </tr>
+                  <tr *ngIf="logs?.Logs?.length == 0">
+                    <td colspan="4" class="text-center">{{'langNoData' | _translate }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <created-modified-footer [dateFormatForMoment]="dateFormatForMoment"
+                             [creatorName]="facility?.SubmittedBy"
+                             [creationDateTime]="facility?.UserTimezoneCreatedDateTime"
+                             [modifierName]="facility?.ChangedBy"
+                             [modificationDateTime]="facility?.UserTimezoneModifiedDateTime">
+    </created-modified-footer>
+
+  </div>
+</div>
+<add-edit-facility #addEditFacilityModal (_emitter)="getfacility(true)" (removeAddress)="removeAddress($event)"></add-edit-facility>
+<app-confirmation [Show]="isConfirmation"
+                  [Id]="confirmationId"
+                  [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader"
+                  [WithoutCancel]="this.confirmationWithoutCancel"
+                  [MessageIsHTML]="this.confirmationMessageIsHTML"
+                  [NoteCreator]="noteCreator"
+                  [ShowUpOnceADay]="showUpOnceADay"
+                  [NoteDate]="noteDate"
+                  (confirm)="confirmationEvent($event)"
+                  (cancel)="closeConfirmation()">
+</app-confirmation>
+<add-edit-credentials #addEditCredentialModal></add-edit-credentials>
+<share-credentials #shareCredentialModal></share-credentials>
+<display-passwords-unmasked (startPrintingEvent)="printPDF($event)"></display-passwords-unmasked>
+<printer></printer>
+<relationship-diagram #relationShipDiagram></relationship-diagram>
+<confim-status #confirmStatusModal (modalSave)="updateStatus($event)"></confim-status>
+<pwd-change-list #pwdChangeListModalComponent></pwd-change-list>
+<app-review-interaction #reviewInteraction (_emitter)="getfacility(true)"></app-review-interaction>

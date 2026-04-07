@@ -1,0 +1,8 @@
+<div class="d-flex">
+    <i class="fas fa-chevron-left tracker-date" (click)="changeDayValue(picker, -1)"></i>
+    <datetime name="installdate" id="datetimepicker" #picker class="tracker-date"
+        [datepicker]="{ icon: 'fa fa-calendar', autoclose:true, placeholder:'Select Date', clearBtn: true, format: dateFormatForNg2Datetime}"
+        [timepicker]="false" [ngModel]="timeFilter$ | async" (ngModelChange)="setDate($event)">
+    </datetime>
+    <i class="fas fa-chevron-right tracker-date" (click)="changeDayValue(picker, 1)"></i>
+</div>

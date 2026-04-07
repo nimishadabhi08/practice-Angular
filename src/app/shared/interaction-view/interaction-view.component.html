@@ -1,0 +1,29 @@
+<div class="row">
+    <div class="col-12">
+      <h2>{{'langReview' | _translate }}</h2>
+      <p *ngIf="followupByName">{{ 'langReviewRequiredByView' | _translate }}: {{ followupByName }}</p>
+      <p *ngIf="followupByDate">{{ 'langDueDateView' | _translate }}: {{ moment(followupByDate).format(dateFormatForMoment) }}</p>
+    </div>
+    <div class="col-12 table-responsive">
+      <table class="table table-bordered table-striped">
+        <ng-container *ngFor="let interaction of interactions">
+          <tr>
+            <th>
+              <b>
+                <span (click)="copyToClipboard($event)">
+                  <i class="fa fa-contact mr-2"></i>{{interaction.Name}}
+                </span> &nbsp;-&nbsp;
+                <span (click)="copyToClipboard($event)">{{ moment(interaction?.SubmitDate).format(dateFormatForMoment) }}</span>
+              </b>
+            </th>
+          </tr>
+          <tr>
+            <td (click)="copyToClipboard($event)"> <div [innerHtml]="replaceData(interaction.Note)"></div></td>
+          </tr>
+          <tr *ngIf="interactions.length == 0">
+            <td colspan="3" class="text-center">{{'langNoData' | _translate }}</td>
+          </tr>
+        </ng-container>
+      </table>
+    </div>
+  </div>

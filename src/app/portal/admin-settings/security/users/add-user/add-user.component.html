@@ -1,0 +1,178 @@
+<div class="widget" widget>
+	<header class="overflowDropdown d-flex flex-row align-items-center justify-content-between">
+		<div class="flex-1">
+			<h2 class="semi-bold mb-3 d-flex flex-row text-nowrap">
+				<i class="fa fa-account"></i>
+				<span class="ml-1">{{'langAddUser' | _translate }}</span>
+			</h2>
+			<div style="display: inline-flex" *ngIf="!hideDescription">
+				<a class="hide-description" href="javascript:void(0)" (click)="hideHelp()">
+					&times;
+				</a>
+				<p class="d-none d-sm-block" [innerHTML]="'varaccountdescription' | translate"></p>
+			</div>
+		</div>
+	</header>
+	<div class="widget-body">
+		<div class="row">
+			<div class="col-12 mb-2">
+				<div class="row">
+					<div class="col-12">
+						<div class="form-group">
+							<label class="label">{{'langContact' | _translate }}</label>
+
+							<div class="input-group">
+
+								<div class="input-group w-100 input-group-no-border search-border">
+									<input type="text" name="contact" class="form-control" #relation
+												 [(ngModel)]="contactTitle" placeholder="{{'langSelectContact' | _translate }}"
+												 (ngModelChange)="delayAction(relation, search, [$event])">
+									<span class="input-group-append">
+										<span class="input-group-text">
+											<i class="far fa-search"></i>
+										</span>
+									</span>
+									<div class="input-group-append">
+										<button type="button" class="btn btn-primary btn-fab"
+														(click)="addContact(false)">
+											<i class="fa fa-plus" tooltip="{{'langAdd' | _translate }}"></i>
+										</button>
+									</div>
+								</div>
+
+							</div>
+
+							<div *ngIf="searchResult?.length > 0 && isSearchContact" (clickOutside)="onClickOutside()">
+								<ul class="relation_li search-list dropwodn-style new_search results-container">
+									<li *ngFor="let result of searchResult">
+										<a class="result-list" (click)="selectContact(result)">
+											<i class="fa" [ngClass]="result.icon"> </i>
+											<p> {{result?.name}} </p>
+											<p> {{result?.description}} </p>
+										</a>
+									</li>
+								</ul>
+							</div>
+
+						</div>
+					</div>
+				</div>
+
+				<div class="row">
+					<div class="col-12">
+						<div class="form-group">
+							<label class="label">{{ 'langUsername' | _translate }}</label>
+							<input type="text" name="UserName" [(ngModel)]="saveUserModel.Username"
+										 class="form-control" #name="ngModel"
+										 [ngClass]="{ 'is-invalid': name.invalid && (name.dirty || name.touched) }" required
+										 maxlength="50" (keyup)="delayAction(name, checkUsername, [$event])">
+							<div class="form-control-feedback" *ngIf="name.errors && (name.dirty || name.touched)">
+								<small *ngIf="name.errors.required" class="text-danger">
+									*{{
+'langProvideUsername' |
+									translate
+									}}
+								</small>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="row" *ngIf="!enablePasswordSetup">
+					<div class="col-12 col-md-6">
+						<div class="form-group">
+							<label class="label">{{ 'langPassword' | _translate }}</label>
+							<input type="password" name="NewPassword" [(ngModel)]="this.saveUserModel.Password"
+										 class="form-control" maxlength="100" placeholder="{{'langOptional' | _translate }}"
+										 (ngModelChange)="onPasswordChange()">
+						</div>
+					</div>
+
+					<div class="col-12 col-md-6">
+						<div class="form-group">
+							<label class="label">{{ 'langConfirmPassword' | _translate }}</label>
+							<input type="password" name="ConfirmPassword"
+										 [(ngModel)]="this.saveUserModel.ConfirmPassword" class="form-control" maxlength="100"
+										 placeholder="{{'langOptional' | _translate }}" (ngModelChange)="onPasswordChange()">
+
+							<div class="form-control-feedback" *ngIf="passwordError && !enablePasswordSetup">
+								<small class="text-danger">{{'langPasswordsdidnotMatch' | _translate }}</small>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="row" *ngIf="canAddCustomEncKey">
+					<div class="col-12 col-md-6">
+						<div class="form-group">
+							<label class="label">{{ 'langCustomEncryptionKey' | _translate }}</label>
+							<input type="password" name="CustomEncryptionKey" [(ngModel)]="this.saveUserModel.CustomEncryptionKey" class="form-control"
+										 maxlength="100" placeholder="{{'langOptional' | _translate }}" (ngModelChange)="onEncryptionKeyChange()">
+						</div>
+					</div>
+
+					<div class="col-12 col-md-6">
+						<div class="form-group">
+							<label class="label">{{ 'langConfirmCustomEncryptionKey' | _translate }}</label>
+							<input type="password" name="ConfirmCustomEncryptionKey" [(ngModel)]="this.saveUserModel.ConfirmCustomEncryptionKey"
+										 class="form-control" maxlength="100" placeholder="{{'langOptional' | _translate }}" (ngModelChange)="onEncryptionKeyChange()">
+
+							<div class="form-control-feedback" *ngIf="encryptionKeyError">
+								<small class="text-danger">{{'langEncryptionKeydidnotMatch' | _translate }}</small>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="row" *ngIf="saveUserModel.UserID == 0">
+					<div class="col-12 mb-2">
+						<div class="form-check">
+							<input [disabled]="enablePasswordSetup" [ngModelOptions]="{standalone: true}"
+										 [(ngModel)]="inviteUser" id="chkInviteUser" class="form-check-input" type="checkbox">
+							<label class="form-check-label" for="chkInviteUser">
+								{{'langInviteUser' | _translate }}
+							</label>
+						</div>
+					</div>
+				</div>
+
+				<div class="row" *ngIf="saveUserModel.UserID == 0">
+					<div class="col-12 mb-2">
+						<div class="form-check">
+							<input (change)="onChangeAllowSetupPassword()" [ngModelOptions]="{standalone: true}"
+										 [(ngModel)]="enablePasswordSetup" id="chkEnablePasswordSetup" class="form-check-input"
+										 type="checkbox">
+							<label class="form-check-label" for="chkEnablePasswordSetup">
+
+								{{'langAllowusertosetuptheirpassword' | _translate }}
+
+							</label>
+						</div>
+					</div>
+				</div>
+
+				<div class="row">
+					<div class="col-12 col-md-6">
+						<div class="form-inline">
+							<label class="checkbox" for="ResetPassword">
+								<input tabindex="6" type="checkbox" name="ResetPassword" class="mr-1"
+											 [(ngModel)]="this.saveUserModel.ResetPassword">
+								<i></i>{{ 'langResetPassword' | _translate }}
+							</label>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="row">+
+				<div class="col-12 text-right">
+					<button type="button" (click)="onSubmit(true)" [disabled]="loader.loading" 
+						class="btn btn-primary btn-fab mr-1">{{'langSaveAndAddMore' | _translate }}</button>
+					<button type="button" (click)="onSubmit(false)"  [disabled]="loader.loading" 
+						class="btn btn-primary btn-fab">{{'langSaveAndContinue' | _translate }}</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<add-edit-user #addEditUserModal></add-edit-user>
+<add-contact #addContactModal (updateContact)="updateContact($event)"></add-contact>

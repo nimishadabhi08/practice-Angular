@@ -1,0 +1,99 @@
+<div 
+    bsModal 
+    #modal="bs-modal" 
+    class="modal fade child-overlay" 
+    tabindex="-1" 
+    role="dialog"
+    aria-labelledby="mySmallModalLabel" 
+    aria-hidden="true">
+    <div 
+        class="model fade in show sub-child-popup" 
+        role="dialog" 
+        aria-labelledby="dialog-auto-name">
+        <form [formGroup]="addObjectForm">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="d-flex flex-column">
+                            <h4>{{ 'langAdd' | _translate }} {{ 'langObject' | _translate }}</h4>
+                            <p *ngIf="field?.FieldDescription && field?.FieldDescription.length > 0" class="text-secondary font-italic m-0">
+                                <i class="fas fa-info-circle mr-1"></i>
+                                <small [innerHTML]="field?.FieldDescription"></small>
+                            </p>
+                        </div>
+                        <button 
+                            type="button" 
+                            class="close pull-right" 
+                            aria-label="Close" 
+                            (click)="close()">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+
+                    <div class="modal-body">
+                      <div class="row">
+                        <div class="col-12" *ngIf="TemplateFormPortalObjectOption.length<=0">
+                            <div class="form-group">
+                                <label class="label">{{'langCompany' | _translate }}</label>
+                                <company-search-bar
+                                    name="company"
+                                    [selectedCompany]="selectedCompany.clientName"
+                                    (selectedCompanyChange)="$event ? selectcompany($event,'') : clearCompany()" [isPublic]="isPublic">
+                                </company-search-bar>
+                            </div>
+                        </div>
+                        <div class="col-12"  *ngIf="TemplateFormPortalObjectOption.length<=0">
+                          <div class="form-group">
+                            <label class="label">{{'langObjectType' | _translate }}</label>
+                            <p-dropdown formControlName="objectType"
+                                        [options]="objectTypeOptions"
+                                        name="objectType"
+                                        id="objectType"
+                                        filter="true"
+                                        class="form-control-select select-type"
+                                        (onChange)="onObjectTypeChange($event)">
+                            </p-dropdown>
+                          </div>
+                        </div>
+
+                        <div class="col-12"  *ngIf="TemplateFormPortalObjectOption.length<=0">
+                          <div class="form-group">
+                            <label class="label">{{'langObject' | _translate }}</label>
+                            <p-dropdown formControlName="object"
+                                        [options]="objectOptionsArray"
+                                        name="object"
+                                        id="Object"
+                                        filter="true"
+                                        class="form-control-select select-type">
+                            </p-dropdown>
+
+                          </div>
+                        </div>
+
+                        <div class="col-12" *ngIf="TemplateFormPortalObjectOption.length>0">
+                          <div class="form-group">
+                            <label class="label">{{'langPortalObject' | _translate }}</label>
+                            <p-dropdown  [ngModelOptions]="{standalone: true}"
+                               [(ngModel)]="portalObject"
+                                        [options]="TemplateFormPortalObjectOption"
+                                        name="objectType"
+                                        id="objectType"
+                                        filter="true"
+                                        class="form-control-select select-type"
+                                        (onChange)="onPortalObjectChange($event)">
+                            </p-dropdown>
+                          </div>
+                        </div>
+
+                      </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" (click)="close()">{{'langBack' | _translate }}</button>
+                        <button class="btn btn-success btn-fab" (click)="add()">{{'langAdd' | _translate }}</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

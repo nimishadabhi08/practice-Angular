@@ -1,0 +1,82 @@
+<div class="widget" widget>
+  <div *ngIf="this.securityGroups" class="widget-body">
+
+    <div class="row mx-3">
+      <header class="col-12 mb-3 overflowDropdown">
+        <div class="widget-controls head_btn_group text-right">
+          <div class="btn-group" dropdown>
+            <button 
+              id="button-basic" 
+              dropdownToggle 
+              type="button"
+              class="btn btn-sm btn-default dropdown-toggle option-btn actions" 
+              aria-controls="dropdown-basic">
+              {{'langOptions' | _translate }}
+              <i class="fa-fw fa fa-caret-down"></i>
+              </button>
+            <ul style="margin-left:-180px" id="dropdown-basic"
+                *dropdownMenu
+                class="dropdown-menu"
+                role="menu"
+                aria-labelledby="button-basic">
+              <li role="menuitem">
+                <a class="dropdown-item"
+                   href="javascript:void(0)"
+                   (click)="onAdd()">
+                  <i class="fa fa-edit"></i>
+                  {{'langAdd' | _translate }}
+                </a>
+              </li>
+              <li role="menuitem">
+                <a class="dropdown-item" 
+                   href="javascript:void(0)"
+                   (click)="onDownloadADGroupsSyncAgent()">
+                  <i class="fa fa-sync"></i>
+                  {{'langDownloadADGroupsSyncAgent' | _translate }}
+                </a>
+              </li>
+              <li role="menuitem">
+                <a class="dropdown-item"
+                   href="javascript:void(0)"
+                   (click)="onDownloadAzureADGroupsSyncAgent()">
+                  <i class="fa fa-sync"></i>
+                  {{'langDownloadAzureADGroupsSyncAgent' | _translate }}
+                </a>
+              </li>
+            </ul>
+          </div>
+          <app-help-link href="https://kb.siportal.com/?U=tDHRc5rT" tooltipContent="{{ 'langHelpSecurityGroups' | _translate }}"></app-help-link>
+        </div>
+        <h2>
+          <span class="fw-semi-bold">
+            <i class="fa fa-ban main-credential-icon"></i> {{ this.securityGroups.Title }}
+          </span>
+        </h2>
+      </header>
+    </div>
+
+    <div class="px-3">
+
+      <div class="mt-4">
+        <p-accordion>
+          <p-accordionTab *ngFor="let item of securityGroups.SecurityGroups">
+            <p-header>
+              <span>{{ item.GroupName }}</span>
+              <span class="float-right">
+                <i class="fas fa-edit mr-2" (click)="onEdit($event, item)" tooltip="{{'langEdit' | _translate }}" ></i>
+                <i class="fas fa-trash-alt text-danger" (click)="onDelete($event, item)" tooltip="{{'langDelete' | _translate }}" ></i>
+              </span>
+            </p-header>
+            <p *ngFor="let member of item.GroupMembers" class="ml-3 mb-1">{{ member.FullName }}</p>
+          </p-accordionTab>
+        </p-accordion>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<add-edit-security-group #addEditSecurityGroupModal (_emitter)="getSecurityGroups()"></add-edit-security-group>
+<app-confirmation [Show]="isConfirmation" [Id]="confirmationId" [Message]="confirmationMessage"
+  [MessageHeader]="confirmationMessageHeader" (confirm)="confirmationEvent($event)" (cancel)="closeConfirmation()">
+</app-confirmation>

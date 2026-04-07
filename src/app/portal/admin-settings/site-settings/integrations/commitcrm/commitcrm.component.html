@@ -1,0 +1,59 @@
+<div *ngIf="commitCRMModel" class="widget" widget>
+  <div class="widget-body">
+    <widget-header icon="fa-cabinet" title="{{ commitCRMModel?.Title }}"
+                   backLink="/app/admin-settings/site-settings/integrations" backText="{{'langBacktoIntegrations' | _translate }}">
+    </widget-header>
+    <div class="widget-body">
+      <form name="form" (ngSubmit)="onSubmit()" [formGroup]="commitCRMForm">
+
+        <!-- Enable Branding -->
+        <div class="row mx-3">
+          <div class="col-12 mb-2">
+            {{'langKB' | _translate }} : <a href="{{ commitCRMModel.KBURL }}" target="_blank">{{ commitCRMModel.KBTitle }}</a>
+          </div>
+          <div class="col-12 mb-2">
+            {{'langKB' | _translate }} : <a href="{{ commitCRMModel.JupiterKBURL }}" target="_blank">{{ commitCRMModel.JupiterKBTitle }}</a>
+          </div>
+          <div class="col-12" *ngIf="commitCRMModel.CommitCRMURL.Display">
+            <div class="form-group">
+              <label class="label">{{ commitCRMModel.CommitCRMURL.Title }}</label>
+              <input formControlName="commitCRMURL" type="text" class="form-control" name="commitCRMURL" placeholder="{{ commitCRMModel.CommitCRMURL.Placeholder }}">
+              <div *ngIf="commitCRMURL.invalid && (commitCRMURL.dirty || commitCRMURL.touched)">
+                <div class="text-danger" *ngIf="commitCRMURL?.errors?.required">
+                  {{'langPleaseprovideCommitCRMURL' | _translate }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-12" *ngIf="commitCRMModel.CommitCRMURLParams.Display">
+            <div class="form-group">
+              <label>{{ commitCRMModel.CommitCRMURLParams.Title }}</label>
+              <textarea formControlName="commitCRMURLParams" class="form-control" name="commitCRMURLParams" row="3"></textarea>
+              <div *ngIf="commitCRMURLParams.invalid && (commitCRMURLParams.dirty || commitCRMURLParams.touched)">
+                <div class="text-danger" *ngIf="commitCRMURLParams?.errors?.required">
+                  {{'langPleaseprovideCommitCRMURLParameters' | _translate }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-12" *ngIf="commitCRMModel.SetExternalKey.Display">
+            <div class="form-group">
+              <a href="{{commitCRMModel.SetExternalKey.Note}}">{{commitCRMModel.SetExternalKey.Text}}</a>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="row mx-3" *ngIf="commitCRMModel.CommitCRMURL.Display || commitCRMModel.CommitCRMURLParams.Display">
+          <div class="col-12 text-right">
+            <button class="btn btn-primary btn-fab ml-2" type="submit" [disabled]="!commitCRMForm.valid">{{'langSubmit' | _translate }}</button>
+          </div>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+

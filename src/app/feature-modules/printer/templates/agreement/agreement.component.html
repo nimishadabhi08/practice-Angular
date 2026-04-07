@@ -1,0 +1,88 @@
+<div #content
+     class="content d-none">
+  <ng-container *ngIf="object?.AccessDenied==true||object?.AccessDenied=='true'">
+
+    <!-- Wrap content to contain header/footer on every page -->
+    <table class="paging no-borders page-break" cellspacing="0" cellpadding="0" width="100%">
+      <thead><tr><td>&nbsp;</td></tr></thead>
+      <tbody>
+        <tr>
+          <td>
+            <div class="content-body">
+              <pdf-header [itemType]="'Agreements'"
+                          [title]="getTitle(object?.AccessErrorAdminNotes)"
+                          [description]="">
+              </pdf-header>
+              <h4 *ngIf="object?.Message"
+                  [innerHTML]="object?.Message">
+              </h4>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+      <tfoot *ngIf="displayFooter"><tr><td>&nbsp;</td></tr></tfoot>
+    </table>
+
+  </ng-container>
+  <ng-container *ngIf="object?.AccessDenied!=true||object?.AccessDenied!='true'">
+    <!-- Wrap content to contain header/footer on every page -->
+    <table class="paging no-borders " cellspacing="0" cellpadding="0"
+            [ngClass]="LinebreakAgreement == false ? '' : 'page-break' ">
+      <thead><tr><td>&nbsp;</td></tr></thead>
+      <tbody>
+        <tr>
+          <td>
+            <div [ngClass]="LinebreakAgreement == false ? '' : 'content-body' ">
+              <pdf-header [itemType]="'Agreements'"
+                          [title]="object?.HTMLTitle"
+                          [description]="object?.Description">
+              </pdf-header>
+
+              <div class="mt-1">
+
+                <div *ngIf="checkGeneralValueExist()">
+                  <pdf-general-item [item]="generalItems">
+                  </pdf-general-item>
+                </div>
+                <h3 *ngIf="object && object.Notes" class="underline">Notes</h3>
+                <div *ngIf="object?.Notes" class="greyText"
+                     [innerHTML]="renderMarkdownToHtml(object?.Notes) |  safeHtml ">
+                </div>
+              </div>
+
+              <pdf-relationships [relationships]="relationships"></pdf-relationships>
+
+              <pdf-folders [folders]="folders"
+                           [dateFormatForMoment]="dateFormatForMoment">
+              </pdf-folders>
+
+              <pdf-interactions [interactions]="interactions"
+                                [dateFormatForMoment]="dateFormatForMoment">
+              </pdf-interactions>
+
+              <pdf-credentials [credentials]="credentials"></pdf-credentials>
+
+              <div class="mt-1"></div>
+
+              <!-- Custom templates -->
+              <ng-container *ngFor="let customTemplate of this.customTemplates">
+                <div class="headerMargin" *ngIf="chekedValueExits(customTemplate)">
+                  <h3 class="underline"><b>{{ customTemplate.title }}</b></h3>
+
+                  <printer-custom-template [dateFormatForMoment]="this.dateFormatForMoment"
+                                           [sections]="customTemplate.sections">
+                  </printer-custom-template>
+                </div>
+              </ng-container>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+      <tfoot *ngIf="displayFooter"><tr><td>&nbsp;</td></tr></tfoot>
+    </table>
+
+  </ng-container>
+  <footer class="footer" *ngIf="displayFooter">
+    <img [src]="footerImg" class="logo" alt="logo" />
+  </footer>
+</div>

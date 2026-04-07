@@ -1,0 +1,123 @@
+<div class="widget" widget>
+  <div *ngIf="haveibeenpwnedModel" class="widget-body">
+
+    <header class="col-12 mb-3 overflowDropdown">
+      <div class="widget-controls head_btn_group d-flex flex-row align-items-center">
+        <button class="btn btn-default float-right ml-2 mr-2" type="button" (click)="showSyncLog()" *ngIf="current_user?.CloudVersion">
+          <span>{{'langSyncLogs' | _translate }}</span>
+        </button>
+        <button [routerLink]="['/app/admin-settings/site-settings/integrations']" class="btn btn-default float-right" type="button">
+          <span>{{'langBacktoIntegrations' | _translate }}</span>
+        </button>
+        <app-help-link class="float-right" href="https://kb.itportal.com/?U=99QBp8eI" tooltipContent="{{ 'langHelpHaveIBeenPwnedIntegration' | _translate }}"></app-help-link>
+      </div>
+      <h2>
+        <span class="fw-semi-bold">
+          <i class="fa fa-cabinet main-credential-icon"></i> {{ haveibeenpwnedModel?.Title }}
+        </span>
+      </h2>
+    </header>
+
+    <div class="tabbable tabs-right">
+      <ul class="nav nav-tabs">
+        <li class="nav-item">
+          <a class="nav-link active" href="#tab-setting" data-toggle="tab">{{ haveibeenpwnedModel.Tabs[0].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a [ngClass]="{'disabled': !configurationFilled}"
+             class="nav-link" href="#tab-scan" data-toggle="tab">{{ 'langScan' | _translate }}</a>
+        </li>
+      </ul>
+
+      <div class="tab-content space-mobile-remove">
+        <div class="tab-pane btn-eye active show" id="tab-setting">
+          <form name="form" (ngSubmit)="onSubmit()" [formGroup]="haveIBeenPwnedForm">
+            <div class="row mt-2">
+              <div class="col-12">
+                <div class="d-inline-flex align-items-center checkbox-ios ml-1">
+                  <label class="switch m-0 mr-2" for="checkbox-ios-account">
+                    <input formControlName="allowNightScans" class="ios"
+                           type="checkbox" [checked]="haveibeenpwnedModel.AllowNightScans.Value"
+                           id="checkbox-ios-account"><i></i>
+                  </label>
+                </div>
+                <label class="label">{{'langAllowNightScans' | _translate }}</label>
+              </div>
+
+
+
+              <div class="col-12 mt-2">
+                <div class="form-group">
+                  <label class="label">{{'langNotificationEmail' | _translate }}</label>
+                  <input formControlName="notificationEmail"
+                         type="text"
+                         class="form-control"
+                         name="notificationEmail"
+                         placeholder="{{ haveibeenpwnedModel.NotificationEmail.Placeholder }}">
+                  <div *ngIf="notificationEmail.invalid && (notificationEmail.dirty || notificationEmail.touched)">
+                    <div class="text-danger" *ngIf="notificationEmail.errors.maxlength">
+                      {{'langPleaseprovidenotificationemail' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 mt-2">
+                <div class="form-group">
+                  <label class="label">{{'langAPIKey' | _translate }}</label>
+                  <input formControlName="apiKey"
+                         type="text"
+                         class="form-control"
+                         name="apikey"
+                         placeholder="{{ haveibeenpwnedModel.APIKey.Placeholder }}">
+                  <div *ngIf="apiKey.invalid && (apiKey.dirty || apiKey.touched)">
+                    <div class="text-danger" *ngIf="apiKey.errors.maxlength">
+                      {{'langPleaseprovideapikey' | _translate }}.
+                    </div>
+                  </div>
+                  <div [innerHTML]="'langPwnedKeyHelp' | _translate">
+
+                  </div>
+                </div>
+              </div>
+              
+            </div>
+            <div class="row mt-4">
+              <div class="col-12 text-right">
+                <button class="btn btn-primary btn-fab ml-2" type="button" (click)="testSetting()" [disabled]="!haveIBeenPwnedForm.valid">{{'langtest' | _translate }} {{'langKey' | _translate }}</button>
+                <button class="btn btn-primary btn-fab ml-2" type="submit" [disabled]="!haveIBeenPwnedForm.valid">{{'langUpdateSettings' | _translate }}</button>
+              </div>
+            </div>
+
+          </form>
+        </div>
+        <div class="tab-pane btn-eye" id="tab-scan">
+          <div class="col-12 ml-0 pl-0 mt-2">
+            <button class="btn btn-primary btn-fab ml-2" type="button" (click)="scanCredentials()">{{'langScanCredentials' | _translate }}</button>
+            <button class="btn btn-primary btn-fab ml-2" type="button" (click)="scanContacts()">{{'langScanContacts' | _translate }}</button>
+            <button class="btn btn-primary btn-fab ml-2" type="button" (click)="scanAddresses()">{{'langScanAddresses' | _translate }}</button>
+          </div>
+          <div class="col-12 ml-0 pl-0 mt-2">
+            <button class="btn btn-danger btn-fab ml-2" type="button" (click)="resetPwned('Credentials')">{{'langResetPwnedCredentials' | _translate }}</button>
+            <button class="btn btn-danger btn-fab ml-2" type="button" (click)="resetPwned('Contacts')">{{'langResetPwnedContacts' | _translate }}</button>
+            <button class="btn btn-danger btn-fab ml-2" type="button" (click)="resetPwned('Addresses')">{{'langResetPwnedAddresses' | _translate }}</button>
+          </div>
+          <div class="col-12 text-center p-0 pt-2">
+            <p [innerHTML]="pwnedScanIndexResponse"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<app-modal-progress [max]="maxObjects"
+                    [progress]="currentCount"
+                    title="{{pwnedTitle}}"
+                    [description]="currentScanItemTitle"
+                    (cancel)="cancelScan()"
+                    cancelTitle="{{ 'langWarning' | _translate }}"
+                    cancelText="{{ 'langCancelPwnedScan' | _translate }}"
+                    cancelButton="{{ 'langCancel' | _translate }}">
+</app-modal-progress>
+<iframe-modal #iframeModal></iframe-modal>

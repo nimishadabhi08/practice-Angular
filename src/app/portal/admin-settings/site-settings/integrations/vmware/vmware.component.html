@@ -1,0 +1,110 @@
+<div 
+  class="widget" 
+  widget>
+    <div class="widget-body">
+
+      <widget-header 
+        icon="fa-cabinet" 
+        title="{{ vmwareModel?.Title }}"
+        backLink="/app/admin-settings/site-settings/integrations" 
+        backText="{{'langBacktoIntegrations' | _translate }}">
+      </widget-header>
+
+      <div class="tabbable tabs-right">
+        <ul 
+          id="tabs33" 
+          class="nav nav-tabs">
+            <li class="nav-item">
+              <a  
+                class="nav-link active" 
+                href="#tab-Settings"
+                data-toggle="tab">
+                {{'langSettings' | _translate }}
+              </a>
+            </li>
+        </ul>
+
+        <div class="tab-content space-mobile-remove">
+
+          <div class="tab-pane btn-eye active show" id="tab-Settings">
+
+            <h4 [innerHTML]="vmwareModel?.Header"></h4>
+            <p>
+              <span [innerHTML]="vmwareModel?.NoteLine1"></span>
+              <span>&nbsp;</span>
+              <span [innerHTML]="vmwareModel?.NoteLine2"></span>
+            </p>
+            <p [innerHTML]="vmwareModel?.NoteOptions"></p>
+            
+            <form [formGroup]="vmwareGroup">
+              <div class="row">
+
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{ vmwareModel?.VMagentName.Title }}</label>
+                    <input 
+                      formControlName="hostname" 
+                      type="text" 
+                      class="form-control" 
+                      required>
+                    <div *ngIf="hostname.invalid && (hostname.dirty || hostname.touched)">
+                      <div 
+                        class="text-danger" 
+                        *ngIf="hostname.errors.required">
+                        {{'langPleaseenteranamefortheagent' | _translate }}.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{ vmwareModel?.VMClientID.Title }}</label>
+                    <company-search-bar
+                      name="company"
+                      [selectedCompany]="selectedCompany"
+                      (selectedCompanyChange)="onCompanyChange($event)">
+                    </company-search-bar>
+                    <div *ngIf="company.value === '0' && (company.dirty || company.touched)">
+                      <div 
+                        class="text-danger">
+                        {{'langPleaseselectacompany' | _translate }}.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{'langSite' | _translate }}</label>
+                    <p-dropdown 
+                      formControlName="site"
+                      [options]="siteOptions"
+                      filter="true"
+                      class="form-control-select select-type">
+                    </p-dropdown>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <button 
+                    (click)="downloadAgentTXT()" 
+                    class="btn btn-primary btn-fab">
+                    {{ vmwareModel?.DownLoadAgentButtonText }}
+                  </button>
+                  <button 
+                    (click)="downloadAgent()" 
+                    class="btn btn-primary btn-fab ml-1">
+                    {{ vmwareModel?.DownLoadTextAgentButtonText }}
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </div>
+</div>
+  
+<app-loader [Show]="loading"></app-loader>

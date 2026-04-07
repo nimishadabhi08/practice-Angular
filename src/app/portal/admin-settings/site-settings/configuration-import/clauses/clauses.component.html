@@ -1,0 +1,136 @@
+<div bsModal #clausesModal="bs-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel"
+  aria-hidden="true" id="EditModal">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content" style="min-height: 500px;">
+
+          <div class="modal-header">
+            <h4 id="dialog-events-name"
+              class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span>{{'langRuleClausesFor' | _translate }} {{ name }}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+
+          <div class="modal-body px-4">
+            <form name="form">
+              <div class="row">
+                <div class="col-12">
+                  <div class="card col-12 border">
+                    <div class="card-header row">
+                      <div class="col-12">
+                        <div class="row justify-content-between m-0 mt-1">
+                          <h2 class="m-0 interaction-icon">{{'langAddClause' | _translate }}</h2>
+                          <button type="button" class="btn btn-default justify-content-end align-items-center"
+                            (click)="openAddClauseBox()" *ngIf="!addClauseBoxIsOpen"><i class="fa fa-plus"
+                              tooltip="{{'langAdd' | _translate }}"></i></button>
+                          <button type="button" class="btn btn-default justify-content-end align-items-center"
+                            (click)="closeAddClauseBox(true)" *ngIf="addClauseBoxIsOpen"><i class="fa fa-times"
+                              tooltip="{{'langClose' | _translate }}"></i></button>
+                        </div>
+                      </div>
+                    </div>
+  
+                    <div class="card-body row" *ngIf="addClauseBoxIsOpen" [formGroup]="addClauseGroup">
+                      <div class="col-12">
+                        <div class="form-group">
+                          <label>{{ clausesModel?.Type.Title }}</label>
+                          <p-dropdown formControlName="type" [options]="typeOptions" filter="true"
+                            class="form-control-select"></p-dropdown>
+                        </div>
+                      </div>
+
+                      <div class="col-12">
+                        <div class="form-group">
+                          <label>{{ clausesModel?.Condition.Title }}</label>
+                          <p-dropdown formControlName="condition" [options]="conditionOptions" filter="true"
+                            class="form-control-select"></p-dropdown>
+                        </div>
+                      </div>
+
+                      <div *ngIf="ruleType === 'Dynamic'" class="col-12">
+                        <div class="form-group">
+                          <label>{{ clausesModel?.ClauseValueType.Title }}</label>
+                          <p-dropdown formControlName="valueType" [options]="valueTypeOptions" filter="true"
+                            class="form-control-select"></p-dropdown>
+                        </div>
+                      </div>
+
+                      <div class="col-12">
+                        <div class="form-group">
+                          <label class="label">{{ clausesModel?.ClauseValue.Title }}</label>
+                          <input formControlName="value" type="text" class="form-control" placeholder="{{ clausesModel?.ClauseValue.Placeholder }}">
+                          <div *ngIf="value.invalid && (value.dirty || value.touched)">
+                            <div class="text-danger" *ngIf="value.errors.maxlength">
+                              {{'lang100CharAllowed' | _translate }}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="col-12">
+                        <div class="form-group">
+                          <p>
+                            <p-inputSwitch formControlName="required"></p-inputSwitch>
+                            <span class="ml-4" style="position: relative; bottom: 6px;">{{ clausesModel?.Required.Title }}</span>
+                          </p>
+                        </div>
+                      </div>
+
+                      <div class="col-12">
+                        <button class="btn btn-primary btn-fab" type="button" (click)="onAddClause()">{{ clausesModel?.AddButtonText }}</button>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-12 table-responsive">
+                  <table class="table table-bordered table-striped">
+                    <thead>
+                      <tr>
+                        <th>{{'langType' | _translate }}</th>
+                        <th>{{'langCondition' | _translate }}</th>
+                        <th>{{'langValue' | _translate }}</th>
+                        <th>{{'langRequired' | _translate }}</th>
+                        <th>{{'langOptions' | _translate }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let item of clausesModel?.ClauseList">
+                        <td>{{ item.Type }}</td>
+                        <td>{{ item.Condition }}</td>
+                        <td>{{ item.Value }}</td>
+                        <td>{{ item.Required }}</td>
+                        <td class="text-center">
+                          <a href="javascript:void(0)" class="m-1 text-dark" (click)="openEditClauseModal(item)"><i
+                            class="fas fa-edit"></i></a>
+                          <a href="javascript:void(0)" class="m-1 text-danger" (click)="onDeleteClause(item)"><i
+                              class="fas fa-trash-alt"></i></a>
+                        </td>
+                      </tr>
+                      <tr *ngIf="clausesModel?.ClauseList.length === 0">
+                        <td colspan="5" class="text-center">{{'langNoData' | _translate }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+            </form>
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" (click)="close()">{{'langTrimCancel' | _translate }}</button>
+          </div>
+
+        </div>
+      </div>
+  </div>
+</div>
+
+<edit-clause #editClauseModal (editClause)="onEditClause($event)"></edit-clause>

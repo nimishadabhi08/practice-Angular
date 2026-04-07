@@ -1,0 +1,161 @@
+<div class="widget" widget>
+	<header class="overflowDropdown d-flex flex-row align-items-center justify-content-between">
+		<div class="flex-1">
+			<h2 class="semi-bold mb-3 d-flex flex-row text-nowrap">
+				<i class="icon-host"></i>
+				<span class="ml-1">{{'langAddDevice' | _translate }}</span>
+			</h2>
+			<div style="display: inline-flex" *ngIf="!hideDescription">
+				<a class="hide-description" href="javascript:void(0)" (click)="hideHelp()">
+					&times;
+				</a>
+					<p class="d-none d-sm-block" [innerHTML]="'langV4Devices' | translate">
+				</p>
+			</div>
+		</div>
+		<app-help-link href="https://kb.siportal.com/?U=RuEWU3Bi" tooltipContent="{{ 'langHelpAddDevice' | _translate }}"></app-help-link>
+	</header>
+	<div class="widget-body">
+		<div class="row">
+			<div class="col-12 mb-2">
+				<div class="row mt-3">
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">{{'langDeviceName' | _translate }}<span class="required-icon">*</span></label>
+							<input #deviceName type="text" class="form-control" name="devicename" #devicename="ngModel"
+										 [(ngModel)]="name" required maxlength="255" (ngModelChange)="checkLength('devicename',name)"
+										 [ngClass]="{'has-error': (((devicename.invalid || checkFieldValid(name)) && (devicename.dirty || devicename.touched || nameError)) || deviceNameLength)}">
+							<div class="form-control-feedback" *ngIf="deviceNameLength">
+								<small class="text-danger">*{{'lang255CharAllowed' | _translate }}</small>
+							</div>
+							<div *ngIf="((devicename.invalid || checkFieldValid(name)) && (devicename.dirty || devicename.touched || nameError))">
+								<div class="text-danger">
+									{{'langDeviceIdentifyName' | _translate }}
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">{{'langDeviceType' | _translate }}<span class="required-icon">*</span></label>
+
+							<div class="input-group mb-0" *ngIf="!isAddDeviceType">
+								<p-dropdown [options]="deviceTypes" required name="deviceTypes" filter="true"
+														class="form-control-select select-type" [(ngModel)]="deviceTypeId"
+														(click)="onDeviceTypeChange()" [ngClass]="{'has-error-dropdown': (deviceTypeId == 0 || deviceTypeId == null) && typeError}">
+								</p-dropdown>
+								<div class="input-group-append">
+									<button type="button" class="btn btn-primary btn-fab"
+													*ngIf="(current_user.AccessLevel==100 && current_user.addpermissions) || allowAddingTypes()"
+													(click)="isAddDeviceType=true">
+										<i class="fa fa-plus" tooltip="{{'langAdd' | _translate }}"></i>
+									</button>
+								</div>
+							</div>
+
+							<div class="input-group mb-0" *ngIf="isAddDeviceType">
+								<input type="text" name="newDeviceType" class="form-control" [(ngModel)]="newType"
+											 required [ngClass]="{'has-error': (newType == ''|| checkFieldValid(newType))}">
+
+								<div class="input-group-append">
+									<button type="button" class="btn btn-primary btn-fab" (click)="isAddDeviceType = false; onDeviceTypeChange()">
+										<i class="fa fa-list" tooltip="Add"></i>
+									</button>
+								</div>
+							</div>
+
+							<div *ngIf="((deviceTypeId == 0||deviceTypeId == null) && typeError) && !isAddDeviceType">
+								<div class="text-danger">
+									{{'langChooseType' | _translate }}
+								</div>
+							</div>
+
+							<div *ngIf="((newType == ''|| checkFieldValid(newType)) && isAddDeviceType)">
+								<div class="text-danger">
+									{{'langProvideType' | _translate }}
+								</div>
+							</div>
+
+						</div>
+					</div>					
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">{{'langCompany' | _translate }}<span class="required-icon">*</span></label>
+							<company-search-bar
+								name="company"  [companyError]="companyError" [isValidationRequired]="true"
+								(click)="isRelationshipSearch = false"
+								[selectedCompany]="relationshipAdd.relationshiptype"
+								(selectedCompanyChange)="$event ? selectcompany($event,'') : clearCompany()">
+							</company-search-bar>
+							<div class="mtn-14" *ngIf="companyError">
+								<div class="text-danger">
+									{{'langPleasechoosethecompany' | _translate }}
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">{{'langSite' | _translate }}<span class="required-icon">*</span></label>
+							<app-entity-search-bar #siteEntitySearch
+                                        [selectedEntity]="SiteName"
+                                        searchType="site"
+                                        [clientId]="selectedRelation?.clientId || null"
+										[error]="siteError"
+										[noMargin]="true"
+                                        placeholder="{{ 'langPleaseenterasitename' | _translate }}"
+                                        (selectedEntityChange)="onSiteChange($event)">
+                            </app-entity-search-bar>
+							<ng-container *ngIf="(siteId == 0||siteId == null) && siteError">
+								<div class="text-danger">
+									{{'langPleasechooseasite' | _translate }}
+								</div>
+							</ng-container>
+						</div>
+					</div>
+					<div class="col-12">
+						<div class="form-group">
+							<label class="label">{{'langDescription' | _translate }}</label>
+							<textarea class="form-control" name="desc" row="5" [(ngModel)]="description"
+								#desc="ngModel"></textarea>
+						</div>
+					</div>
+					<div class="col-12">
+						<div class="d-flex flex-row align-items-center justify-content-between">
+							<label class="label">{{'langServices' | _translate }}</label>
+							<app-help-link href="https://kb.siportal.com/?U=6ZI6Uxpm" tooltipContent="{{ 'langHelpDeviceServices' | _translate }}"></app-help-link>
+						</div>
+						<div class="row">
+							<div *ngFor="let service of serviceList" class="col-4">
+								<label class="checkbox">
+									<input [id]="'Service_'+service.value" [name]="'Service_'+service.value"
+												 [(ngModel)]="service.selected" type="checkbox">
+									<i></i>&nbsp;{{service.label}}
+									<i *ngIf="service.description" class="fas fa-question-circle text-info cursor-pointer" tooltip="{{ service.description }}"></i>
+								</label>
+							</div>
+						</div>
+						<p *ngIf="serviceList.length == 0">{{'langNoServiceList' | _translate }}</p>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-12 text-right">						
+						<button type="button" [disabled]="submitting || loader.loading" (click)="onSubmit(true)" class="btn btn-primary btn-fab mr-1">{{'langSaveAndAddMore' | _translate }}</button>
+						<button type="button" [disabled]="submitting || loader.loading" (click)="onSubmit(false)" class="btn btn-primary btn-fab">{{'langSaveAndContinue' | _translate }}</button>
+						
+						
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<app-confirmation 
+	[Show]="isConfirmation" 
+	[Id]="confirmationId" 
+	[Message]="confirmationMessage"
+	[MessageHeader]="confirmationMessageHeader" 
+	(confirm)="confirmationEvent()"
+	(cancel)="closeConfirmation()">
+</app-confirmation>
+<add-edit-device #addEditDeviceModal (_close)="addEditCloseEvent()"></add-edit-device>

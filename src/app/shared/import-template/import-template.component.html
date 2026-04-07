@@ -1,0 +1,232 @@
+<div *ngIf="isModal" bsModal #importTemplateModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-content" style="min-height: 500px;">
+        <div class="modal-header">
+          <h4 id="dialog-events-name"
+              class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+            <span>
+              {{'langImport' | _translate }} {{'langTemplate' | _translate }}
+            </span>
+          </h4>
+          <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <ng-container *ngTemplateOutlet="importTemplate"></ng-container>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" (click)="close()">{{'langBack' | _translate }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="!isModal">
+  <ng-container *ngTemplateOutlet="importTemplate"></ng-container>
+</div>
+
+<ng-template #importTemplate>
+  <div *ngIf="templateImportResponse" class="widget-body">
+    <div class="tabbable tabs-right">
+      <ul class="nav nav-tabs">
+        <li class="nav-item">
+          <a class="nav-link active" href="#tab-import-templates-via-cloud-{{uniqueID}}" data-toggle="tab">{{ templateImportResponse.Tabs[0].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#tab-import-templates-via-file-{{uniqueID}}" data-toggle="tab">{{ templateImportResponse.Tabs[1].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#tab-publish-templates-via-cloud-{{uniqueID}}" data-toggle="tab">{{ templateImportResponse.Tabs[2].Title }}</a>
+        </li>
+
+      </ul>
+
+      <div class="tab-content space-mobile-remove">
+
+        <div class="tab-pane btn-eye active show" id="tab-import-templates-via-cloud-{{uniqueID}}">
+          <form name="template" (ngSubmit)="searchCloudTemplates()" [formGroup]="importTemplatesViaCloudTemplate">
+            <h4>{{'langUsestepsbelowtosearchonlineforformsandtemplates' | _translate }}</h4>
+            <p class="text-muted mb-xs"><small>{{'langSearchOnlineMessage' | _translate }}</small></p>
+            <div class="row mt-4">
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ templateImportResponse.Tabs[0].SearchName.Title }}</label>
+                  <input formControlName="searchName"
+                         type="text"
+                         class="form-control"
+                         name="searchName"
+                         placeholder="{{ templateImportResponse.Tabs[0].SearchName.Placeholder }}">
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ templateImportResponse.Tabs[0].SearchDescription.Title }}</label>
+                  <input formControlName="searchDescription"
+                         type="text"
+                         class="form-control"
+                         name="searchDescription"
+                         placeholder="{{ templateImportResponse.Tabs[0].SearchDescription.Placeholder }}">
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ templateImportResponse.Tabs[0].SearchAuthor.Title }}</label>
+                  <input formControlName="searchAuthor"
+                         type="text"
+                         class="form-control"
+                         name="searchAuthor"
+                         placeholder="{{ templateImportResponse.Tabs[0].SearchAuthor.Placeholder }}">
+                </div>
+              </div>
+            </div>
+
+
+            <div class="row mt-4">
+              <div class="col-12 text-right">
+                <button class="btn btn-primary btn-fab ml-2" type="submit">{{'langSearch' | _translate }}</button>
+              </div>
+            </div>
+
+            <div class="row mt-4" *ngIf="cloudTemplateList.length > 0">
+              <div class="primeng-datatable-container mobile-scroll-class">
+                <p-table [value]="cloudTemplateList" [lazy]="false">
+                  <ng-template pTemplate="header">
+                    <tr>
+                      <th>{{'langName' | _translate }}</th>
+                      <th>{{'langAuthor' | _translate }}</th>
+                      <th>{{'langDescription' | _translate }}</th>
+                      <th></th>
+                    </tr>
+                  </ng-template>
+                  <ng-template pTemplate="body" let-record>
+                    <tr>
+                      <td>{{record.SchemaName}}</td>
+                      <td>{{record.AuthorName}}</td>
+                      <td>{{record.Description}}</td>
+                      <td style="text-align:center">
+                        <button type="button"
+                                (click)="importCloudTemplate(record)"
+                                class="btn btn-primary btn-fab ml-2">
+                          {{'langImport' | _translate }}
+                        </button>
+                      </td>
+                    </tr>
+                  </ng-template>
+                </p-table>
+
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-import-templates-via-file-{{uniqueID}}">
+          <h4>{{'langSelectfiletoimportschema' | _translate }}</h4>
+          <p-fileUpload #form height="100" customUpload="true"
+                        [showUploadButton]="false" auto="true" [showCancelButton]="false"
+                        (uploadHandler)="addImportSchema($event,form)">
+            <ng-template let-file pTemplate="file">
+              <div>{{file.name}}</div>
+            </ng-template>
+          </p-fileUpload>
+          <div class="row mt-4">
+            <div class="col-12 text-right">
+              <button (click)="importSchema()" [disabled]="uploadedFiles.length == 0" class="btn btn-primary btn-fab ml-2" type="button">{{'langUpload' | _translate }}</button>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-12">
+              <span [innerHTML]="importSchemaResponse"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-publish-templates-via-cloud-{{uniqueID}}">
+          <div class="tab-pane btn-eye active show" id="tab-publish-templates-via-cloud">
+            <form name="form" (ngSubmit)="publishCloudTemplate()" [formGroup]="publishTemplate">
+              <h4>{{'langItemstoPublish' | _translate }}</h4>
+              <div class="row mt-4">
+
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{ templateImportResponse.Tabs[2].AuthorName.Title }}</label>
+                    <input formControlName="authorName"
+                           type="text"
+                           class="form-control"
+                           name="authorName"
+                           placeholder="{{ templateImportResponse.Tabs[2].AuthorName.Placeholder }}">
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="form-group">
+                    <p-inputSwitch formControlName="displayNameToOtherPortalUsers"></p-inputSwitch>
+                    <label class="label ml-4" style="position: relative; bottom: 6px;">{{'langDisplayMyNametootherportalusers' | _translate }}</label>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{ templateImportResponse.Tabs[2].AuthorEmail.Title }}</label>
+                    <input formControlName="authorEmail"
+                           type="text"
+                           class="form-control"
+                           name="authorEmail"
+                           placeholder="{{ templateImportResponse.Tabs[2].AuthorEmail.Placeholder }}">
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="form-group">
+                    <p-inputSwitch formControlName="displayEmailToOtherPortalUsers"></p-inputSwitch>
+                    <label class="label ml-4" style="position: relative; bottom: 6px;">{{'langDisplayMyEmailtootherportalusers' | _translate }}</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mt-4" *ngIf="publishedTemlatesList.length > 0">
+                <h4> <i class="fa fa-heartbeat" aria-hidden="true"></i> &nbsp; {{'langTemplate' | _translate }}</h4>
+                <div class="primeng-datatable-container mobile-scroll-class mt-3">
+                  <p-table [value]="publishedTemlatesList" [lazy]="false">
+                    <ng-template pTemplate="header">
+                      <tr>
+                        <th>{{'langTemplate' | _translate }}</th>
+                        <th></th>
+                      </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-record>
+                      <tr>
+                        <td>{{record.TemplateName}}</td>
+                        <td style="text-align:center">
+                          <input formControlName="TemplateID" type="radio"
+                                 value="{{ record.TemplateID }}">
+                        </td>
+                      </tr>
+                    </ng-template>
+                  </p-table>
+
+                </div>
+              </div>
+
+              <div class="row mt-4">
+                <div class="col-12 text-right">
+                  <button class="btn btn-primary btn-fab ml-2" [disabled]="!publishTemplate.valid" type="submit">{{'langPublish' | _translate }}</button>
+                </div>
+              </div>
+
+
+
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</ng-template>

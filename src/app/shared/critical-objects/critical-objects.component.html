@@ -1,0 +1,144 @@
+<div class="row">
+  <div class="col-lg-12 col-12"
+       *ngIf="criticalObjects">
+    <section widget
+             class="widget">
+      <header>
+        <h4>
+          <i class="fas fa-heart  mr-1" aria-hidden="true"></i>
+          {{'langFavorites' | _translate }}
+          <span (click)="allowEditing()" class="cursor-pointer">
+            <i class="fal fa-cog fa-sm"
+               tooltip="{{'langAllowEditing' | _translate }}">
+            </i>
+          </span>
+          <span>
+            <button *ngIf="editingIsAllowed"
+                    type="button"
+                    (click)="addCriticalObject()"
+                    class="btn btn-primary btn-fab btn-sm position-relative ml-2 mb-0 position-relative"
+                    style="bottom: 2px">
+              {{'langAdd' | _translate }}
+            </button>
+          </span>
+        </h4>
+        <div class="widget-controls">
+          <app-help-link href="https://kb.siportal.com/?U=Mi7yy9Ed" tooltipContent="{{ 'langHelpCriticalObjects' | _translate }}" tooltipContentPosition="left"></app-help-link>
+          <a (click)="setCollapseExpand()" *ngIf="!MinimizeCriticalObject"
+             data-widgster="collapse"
+             title="CollapseCriticalObject"
+             href="javascript:void(0)">
+            <i class="fas fa-chevron-up"></i>
+          </a>
+          <a (click)="setCollapseExpand()"
+             *ngIf="MinimizeCriticalObject"
+             data-widgster="expand"
+             title="ExpandCriticalObject"
+             href="javascript:void(0)">
+            <i class="fas fa-chevron-down"></i>
+          </a>
+        </div>
+      </header>
+      <div class="widget-body" *ngIf="!MinimizeCriticalObject">
+        <div class="row">
+          <div class="col-lg-4"
+               *ngFor="let co of criticalObjects;let i=index">
+            <ng-container>
+              <section widget
+                       class="widget collapsed"
+                       *ngIf="i < displayCount">
+                <header>
+                  <h5>
+                    <i [class]="co.icon"></i>
+                    <b [innerHTML]="getName(co)">
+                    </b>
+                  </h5>
+
+                  <div class="widget-controls collapsed">
+                    <a *ngIf="editingIsAllowed"
+                       style="color:green"
+                       href="javascript:void(0)"
+                       (click)="editCriticalObject(co)"
+                       tooltip="{{'langEdit' | _translate }}">
+                      <i class="fas fa-edit"></i>
+                    </a>
+                    <a *ngIf="editingIsAllowed"
+                       style="color:red"
+                       href="javascript:void(0)"
+                       (click)="deleteCriticalObject(co)"
+                       tooltip="{{'langDelete' | _translate }}">
+                      <i class="fas fa-trash-alt"></i>
+                    </a>
+                    <!-- <a
+                      data-widgster="collapse"
+                      title="Collapse"
+                      href="javascript:void(0)"><i
+                      class="fas fa-chevron-up"></i>
+                    </a>
+                    <a
+                      data-widgster="expand"
+                      title="Expand"
+                      href="javascript:void(0)"><i
+                      class="fas fa-chevron-down"></i>
+                    </a> -->
+                  </div>
+                </header>
+                <div class="widget-body">
+                  <h6>
+                    <a [routerLink]="navigateToObject(co)">
+                      {{co.item}}
+                    </a>
+                  </h6>
+                  <div [innerHTML]="co?.notes"></div>
+                </div>
+              </section>
+            </ng-container>
+          </div>
+        </div>
+        <button *ngIf="showAllbtn"
+                class="bg-white w-100 text-center text-muted btn btn-transparent"
+                (click)="_seeAll(criticalObjects?.length)">
+          {{'langSeeAll' | _translate }} <i class="fas fa-chevron-down"></i>
+        </button>
+        <button *ngIf="displayCount>_minimumValue"
+                class="bg-white w-100 text-center text-muted btn btn-transparent"
+                (click)="_seeAll()">
+          {{'langSeeLess' | _translate }} <i class="fas fa-chevron-up"></i>
+        </button>
+      </div>
+      <!-- <div class="widget-body">
+        <ng-container *ngFor="let co of criticalObjects;let i=index">
+          <div class="d-flex align-items-start" *ngIf="i<displayCount">
+            <div class="form-check abc-checkbox abc-checkbox-success d-flex">
+              <i [class]="co.icon"></i>
+            </div>
+            <div class="task-content pl-2">
+              <p class="text-muted mb-xs"><small>{{co.itemtype}}</small></p>
+              <h6><a href="javascript:void(0)">{{co.item}}</a></h6>
+              <p class="text-muted"><small [innerHTML]="co?.notes"></small></p>
+            </div>
+          </div>
+        </ng-container>
+
+      </div>
+      <footer class="p-0">
+        <button *ngIf="criticalObjects?.length > _minimumValue && displayCount <= _minimumValue"
+          class="bg-white w-100 text-center text-muted btn btn-transparent"
+          (click)="seeAll(WIDGETS.CO,true,criticalObjects?.length)">See All <i class="fas fa-chevron-down"></i></button>
+        <button *ngIf="displayCount>_minimumValue" class="bg-white w-100 text-center text-muted btn btn-transparent"
+          (click)="seeAll(WIDGETS.CO,false)">See Less <i class="fas fa-chevron-up"></i></button>
+      </footer> -->
+    </section>
+  </div>
+</div>
+
+<app-confirmation [Show]="isConfirmation"
+                  [Id]="confirmationId"
+                  [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader"
+                  (confirm)="confirmationEvent($event)"
+                  (cancel)="closeConfirmation()">
+</app-confirmation>
+<add-edit-critical-object (refresh)="refresh()"
+                          #addEditCriticalObject>
+</add-edit-critical-object>

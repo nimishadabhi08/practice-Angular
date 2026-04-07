@@ -1,0 +1,23 @@
+<div class="form-group">
+    <div class="relative-holder" [ngClass]="{'active-focus': companiesFieldActive}">
+        <input class="form-control" [value]="selectedCompany ? selectedCompany.text : ''" placeholder="{{'langCompany' | _translate }}"
+            name="company-search" autocomplete="off" type="text" (focus)="searchField.focus()">
+
+        <input class="form-control" #searchField [formControl]="companySearchField" (focus)="companiesFieldActive = true"
+            (blur)="setCompaniesFieldActive = false" autocomplete="off" placeholder="{{'langSearch' | _translate }} {{'langCompany' | _translate }}..." name="selected-company"
+            type="text">
+    </div>
+
+    <span class="select2-container--bootstrap select2-container--open" *ngIf="showCompaniesSearchDropdown">
+        <span class="select2-dropdown">
+            <span class="select2-results">
+                <ul class="select2-results__options" role="tree" aria-expanded="true" aria-hidden="false">
+                    <li *ngFor="let company of (companies$ | async)" class="select2-results__option" role="treeitem"
+                        aria-selected="true" data-select2-id="54" (mousedown)="optionSelected(company)">{{ company.text }}
+                    </li>
+                </ul>
+            </span>
+        </span>
+    </span>
+
+</div>

@@ -1,0 +1,94 @@
+<!-- Add Address -->
+<div bsModal #historyModel="bs-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel"
+     aria-hidden="true">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-content">
+        <div class="modal-header">
+          <header class="mt-1 d-flex align-items-center flex-wrap">
+            <h2 class="pt-1 mb-0">{{title}}</h2>
+            <div class="widget-controls position-relative p-0 pl-2 pt-1 d-inline-flex" *ngIf="isHistory">
+              <p-dropdown [options]="historyDropdown" name="facilityType" class="form-control-select" filter="true"
+                          (onChange)="onChange($event, 'history')" [(ngModel)]="changeHistoryDate">
+              </p-dropdown>
+              <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+                <span aria-hidden="true">&times;</span>
+              </button>
+            </div>
+            <div *ngIf="!isHistory && !isExpirations" style="display: inline-flex;">
+              <div class="followups widget-controls">
+                <p-dropdown [options]="changeHistoryDate" name="facilityType" class="form-control-select"  filter="true"
+                            (onChange)="onChange($event, 'followups')" [(ngModel)]="historyDate">
+                </p-dropdown>
+              </div>
+              <div class="followups widget-controls">
+                <p-dropdown [options]="changeHistoryUser" name="facilityType" class="form-control-select"  filter="true"
+                            (onChange)="onChange($event, 'followups')" [(ngModel)]="historyUser">
+                </p-dropdown>
+                <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+                  <span aria-hidden="true">&times;</span>
+                </button>
+              </div>
+            </div>
+            <div *ngIf="isExpirations" style="display: inline-flex;">
+              <div class="followups widget-controls">
+                <p-dropdown [options]="expirationDropdown" name="facilityType" class="form-control-select"  filter="true"
+                            (onChange)="onChange($event, 'expiration')" [(ngModel)]="historyDate">
+                </p-dropdown>
+                <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+                  <span aria-hidden="true">&times;</span>
+                </button>
+              </div>
+            </div>
+          </header>
+        </div>
+        <div class="modal-body">
+          <div class="row" [ngClass]="history?.length ? '' : 'history-height' ">
+            <div class="col-sm-6 col-md-6 col-lg-3 col-xl-3 mb-1" *ngFor="let hi of history; let i=index">
+              <section class="widget mb-2">
+                <div class="widget-body clearfix">
+                  <div class="row flex-nowrap" style="cursor:pointer" (click)="redirect(hi, 'history')" *ngIf="isHistory">
+                    <div class="col-3">
+                      <span class="widget-icon">
+                        <i class="{{hi.icon}}" style="font-size: 33px;"></i>
+                      </span>
+                    </div>
+                    <div class="col-9">
+                      <h6 class="m-0">{{hi.title}}</h6>
+                      <p class="h2 m-0 fw-normal">{{hi.count}}</p>
+                    </div>
+                  </div>
+                  <div class="row flex-nowrap" style="cursor:pointer" (click)="redirect(hi, 'followups')" *ngIf="!isHistory && !isExpirations">
+                    <div class="col-3">
+                      <span class="widget-icon">
+                        <i class="{{hi.icon}}" style="font-size: 33px;"></i>
+                      </span>
+                    </div>
+                    <div class="col-9">
+                      <h6 class="m-0">{{hi.title}}</h6>
+                      <p class="h2 m-0 fw-normal">{{hi.count}}</p>
+                    </div>
+                  </div>
+                  <div class="row flex-nowrap" style="cursor:pointer" (click)="redirect(hi, 'expiration')" *ngIf="isExpirations">
+                    <div class="col-3">
+                      <span class="widget-icon">
+                        <i class="{{hi.icon}}" style="font-size: 33px;"></i>
+                      </span>
+                    </div>
+                    <div class="col-9">
+                      <h6 class="m-0">{{hi.title}}</h6>
+                      <p class="h2 m-0 fw-normal">{{hi.count}}</p>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+            <div class="col-12 mb-1" *ngIf="history?.length == 0">
+              <h6 class="text-center"> {{'langNoData' | _translate }} </h6>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

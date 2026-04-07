@@ -1,0 +1,49 @@
+<div class="widget" widget>
+  <div class="widget-body">
+
+    <div class="row mx-3">
+      <header class="col-12 mb-3 overflowDropdown d-flex flex-row align-items-center justify-content-between">
+        <h2>
+          <span class="fw-semi-bold">
+            <i class="fa fa-configobject main-credential-icon"></i> {{ disableITPortalModel?.Title }}
+          </span>
+        </h2>
+        <app-help-link href="https://kb.siportal.com/?U=o0L3Rd63" tooltipContent="{{ 'langHelpDisableItPortal' | _translate }}"></app-help-link>
+      </header>
+    </div>
+
+    <div class="widget-body px-3">
+      <form name="form" #form="ngForm" (ngSubmit)="onSubmit(form)" novalidate>
+
+        <!-- Disable IT Portal (Maintenance Mode) -->
+        <div class="row mt-4">
+          <div class="col-12 col-md-6">
+            <div class="form-group">
+              <label class="label">{{ disableITPortalModel?.DisablePortalSettings.Title }}</label>
+              <div class="form-inline">
+                <div *ngFor="let option of disableITPortalModel?.DisablePortalSettings.Options[0].RadioOptions; let i = index;"
+                  class="form-check abc-radio mr-3">
+                  <input class="form-check-input" type="radio" name="disableItPortal"
+                    id="{{'disableItPortal' + i}}" value="{{option.Value}}" [checked]="option.Selected"
+                    (click)="updateModel('DisablePortalSettings', option.Value)">
+                  <label class="form-check-label" for="{{'disableItPortal' + i}}">{{ option.Text }}</label>
+                </div> &nbsp; &nbsp;
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-md-6 pt-4">
+            <p class="font-weight-light info-text">{{ disableITPortalModel?.DisablePortalSettings?.Note }}</p>
+          </div>
+        </div>
+
+        <div class="row mt-4">
+          <div class="col-12">
+            <button class="btn btn-primary btn-fab" type="submit">{{'langUpdateSettings' | _translate }}</button>
+          </div>
+        </div>
+
+      </form>
+    </div>
+
+  </div>
+</div>

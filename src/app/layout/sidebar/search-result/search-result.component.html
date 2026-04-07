@@ -1,0 +1,51 @@
+<div *ngIf="!groupSearch" class="ml-1">
+  <p-autoComplete class="search-result serach-result-list-input-{{id}}"
+                  [(ngModel)]="searchTerm" [suggestions]="results" 
+                  (completeMethod)="search($event.query);onSearch()" [field]="searchTermValue" 
+                  (keyup)="valueChange($event.target.value)"
+                  (onSelect)="onSelect($event)"
+                  [placeholder]="placeholder">
+    <ng-template let-item pTemplate="item">
+      <ng-container *ngIf="isRedirect">
+        <a class="d-flex flex-row align-items-center mini-search-bar-link"  [ngClass]="{'sideMenu': isSideMenu}" *ngIf="item.caption=='ListAll'">
+          <i class="{{ item.icon }}"></i>
+          <span>
+            {{ item.name }}
+          </span>
+        </a>
+      </ng-container>
+      <ng-container *ngIf="isRedirect">
+        <a class="d-flex flex-row align-items-center mini-search-bar-link"  [ngClass]="{'sideMenu': isSideMenu}" *ngIf="item.caption!='ListAll'" [routerLink]="getRouterLink(item)">
+          <i class="{{ item.icon }}"></i>
+          <span>
+            {{ item.name }}
+          </span>
+        </a>
+      </ng-container>
+      <ng-container *ngIf="!isRedirect">
+        <span class="account-link">
+          <i class="{{ item.icon}}"></i>
+          <span>{{ item.name }}</span>
+        </span>
+      </ng-container>
+    </ng-template>
+
+  </p-autoComplete>
+</div>
+
+<div *ngIf="searchResult?.length > 0 && groupSearch">
+
+  <ul style="margin-top:4px;margin-left:8px" class="search-list new_search">
+    <li *ngFor="let result of searchResult">
+      <a (click)="clickSearch(result)" href='javascript:void(0)' class="result-list">
+        <p class="search-result-item">
+          <i class="text-dark" [ngClass]="result.icon"></i>
+          {{result?.name}}
+        </p>
+      </a>
+    </li>
+  </ul>
+</div>
+
+
+

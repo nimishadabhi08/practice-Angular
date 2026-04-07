@@ -1,0 +1,38 @@
+<div class="col-12 table-responsive">
+  <table class="table table-bordered table-striped">
+    <thead>
+      <tr>
+        <th>{{ 'langType' | _translate }}</th>
+        <th>{{ 'langRequired' | _translate }}</th>
+        <th>{{ 'langHidden' | _translate }}</th>
+        <th>{{ 'langOptions' | _translate }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <ng-container *ngIf="attributes.FieldOptions && attributes.FieldOptions.length >= 1">
+        <tr *ngFor="let field of attributes?.FieldOptions[0]?.Fields">
+          <td class="align-top">{{ field.Type }}</td>
+          <td class="align-top">
+            <ng-container *ngIf="field.RequiredTitles && (field.RequiredTitles | split:',').length > 0">
+              <ul *ngIf="field.RequiredTitles">
+                <li *ngFor="let requiredTitle of field.RequiredTitles | split:','">{{ requiredTitle }}</li>
+              </ul>
+            </ng-container>
+          </td>
+          <td class="align-top">
+            <ng-container *ngIf="field.HiddenTitles && (field.HiddenTitles | split:',').length > 0">
+              <ul *ngIf="field.HiddenTitles">
+                <li *ngFor="let hiddenTitle of field.HiddenTitles | split:','">{{ hiddenTitle }}</li>
+              </ul>
+            </ng-container>
+          </td>
+          <td class="align-top">
+            <a (click)="this.editFields.emit(field)" href="javascript:void(0)" class="m-1 text-dark" tooltip="{{'langEdit' | _translate }}">
+              <span class="fas fa-edit"></span>
+            </a>
+          </td>
+        </tr>
+      </ng-container>
+    </tbody>
+  </table>
+</div>

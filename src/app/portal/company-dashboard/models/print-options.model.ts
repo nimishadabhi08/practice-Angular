@@ -1,0 +1,37 @@
+export interface PrintOptions {
+  PortalLogo: boolean;
+  Header: boolean;
+  IncludePasswords: boolean;
+  TableOfContents: boolean;
+  Footer: boolean;
+  PasswordSection: boolean;
+  FooterImageSrc?: string;
+  TableOfContentsSections?: { name: string, contents: string[] }[];
+  HeaderContent?: string;
+  LinebreakAccount: boolean;
+  LinebreakAgreement: boolean;
+  LinebreakConfigObject: boolean;
+  LinebreakDevice: boolean;
+  LinebreakDocument: boolean;
+  LinebreakKB: boolean;
+  LinebreakFormInstance: boolean;
+  LinebreakSite: boolean;
+  LinebreakFacility: boolean;
+  LinebreakCabinet: boolean;
+  LinebreakIPNetwork: boolean;
+  LinebreakContact: boolean;
+  LinebreakCompany: boolean;
+  DeviceListingInFacility: boolean;
+  CabinetListingInFacility: boolean;
+  DeviceListingInIPNetwork: boolean;
+  DeviceListingInCabinet: boolean;
+  AccountListingInSite: boolean;
+  ContactListingInSite: boolean;
+  AgreementListingInSite: boolean;
+  DeviceListingInSite: boolean;
+  FacilityListingInSite: boolean;
+  CabinetListingInSite: boolean;
+  IPNetworkListingInSite: boolean;
+  ConfigListingInSite: boolean;
+  Classification: string;
+}

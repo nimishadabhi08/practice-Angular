@@ -1,0 +1,277 @@
+<div class="widget" widget>
+  <header class="d-flex flex-row align-items-center justify-content-between">
+    <div class="flex-1">
+      <h2 class="semi-bold mb-3 d-flex flex-row text-nowrap">
+        <i class="fa fa-company"></i>
+        <span>{{'langAddCompany' | _translate }}</span>
+      </h2>
+      <div style="display: inline-flex" *ngIf="!hideDescription">
+        <a class="hide-description" href="javascript:void(0)" (click)="hideHelp()">
+          &times;
+        </a>
+        <p class="d-none d-sm-block" [innerHTML]="'langcompanydescription' | translate">
+        </p>
+      </div>
+    </div>
+    <app-help-link href="https://kb.siportal.com/?U=AQeLtFMy" tooltipContent="{{ 'langHelpAddCompany' | _translate }}"></app-help-link>
+  </header>
+  <div class="widget-body">
+    <div class="row">
+      <div class="col-12 mb-2">
+        <div class="tabbable tabs-right" *ngIf="!addEditCompanyModal.editModal">
+          <ul id="tabs33" class="nav nav-tabs">
+            <li class="nav-item">
+              <a class="nav-link active" href="#tab-General" data-toggle="tab">{{'langGeneral' | _translate }}</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#tab-Contact" data-toggle="tab">{{'langMainContact' | _translate }}</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#tab-Company-group" data-toggle="tab">{{'langCompanyGroup' | _translate }}</a>
+            </li>
+          </ul>
+          <div id="tabs34c" class="tab-content">
+            <div class="tab-pane active show" id="tab-General">
+              <div class="row">
+                <div class="col-6" *ngIf="!this.companyType">
+                  <div class="form-group">
+                    <label class="label">{{'langCompanyName' | _translate }}<span class="required-icon">*</span></label>
+                    <input type="text" class="form-control mb-0" name="companyName" #companyName="ngModel" (blur)="checkCompany(name)" [(ngModel)]="name"
+                           required maxlength="100" (ngModelChange)="checkLength('companyName',name)"
+                           [ngClass]="{'has-error': (((companyName.invalid || checkFieldValid(name)) && (companyName.dirty || companyName.touched || companyNameError)) || companyNameLength)}" />
+                    <div class="form-control-feedback" *ngIf="companyNameLength">
+                      <small class="text-danger">*{{'lang100CharAllowed' | _translate }}</small>
+                    </div>
+                    <div *ngIf="((companyName.invalid || checkFieldValid(name)) && (companyName.dirty || companyName.touched || companyNameError))">
+                      <div class="text-danger">
+                        {{'langPleaseenteracompanyname' | _translate }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="form-group">
+
+                    <label class="label">{{'langCompanyType' | _translate }}<span class="required-icon">*</span></label>
+                    <div class="input-group mb-0" *ngIf="!isAddCompanyType">
+                      <p-dropdown [options]="companyTypes" name="companyTypes" filter="true"
+                                  class="form-control-select select-type" [(ngModel)]="companyTypeId"
+                                  [ngClass]="{'has-error-dropdown': (companyTypeId == 0 || companyTypeId == undefined) && companyTypeError}" (click)="onCompanyTypeChange()">
+                      </p-dropdown>                                 
+                      <div class="input-group-append">
+                        <button type="button" class="btn btn-primary btn-fab"
+                                *ngIf="(current_user.AccessLevel==100 && current_user.addpermissions) || allowAddingTypes()"
+                                (click)="isAddCompanyType=true">
+                          <i class="fa fa-plus" tooltip="{{'langAdd' | _translate }}"></i>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="input-group mb-0" *ngIf="isAddCompanyType">
+                      <input type="text" name="newCompanyType" class="form-control" [(ngModel)]="clientType"
+                             required [ngClass]="{'has-error': (clientType == '' || checkFieldValid(clientType) )}">
+                      <div class="input-group-append">
+                        <button type="button" class="btn btn-primary btn-fab" (click)="isAddCompanyType = false; onCompanyTypeChange()">
+                          <i class="fa fa-list" tooltip="Add"></i>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div *ngIf="((companyTypeId == 0||companyTypeId == undefined) && companyTypeError) && !isAddCompanyType">
+                      <div class="text-danger">
+                        {{'langChooseComapanyType' | _translate }}
+                      </div>
+                    </div>
+
+                    <div *ngIf="(clientType == '' || checkFieldValid(clientType) ) && isAddCompanyType">
+                      <div class="text-danger">
+                        {{'langProvideComapanyType' | _translate }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12" *ngIf="this.companyType && (this.companyType === 'AT' || this.companyType === 'CW')">
+                  <div class="form-group">
+                    <label class="label d-block">{{ 'langCompanyName' | _translate }}<span class="required-icon">*</span></label>
+                    <div class="input-group">
+                      <input type="text" class="form-control mb-0" name="companyName" #companyName="ngModel" [(ngModel)]="name"
+                              [ngClass]="{'has-error': ((companyName.invalid && (companyName.dirty || companyName.touched || companyNameError)))}" />>
+                      <div class="input-group-append">
+                        <button class="btn btn-primary btn-fab" (click)="verifyCompany()">{{ 'langVerifyCompany' | _translate }}</button>
+                      </div>
+                    </div>
+                    <div *ngIf="(companyName.invalid && (companyName.dirty || companyName.touched || companyNameError))">
+                      <div class="text-danger">
+                        {{'langPleaseenteracompanyname' | _translate }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="col-6">
+                  <div class="form-group">
+                    <label class="label">{{'langPrimaryContact' | _translate }}<span class="required-icon">*</span></label>
+                    <div class="row">
+                      <div class="col-12 col-sm-4">
+                        <div class="form-group">
+                          <input type="text" name="firstname" #firstname="ngModel" [(ngModel)]="firstName" required
+                                 class="form-control mb-0" placeholder="{{'langFirstname' | _translate }}"
+                                 [ngClass]="{'has-error': ((firstname.invalid && (firstname.dirty || firstname.touched || firstnameError)))}" />
+                          <div *ngIf="(firstname.invalid && (firstname.dirty || firstname.touched || firstnameError))">
+                            <div class="text-danger">
+                              {{'langPleaseenterthefirstnamefortheprimarycontact' | _translate }}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="col-12 col-sm-4">
+                        <div class="form-group">
+                          <input type="text" name="middlename" #middlename="ngModel" [(ngModel)]="middleName"
+                                 class="form-control" placeholder="{{'langMiddleInitial' | _translate }}" maxlength="1">
+                        </div>
+                      </div>
+                      <div class="col-12 col-sm-4">
+                        <div class="form-group">
+                          <input type="text" name="lastname" #lastname="ngModel" [(ngModel)]="lastName"
+                                 class="form-control" placeholder="{{'langLastname' | _translate }}">
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-6">
+                  <div class="form-group mb-0">
+                    <label class="label">{{'langContactTypes' | _translate }}<span class="required-icon">*</span></label>
+                    <p-dropdown [options]="contactTypes" name="contactTypes" filter="true"
+                                class="form-control-select select-type" [(ngModel)]="contactTypeId"
+                                [ngClass]="{'has-error-dropdown': (contactTypeId == 0 || contactTypeId == null) && contactTypeError}" (click)="onContactTypeChange()">
+                    </p-dropdown>
+                  </div>
+                  <div *ngIf="(contactTypeId == 0||contactTypeId == null) && contactTypeError">
+                    <div class="text-danger">
+                      {{'langChooseType' | _translate }}
+                    </div>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="form-group">
+                    <label class="label">{{'langContactTitle' | _translate }}</label>
+                    <input type="text" class="form-control" name="contactTitle" #contactTitle="ngModel"
+                           [(ngModel)]="title">
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="form-group">
+                    <label class="label">{{'langContactEmail' | _translate }}</label>
+                    <input type="text" class="form-control" name="contactEmail" #contactEmail="ngModel" required email [ngClass]="{'has-error': contactEmail.errors?.email}"
+                           [(ngModel)]="email">
+                    <div *ngIf="contactEmail.invalid">
+                      <div class="text-danger" *ngIf="contactEmail.errors?.email">
+                        {{'langEmailInvalid' | _translate }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="form-group">
+                    <label class="label">{{'langDirectPhone' | _translate }}</label>
+                    <div class="row">
+                      <div class="col-8">
+                        <input type="text" class="form-control" name="contactPhone" #contactPhone="ngModel" pattern="^[0-9]+([ -][0-9]+)*$"
+                               [(ngModel)]="phone" placeholder="{{'langPhone' | _translate }}" [ngClass]="{'has-error': contactPhone.invalid}">
+
+                        <div class="text-danger" *ngIf="contactPhone.invalid">
+                          {{'langNumericValuesOnly' | _translate }}
+                        </div>
+                      </div>
+                      <div class="col-4">
+                        <input type="text" class="form-control" name="extention" #extention="ngModel" [(ngModel)]="ext" pattern="^[0-9]*$"
+                               placeholder="Extension" [ngClass]="{'has-error': extention.invalid}">
+
+                        <div class="text-danger" *ngIf="extention.invalid">
+                          {{'langNumericValuesOnly' | _translate }}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="form-group">
+                    <label class="label">{{'langMobile' | _translate }}</label>
+                    <input type="text" class="form-control" name="cellNumber" #cellNumber="ngModel" [(ngModel)]="cell"
+                            pattern="^[0-9]+([ -][0-9]+)*$" [ngClass]="{'has-error': cellNumber.invalid}">
+                    <div class="text-danger" *ngIf="cellNumber.invalid" >
+                      {{'langNumericValuesOnly' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tab-pane" id="tab-Contact">
+              <div class="row">
+                <ng-container *ngFor="let contact of mainContacts">
+                  <div *ngIf="contact.contacts.length > 0" class="col-12">
+                    <div class="form-group">
+                      <label class="label">{{contact.Name}}</label>
+                      <p-dropdown [options]="contact.contacts" name="engineer" filter="true"
+                                  class="form-control-select select-type" [(ngModel)]="contact.selectedContactId">
+                      </p-dropdown>
+                    </div>
+                  </div>
+                </ng-container>
+
+                <!--<div class="col-12">
+        <div class="form-group">
+          <label class="label">{{'langAssignedEngineer' | _translate }}</label>
+          <p-dropdown [options]="userList" name="engineer" filter="true"
+                      class="form-control-select select-type" [(ngModel)]="engineerId">
+          </p-dropdown>
+        </div>
+      </div>
+      <div class="col-12">
+        <div class="form-group">
+          <label class="label">{{'langEngineeringTeam' | _translate }}</label>
+          <p-dropdown [options]="teamList" name="team" filter="true" class="form-control-select select-type"
+                      [(ngModel)]="teamId">
+          </p-dropdown>
+        </div>
+      </div>
+      <div class="col-12">
+        <div class="form-group">
+          <label class="label">{{'langAccountManager' | _translate }}</label>
+          <p-dropdown [options]="userList" name="manager" filter="true"
+                      class="form-control-select select-type" [(ngModel)]="managerId">
+          </p-dropdown>
+        </div>
+      </div>-->
+              </div>
+            </div>
+            <div class="tab-pane" id="tab-Company-group">
+              <div class="row">
+                <div class="col-12">
+                  <div class="form-group" *ngIf="companyGroupList.length>0">
+                    <label class="label">{{'langCompanyGroup' | _translate }}</label><br />
+                    <p-multiSelect [options]="companyGroupList"
+                                   [(ngModel)]="companyGroupID"
+                                   [ngModelOptions]="{standalone: true}"
+                                   class="form-control-multiselect"
+                                   optionLabel="label" optionValue="value"></p-multiSelect>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+            </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-12 text-right">
+        <button type="button" (click)="onSubmit(true)" [disabled]="submitting || loader.loading"  class="btn btn-primary btn-fab mr-1">{{'langSaveAndAddMore' | _translate }}</button>
+        <button type="button" (click)="onSubmit(false)" [disabled]="submitting || loader.loading"  class="btn btn-primary btn-fab">{{'langSaveAndContinue' | _translate }}</button>
+      </div>
+    </div>
+  </div>
+</div>
+<add-edit-company #addEditCompanyModal (_close)="addEditCloseEvent()"></add-edit-company>
+<app-loader [Show]="loading"></app-loader>

@@ -1,0 +1,115 @@
+<div class="widget" widget>
+  <div *ngIf="nimbleModel" class="widget-body">
+
+    <header class="col-12 mb-3 overflowDropdown">
+      <div class="widget-controls head_btn_group d-flex flex-row align-items-center">
+        <button class="btn btn-default float-right ml-2 mr-2" type="button" (click)="showLog()" *ngIf="current_user?.CloudVersion">
+          <span>{{'langSyncLogs' | _translate }}</span>
+        </button>
+        <button [routerLink]="['/app/admin-settings/site-settings/integrations']" class="btn btn-default float-right" type="button">
+          <span>{{'langBacktoIntegrations' | _translate }}</span>
+        </button>
+        <app-help-link class="float-right" href="https://kb.siportal.com/?U=H9IwPmat" tooltipContent="{{ 'langHelpNimbleIntegration' | _translate }}"></app-help-link>
+      </div>
+      <h2>
+        <span class="fw-semi-bold">
+          <i class="fa fa-cabinet main-credential-icon"></i> {{ nimbleModel?.Title }}
+        </span>
+      </h2>
+    </header>
+
+    <div class="tabbable tabs-right">
+      <ul class="nav nav-tabs">
+        <li class="nav-item">
+          <a (click)="getSetting()" class="nav-link active" href="#tab-setting" data-toggle="tab">{{ nimbleModel.Tabs[0].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a [ngClass]="{'disabled': !configurationFilled}" class="nav-link" href="#tab-imoprt-contacts" data-toggle="tab">{{ nimbleModel.Tabs[1].Title }}</a>
+        </li>
+      </ul>
+
+      <div class="tab-content space-mobile-remove">
+
+        <div class="tab-pane btn-eye active show" id="tab-setting">
+          <div *ngIf="!this.configurationFilled" class="row mb-3">
+            <div class="col-12">
+              <p-message severity="info" text="{{'langPleasesavethistabtocontinue' | _translate }}"></p-message>
+            </div>
+          </div>
+          <form name="form" (ngSubmit)="onSubmit()" [formGroup]="nimbleForm">
+            <div class="row mt-4">
+              <div class="col-12 d-flex justify-content-end align-items-center all-tabs-show">
+                {{ nimbleModel.NimbleEnable.Title }}
+                <div class="d-inline-flex align-items-center checkbox-ios ml-3">
+                  <label class="switch m-0 mr-2" for="checkbox-ios-account">
+                    <input formControlName="nimbleEnable" class="ios" type="checkbox" [checked]="nimbleModel.NimbleEnable.Value"
+                           id="checkbox-ios-account"><i></i>
+                  </label>
+                </div>
+              </div>
+
+
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ nimbleModel.NimbleToken.Title }}</label>
+                  <input formControlName="nimbleToken" type="text"
+                         class="form-control" name="nimbleToken"
+                         placeholder="{{ nimbleModel.NimbleToken.Placeholder }}">
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ nimbleModel.NimbleDefaultContactType.Title }}</label>
+                  <div class="form-group">
+                    <p-dropdown formControlName="nimbleDefaultContactType"
+                                [options]="defaultContactTypeOptions" filter="true"
+                                class="form-control-select select-type">
+                    </p-dropdown>
+                  </div>
+                  <div *ngIf="nimbleDefaultContactType.invalid && (nimbleDefaultContactType.dirty || nimbleDefaultContactType.touched)">
+                    <div class="text-danger" *ngIf="nimbleDefaultContactType.errors.required">
+                      {{'langPleaseselectadefaultcontacttype' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ nimbleModel.NimbleSyncSocialMediaURL.Title }}</label>
+                  <div class="form-group">
+                    <p-dropdown formControlName="nimbleSyncSocialMediaURL"
+                                [options]="preferredSyncSocialMediaURLOptions" filter="true"
+                                class="form-control-select select-type">
+                    </p-dropdown>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row mt-4">
+              <div class="col-12 text-right">
+                <button class="btn btn-primary btn-fab ml-2" type="button" (click)="testSetting()" [disabled]="nimbleToken.invalid">{{'langtest' | _translate }} {{'langNimble' | _translate }}</button>
+                <button class="btn btn-primary btn-fab ml-2" type="submit" [disabled]="!nimbleForm.valid">{{'langUpdateSettings' | _translate }}</button>
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-imoprt-contacts">
+          <div class="col-12 mt-2">
+            <button class="btn btn-primary btn-fab" type="button" (click)="importContacts()">{{'langImport' | _translate }} {{'langContacts' | _translate }}</button>
+          </div>
+          <div [innerHTML]="importContactResponse" class="col-12">
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<iframe-modal #iframeModal></iframe-modal>

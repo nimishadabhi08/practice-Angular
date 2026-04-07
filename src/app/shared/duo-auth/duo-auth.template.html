@@ -1,0 +1,23 @@
+<div bsModal #duoAuthModal="bs-modal" class="modal fade child-overlay" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true">
+  <div class="model fade in show child-popup" role="dialog" aria-labelledby="dialog-auto-name">
+    <form>
+      <div class="modal-dialog modal-xl" style="width: 620px !important">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4>{{'langAuthDuo' | translate}}</h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body scroll-popupbody">
+            <iframe class="duo_iframe" id="{{uniqueID}}"></iframe>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="close()">{{'langTrimCancel' | translate }}</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

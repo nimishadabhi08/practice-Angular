@@ -1,0 +1,926 @@
+<div class="widget" widget>
+  <div *ngIf="office365Model" class="widget-body">
+
+    <header class="col-12 mb-3 overflowDropdown">
+      <div class="widget-controls head_btn_group d-flex flex-row align-items-center">
+        <button class="btn btn-default float-right ml-2 mr-2" type="button" (click)="showLog()" *ngIf="currentUser?.CloudVersion">
+          <span>{{'langSyncLogs' | _translate }}</span>
+        </button>
+        <button [routerLink]="['/app/admin-settings/site-settings/integrations']" class="btn btn-default float-right" type="button">
+          <span>{{'langBacktoIntegrations' | _translate }}</span>
+        </button>
+        <app-help-link class="float-right" href="https://kb.siportal.com/?U=OEoE9iGO" tooltipContent="{{ 'langHelpOffice365Integration' | _translate }}"></app-help-link>
+      </div>
+      <h2>
+        <span class="fw-semi-bold">
+          <i class="fa fa-cabinet main-credential-icon"></i> {{ office365Model?.Title }}
+        </span>
+      </h2>
+    </header>
+
+    <div class="tabbable tabs-right">
+      <ul class="nav nav-tabs">
+        <li class="nav-item">
+          <a (click)="getSetting()" class="nav-link active" href="#tab-setting" data-toggle="tab">{{ office365Model.Tabs[0].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#tab-tenancy" data-toggle="tab">{{'langTenancies' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#tab-sharepoint" data-toggle="tab">{{'langSharePoint' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getEditorSetting()" class="nav-link" href="#tab-editor" data-toggle="tab">{{ office365Model.Tabs[1].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#tab-import-agreements" data-toggle="tab">{{ office365Model.Tabs[2].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" data-toggle="tab" href="#tab-import-contacts">{{ office365Model.Tabs[3].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" data-toggle="tab" href="#tab-import-admin-links">{{ office365Model.Tabs[4].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" data-toggle="tab" href="#tab-import-licenses">{{ office365Model.Tabs[5].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" data-toggle="tab" href="#tab-import-devices">{{ office365Model.Tabs[6].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getOpenAISetting()" class="nav-link" data-toggle="tab" href="#tab-openai-settings">{{'langOpenAISettings' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="emailAuthSettingList()" data-toggle="tab" href="#tab-smtp-send">{{'langSmtpSend' | _translate }}</a>
+        </li>
+      </ul>
+
+      <div class="tab-content space-mobile-remove">
+
+        <div class="tab-pane btn-eye active show" id="tab-setting">
+          <form name="form" (ngSubmit)="onSubmit()" [formGroup]="office365Form">
+            <div class="row mt-4">
+              <div class="col-12">
+                <div class="form-group">
+                  <label for="user" class="label">{{ office365Model.Office365DefaultDomainAgreementType.Title }}</label>
+                  <div class="form-group">
+                    <p-dropdown formControlName="office365DefaultDomainAgreementType"
+                                [options]="defaultDomainAgreementTypeOptions" filter="true"
+                                class="form-control-select select-type">
+                    </p-dropdown>
+                  </div>
+                  <div *ngIf="office365DefaultDomainAgreementType.invalid && (office365DefaultDomainAgreementType.dirty || office365DefaultDomainAgreementType.touched)">
+                    <div class="text-danger" *ngIf="office365DefaultDomainAgreementType.errors.maxlength">
+                      {{'langPleaseprovidedefaultdomainagreementtype' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label for="user" class="label">{{ office365Model.Office365DefaultContactType.Title }}</label>
+                  <div class="form-group">
+                    <p-dropdown formControlName="office365DefaultContactType"
+                                [options]="defaultContactTypeOptions" filter="true"
+                                class="form-control-select select-type">
+                    </p-dropdown>
+                  </div>
+                  <div *ngIf="office365DefaultContactType.invalid && (office365DefaultContactType.dirty || office365DefaultContactType.touched)">
+                    <div class="text-danger" *ngIf="office365DefaultContactType.errors.maxlength">
+                      {{'langPleaseprovidedefaultcontacttype' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label for="user" class="label">{{ office365Model.Office365DefaultAccountType.Title }}</label>
+                  <div class="form-group">
+                    <p-dropdown formControlName="office365DefaultAccountType"
+                                [options]="defaultAccountTypeOptions" filter="true"
+                                class="form-control-select select-type">
+                    </p-dropdown>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label for="user" class="label">{{ office365Model.Office365DefaultLicenseAgreementType.Title }}</label>
+                  <div class="form-group">
+                    <p-dropdown formControlName="office365DefaultLicenseAgreementType"
+                                [options]="defaultLicenseAgreementTypeOptions" filter="true"
+                                class="form-control-select select-type">
+                    </p-dropdown>
+                  </div>
+                  <div *ngIf="office365DefaultLicenseAgreementType.invalid && (office365DefaultLicenseAgreementType.dirty || office365DefaultLicenseAgreementType.touched)">
+                    <div class="text-danger" *ngIf="office365DefaultLicenseAgreementType.errors.maxlength">
+                      {{'langPleaseprovidedefaultlicenseagreementtype' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label for="user" class="label">{{ office365Model.Office365DefaultDeviceType.Title }}</label>
+                  <div class="form-group">
+                    <p-dropdown formControlName="office365DefaultDeviceType"
+                                [options]="defaultDeviceTypeOptions" filter="true"
+                                class="form-control-select select-type">
+                    </p-dropdown>
+                  </div>
+                  <div *ngIf="office365DefaultDeviceType.invalid && (office365DefaultDeviceType.dirty || office365DefaultDeviceType.touched)">
+                    <div class="text-danger" *ngIf="office365DefaultDeviceType.errors.maxlength">
+                      {{'langPleaseprovidedefaultdevicettype' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label for="user" class="label">{{ office365Model.Office365DefaultLicenseVendor.Title }}</label>
+
+                  <p-autoComplete [style]="{'width':'100%','height':'40px'}" [inputStyle]="{'width':'100%','height':'40px','padding' : '6px 15px'}"
+                                  class="form-control-select select-type"
+                                  (completeMethod)="filterVendor($event)"
+                                  formControlName="office365DefaultLicenseVendor"
+                                  [suggestions]="filteredDefaultLicenseVendorOptions"
+                                  field="label">
+
+                  </p-autoComplete>
+
+                </div>
+              </div>
+
+
+            </div>
+
+
+            <div class="row mt-4">
+              <div class="col-12 text-right">
+                <button class="btn btn-primary btn-fab ml-2" type="submit" [disabled]="!office365Form.valid"> {{'langUpdate' | _translate }} {{'langSettings' | _translate }}</button>
+              </div>
+            </div>
+
+
+
+          </form>
+        </div>
+        <div class="tab-pane btn-eye" id="tab-editor">
+          <div *ngIf="office365EditorModel">
+            <form name="form" (ngSubmit)="onEditorSettingSubmit()" [formGroup]="office365EditorForm">
+              <div class="row mt-4">
+                <div class="col-12">
+                  <div class="form-group">
+                    <p-inputSwitch formControlName="office365Editor"></p-inputSwitch>
+                    <label class="label ml-4" style="position: relative; bottom: 6px;">{{'langEnable' | _translate }} {{'langEditor' | _translate }}</label>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="form-group">
+                    <label for="user" class="label">{{ office365EditorModel.Office365EditorServer.Title }}</label>
+                    <div class="form-group">
+                      <p-dropdown formControlName="office365EditorServer"
+                                  [options]="editorServerOptions" filter="true"
+                                  class="form-control-select select-type">
+                      </p-dropdown>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+
+
+              <div class="row mt-4">
+                <div class="col-12 text-right">
+                  <button type="button" *ngIf="!currentUser.CloudVersion" (click)="testEditor()" class="btn btn-primary btn-fab">{{'langtest' | _translate }} {{'langEditor' | _translate }}</button>
+                  <button class="btn btn-primary btn-fab ml-2"
+                          type="submit" [disabled]="!office365EditorForm.valid">
+                    {{'langUpdate' | _translate }} {{'langSettings' | _translate }}
+                  </button>
+                </div>
+              </div>
+
+
+
+            </form>
+          </div>
+
+        </div>
+        <div class="tab-pane btn-eye" id="tab-tenancy">
+          <div class="row">
+            <div class="col-12 mt-4">
+              <form name="form" (ngSubmit)="addAuthSetting()" [formGroup]="office365TenancyForm">
+                <div class="row">
+                  <div class="col-5">
+                    <input formControlName="office365TenancyName"
+                           type="text"
+                           class="form-control"
+                           name="office365TenancyName"
+                           placeholder="{{'langEnterTenancyName' | _translate }}">
+                  </div>
+                  <div>
+                    <button type="submit" class="btn btn-primary btn-fab ml-1" [disabled]="!office365TenancyForm.valid">{{'langAdd' | _translate }}</button>
+                  </div>
+                </div>
+
+              </form>
+              <table *ngIf="office365Model && office365Model.Office365TenancyList.length > 0" class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>
+                      {{'langTenancy' | _translate }}
+                    </th>
+                    <th style="width:500px">
+                      {{'langOptions' | _translate }}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let record of office365Model.Office365TenancyList">
+                    <td>{{ record.Tenancy }}</td>
+                    <td style="width:500px">
+                      <button class="btn btn-primary btn-fab" (click)="deleteAuthSetting('',record)">{{'langDelete' | _translate }}</button>
+                      <button class="btn btn-primary btn-fab ml-1" (click)="getAuthSettingDetails(record)">{{'langSettings' | _translate }}</button>
+                      <button class="btn btn-primary btn-fab ml-1" *ngIf="record.PortalRotate === true" (click)="openPortalRotate(record)">{{'langPortalRotate' | _translate }}</button>
+                      <button class="btn btn-primary btn-fab ml-1" *ngIf="record.PortalRotate === true" (click)="syncUsers(record)">{{'langSyncUsers' | _translate }}</button>
+                      <button class="btn btn-primary btn-fab ml-1" (click)="testSetting(record)">{{'langtest' | _translate }}</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="tab-pane btn-eye" id="tab-sharepoint">
+          <div class="row">
+            <div class="col-12 mt-4">
+              <table *ngIf="office365Model && office365Model.Office365TenancyList.length > 0" class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>
+                      {{'langTenancy' | _translate }}
+                    </th>
+                    <th style="width:200px">
+                      {{'langOptions' | _translate }}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let record of office365Model.Office365TenancyList">
+                    <td>{{ record.Tenancy }}</td>
+                    <td style="width:200px">
+                      <button class="btn btn-primary btn-fab ml-1 mt-2"
+                              (click)="broweSharePoint(record)">
+                        {{'langtest' | _translate }} {{'langSharePoint' | _translate }}
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="tab-pane btn-eye" id="tab-import-agreements">
+          <div class="col-12">
+            <button class="btn btn-primary btn-fab" type="button" style="margin-left:-13px" (click)="importAgreements()">{{'langImportDomains' | _translate }}</button>
+          </div>
+
+          <div class="col-12 mt-3">
+            <table *ngIf="selectedTenancyImportList.length > 0" class="table table-bordered table-striped">
+              <thead>
+                <tr>
+                  <th>
+                    {{'langImportDomains' | _translate }}
+                  </th>
+                  <th style="width:400px">
+
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of selectedTenancyImportList">
+                  <td>{{ item.Tenancy }}</td>
+                  <td *ngIf="item.TenancyImported">
+                    <span [innerHTML]="item.Message" class="text-success"></span>
+                  </td>
+                  <td style="width:400px" *ngIf="!item.TenancyImported">
+                    <span class="spinner"><i class="fa fa-spinner fa-spin" *ngIf="item.Message == ''"></i></span>
+                    <span class="text-danger" *ngIf="item.Message != ''">{{item.Message}}</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!--<div [innerHTML]="importAgreementResponse" class="col-12">
+    </div>
+    <div *ngIf="importAgreementResponseError != ''"
+         class="alert alert-danger" role="alert">
+      <span [innerHTML]="importAgreementResponseError"></span>
+    </div>-->
+        </div>
+        <div class="tab-pane btn-eye" id="tab-import-contacts">
+          <div class="col-12">
+            <button class="btn btn-primary btn-fab" style="margin-left:-13px" type="button" (click)="importContacts()">{{'langImportContacts' | _translate }}</button>
+          </div>
+          <div [innerHTML]="importContactResponse" class="col-12">
+          </div>
+          <div *ngIf="importContactResponseError != ''"
+               class="alert alert-danger" role="alert">
+            <span [innerHTML]="importContactResponseError"></span>
+          </div>
+        </div>
+        <div class="tab-pane btn-eye" id="tab-import-admin-links">
+          <div class="col-12">
+            <button class="btn btn-primary btn-fab" style="margin-left:-13px" type="button" (click)="importAdminLinks()">{{'langImportAdminLinks' | _translate }}</button>
+          </div>
+          <div [innerHTML]="importAdminLinkResponse" class="Ccol-12">
+          </div>
+          <div *ngIf="importAdminLinkResponseError != ''"
+               class="alert alert-danger" role="alert">
+            <span [innerHTML]="importAdminLinkResponseError"></span>
+          </div>
+        </div>
+        <div class="tab-pane btn-eye" id="tab-import-licenses">
+          <div class="col-12">
+            <button class="btn btn-primary btn-fab" style="margin-left:-13px" type="button" (click)="importLicenses()">{{'langImportLicenses' | _translate }}</button>
+          </div>
+          <div [innerHTML]="importLicensesResponse" class="col-12">
+          </div>
+          <div *ngIf="importLicensesResponseError"
+               class="alert alert-danger" role="alert">
+            <span [innerHTML]="importLicensesResponseError"></span>
+          </div>
+        </div>
+        <div class="tab-pane btn-eye" id="tab-import-devices">
+          <div class="col-12">
+            <button class="btn btn-primary btn-fab" style="margin-left:-13px" type="button" (click)="importDevices()">{{'langImportDevices' | _translate }}</button>
+          </div>
+          <table *ngIf="importDevicesResponse && importDevicesResponse.length > 0" class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>
+                  {{'langTenancy' | _translate }}
+                </th>
+                <th>
+                  {{'langDevice' | _translate }}
+                </th>
+                <th>
+                  {{'langStatus' | _translate }}
+                </th>
+                <th>
+                  {{'langMessage' | _translate }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let device of importDevicesResponse">
+                <td>{{ device.TenantName }}</td>
+                <td>{{ device.DeviceName }}</td>
+                <td>
+                  <span *ngIf="device.Status == true" class="text-success">
+                    {{'langSuccess' | _translate }}
+                  </span>
+                  <span *ngIf="device.Status == false" class="text-danger">
+                    {{'langError' | _translate }}
+                  </span>
+                </td>
+                <td>{{ device.Message }}</td>
+              </tr>
+              <tr *ngIf="importDevicesResponse.length==0">
+                <td colspan="4" class="text-center">{{'langNoDevicesFound' | _translate }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div *ngIf="importDevicesResponseError != ''"
+               class="alert alert-danger" role="alert">
+            <span [innerHTML]="importDevicesResponseError"></span>
+          </div>
+        </div>
+        <div class="tab-pane btn-eye" id="tab-openai-settings">
+          <form name="form" (ngSubmit)="onSubmitOpenAISetting()" [formGroup]="office365OpenAIForm">
+            <div class="row mt-4">
+              <div class="col-12">
+                <div class="row">
+                  <div class="col">
+                    <p-inputSwitch formControlName="allowSyncKBs"></p-inputSwitch>
+                    <label class="label ml-1" style="position: relative; bottom: 6px;">{{'langAllowKbs' | _translate }}</label>
+                  </div>
+                  <div class="col">
+                    <p-inputSwitch formControlName="allowSyncDocuments"></p-inputSwitch>
+                    <label class="label ml-1" style="position: relative; bottom: 6px;">{{'langAllowDocuments' | _translate }}</label>
+                  </div>
+
+                </div>
+
+              </div>
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langAzureStorageConnectionstring' | _translate }}</label>
+                  <input formControlName="azureStorageConnectionstring"
+                         type="text"
+                         name="azureStorageConnectionstring"
+                         class="form-control"
+                         required>
+                  <div *ngIf="azureStorageConnectionstring.invalid && (azureStorageConnectionstring.dirty || azureStorageConnectionstring.touched)">
+                    <div class="text-danger"
+                         *ngIf="azureStorageConnectionstring.errors.required">
+                      {{'langPleaseprovideAzureStorageConnectionstring' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langAzureStorageContainerName' | _translate }}</label>
+                  <input formControlName="azureStorageContainerName"
+                         type="text"
+                         name="azureStorageContainerName"
+                         class="form-control"
+                         required>
+                  <div *ngIf="azureStorageContainerName.invalid && (azureStorageContainerName.dirty || azureStorageContainerName.touched)">
+                    <div class="text-danger"
+                         *ngIf="azureStorageContainerName.errors.required">
+                      {{'langPleaseprovideAzureStorageContainerName' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!--<div class="col-12">
+          <div class="form-group">
+            <label class="label">{{'langAzureStorageBlobName' | _translate }}</label>
+            <input formControlName="azureStorageBlobName"
+                   type="text"
+                   name="azureStorageBlobName"
+                   class="form-control"
+                   required>
+            <div *ngIf="azureStorageBlobName.invalid && (azureStorageBlobName.dirty || azureStorageBlobName.touched)">
+              <div class="text-danger"
+                   *ngIf="azureStorageBlobName.errors.required">
+                {{'langPleaseprovideAzureStorageBlobName' | _translate }}
+              </div>
+            </div>
+          </div>
+        </div>-->
+
+
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langAzureOpenAPIBase' | _translate }}</label>
+                  <input formControlName="azureOpenAPIBase"
+                         type="text"
+                         name="azureOpenAPIBase"
+                         class="form-control"
+                         required>
+                  <div *ngIf="azureOpenAPIBase.invalid && (azureOpenAPIBase.dirty || azureOpenAPIBase.touched)">
+                    <div class="text-danger"
+                         *ngIf="azureOpenAPIBase.errors.required">
+                      {{'langPleaseprovideAzureOpenAPIBase' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langAzureOpenAPIKey' | _translate }}</label>
+                  <input formControlName="azureOpenAPIKey"
+                         type="text"
+                         name="azureOpenAPIKey"
+                         class="form-control"
+                         required>
+                  <div *ngIf="azureOpenAPIKey.invalid && (azureOpenAPIKey.dirty || azureOpenAPIKey.touched)">
+                    <div class="text-danger"
+                         *ngIf="azureOpenAPIKey.errors.required">
+                      {{'langPleaseprovideAzureOpenAPIKey' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langAzureOpenAPIDeploymentId' | _translate }}</label>
+                  <input formControlName="azureOpenAPIDeploymentId"
+                         type="text"
+                         name="azureOpenAPIDeploymentId"
+                         class="form-control"
+                         required>
+                  <div *ngIf="azureOpenAPIDeploymentId.invalid && (azureOpenAPIDeploymentId.dirty || azureOpenAPIDeploymentId.touched)">
+                    <div class="text-danger"
+                         *ngIf="azureOpenAPIDeploymentId.errors.required">
+                      {{'langPleaseprovideAzureOpenAPIDeploymentId' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langAzureOpenAPISearchEndPoint' | _translate }}</label>
+                  <input formControlName="azureOpenAPISearchEndPoint"
+                         type="text"
+                         name="azureOpenAPISearchEndPoint"
+                         class="form-control"
+                         required>
+                  <div *ngIf="azureOpenAPISearchEndPoint.invalid && (azureOpenAPISearchEndPoint.dirty || azureOpenAPISearchEndPoint.touched)">
+                    <div class="text-danger"
+                         *ngIf="azureOpenAPISearchEndPoint.errors.required">
+                      {{'langPleaseprovideAzureOpenAPISearchEndPoint' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langAzureOpenAPISearchKey' | _translate }}</label>
+                  <input formControlName="azureOpenAPISearchKey"
+                         type="text"
+                         name="azureOpenAPISearchKey"
+                         class="form-control"
+                         required>
+                  <div *ngIf="azureOpenAPISearchKey.invalid && (azureOpenAPISearchKey.dirty || azureOpenAPISearchKey.touched)">
+                    <div class="text-danger"
+                         *ngIf="azureOpenAPISearchKey.errors.required">
+                      {{'langPleaseprovideAzureOpenAPISearchKey' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langAzureOpenAPISearchIndexName' | _translate }}</label>
+                  <input formControlName="azureOpenAPISearchIndexName"
+                         type="text"
+                         name="azureOpenAPISearchIndexName"
+                         class="form-control"
+                         required>
+                  <div *ngIf="azureOpenAPISearchIndexName.invalid && (azureOpenAPISearchIndexName.dirty || azureOpenAPISearchIndexName.touched)">
+                    <div class="text-danger"
+                         *ngIf="azureOpenAPISearchIndexName.errors.required">
+                      {{'langPleaseprovideAzureOpenAPISearchIndexName' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+
+            <div class="row mt-4">
+              <div class="col-12 text-right">
+                <button type="button" [disabled]="!office365OpenAIForm.valid" (click)="startFileIndex()" class="btn btn-primary btn-fab">{{ 'langIndexFiles' | _translate }}</button>
+                <button type="button" [disabled]="!office365OpenAIForm.valid" (click)="testOpenAISetting()" class="btn btn-primary btn-fab ml-2">{{'langtest' | _translate }} {{'langSettings' | _translate }}</button>
+                <button class="btn btn-primary btn-fab ml-2" type="submit" [disabled]="!office365OpenAIForm.valid"> {{'langUpdate' | _translate }} {{'langSettings' | _translate }}</button>
+              </div>
+            </div>
+
+
+
+          </form>
+        </div>
+        <div class="tab-pane btn-eye" id="tab-smtp-send">
+          <div class="row">
+            <div class="col-12 mt-4">
+              <form name="form" (ngSubmit)="emailAuthSettingAdd()" [formGroup]="office365SmtpSendForm">
+                <div class="row">
+                  <div class="col-5">
+                    <input formControlName="office365SmtpSendName"
+                           type="text"
+                           class="form-control"
+                           name="office365SmtpSendName"
+                           placeholder="{{'langEnterSmtpSendName' | _translate }}">
+                  </div>
+                  <div>
+                    <button type="submit" class="btn btn-primary btn-fab ml-1" [disabled]="!office365SmtpSendForm.valid">{{'langAdd' | _translate }}</button>
+                  </div>
+                </div>
+
+              </form>
+              <table *ngIf="office365EmailAuthList && office365EmailAuthList.length > 0" class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>
+                      {{'langSmtp' | _translate }}
+                    </th>
+                    <th style="width:500px">
+                      {{'langOptions' | _translate }}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let record of office365EmailAuthList">
+                    <td>{{ record.Tenancy }}</td>
+                    <td style="width:500px">
+                      <button class="btn btn-primary btn-fab" (click)="deleteEmailAuthSetting('',record)">{{'langDelete' | _translate }}</button>
+                      <button class="btn btn-primary btn-fab ml-1" (click)="emailAuthSettingDetails(record)">{{'langSettings' | _translate }}</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<app-confirmation [Show]="isConfirmation" [Id]="confirmationId" [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader" (confirm)="confirmationEvent($event)" (cancel)="closeConfirmation()">
+</app-confirmation>
+
+<div bsModal #authSettingModal="bs-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel"
+     aria-hidden="true" id="editAuthSettingModal">
+  <div *ngIf="authSettingDetailModel" class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog modal-xl">
+      <form name="form" (ngSubmit)="updateAuthSettingDetails()" [formGroup]="authSettingForm">
+        <div class="modal-content" style="min-height: 500px;">
+          <div class="modal-header">
+            <h4 class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span>{{'langAuthSettings' | _translate }}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+
+            <div class="row mt-4">
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{authSettingDetailModel.Server.Title}}</label>
+                  <input formControlName="authSettingServer" type="text" class="form-control" name="authSettingServer">
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{authSettingDetailModel.DirectoryID.Title}}</label>
+                  <input formControlName="authSettingDirectoryID" type="text" class="form-control" name="authSettingDirectoryID">
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{authSettingDetailModel.AppID.Title}}</label>
+                  <input formControlName="authSettingAppID" type="text" class="form-control" name="authSettingAppID">
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{authSettingDetailModel.KeyValue.Title}}</label>
+                  <input formControlName="authSettingKeyValue"
+                         type="password"
+                         class="form-control" name="authSettingKeyValue">
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langCompany' | _translate }}</label>
+                  <p-dropdown formControlName="authSettingClientID"
+                              name="authSettingClientID"
+                              [options]="authSettingCompanyOptions"
+                              filter="true"
+                              class="form-control-select select-type"
+                              [class.is-invalid]="authSettingClientID.dirty && authSettingClientID.invalid">
+                  </p-dropdown>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="row">
+                  <div class="col">
+                    <p-inputSwitch formControlName="authSettingImportUsers"></p-inputSwitch>
+                    <label class="label ml-1" style="position: relative; bottom: 6px;">{{ authSettingDetailModel.ImportUsers.Text }}</label>
+                  </div>
+                  <div class="col">
+                    <p-inputSwitch formControlName="authSettingImportAdminLinks"></p-inputSwitch>
+                    <label class="label ml-1" style="position: relative; bottom: 6px;">{{ authSettingDetailModel.ImportAdminLinks.Text }}</label>
+                  </div>
+                  <div class="col">
+                    <p-inputSwitch formControlName="authSettingImportLicenses"></p-inputSwitch>
+                    <label class="label ml-1" style="position: relative; bottom: 6px;">{{ authSettingDetailModel.ImportLicenses.Text }}</label>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col">
+                    <p-inputSwitch formControlName="authSettingImportNonLicenseUsers"></p-inputSwitch>
+                    <label class="label ml-1" style="position: relative; bottom: 6px;">{{ authSettingDetailModel.ImportNonLicenseUsers.Text }}</label>
+                  </div>
+                  <div class="col">
+                    <p-inputSwitch formControlName="authSettingImportDomains"></p-inputSwitch>
+                    <label class="label ml-1" style="position: relative; bottom: 6px;">{{ authSettingDetailModel.ImportDomains.Text }}</label>
+                  </div>
+                  <div class="col">
+                    <p-inputSwitch formControlName="authSettingImportDevices"></p-inputSwitch>
+                    <label class="label ml-1" style="position: relative; bottom: 6px;">{{ authSettingDetailModel.ImportDevices.Text }}</label>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col">
+                    <p-inputSwitch (onChange)="onChangePortalRotate($event)" formControlName="authSettingPortalRotateUser"></p-inputSwitch>
+                    <label class="label ml-1" style="position: relative; bottom: 6px;">{{ authSettingDetailModel.PortalRotate.Text }}</label>
+                  </div>
+
+                </div>
+                <div class="row" *ngIf="authSettingForm.value.authSettingPortalRotateUser == true">
+                  <div class="col">
+                    Please reference <a href="https://kb.itportal.com/?U=5lLEG1TN" target=3>KB - Portal Rotate</a> for pre-requirements and setup instructions.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-primary btn-fab ml-2" type="submit" [disabled]="!authSettingForm.valid">{{'langSave' | _translate }} {{'langSettings' | _translate }}</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div bsModal #editPortalRotateControllerModal="bs-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel"
+     aria-hidden="true" id="editPortalRotateControllerModal">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-content" style="min-height: 500px;">
+        <div class="modal-header">
+          <h4 class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+            <span>{{'langPortalRotate' | _translate }}</span>
+          </h4>
+          <button type="button" class="close pull-right" aria-label="Close" (click)="closePortalRotate()">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="widget">
+              <legend class="font-weight-bold">{{'langBasicSettings' | _translate }}</legend>
+              <div class="form-group row">
+                <div class="col-md-6">
+                  <label class="form-control-label" for="number">
+                    a. {{'langNametheagent' | _translate }} <span class="danger">*</span>
+                  </label>
+                  <div>
+                    <input type="text" name="number" class="form-control" placeholder="{{'langName' | _translate }}" [(ngModel)]="agentName">
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-control-label">
+                    b. {{'langSetdefaultaccountcontacttype' | _translate }} <span class="danger">*</span>
+                  </label>
+                  <div>
+                    <p-dropdown [ngModelOptions]="{standalone: true}"
+                                [options]="contactsAccounts" [(ngModel)]="contactsAccountsID" filter="true"
+                                class="form-control-select select-type">
+                    </p-dropdown>
+                  </div>
+                </div>
+              </div>
+              <legend class="font-weight-bold" style="margin-bottom:0px">{{'langRotateImportSettings' | _translate }}</legend>
+              <div class="form-group row">
+                <div class="col-md-6 mt-3">
+                  <label class="form-control-label">
+                    c. {{'langExcludeEmails' | _translate }}
+                  </label>
+                  <div>
+                    <input type="text" class="form-control" placeholder="{{'langExcludeEmailsPlaceHolder' | _translate }}" [(ngModel)]="excludeEmails">
+                  </div>
+                </div>
+                <div class="col-md-6 mt-3">
+                  <label class="form-control-label">
+                    d. {{'langPasswordPolicy' | _translate }}
+                  </label>
+                  <div>
+                    <p-dropdown [ngModelOptions]="{standalone: true}"
+                                [options]="passwordPolicies" [(ngModel)]="passwordPolicy" filter="true"
+                                class="form-control-select select-type">
+                    </p-dropdown>
+                  </div>
+                </div>
+              </div>
+          </div>  
+        </div>
+        <div class="modal-footer">
+          <button (click)="savePortalRotateSetting()" [disabled]="checkDownloadValidation()"
+                  class="btn btn-primary btn-fab ml-2"
+                  type="button">{{'langSave' | _translate }} {{'langSettings' | _translate }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div bsModal #selectSharePointPathModal="bs-modal" class="modal modal-fullscreen fade child-overlay" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true">
+  <div class="model fade in show child-popup" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog animated zoomInLeft">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4>{{tenancyName}}</h4>
+          <button type="button" class="close pull-right" aria-label="Close" (click)="closeBrowseModal()">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body" style="max-height: calc(100% - 120px);">
+          <app-drive-explorer isTest="true" isSelection="false" #driveExplorer></app-drive-explorer>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div bsModal #smtpSettingModal="bs-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel"
+     aria-hidden="true" id="editSMTPModal">
+  <div *ngIf="smtpDetailModel" class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog modal-xl">
+      <form name="form" (ngSubmit)="emailAuthSettingDetailsupdate()" [formGroup]="office365SmtpSettingForm">
+        <div class="modal-content" style="min-height: 500px;">
+          <div class="modal-header">
+            <h4 class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span>{{'langSmtpSettings' | _translate }}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+
+            <div class="row mt-4">
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{smtpDetailModel.Server.Title}}</label>
+                  <input formControlName="smtpSettingServer" type="text" class="form-control" name="smtpSettingServer">
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{smtpDetailModel.DirectoryID.Title}}</label>
+                  <input formControlName="smtpSettingDirectoryID" type="text" class="form-control" name="smtpSettingDirectoryID">
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{smtpDetailModel.AppID.Title}}</label>
+                  <input formControlName="smtpSettingAppID" type="text" class="form-control" name="smtpSettingAppID">
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{smtpDetailModel.KeyValue.Title}}</label>
+                  <input formControlName="smtpSettingKeyValue"
+                         type="password"
+                         class="form-control" name="smtpSettingKeyValue">
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langSMTPUsername' | _translate }}</label>
+                  <input formControlName="smtpUsername" type="text" class="form-control" name="smtpUsername">
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-primary btn-fab ml-2" type="submit"
+                    [disabled]="!office365SmtpSettingForm.valid">{{'langSave' | _translate }} {{'langSettings' | _translate }}</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<iframe-modal #iframeModal></iframe-modal>
+<app-modal-progress [max]="maxObjects"
+                    [progress]="currentCount"
+                    title="{{ 'langIndexingFiles' | _translate }}"
+                    [description]="currentFile"
+                    (cancel)="cancelFileIndexing()"
+                    cancelTitle="{{ 'langWarning' | _translate }}"
+                    cancelText="{{ 'langCancelFileRequestSubmit' | _translate }}"
+                    cancelButton="{{ 'langCancel' | _translate }}">
+</app-modal-progress>

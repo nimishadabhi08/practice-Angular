@@ -1,0 +1,78 @@
+<!--Add Files -->
+<div bsModal #listFilesModal="bs-modal" class="modal fade child-overlay" tabindex="-1" role="dialog"
+  aria-labelledby="mySmallModalLabel" aria-hidden="true">
+  <div class="model fade in show  child-popup" role="dialog" aria-labelledby="dialog-auto-name">
+    <form>
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4 *ngIf="wmiObjectDetail">{{ wmiObjectDetail }}</h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body scroll-popupbody">
+            <div class="row">
+              <div class="col-12" *ngIf="wmiObject.length > 0">
+                <table class="table table-bordered" *ngIf="wmiObjectType == 'Processes' || wmiObjectType == 'Softwares' || wmiObjectType == 'VMs' || wmiObjectType == 'Hosts'; else else_type">
+                  <ng-container *ngFor="let wmi of wmiObject">
+                    <thead *ngIf="wmi[wmiObjectSubType]">
+                      <tr>
+                        <ng-container *ngFor="let object of objectKeys(wmi[wmiObjectSubType][0])">
+                          <th *ngIf="object != 'URL' && object != 'Name-URL'" [innerHTML]="wmi[wmiObjectSubType][0][object]"></th>
+                        </ng-container>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <ng-container *ngFor="let item of wmi[wmiObjectSubType]; let i=index">
+                        <tr *ngIf="i>0">
+                          <ng-container *ngFor="let keys of objectKeys(wmi[wmiObjectSubType][i])">
+                            <td *ngIf="keys != 'URL'">
+                              <span *ngIf="keys != 'mod_date'" [innerHTML]="item[keys]"></span>
+                              <span *ngIf="keys == 'mod_date'">
+                                {{ item[keys] | date: dateFormatForMoment }}
+                              </span>
+                            </td>
+                          </ng-container>
+                        </tr>
+                      </ng-container>
+                    </tbody>
+                  </ng-container>
+                </table>
+                <ng-template #else_type>
+                  <table class="table table-bordered">
+                    <thead>
+                      <tr>
+                        <ng-container *ngFor="let object of objectKeys(wmiObject[0])">
+                          <th [innerHTML]="wmiObject[0][object]"></th>
+                        </ng-container>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <ng-container *ngFor="let item of wmiObject; let i=index">
+                        <tr *ngIf="i>0">
+                          <ng-container *ngFor="let keys of objectKeys(wmiObject[i])">
+                            <td *ngIf="keys != 'Host-URL' && keys != 'VMName-URL' && keys != 'Name-URL'">
+                              <span *ngIf="keys != 'mod_date'" [innerHTML]="item[keys]"></span>
+                              <span *ngIf="keys == 'mod_date'">
+                                {{ item[keys] | date: dateFormatForMoment }}
+                              </span>
+                            </td>
+                          </ng-container>
+                        </tr>
+                      </ng-container>
+                    </tbody>
+                  </table>
+                </ng-template>
+              </div>
+              <div class="col-12" *ngIf="wmiObject.length == 0">
+                {{'langNoData' | _translate }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<app-loader [Show]="loading"></app-loader>

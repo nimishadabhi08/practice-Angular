@@ -1,0 +1,143 @@
+import { Injectable } from '@angular/core';
+import { catchError } from 'rxjs/operators';
+import { throwError, Observable } from 'rxjs';
+import { AppConfig } from '../../../../../../app.config';
+import { HttpHeaders, HttpClient } from '@angular/common/http';
+
+@Injectable()
+export class DattoAEMService {
+
+  private readonly GET_SETTING_URL = this._config.config.apiURL + '/admin/Integrations/?rID=AEMSettings';
+  private readonly SAVE_URL = this._config.config.apiURL + '/admin/Integrations/?rID=AEMSettingsUpdate';
+  private readonly TEST_SETTING_URL = this._config.config.apiURL + '/admin/Integrations/?rID=TestAEM';
+  private readonly SITE_MAPPINGS_URL = this._config.config.apiURL + '/admin/Integrations/?rID=AEMSiteMappings';
+  private readonly IMPORT_DEVICE_URL = this._config.config.apiURL + '/admin/Integrations/?rID=AEMImportDevices';
+  private readonly UPDATE_SITE_MAPPING_URL = this._config.config.apiURL + '/admin/integrations/?rID=AEMSiteMappingsUpdate';
+  private readonly DEVICE_TYPE_MAPPINGS_URL = this._config.config.apiURL + '/admin/Integrations/?rID=AEMDeviceTypeMappings';
+  private readonly DEVICE_TYPE_MAPPINGS_UPDATE_URL = this._config.config.apiURL + '/admin/Integrations/?rID=AEMDeviceTypeMappingsUpdate';
+  private readonly UPDATE_SITE_SITE_SYNC = this._config.config.apiURL + '/admin/updates/?rID=ToggleIntegrationDisableSiteSync';
+  private readonly AEM_IMPORT_DEVICES_PAGEURLS = this._config.config.apiURL + '/admin/integrations/?rID=AEMImportDevicesPageUrls';
+
+  constructor(
+    private _config: AppConfig,
+    protected http: HttpClient) {
+  }
+
+  getSetting(): Observable<any> {
+    return this.http.get<any>(this.GET_SETTING_URL)
+      .pipe(
+        catchError(err => {
+          return throwError(err);
+        })
+      );
+  }
+
+  getSiteMappings(): Observable<any> {
+    return this.http.get<any>(this.SITE_MAPPINGS_URL)
+      .pipe(
+        catchError(err => {
+          return throwError(err);
+        })
+      );
+  }
+
+  testSetting(data): Observable<any> {
+    const endpoint = `${this.TEST_SETTING_URL}`;
+    return this.http.post<any>(endpoint, JSON.stringify(data), this.getRequestHeaders())
+      .pipe(
+        catchError(err => {
+          return throwError(err);
+        })
+      );
+  }
+
+  save(data): Observable<any> {
+    const endpoint = `${this.SAVE_URL}`;
+    return this.http.post<any>(endpoint, JSON.stringify(data), this.getRequestHeaders())
+      .pipe(
+        catchError(err => {
+          return throwError(err);
+        })
+      );
+  }
+
+  importDevices(aemDisableSiteSync, nextPageURL: any = ""): Observable<any> {
+    var endpoint = `${this.IMPORT_DEVICE_URL}`;
+
+    if (nextPageURL) {
+      endpoint = endpoint + "&NextPageUrl=" + encodeURIComponent(nextPageURL);
+    }
+
+    const data = {
+      ItemType: "AEM",
+      AEMDisableSiteSync: aemDisableSiteSync,
+      Data: {
+        AEMDisableSiteSync: aemDisableSiteSync,
+      }
+    };
+
+    return this.http.post<any>(endpoint, JSON.stringify(data), this.getRequestHeaders())
+      .pipe(
+        catchError(err => {
+          return throwError(err);
+        })
+      );
+  }
+
+  public updateSiteMapping(data: any): Observable<any> {
+    return this.http.post<any>(this.UPDATE_SITE_MAPPING_URL, JSON.stringify(data), this.getRequestHeaders());
+  }
+
+  getDeviceTypeMappings(): Observable<any> {
+    return this.http.get<any>(this.DEVICE_TYPE_MAPPINGS_URL)
+      .pipe(
+        catchError(err => {
+          return throwError(err);
+        })
+      );
+  }
+
+  updateDeviceTypeMappings(data): Observable<any> {
+    const endpoint = `${this.DEVICE_TYPE_MAPPINGS_UPDATE_URL}`;
+    return this.http.post<any>(endpoint, JSON.stringify(data), this.getRequestHeaders())
+      .pipe(
+        catchError(err => {
+          return throwError(err);
+        })
+      );
+  }
+
+  public updateDisableSiteSync(data: any): Observable<any> {
+    const endpoint = `${this.UPDATE_SITE_SITE_SYNC}`;    
+    return this.http.post<any>(endpoint, JSON.stringify(data), this.getRequestHeaders());
+  }
+
+  getAEMImportDevicesPageUrls(data): Observable<any> {
+    return this.http.post<any>(this.AEM_IMPORT_DEVICES_PAGEURLS, JSON.stringify(data), this.getRequestHeaders())
+      .pipe(
+        catchError(err => {
+          return throwError(err);
+        })
+      );
+  }
+
+  importDevicesForPages(data): Observable<any> {
+    var endpoint = `${this.IMPORT_DEVICE_URL}`;
+    return this.http.post<any>(endpoint, JSON.stringify(data), this.getRequestHeaders())
+      .pipe(
+        catchError(err => {
+          return throwError(err);
+        })
+      );
+  }
+
+
+  protected getRequestHeaders(): { headers: HttpHeaders | { [header: string]: string | string[]; } } {
+    let headers;
+    headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+    });
+    return { headers: headers };
+  }
+
+}

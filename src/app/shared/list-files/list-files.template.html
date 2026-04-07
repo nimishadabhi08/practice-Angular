@@ -1,0 +1,98 @@
+<!--Add Files -->
+<div bsModal #listFilesModal="bs-modal" class="modal fade child-overlay" tabindex="-1" role="dialog"
+  aria-labelledby="mySmallModalLabel" aria-hidden="true">
+  <div class="model fade in show  child-popup" role="dialog" aria-labelledby="dialog-auto-name">
+    <form>
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4>{{'langFiles' | _translate }} {{'langList' | _translate }}</h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body scroll-popupbody">
+            <div class="row">
+              <div class="col-12">
+                <table class="table table-bordered">
+                  <thead>
+                    <tr>
+                      <th>{{'langFilename' | _translate }}</th>
+                      <th>{{'langDescription' | _translate }}</th>
+                      <th>{{'langSubmitBy' | _translate }}</th>
+                      <th>{{'langSubmitAt' | _translate }}</th>
+                      <th width="15%">{{'langStatus' | _translate }}</th>
+                      <th>{{'langOptions' | _translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let file of folderInfo;let i=index">
+                      <td>
+                        <a 
+                          *ngIf="file.o365editorCoreLink" 
+                          href="javascript:void(0)" 
+                          class="o365-link"
+                          (click)="openSelectionModal(file)">
+                          <img 
+                            src="/portal3/img/o365.ico" 
+                            class="file-image mr-2">
+                        </a>
+                        <img class="file-image" src="assets\images\icon.png"> &nbsp;
+                        <img class="file-image" src="assets\img\{{file.FileIcon}}">
+                        <a
+                          href="javascript:void(0)" 
+                        (click)="openSelectionModal(file)">
+                          {{file?.FileName}}
+                        </a>
+                      </td>
+                      <td>{{file?.Description}}</td>
+                      <td>{{file?.SubmitBy}}</td>
+                      <td>{{ moment(file?.SubmitDate).format(dateFormatForMoment) }}
+                        {{ file?.SubmitTime | date: 'HH:mm:ss' }}</td>
+                      <td class="width-option">
+                        Out
+                        <div class="d-inline-flex align-items-center checkbox-ios">
+                          <label class="switch m-0 mr-2">
+                            <input class="ios" type="checkbox" [name]="'inOut_'+i" [(ngModel)]="file.InOut"
+                              (change)="activeInactive(file)">
+                            <i></i>
+                          </label>
+                        </div>
+                        In
+                      </td>
+                      <td>
+                        <a href="javascript:void(0)" *ngIf="user.editpermissions || clientId == 0" attr.id="edit_{{i}}"
+                          class="m-1 text-dark" tooltip="{{'langEdit' | _translate }} {{'langFileNameCap' | _translate }}"><i class="fa fa-file"
+                            (click)="editFile(file,true)"></i></a>
+                        <a href="javascript:void(0)" *ngIf="user.editpermissions  || clientId == 0" tooltip="{{'langEdit' | _translate }} {{'langFile' | _translate }} {{'langDescription' | _translate }}"
+                          attr.id="edit_{{i}}" class="m-1 text-dark"><i class="fas fa-edit"
+                            (click)="editFile(file,false)"></i></a>
+                        <a href="javascript:void(0)" *ngIf="user.delpermissions  || clientId == 0" tooltip="{{'langDelete' | _translate }}" attr.id="delete_{{i}}"
+                          class="m-1 text-danger"><i class="fas fa-trash-alt"
+                            (click)="deleteFile(file)"></i></a>
+                      </td>
+                    </tr>
+                    <tr *ngIf="folderInfo?.length == 0">
+                      <td colspan="6" class="text-center">
+                       {{'langNoData' | _translate }}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<edit-file #editFileModal (modalSave)="editModalConfirm($event)"></edit-file>
+<confim-active-inactive #confirmActiveModal (modalSave)="confirmActive($event)"></confim-active-inactive>
+<app-confirmation [Show]="isConfirmation" [Id]="confirmationId" [Message]="confirmationMessage"
+  [MessageHeader]="confirmationMessageHeader" (confirm)="confirmationEvent($event)"
+  (cancel)="confirmationEvent($event)"></app-confirmation>
+
+<file-open-selection (downloadFileEvent)="downloadFile($event)"
+                     (navigateToO365Event)="navigateToO365($event)"
+                     #fileOpenSelection></file-open-selection>

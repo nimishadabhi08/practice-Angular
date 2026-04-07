@@ -1,0 +1,20 @@
+.popover{
+    border-color: rgba(0,157,160,0.2);
+    padding: 0;
+    .popover-header{
+        background-color: theme-color("primary");
+        border-color: theme-color("primary");
+        color: white;
+    }
+}
+
+.custom-template {
+    .bs-popover-left > .arrow::after, .bs-popover-auto[x-placement^="left"] > .arrow::after { 
+        border-left-color: black !important;
+    }
+
+    .popover-content {
+        border: 1px solid black !important;
+        border-radius: 0.35rem;
+    }
+}

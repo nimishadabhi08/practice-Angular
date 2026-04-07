@@ -1,0 +1,371 @@
+<div 
+    bsModal 
+    #modal="bs-modal" 
+    class="modal fade" 
+    tabindex="-1" 
+    role="dialog" 
+    aria-labelledby="mySmallModalLabel"
+    aria-hidden="true"
+     [config]="{backdrop: 'static',  keyboard: false}">
+    <div 
+        class="model fade in show" 
+        role="dialog" 
+        aria-labelledby="dialog-auto-name">
+        <div>
+            <div class="modal-dialog modal-xl">
+                <div 
+                    class="modal-content" 
+                    style="min-height: 500px;">
+
+                    <div class="modal-header">
+                        <h4 id="dialog-events-name"
+                            class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+                            <span>{{'langEditReport' | _translate }}</span>
+                        </h4>
+                        <button 
+                            (click)="close()"
+                            type="button" 
+                            class="close pull-right" 
+                            aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+
+                    <div class="modal-body">
+                        <form [formGroup]="addReportGroup" class="row">
+
+                            <div class="col-6">
+                                <div class="form-group">
+                                    <label class="label">{{'langReportCategory' | _translate }}</label>
+                                    <input 
+                                        [value]="getReportCategory(addReportGroup.value.reportCategory)"
+                                        type="text"
+                                        name="reportCategory"
+                                        class="form-control" 
+                                        readonly
+                                        formControlName="reportCategory">
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="form-group">
+                                    <label class="label">{{'langReportType' | _translate }}</label>
+                                    <input 
+                                        formControlName="reportClass"
+                                        type="text"
+                                        name="reportClass"
+                                        class="form-control" 
+                                        readonly>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <label class="label">{{'langReportName' | _translate }}</label>
+                                    <input 
+                                        formControlName="reportName" 
+                                        type="text" 
+                                        name="reportName" 
+                                        class="form-control" 
+                                        [readonly]="!saveReport.value">
+                                    <div *ngIf="reportName.invalid && (reportName.dirty || reportName.touched)">
+                                        <div 
+                                             class="text-danger" 
+                                            *ngIf="reportName.errors.required">
+                                            {{'langReportNameRequiredError' | _translate }}
+                                        </div>
+                                        <div 
+                                            class="text-danger" 
+                                            *ngIf="reportName.errors.maxlength">
+                                            {{'langReportNameMaxLengthError' | _translate }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <label class="label">{{'langReportDescription' | _translate }}</label>
+                                    <input 
+                                        formControlName="reportDescription" 
+                                        type="text" 
+                                        name="reportDescription" 
+                                        class="form-control"
+                                        [readonly]="!saveReport.value">
+                                    <div *ngIf="reportDescription.invalid && (reportDescription.dirty || reportDescription.touched)">
+                                        <div 
+                                            class="text-danger" 
+                                            *ngIf="reportDescription.errors.maxlength">
+                                            {{'langReportDescriptionMaxLengthError' | _translate }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <div class="form-group">
+                                    <p-inputSwitch (onChange)="onSaveReportChange()" formControlName="saveReport"></p-inputSwitch>
+                                    <label class="label ml-2" style="position: relative; bottom: 7px;">{{'langSaveReport' | _translate }}</label>
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <div class="form-group">
+                                    <p-inputSwitch formControlName="displayOutOfService"></p-inputSwitch>
+                                    <label class="label ml-2" style="position: relative; bottom: 7px;">{{'langIncludeOutOfServiceObjects' | _translate }}</label>
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <div class="form-group">
+                                    <p-inputSwitch formControlName="showInViewPoints"></p-inputSwitch>
+                                    <label class="label ml-2" style="position: relative; bottom: 7px;">{{ 'langDisplayInViewPoints' | _translate }}</label>
+                                </div>
+                            </div>
+
+                            <!-- Columns select -->
+                            <div class="col-12" *ngIf="columnsOptions && columnsOptions.length > 0" [ngStyle]="{ display: saveReport.value === true ? 'block' : 'none' }">
+                                <div class="form-group">
+                                    <label class="label">{{ 'langColumns' | _translate }}</label>
+                                    <p-multiSelect
+                                        formControlName="reportSelectedColumns"
+                                        [options]="columnsOptions"
+                                        optionLabel="header"
+                                        optionValue="field"
+                                        class="form-control-select select-type"
+                                        [filter]="false"
+                                        styleClass="w-100">
+                                    </p-multiSelect>
+                                    <div *ngIf="reportSelectedColumns.invalid && (reportSelectedColumns.dirty || reportSelectedColumns.touched)">
+                                        <div 
+                                            class="text-danger" 
+                                            *ngIf="reportSelectedColumns.errors.required">
+                                            {{ 'langReportColumnsRequiredError' | _translate }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+
+                        <form [formGroup]="advancedGroup" class="row">
+                    
+                            <ng-container *ngFor="let item of criteriaList; let i = index" [formGroupName]="i">
+                                <div *ngIf="i !== 0" class="col-12 mb-1">
+                                    <ul class="criteria-selector d-flex selected-criteria-option">
+                                        <li 
+                                            class="dropdown" 
+                                            dropdown 
+                                            placement="bottom right" 
+                                            [autoClose]="true">
+                                            <a 
+                                                dropdownToggle 
+                                                class="selected-criteria-option-text">
+                                                {{ advancedGroup.controls[i].controls['criteriaOption'].value }}
+                                            </a>
+                                            <ul *dropdownMenu class="dropdown-menu dropdown-menu-right">
+                                                <li *ngFor="let item of criteriaOptions">
+                                                        <a 
+                                                            (click)="changeCondition(item, i)" 
+                                                            class="dropdown-item dropdown-item-width">
+                                                        &nbsp; {{ item.label }}
+                                                        </a>
+                                                </li>
+                                            </ul>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <div class="col-12 col-md-2 criteria-item d-none">
+                                    <div class="form-group">
+                                        <label class="label">{{'langEditReportCategory' | _translate }}</label>
+                                        <p-dropdown 
+                                            [formControl]="advancedGroup.controls[i].controls['reportCategory']" 
+                                            [options]="categoryOptions"
+                                            filter="true"
+                                            class="form-control-select select-type">
+                                        </p-dropdown>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-md-3 criteria-item">
+                                    <div class="form-group">
+                                        <label class="label">{{'langEditReportClass' | _translate }}</label>
+                                        <p-dropdown 
+                                            [formControl]="advancedGroup.controls[i].controls['reportClass']" 
+                                            [options]="classOptions"
+                                            filter="true"
+                                            class="form-control-select select-type"
+                                            (onChange)="onClassChange($event, i)">
+                                        </p-dropdown>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-md-3 criteria-item">
+                                    <div class="form-group">
+                                        <label class="label">{{'langEditReportOperator' | _translate }}</label>
+                                        <p-dropdown 
+                                            [formControl]="advancedGroup.controls[i].controls['reportOperator']" 
+                                            [options]="getOperatorOptionsByControlId(i)"
+                                            filter="true"
+                                            class="form-control-select select-type"
+                                            (onChange)="onOperatorChange(advancedGroup.controls[i].controls['reportOperator'], i)">
+                                        </p-dropdown>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-md-4 criteria-item" *ngIf="!checkReportOperator((advancedGroup.controls[i].controls['reportOperator']))">
+                                  <div class="form-group">
+                                    <label class="label">{{'langEditReportCriteriaValue' | _translate }}</label>
+                                    <input *ngIf="!classIsDateTime(advancedGroup.controls[i].controls['reportClassTypeName']) && !classIsNumber(advancedGroup.controls[i].controls['reportClassTypeName']) && !classIsObject(advancedGroup.controls[i].controls['reportClassTypeName'])"
+                                           [formControl]="advancedGroup.controls[i].controls['criteriaValue']"
+                                           type="text"
+                                           class="form-control critiralvalue_{{i}}"
+                                           [required]="checkRequiredBaseOnOperator(advancedGroup.controls[i].controls['criteriaValue'],advancedGroup.controls[i].controls['reportOperator'],i) && (!classIsPassword(advancedGroup.controls[i].controls['reportClassTypeName'], advancedGroup.controls[i].controls['criteriaValue']) || !classIsBool(advancedGroup.controls[i].controls['reportClassTypeName'], advancedGroup.controls[i].controls['criteriaValue']))"
+                                           [readonly]="classIsPassword(advancedGroup.controls[i].controls['reportClassTypeName'], advancedGroup.controls[i].controls['criteriaValue']) || classIsBool(advancedGroup.controls[i].controls['reportClassTypeName'], advancedGroup.controls[i].controls['criteriaValue']) ">
+                                 
+
+                                    <datetime *ngIf="classIsDateTime(advancedGroup.controls[i].controls['reportClassTypeName']) && !operatorIsDay(advancedGroup.controls[i].controls['reportOperator'].value)"
+                                              [formControl]="advancedGroup.controls[i].controls['criteriaValue']"
+                                              [datepicker]="{
+                                                icon: 'fa fa-calendar',
+                                                autoclose: true,
+                                                placeholder: 'Select Date',
+                                                autocomplete: false,
+                                                format: dateFormatForNg2Datetime }"
+                                              [timepicker]="false"
+                                              triggers="focus"
+                                              placement="bottom"
+                                              [required]="true"> 
+                                    </datetime>
+                                    <input *ngIf="classIsNumber(advancedGroup.controls[i].controls['reportClassTypeName'])"
+                                           [formControl]="advancedGroup.controls[i].controls['criteriaValue']"
+                                           type="number"
+                                           class="form-control"
+                                           required
+                                           min="0"
+                                           max="2147483647"
+                                           [required]="checkRequiredBaseOnOperator(advancedGroup.controls[i].controls['criteriaValue'],advancedGroup.controls[i].controls['reportOperator'],i) && (!classIsPassword(advancedGroup.controls[i].controls['reportClassTypeName'], advancedGroup.controls[i].controls['criteriaValue']) || !classIsBool(advancedGroup.controls[i].controls['reportClassTypeName'], advancedGroup.controls[i].controls['criteriaValue']))">
+
+                                    <datetime *ngIf="classIsDateTime(advancedGroup.controls[i].controls['reportClassTypeName']) && operatorIsRange(advancedGroup.controls[i].controls['reportOperator'])"
+                                              [formControl]="advancedGroup.controls[i].controls['criteriaValueEnd']"
+                                              [datepicker]="{
+                                                icon: 'fa fa-calendar',
+                                                autoclose: true,
+                                                placeholder: 'Select Date',
+                                                autocomplete: false,
+                                                format: dateFormatForNg2Datetime }"
+                                              [timepicker]="false"
+                                              triggers="focus"
+                                              placement="bottom" > 
+                                    </datetime>
+
+                                    <input *ngIf="classIsNumber(advancedGroup.controls[i].controls['reportClassTypeName']) && operatorIsRange(advancedGroup.controls[i].controls['reportOperator'])"
+                                           [formControl]="advancedGroup.controls[i].controls['criteriaValueEnd']"
+                                           type="number"
+                                           class="form-control mt-1"
+                                           required
+                                           min="0"
+                                           max="2147483647"
+                                          [required]="checkRequiredBaseOnOperator(advancedGroup.controls[i].controls['criteriaValue'],advancedGroup.controls[i].controls['reportOperator'],i) && (!classIsPassword(advancedGroup.controls[i].controls['reportClassTypeName'], advancedGroup.controls[i].controls['criteriaValue']) || !classIsBool(advancedGroup.controls[i].controls['reportClassTypeName'], advancedGroup.controls[i].controls['criteriaValue']))">
+
+                                    <p-dropdown *ngIf="operatorIsDay(advancedGroup.controls[i].controls['reportOperator'].value)"
+                                                [formControl]="advancedGroup.controls[i].controls['criteriaValue']"
+                                                [options]="getDayOptionsByOperatorType(advancedGroup.controls[i].controls['reportOperator'], i)"
+                                                (onChange)="onDayCriteriaChange(advancedGroup.controls[i].controls['criteriaValue'], i)"
+                                                filter="true" class="form-control-select select-type" > 
+                                    </p-dropdown>
+
+                                    <p-dropdown *ngIf="classIsObject(advancedGroup.controls[i].controls['reportClassTypeName'])"
+                                                [formControl]="advancedGroup.controls[i].controls['criteriaValue']"
+                                                [options]="getObjectOptionsByControlId(i)"
+                                                filter="true"
+                                                class="form-control-select select-type"  > 
+                                    </p-dropdown>
+
+                                    <input *ngIf="classIsDateTime(advancedGroup.controls[i].controls['reportClassTypeName']) && criteriaValueIsCustom(advancedGroup.controls[i].controls['criteriaValue'].value)"
+                                           [formControl]="advancedGroup.controls[i].controls['customDateValue']"
+                                           type="number"
+                                           class="form-control mt-1 custom-date-input"
+                                           min="1"
+                                           max="2147483647">
+
+                                    <p-dropdown *ngIf="classIsDateTime(advancedGroup.controls[i].controls['reportClassTypeName']) && criteriaValueIsCustom(advancedGroup.controls[i].controls['criteriaValue'].value)"
+                                                [formControl]="advancedGroup.controls[i].controls['customDuration']"
+                                                [options]="dateCriteriaCustomOptions"  filter="true"
+                                                class="form-control-select select-type custom-date-dropdown" > 
+                                    </p-dropdown>
+                                  </div>
+                                </div>  
+                                
+                                <div class="col-12 col-md-2 text-center">
+                                    <div class="">
+                                        <label class="label">{{'langOptions' | _translate }}</label>
+                                        <div class="mt-2">
+                                            <p style="position:absolute; bottom: 0.5rem">
+                                                <span (click)="movePosition(i, this.directionEnum.Previous)"
+                                                  class="float-right clear-right pointer">
+                                                  <i class="fas fa-sort-up"></i>
+                                                </span>
+                                                <span (click)="movePosition(i, this.directionEnum.Next)"
+                                                  class="float-right clear-right pointer">
+                                                  <i class="fas fa-sort-down"></i>
+                                                </span>
+                                            </p>
+                                            <a (click)="deleteCriteria(i)"
+                                                href="javascript:void(0)" 
+                                                class="m-1 text-danger">
+                                                <i 
+                                                    class="fas fa-trash-alt" 
+                                                    tooltip="Delete">
+                                                </i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </ng-container>
+
+                            <div class="col-12">
+                                <ul class="criteria-selector d-flex">
+                                    <li 
+                                        class="dropdown" 
+                                        dropdown 
+                                        placement="bottom right" 
+                                        [autoClose]="true">
+                                        <a 
+                                            dropdownToggle 
+                                            class="nav-link dropdown-toggle dropdown-toggle-notifications">
+                                            <i class="fas fa-plus"></i>
+                                        </a>
+                                        <ul *dropdownMenu class="dropdown-menu dropdown-menu-centre">
+                                            <li *ngFor="let item of criteriaOptions;let i=index;">
+                                                    <a   
+                                                        (click)="addCriteria(item)" 
+                                                        class="dropdown-item dropdown-item-width">
+                                                    &nbsp; {{ item.label }}
+                                                    </a>
+                                            </li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </div>                            
+                        </form>                        
+                    </div>
+
+                    <div class="modal-footer">
+                        <button 
+                            (click)="close()"
+                            class="btn btn-secondary" 
+                            type="button">      
+                            {{'langBack' | _translate }}
+                        </button>
+                        <button 
+                            (click)="search()"
+                            class="btn btn-success btn-fab">
+                            {{'langSearch' | _translate }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

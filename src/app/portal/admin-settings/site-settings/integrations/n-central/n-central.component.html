@@ -1,0 +1,264 @@
+<div class="widget" widget>
+  <div class="widget-body">
+
+    <widget-header icon="fa-cabinet" title="N-central API" 
+                   backLink="/app/admin-settings/site-settings/integrations" backText="{{'langBacktoIntegrations' | _translate }}">
+    </widget-header>
+
+    <div class="tabbable tabs-right mx-3">
+      <ul class="nav nav-tabs">
+
+        <li class="nav-item" *ngFor="let tab of tabs; let i = index" (click)="activeTab = i; switchTab(i)">
+          <a *ngIf="tab.Title == 'Settings'" class="nav-link" [ngClass]="{active: activeTab === i}">{{ tab.Title }}</a>
+          <a *ngIf="tab.Title != 'Settings'"
+             class="nav-link"
+             [ngClass]="{active: activeTab === i,'disabled': !configurationFilled}">{{ tab.Title }}</a>
+        </li>
+
+      </ul>
+
+      <br>
+
+      <div class="tab-content space-mobile-remove mx-3">
+
+        <div class="tab-pane btn-eye" *ngFor="let tab of tabs; let i = index"
+             [ngClass]="{active: activeTab === i, show: activeTab === i }">
+
+          <ng-container [ngSwitch]="i">
+
+            <ng-container *ngSwitchCase="0">
+
+              <form name="form" [formGroup]="configurationForm" (ngSubmit)="updateConfiguration()">
+                <div class="row mt-2">
+                  <div class="col-12 d-flex justify-content-start align-items-center all-tabs-show">                    
+                    <div class="d-inline-flex align-items-center checkbox-ios ml-1">
+                      <label class="switch m-0 mr-2" for="checkbox-ios-account">
+                        <input class="ios" type="checkbox" id="checkbox-ios-account" formControlName="NCCEnable"><i></i>
+                      </label>
+                    </div>
+                    <label class="label">{{'langEnableN-CentralCloud' | _translate }}</label>                    
+                  </div>
+
+                  <div class="col-12 mt-2">
+                    <div class="form-group">
+                      <label class="label">{{'langServer' | _translate }}</label>
+                      <input type="text" class="form-control" name="NCCServer" formControlName="NCCServer">
+                    </div>
+                  </div>
+
+                  <div class="col-12">
+                    <div class="form-group">
+                      <label class="label">{{'langUsername' | _translate }}</label>
+                      <input type="text" class="form-control" name="NCCUsername" formControlName="NCCUsername">
+                    </div>
+                  </div>
+
+                  <div class="col-12">
+                    <div class="form-group">
+                      <label class="label">{{'langPassword' | _translate }}</label>
+                      <input type="password" class="form-control" name="NCCPassword" autocomplete="new-password"
+                             formControlName="NCCPassword">
+                    </div>
+                  </div>
+
+                  <!--<div class="col-12 d-flex justify-content-start align-items-center all-tabs-show">                    
+                    <div class="d-inline-flex align-items-center checkbox-ios ml-1">
+                      <label class="switch m-0 mr-2" for="checkbox-ios-ncc">
+                        <input [checked]="ncModel.Tabs[3].NCCDeviceSyncDeletion.Value" (change)="onDeviceSyncDeletionChange($event.target.checked)" class="ios" type="checkbox" id="checkbox-ios-ncc" formControlName="NCCDelete"><i></i>
+                      </label>
+                    </div>
+                    <label class="label">{{'langDeleteN-CentralPortalDevice' | _translate }}</label>                    
+                  </div>-->
+
+                </div>
+
+                <div class="row mt-4">
+                  <div class="col-12 text-right">
+                    <button class="btn btn-primary btn-fab ml-2" type="button" [disabled]="!configurationForm.valid" (click)="testConfiguration()">
+                      {{'langTestN-CentralAPI' | _translate }}
+                    </button>
+                    <button class="btn btn-primary btn-fab ml-2" type="submit" [disabled]="!configurationForm.valid">{{'langUpdateSettings' | _translate }}</button>
+                  </div>
+                </div>
+
+              </form>
+
+            </ng-container>
+
+            <ng-container *ngSwitchCase="1">
+
+              <table *ngIf="siteMappings && siteMappings.ForeignSites.length" class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th width="200">
+                      {{'langSite' | _translate }}
+                    </th>
+                    <th>
+                      {{'langCompany' | _translate }}
+                    </th>
+                    <th width="200">
+                     {{'langSite' | _translate }}
+                    </th>
+                    <th>
+
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of siteMappings.ForeignSites; let ind = index">
+                    <td>{{ item.ForeignSiteName }}</td>
+                    <td>
+                      <select class="form-control"
+                              [(ngModel)]="item.MappedClientID" (ngModelChange)="item.MappedSiteID = undefined" [name]="item.ForeignTypeID">
+                        <option *ngFor="let d of companies" [value]="d.value">{{d.label}}</option>
+                      </select>
+
+                    </td>
+                    <td>
+                      <select (change)="siteMappingChange(item)" [disabled]="!+item.MappedClientID" class="form-control"
+                              [(ngModel)]="item.MappedSiteID" [name]="item.ForeignTypeID">
+                        <option *ngFor="let d of this.sitesByClientID[item.MappedClientID] || []" [value]="d.value">{{d.label}}</option>
+                      </select>
+
+                    </td>
+                    <td>
+                      <button *ngIf="+item.MappedSiteID && !item.FAILED" class="btn btn-primary btn-fab" type="button" (click)="unmapSite(item)">{{'langUnmap' | _translate }}</button>
+                      <button *ngIf="item.FAILED" class="btn btn-danger btn-fab" type="button" (click)="siteMappingChange(item)">{{'langRetry' | _translate}}</button>
+                    </td>
+                  </tr>
+
+                </tbody>
+              </table>
+
+              <div class="text-center" *ngIf="siteMappings && !siteMappings.ForeignSites.length">{{'langMappingslistisempty' | _translate }}.</div>
+
+            </ng-container>
+
+            <ng-container *ngSwitchCase="2">
+
+              <table *ngIf="typeMappings && typeMappings.ForeignTypes.length" class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>
+                      {{'langNcentral' | _translate }} {{'langType' | _translate }}
+                    </th>
+                    <th>
+                      {{'langPortal' | _translate }} {{'langDeviceType' | _translate }}
+                    </th>
+                    <th>
+                     {{'langDHCP' | _translate }}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of typeMappings.ForeignTypes">
+                    <td>{{ item.ForeignType }}</td>
+                    <td>
+                      <select (change)="deviceTypeMappingChange($event, item,false)" class="form-control"
+                              [(ngModel)]="item.DeviceTypeID" [name]="item.ForeignTypeID">
+                        <option *ngFor="let d of deviceTypeOptions" [value]="d.value">{{d.label}}</option>
+                      </select>
+
+                    </td>
+                    <td>
+                      <select (change)="deviceTypeMappingChange($event,item,true)" class="form-control" name="dhcp_{{item.ForeignTypeID}}" [(ngModel)]="item.DHCP">
+                        <option *ngFor="let d of dhcpOptions" [value]="d.value">{{d.label}}</option>
+                      </select>
+
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="text-center" *ngIf="typeMappings && !typeMappings.ForeignTypes.length">{{'langTypeslistisempty' | _translate }}.</div>
+
+            </ng-container>
+
+            <ng-container *ngSwitchCase="3">
+
+              <div class="tab-pane btn-eye" id="tab-imoprt-devices">
+                <div>
+                  <div class="col-12 d-flex justify-content-start align-items-center all-tabs-show" *ngIf="ncModel?.Tabs[3].NCCDeviceSyncDeletion.Display === true" style="margin-left:-55px">
+                    <form name="formImport" [formGroup]="importGroup">
+                      <div class="col-12 ml-0" *ngIf="ncModel?.Tabs[3].NCCDeviceSyncDeletion?.Display">
+                        <div class="form-group">
+                          <p-inputSwitch formControlName="NCCDelete" (onChange)="onDeviceSyncDeletionChange($event.checked)"></p-inputSwitch>
+                          <label class="label ml-4"
+                                 style="position: relative; bottom: 6px;">
+                            {{'langDeleteN-CentralPortalDevice' | _translate }}
+                          </label>
+                        </div>
+                      </div>
+
+                      <div class="col-12 ml-0">
+                        <div class="form-group">
+                          <p-inputSwitch formControlName="nccDisableSiteSync"
+                                         (onChange)="updateDisableSiteSync($event.checked ? 'on' : 'off')"></p-inputSwitch>
+                          <label class="label ml-4"
+                                 style="position: relative; bottom: 6px;">
+                            {{ ncModel.Tabs[3].NCCDisableSiteSync.Title }}
+                          </label>
+                        </div>
+                      </div>
+
+                      <div class="col-12 ml-0">
+                        <div class="form-group">
+                          <p-inputSwitch formControlName="nccUseDiscoveredName"
+                                         (onChange)="onDeviceUseDiscoveredNameChange($event.checked)"></p-inputSwitch>
+                          <label class="label ml-4"
+                                 style="position: relative; bottom: 6px;">
+                            {{ ncModel.Tabs[3].NCCUseDiscoveredName.Title }}
+                          </label>
+                        </div>
+                      </div>
+                    </form>
+                  </div>
+                  <div class="col-12 mt-2" style="margin-left:-55px">
+                    <button [ngClass]="{'disabled': isImportInProcess == true}" class="btn btn-primary btn-fab" type="button" (click)="getCustomerListForDeviceImport()">
+                      {{'langImport' | _translate }}
+                      {{'langObjectDevices' | _translate }}
+                    </button>
+                  </div>
+                  <div class="col-12 ml-0" style="margin-left:-55px">
+                    <table *ngIf="selectedDeviceImportList != null && selectedDeviceImportList.length > 0" class="table table-bordered table-striped">
+                      <thead>
+                        <tr>
+                          <th style="width:300px">
+                            {{'langCompanyName' | _translate }}
+                          </th>
+                          <th>
+
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let item of selectedDeviceImportList">
+                          <td style="width:300px">
+                            <a target="_blank" [routerLink]="['/app', 'companies', item.ClientID]">
+                              {{ item.CustomerName }}
+                            </a>
+                          </td>
+                          <td>
+                            <span class="spinner"><i class="fa fa-spinner fa-spin" *ngIf="item.ProcessStatus == ''"></i></span>
+                            <span [innerHTML]="item.Message" class="text-success" *ngIf="item.DevicesImported == true && item.Message != ''"></span>
+                            <span [innerHTML]="item.Message" class="text-danger" *ngIf="item.DevicesImported == false && item.Message != ''"></span>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+
+                  </div>
+                  <!--<div [innerHTML]="importDeviceResponse" class="col-12 mt-2" style="margin-left:-55px">
+                  </div>-->
+                </div>
+              </div>
+
+            </ng-container>
+
+          </ng-container>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

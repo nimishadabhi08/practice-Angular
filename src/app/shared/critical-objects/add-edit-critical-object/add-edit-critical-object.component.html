@@ -1,0 +1,169 @@
+<div 
+  bsModal 
+  #addEditCriticalObjectModal="bs-modal" 
+  class="modal fade" tabindex="-1" 
+  role="dialog"
+  aria-labelledby="mySmallModalLabel" 
+  aria-hidden="true">
+  <div 
+    class="model fade in show" 
+    role="dialog" 
+    aria-labelledby="dialog-auto-name">
+    <form>
+      <div class="modal-dialog modal-xl">
+        <div 
+          class="modal-content" 
+          style="min-height: 500px;">
+
+          <div class="modal-header">
+            <h4 
+              id="dialog-events-name"
+              class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span *ngIf="isEdit">{{'langEdit' | _translate }} {{'langFavorites' | _translate }}</span>
+              <span *ngIf="!isEdit">{{'langAdd' | _translate }} {{'langFavorites' | _translate }}</span>
+            </h4>
+            <button 
+              type="button" 
+              class="close pull-right" 
+              aria-label="Close" 
+              (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+
+          <div class="modal-body px-4">
+            <div 
+              [formGroup]="form"
+              class="row">
+
+              <!-- <div *ngIf="!isEdit" class="col-12">
+                <div class="form-group">
+                  <label class="label">Object</label>
+                  <input 
+                    formControlName="object" 
+                    type="text" 
+                    class="form-control">
+                  <div 
+                    class="form-control-feedback" 
+                    *ngIf="object.errors && (object.dirty || object.touched)">
+                    <small 
+                      *ngIf="object.errors.required" 
+                      class="text-danger">
+                      *Please provide an Object
+                    </small>
+                  </div>
+                </div>
+              </div> -->
+
+              <div class="col-12">
+                <div 
+                  *ngIf="isEdit" 
+                  class="form-group">
+                  <label class="label">{{'langObject' | _translate }}</label>
+                  <input 
+                    type="text" 
+                    class="form-control"
+                    value="{{ criticalObject.itemtype }} - {{ criticalObject.item }}"
+                    readonly>
+                </div>
+              </div>
+
+              <div 
+                *ngIf="!isEdit"
+                class="col-12">
+
+                <div class="form-group">
+                  <label class="label">{{'langObject' | _translate }}</label>
+                  <div class="input-group w-100 input-group-no-border search-border">
+                    <input 
+                      type="text" 
+                      name="relationship" 
+                      class="form-control" 
+                      [value]="relationship"
+                      placeholder="{{'langProvideObjectName' | _translate }}..."
+                      #objectElement
+                      (keyup)="delayAction(objectElement, search, [$event])"
+                      (click)="isRelationshipSearch=false"
+                      required>
+                    <div 
+                      class="form-control-feedback" 
+                      *ngIf="object.errors && (object.dirty || object.touched)">
+                      <small 
+                        *ngIf="object.errors.required" 
+                        class="text-danger">
+                        *{{'langProvideObjectName' | _translate }}
+                      </small>
+                    </div>
+                    <span class="input-group-append">
+                      <span class="input-group-text">
+                        <i class="far fa-search"></i>
+                      </span>
+                    </span>
+                    <div *ngIf="isSearchObject && !isRelationshipSearch"
+                      class="spinner-border spinner-border-sm">
+                    </div>                  
+                  </div>
+  
+                  <div *ngIf="searchResult?.length > 0 && !isRelationshipSearch">
+                    <ul class="relation_li search-list dropwodn-style new_search">
+                      <li *ngFor="let result of searchResult">
+                        <a class="result-list" (click)="selectObject(result)">
+                          <i 
+                            class="fa" 
+                            [ngClass]="result.icon">
+                          </i>
+                          <p>{{result?.itemType}} - {{result?.name}} </p>
+                          <p> {{result?.description}} </p>
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+
+                </div>
+              </div>              
+
+              <div class="col-12">
+                <div class="form-group">
+                  <p-inputSwitch formControlName="showForAllUsers"></p-inputSwitch>
+                  <label 
+                    class="label ml-4" 
+                    style="position: relative; bottom: 6px;">
+                    {{'langShowforAllUsers' | _translate }}
+                  </label>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langNotes' | _translate }}</label>
+                  <input 
+                    formControlName="notes" 
+                    type="text" 
+                    class="form-control">
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="modal-footer">
+            <button 
+              class="btn btn-secondary" 
+              type="button" 
+              (click)="close()">
+              {{'langBack' | _translate }}
+            </button>
+            <button 
+              class="btn btn-danger btn-fab" 
+              type="button" 
+              (click)="saveAndClose()">
+              {{'langSaveClose' | _translate }}
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

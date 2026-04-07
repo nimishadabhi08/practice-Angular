@@ -1,0 +1,111 @@
+<div class="card-body row" *ngIf="isAddRelationShip">
+
+    <div class="col-12">
+        <div class="form-group">
+            <label class="label">{{'langSelectcompanytosearch' | _translate }} <a *ngIf="isCompanySearchAll" class="result-list" (click)="searchAllCompanyClicked.emit($event)">({{'langSelectsearchall' | _translate }})</a></label> 
+            <company-search-bar
+                name="searchCompanyBar"
+                [selectedCompany]="objectCompany"
+                (selectedCompanyChange)="onSelectedCompanyChange($event)">
+            </company-search-bar>
+        </div>
+    </div>
+
+    <hr style="width:100%">
+
+    <h4 class="col-12">{{ 'langSearchForObjects' | _translate }}</h4>
+
+    <div class="col-12 col-sm-4 col-md-5">
+        <label class="label">{{'langEnterItemToSearch' | _translate }}</label>
+        <div class="input-group w-100  input-group-no-border search-border">
+            <input type="text" name="relationship" class="form-control" #allObjects [(ngModel)]="relationshipType"
+                placeholder="{{'langEnterAccountContactDeviceEtctorelate' | _translate }}"
+                (ngModelChange)="delayRelationshipTypeChange.emit({allObjects: allObjects, event: [$event]}); relationshipTypeChange.emit($event)"  autocomplete="off">
+            <span class="input-group-append">
+                <span class="input-group-text">
+                    <i class="far fa-search"></i>
+                </span>
+            </span>
+            <div *ngIf="isRelationshipSearch" class="spinner-border spinner-border-sm"></div>
+        </div>
+        <div *ngIf="searchResult?.length > 0">
+            <ul class="relation_li search-list dropwodn-style new_search">
+                <li *ngFor="let result of searchResult">
+                    <a class="result-list" (click)="selectRelation.emit({ result: result, val: 3 })">
+                        <i [ngClass]="result.icon"> </i>
+                        <p>{{result?.caption}} </p>
+                        <p> {{result?.description}} </p>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-md-5">
+        <div class="form-group">
+            <label class="label">{{'langRelationshipNotes' | _translate}}</label>
+            <textarea type="text" name="rNotes" class="form-control" placeholder="{{'langEnterNotesHere' | _translate }}"
+                [(ngModel)]="relationshipNote" (ngModelChange)="relationshipNoteChange.emit($event)"></textarea>
+        </div>
+    </div>
+    <div class="col-12 col-sm-2 col-md-2">
+        <label>&nbsp;</label><br />
+        <button type="button" class="btn btn-primary btn-fab" (click)="addRelation.emit(relationshipAdd)">
+            {{'langAdd' | _translate }}
+        </button>
+    </div>
+
+    <hr style="width:100%">
+
+    <h4 class="col-12">{{ 'langListObjects' | _translate }} <span *ngIf="isCompanySearchAll"> - {{objectCompanyName}}</span></h4>
+
+    <div class="col-12 object-list-container">
+        <div class="form-group">
+            <ng-select id="selectObjects" [options]="select2Options" name="selectObjects" appendTo=".object-list-container"
+                (valueChanged)="selectObjectsChanged.emit($event)" [data]="select2Data">
+            </ng-select>
+        </div>
+    </div>
+    <div *ngIf="!emptyRelationships && objectList?.length> 0" class="col-12">
+        <input class="form-control" type="text" id="searchRelationhipInput" (keyup)="searchRelationshipTable($event)" placeholder="Search for relationship.." title="Type in a relationship">
+    </div>
+    <div *ngIf="!emptyRelationships" class="col-12 mt-1">
+            <div *ngIf="objectList?.length> 0">
+                <table class="table table-bordered" id="objetListTable">
+                    <thead>
+                        <tr>
+                            <th> </th>
+                            <th>{{ langRelationships | _translate }}</th>
+                            <th *ngIf="!typeSite && !typeCompany">{{'langType' | _translate }}</th>
+                            <th *ngIf="!typeCompany">{{'langDescription' | _translate }}</th>
+                            <th *ngIf="!typeDocument">{{'langNotes' | _translate }}</th>
+                        </tr>
+                    </thead>
+                    <tbody id="objectListData">
+                        <tr *ngFor="let object of objectList;let i=index">
+                            <td>
+                                <p-checkbox [name]="'check'+i" binary="true" [(ngModel)]="object.checked"
+                                    (click)="changeState.emit(object)">
+                                </p-checkbox>
+                            </td>
+                            <td>
+                                {{object.name}}
+                            </td>
+                            <td *ngIf="!typeSite && !typeCompany">
+                                {{object.type}}
+                            </td>
+                            <td *ngIf="!typeCompany">
+                                {{object.description}}
+                            </td>
+                            <td *ngIf="!typeDocument">
+                                <input type="text" class="form-control" [name]="'objNote'+i"
+                                    (change)="changeState.emit(object)" [(ngModel)]="object.note">
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div *ngIf="objectList?.length == 0" class="text-center m-5 font-weight-bold">
+                {{'langNoData' | _translate }}
+            </div>
+        </div>
+</div>

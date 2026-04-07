@@ -1,0 +1,80 @@
+<ng-container *ngIf="(issuesList$ | async).length">
+<button data-toggle="collapse" class="widget panel-header ml-auto" data-target="#collapseOpenedIssues">Click here to toggle Open Issues</button>    
+    <div class="widget collapse show" id="collapseOpenedIssues">                
+        <h4> {{'langOpenIssues' | _translate }} </h4>
+
+        <p-table #dataTable selectionMode="multiple" [value]="(issuesList$ | async)" [scrollable]="true"
+            ScrollWidth="100%" [rowTrackBy]="trackBy">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th width="80px">
+                        {{'langTrack' | _translate }}
+                    </th>
+                    <th>
+                        {{'langCompany' | _translate }}
+                    </th>
+                    <th class="description-td">
+                        {{'langIssue' | _translate }}
+                    </th>
+                    <th class="description-td">
+                        {{'langInteraction' | _translate }}
+                    </th>
+                    <th class="description-td" width="150px">
+                        {{'langDateOpened' | _translate }}
+                    </th>
+                    <th class="description-td">
+                        {{'langStatus' | _translate }}
+                    </th>
+                    <th width="120px" text-align="center">
+                        Close Issue
+                    </th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-record="$implicit" let-rowIndex="rowIndex">
+                <tr [ngClass]="{'in-progress': record.status}">
+                    <td width="80px">
+                        <div class="width-option">
+                            <div class="display-inline-block checkbox-ios">
+                                <label class="form-check-label" for="start-tracking-checkbox-{{rowIndex}}"
+                                    class="switch">
+                                    <input class="form-check-input" type="checkbox" [ngModel]="record.status"
+                                        (ngModelChange)="switchTrackingState(record, $event)" class="ios"
+                                        id="start-tracking-checkbox-{{rowIndex}}"><i></i>
+                                </label>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        {{ record.clientname }}
+                    </td>
+                    <td class="description-td">
+                        {{ record.hostname }}
+                    </td>
+                    <td>
+                        <ng-container *ngIf="!editArea.edit && !record.status">
+                            <span>{{ record.statusdetails }}</span>
+                            <i class="fas fa-edit pull-right"
+                                (click)="editArea.enable(record.statusdetails)"></i>
+                        </ng-container>
+
+                        <app-text-area-edit [keepOpen]="record.status" #editArea (onSave)="addNote($event, record, editArea)"></app-text-area-edit>
+                    </td>
+                    <td class="description-td" width="150px">
+                        {{ record.submitdate | date: 'M/d/yyy' }}
+                    </td>
+                    <td class="description-td">
+                        <ng-select id="grouped-select" *ngIf="(statuses$ | async).length" [value]="record.statusid"
+                            (valueChanged)="record.statusid !== $event.value && changeIssueStatus(record, $event)"
+                            [data]="statuses$ | async" [options]="select2Options" [width]="'100%'"></ng-select>
+                    </td>
+                    <td width="120px">
+                        <i title="Close issue" class="fa fa-times close-row" (click)="closeIssue(record)"></i>
+                    </td>
+                </tr>
+
+            </ng-template>
+        </p-table>
+
+    </div>
+
+</ng-container>

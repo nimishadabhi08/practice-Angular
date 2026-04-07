@@ -1,0 +1,21 @@
+export enum ListingType {
+  Devices = 'Devices',
+  Configurations = 'Configurations',
+  ConfigObject = 'ConfigObject',
+  DocumentRepositories = 'Document Repositories',
+  KB = 'Knowledge Base Articles',
+  Contacts = 'Contacts',
+  FormInstances = 'Form Instances',
+  Form = 'Form',
+  Agreements = 'Agreements',
+  Accounts = 'Accounts',
+  Company = 'Company',
+  Cabinets = 'Cabinets',
+  Facilities = 'Facilities',
+  Sites = 'Sites',
+  IPNetworks = 'IP Networks',
+  Network = 'Network',
+  List = 'List',
+  Password = 'Password',
+  Service = 'Service'
+}

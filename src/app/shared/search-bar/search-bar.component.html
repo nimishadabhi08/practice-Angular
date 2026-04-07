@@ -1,0 +1,41 @@
+<div class="search-bar-container" outsideClick (clickOutside)="onClickOutside()">
+  <div class="input-group input-group-no-border search-border" [ngClass]="{'mg-bottom': noMargin}">
+    <input (keyup)="onSearchKeyup($event)" *ngIf="!companyError"
+           (click)="onInputClick()"
+           type="text"
+           class="form-control"
+           [placeholder]="placeholder"
+           [(ngModel)]="searchValue"
+           [readonly]="readonly"
+           [disabled]="disabled">
+    <input (keyup)="onSearchKeyup($event)" *ngIf="companyError"
+           (click)="onInputClick()"
+           type="text" required
+           class="form-control"
+           [placeholder]="placeholder"
+           [(ngModel)]="searchValue"
+           [readonly]="readonly"
+           [disabled]="disabled" name="company" #company="ngModel"
+           [ngClass]="{'has-error': (!selectedOption && (company.dirty || company.touched || companyError))}">
+    <span *ngIf="selectedOption" class="search-bar-close" (click)="onClose()">
+      <i class="far fa-close"></i>
+    </span>
+    <span class="input-group-append">
+      <span class="input-group-text">
+        <i class="far fa-search"></i>
+      </span>
+    </span>
+  </div>
+    <div *ngIf="results?.length > 0 && !hideResults">
+        <ul class="search-list dropwodn-style search-bar-results-container">
+            <li *ngFor="let result of results">
+                <a class="result-list" (click)="onResultSelected(result)">
+                    <i class="fa" [ngClass]="result.icon"> </i>
+                    <p *ngIf="result && result.itemType == 'Company' && includeCompanyInLabel"> {{ result && result[optionLabel] }} </p>
+                    <p *ngIf="result && result.itemType != 'Company' && includeCompanyInLabel"> {{ result && result[optionLabel] + " - " + result.clientName  }} </p>
+                    <p *ngIf="!includeCompanyInLabel"> {{ result && result[optionLabel]  }} </p>
+                </a>
+            </li>
+        </ul>
+    </div>
+</div>

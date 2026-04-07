@@ -1,0 +1,26 @@
+<div *ngIf="field || item">
+  <!--<div *ngIf="draftExists"
+       class="alert alert-warning"
+       role="alert">
+    <span class="text-dark">
+      {{ discardDraftText }}
+    </span>
+    <span>
+      <a (click)="discardDraft()"
+         href="javascript:void(0)"
+         class="alert-link">
+        {{'langDiscardDraft' | _translate }}
+      </a>
+    </span>
+  </div>-->
+
+  <div [id]="getSheetControlID(false)"></div>
+
+  <!--<app-confirmation [Show]="isConfirmation"
+                    [Id]="confirmationId"
+                    [Message]="confirmationMessage"
+                    [MessageHeader]="confirmationMessageHeader"
+                    (confirm)="confirmationEvent($event)"
+                    (cancel)="closeConfirmation()">
+  </app-confirmation>-->
+</div>

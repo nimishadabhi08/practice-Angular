@@ -1,0 +1,257 @@
+<div bsModal #clausesModal="bs-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel"
+     aria-hidden="true" id="EditModal">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog modal-xl" style="max-width:1300px !important">
+      <div class="modal-content" style="min-height: 500px;">
+
+        <div class="modal-header">
+          <h4 id="dialog-events-name"
+              class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+            <span>{{'langRuleClauseFor' | _translate }} {{ name }}</span>
+          </h4>
+          <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+
+        <div class="modal-body px-4">
+          <div [formGroup]="advancedGroup" class="col-12">
+            <ng-container *ngFor="let item of criteriaList; let i = index" [formGroupName]="i">
+
+              <div *ngIf="i !== 0" class="col-12 mb-1">
+                <ul class="criteria-selector d-flex selected-criteria-option">
+                  <li class="dropdown"
+                      dropdown
+                      placement="bottom right"
+                      [autoClose]="true">
+                    <a dropdownToggle
+                       class="selected-criteria-option-text">
+                      {{ advancedGroup.controls[i].controls['criteriaOption'].value }}
+                    </a>
+                    <ul *dropdownMenu class="dropdown-menu dropdown-menu-right">
+                      <li *ngFor="let item of criteriaOptions">
+                        <a (click)="changeCondition(item, i)"
+                           class="dropdown-item dropdown-item-custom">
+                          &nbsp; <p>{{ item.label }}</p>
+                        </a>
+                      </li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="row">
+                <div class="col-12 col-md-3">
+                  <div class="form-group">
+                    <label>{{ clausesModel?.ClauseType.Title }}</label>
+                    <p-dropdown [formControl]="advancedGroup.controls[i].controls['clauseType']"
+                                [options]="clauseTypeOptions"  filter="true"
+                                class="form-control-select"></p-dropdown>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-3">
+                  <div class="form-group">
+                    <label>{{ clausesModel?.Description.Title }}</label>
+                    <input [formControl]="advancedGroup.controls[i].controls['description']"
+                           type="text"
+                           required
+                           class="form-control"
+                           placeholder="{{ clausesModel?.Description.Placeholder }}">
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-3">
+                  <div class="form-group">
+                    <label>{{'langAppliedToUserType' | _translate }}</label>
+                    <p-dropdown [formControl]="advancedGroup.controls[i].controls['userType']"
+                                [options]="userTypeOptions" filter="true"
+                                class="form-control-select"></p-dropdown>
+
+                  </div>
+                </div>
+                <div class="col-12 col-md-3">
+                  <div class="form-group pt-4">
+                    <label></label>
+                    <a (click)="onDeleteClause(i)"
+                       href="javascript:void(0)"
+                       class="m-1 text-danger">
+                      <i class="fas fa-trash-alt"
+                         tooltip="Delete">
+                      </i>
+                    </a>
+                  </div>
+
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-12 col-md-3">
+                  <div class="form-group">
+                    <div class="form-group">
+                      <label>{{'langObjectCategory' | _translate }}</label>
+                      <p-dropdown [formControl]="advancedGroup.controls[i].controls['ObjectCategory']" [options]="objectCategory" filter="true"
+                                  class="form-control-select"></p-dropdown>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-md-3" *ngIf="advancedGroup.controls[i].controls['ObjectCategory'].value">
+                  <div class="form-group">
+                    <div class="form-group">
+                      <label>{{'langObject' | _translate }}</label>
+                      <div class="input-group w-100  input-group-no-border search-border">
+                        <input type="text" name="relationship{{i}}" class="form-control" [ngModelOptions]="{standalone: true}" #relation [(ngModel)]="advancedGroup.controls[i].controls['searchValue'].value"
+                               placeholder="{{'langEnterAccountContactDeviceEtctorelate' | _translate }}"
+                               (input)="delayAction(relation, searchAllObjects, [advancedGroup.controls[i].controls['ObjectCategory'].value,i])"
+                               autocomplete="off">
+                        <span class="input-group-append">
+                          <span class="input-group-text">
+                            <i class="far fa-search"></i>
+                          </span>
+                        </span>
+                        <!--<div *ngIf="isRelationshipSearch" class="spinner-border spinner-border-sm"></div>-->
+                      </div>
+                      <div *ngIf="searchResult?.length > 0 && seachObjectIndex == i">
+                        <ul style="top:45px !important;left:20px" class="relation_li search-list dropwodn-style new_search mt-3">
+                          <li *ngFor="let result of searchResult" (click)="selectObject(result,i)">
+                            <a class="result-list">
+                              <i [ngClass]="result.icon"> </i>
+                              <p>{{result?.caption}} </p>
+                              <p> {{result?.description}} </p>
+                            </a>
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-md-3" *ngIf="!advancedGroup.controls[i].controls['ObjectCategory'].value">
+                  <div class="form-group">
+                    <label>{{ clausesModel?.NumberOfCompanyAccess.Title }}</label>
+                    <input  [formControl]="advancedGroup.controls[i].controls['numberOfCompanyAccess']"
+                           type="number"
+                           class="form-control" placeholder="{{ clausesModel?.NumberOfCompanyAccess.Placeholder }}">
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-3" *ngIf="!advancedGroup.controls[i].controls['ObjectCategory'].value">
+                  <div class="form-group">
+                    <label>{{ clausesModel?.NumberOfPasswordAccess.Title }}</label>
+                    <input type="number" [formControl]="advancedGroup.controls[i].controls['numberOfPasswordAccess']" 
+                           class="form-control" placeholder="{{ clausesModel?.NumberOfPasswordAccess.Placeholder }}">
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-3" *ngIf="advancedGroup.controls[i].controls['clauseType'].value == 1">
+                  <div class="form-group">
+                    <label>{{ clausesModel?.AccessBefore.Title }}</label>
+                    <datetime [formControl]="advancedGroup.controls[i].controls['accessBefore']"
+                              class="par-time-picker" [datepicker]="false"
+                              [timepicker]="{ icon: 'fa fa-clock-o' }">
+                    </datetime>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-3" *ngIf="advancedGroup.controls[i].controls['clauseType'].value == 1">
+                  <div class="form-group">
+                    <label>{{ clausesModel?.AccessAfter.Title }}</label>
+
+                    <datetime [formControl]="advancedGroup.controls[i].controls['accessAfter']"
+                              class="par-time-picker" [datepicker]="false"
+                              [timepicker]="{ icon: 'fa fa-clock-o' }">
+                    </datetime>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-3" *ngIf="advancedGroup.controls[i].controls['clauseType'].value == 2">
+                  <div class="form-group">
+                    <label>{{ clausesModel?.WithInHours.Title }}</label>
+                    <input numbersOnly [formControl]="advancedGroup.controls[i].controls['withinHours']" type="text"
+                           class="form-control" placeholder="{{ clausesModel?.WithInHours.Placeholder }}">
+                  </div>
+                </div>
+
+              
+                <div class="col-12 col-md-3">
+                  <div class="form-group">
+                    <label>{{'langAppliedToUser' | _translate }}</label>
+                    <p-dropdown [formControl]="advancedGroup.controls[i].controls['userID']" [options]="userOptions" filter="true"
+                                class="form-control-select"></p-dropdown>
+
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-3">
+                  <div class="form-group">
+                    <div class="form-group">
+                      <label>{{'langAppliedToGroup' | _translate }}</label>
+                      <p-dropdown [formControl]="advancedGroup.controls[i].controls['groupID']" [options]="groupOptions" filter="true"
+                                  class="form-control-select"></p-dropdown>
+
+                    </div>
+
+
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-3">
+                  <div class="form-group">
+                    <label>{{ clausesModel?.ActionType.Title }}</label>
+                    <p-dropdown [formControl]="advancedGroup.controls[i].controls['actionType']" [options]="actionTypeOptions" filter="true"
+                                class="form-control-select"></p-dropdown>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-3" *ngIf="advancedGroup.controls[i].controls['actionType'].value == 1">
+                  <div class="form-group">
+                    <label>{{ clausesModel?.NotificationEmail.Title }}</label>
+                    <input [formControl]="advancedGroup.controls[i].controls['notificationEmail']"
+                           type="text"
+                           class="form-control" placeholder="{{ clausesModel?.NotificationEmail.Placeholder }}">
+                  </div>
+                </div>
+              </div>
+
+
+            </ng-container>
+
+            <div class="col-12">
+              <ul class="criteria-selector d-flex">
+                <li class="dropdown"
+                    dropdown
+                    placement="bottom right"
+                    [autoClose]="true">
+                  <a dropdownToggle
+                     class="nav-link nav-link-custom dropdown-toggle dropdown-toggle-notifications">
+                    <i class="fas fa-plus"></i>
+                  </a>
+                  <ul *dropdownMenu class="dropdown-menu dropdown-menu-right">
+                    <li *ngFor="let item of criteriaOptions;let i=index;">
+                      <a (click)="addRuleClause(item)"
+                         class="dropdown-item dropdown-item-custom">
+                        &nbsp; <p>{{ item.label }}</p>
+                      </a>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" (click)="close()">Cancel</button>
+          <button class="btn btn-primary btn-fab ml-2" type="button" (click)="onSubmit()">Submit</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<security-rule-edit-clause #editClauseModal></security-rule-edit-clause>
+
+<app-confirmation [Show]="isConfirmation" [Id]="confirmationId" [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader" (confirm)="confirmationEvent($event)" (cancel)="closeConfirmation()">
+</app-confirmation>
+

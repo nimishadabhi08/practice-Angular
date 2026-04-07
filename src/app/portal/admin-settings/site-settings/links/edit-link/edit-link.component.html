@@ -1,0 +1,115 @@
+<div 
+  bsModal 
+  #editLinkModal="bs-modal" 
+  class="modal fade" 
+  tabindex="-1" 
+  role="dialog"
+  aria-labelledby="mySmallModalLabel" 
+  aria-hidden="true">
+  <div 
+    class="model fade in show" 
+    role="dialog" 
+    aria-labelledby="dialog-auto-name">
+    <form>
+      <div class="modal-dialog modal-xl">
+        <div 
+          class="modal-content" 
+          style="min-height: 500px;">
+
+          <div class="modal-header">
+            <h4 
+              id="dialog-events-name"
+              class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span>{{'langEdit' | _translate }} {{'langLink' | _translate }}</span>
+            </h4>
+            <button 
+              type="button" 
+              class="close pull-right" 
+              aria-label="Close" 
+              (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+
+          <div 
+            class="modal-body px-4" 
+            [formGroup]="editLinkGroup">
+            <div class="row">
+              <div class="col-12">
+                <div class="form-group pt-1">
+                  <label class="label">{{'langMENUITEM' | _translate }}</label>
+                  <input formControlName="menuItem"
+                         type="text"
+                         class="form-control"
+                         required>
+                  <div *ngIf="menuItem.invalid && (menuItem.dirty || menuItem.touched)">
+                    <div class="text-danger"
+                         *ngIf="menuItem.errors.required">
+                      {{'langPleaseprovideaMenuItem' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group pt-1">
+                  <label class="label">{{'langURL' | _translate }}</label>
+                  <input formControlName="url"
+                         type="text"
+                         class="form-control"
+                         required>
+                  <div *ngIf="url.invalid && (url.dirty || url.touched)">
+                    <div class="text-danger"
+                         *ngIf="url.errors.required">
+                      {{'langPleaseprovideaurl' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label>{{'langLinkTarget' | _translate }}</label>
+                  <p-dropdown [options]="linkTargets"
+                              optionLabel="Text"
+                              optionValue="Value"
+                              placeholder="{{ 'langSelectLinkTarget' | _translate }}"
+                              [(ngModel)]="selectedLinkTarget"
+                              id="opentype" class="form-control-select select-type" [ngModelOptions]="{standalone: true}">
+                  </p-dropdown>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="form-group">
+                  <label>{{'langSelectExternalGroup' | _translate }}</label>
+                  <p-dropdown [options]="externalLinkGroups"
+                              optionLabel="LinkGroupName" optionValue="LinkGroupID" filter="true"
+                              placeholder="{{ 'langSelectExternalGroup' | _translate }}"
+                              [(ngModel)]="selectedExternalGroup" [ngModelOptions]="{standalone: true}"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button 
+              class="btn btn-secondary" 
+              type="button" 
+              (click)="close()">
+              {{'langBack' | _translate }}
+            </button>
+            <button 
+              (click)="saveAndClose()"
+              class="btn btn-success btn-fab" 
+              type="button">
+              {{'langSaveClose' | _translate }}
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

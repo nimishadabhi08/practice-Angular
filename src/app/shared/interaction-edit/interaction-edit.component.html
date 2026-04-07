@@ -1,0 +1,97 @@
+<form>
+    <div class="row">
+        <div class="col-12 col-sm-6" *ngIf="!isHiddenField('FollowUpBy')">
+            <div class="form-group adjst-input-width">
+                <label class="label">{{'langReviewRequiredBy' | _translate }}</label>
+                <p-dropdown 
+                    [options]="userList" 
+                    name="users" 
+                    filter="true" 
+                    class="form-control-select"
+                    [(ngModel)]="followUpBy"
+                    (onChange)="followUpByChange.emit(followUpBy)">
+                </p-dropdown>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6" *ngIf="!isHiddenField('FollowUpDate')">
+            <div class="form-group expire_date">
+                <label class="label">{{'langDueDate' | _translate }}</label>
+                <datetime 
+                    name="datetime" 
+                    id="datetimepicker2i" 
+                    date-format="MM/DD/YYYY" 
+                    parse-format="MM/DD/YYYY"
+                    [datepicker]="{ icon: 'fa fa-calendar', autoclose:true, clearBtn: true,placeholder:'Select Date', autocomplete:false, format: dateFormatForNg2Datetime}" 
+                    [(ngModel)]="followUpDate"
+                    [timepicker]="false"
+                    (ngModelChange)="followUpDateChange.emit(followUpDate)">
+                </datetime>
+            </div>
+        </div>
+
+        <div class="col-12" *ngIf="followUpBy > 0 && !isHiddenField('workhistorynote')">
+          <p class="w-100 text-center text-danger">{{ 'langInteractionNotifyUser' | _translate }} {{ followUpName }}</p>
+        </div>
+
+        <div class="col-12" *ngIf="!isHiddenField('workhistorynote')">
+            <div class="form-group">
+                <label class="label">{{'langInteractionNotes' | _translate }}</label>
+                <textarea 
+                    class="form-control" 
+                    rows="5" 
+                    name="note" 
+                    [(ngModel)]="note"
+                    (ngModelChange)="noteChange.emit(note)">
+                </textarea>
+            </div>
+        </div>
+        <div class="col-12"  *ngIf="isAdd">
+          <button class="btn btn-success btn-fab float-right" type="submit">{{'langSave' | _translate }}</button>
+        </div>
+
+        <div class="col-12">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th width="20%">{{'langName' | _translate }}</th>
+                        <th width="20%">{{'langDateTime' | _translate }}</th>
+                        <th>{{'langInteraction' | _translate }}</th>
+                        <th>{{'langOptions' | _translate }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let interaction of interactions; let i = index">
+                        <td width="20%">
+                            {{interaction.Name}}
+                        </td>
+                        <td width="20%">
+                            {{ moment(interaction.SubmitDate).format(dateFormatForMoment) }}
+                            {{ interaction.SubmitTime | date: "HH:mm:ss a" }}
+                        </td>
+                        <td>
+                          <div [innerHtml]="replaceData(interaction.Note)"></div> 
+                        </td>
+                        <td>
+                            <a 
+                                href="javascript:void(0)" 
+                                *ngIf="currentUser.delpermissions"
+                                (click)="deleteInteraction(interaction)" 
+                                tooltip="{{'langDelete' | _translate }}" 
+                                class="m-1 text-danger">
+                                <i class="fas fa-trash-alt"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    <tr *ngIf="interactions.length == 0">
+                        <td 
+                            colspan="4" 
+                            class="text-center"> 
+                            {{'langNoData' | _translate }}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</form>

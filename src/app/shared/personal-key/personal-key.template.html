@@ -1,0 +1,95 @@
+<div class="row mt-4" *ngIf="response.PersonalKeyChallengeFound">
+
+  <form (ngSubmit)="checkPersonalKey()"
+        class="w-100">
+    <div class="col-12">
+      <div *ngIf="response.AccessDocumentText"
+           class="form-group">
+        <h5>{{ response.AccessDocumentText.Title }}</h5>
+        <input [(ngModel)]="personalKey"
+               type="password"
+               class="form-control"
+               name="personalKey"
+               placeholder="{{ response.AccessDocumentText.Placeholder }}">
+      </div>
+      <div *ngIf="response.AccessPasswordText"
+           class="form-group">
+        <h5>{{getAccessDocumentTitle(response.AccessPasswordText.Title)}}</h5>
+        <input [(ngModel)]="personalKey"
+               type="password"
+               class="form-control"
+               name="personalKey"
+               placeholder="{{ response.AccessPasswordText.Placeholder }}">
+      </div>
+    </div>
+    <div class="col-12 mt-2">
+      <button class="btn btn-primary btn-fab"
+              type="submit">
+        {{ response.EnterPersonalKeyButtonText }}
+      </button>
+      <div class="form-check mt-1 mb-2">
+        <input [checked]="rememberKey" class="form-check-input" id="rememberKey" (change)="rememberKeyChange($event)" [(ngModel)]="rememberKey" type="checkbox">
+        <label class="form-check-label" for="rememberKey">
+          {{'langRememberMyPasswordPersonalKey' | _translate }}
+        </label>
+      </div>
+    </div>
+    
+  </form>
+
+  <div class="col-12">
+    <a href="javascript:void(0);" (click)="resetPersonalKey()">{{'langReset' | _translate }}</a>&nbsp;|&nbsp;
+    <a href="javascript:void(0);" *ngIf="response.Hint != ''" (click)="getHint()">{{'langHint' | _translate }}</a>
+    <a href="javascript:void(0);" *ngIf="response.Hint == ''" (click)="showAddHint = true;resetPersonalKeyResponse=''">{{'langAdd' | _translate }} {{'langHint' | _translate }}</a>
+
+    <span class="ml-2" style="font-size:16px" *ngIf="encryptedHint != ''">{{encryptedHint}}</span>
+  </div>
+  <div class="col-12 mt-3" *ngIf="showAddHint">
+    <form class="form-inline mt-2">
+      <div class="form-group mb-2">
+        <input [(ngModel)]="newhint"
+               type="text" class="form-control"
+               name="newhint">
+      </div>
+      <button (click)="addHint()" class="btn btn-primary btn-fab ml-2"
+              type="button">
+        {{'langAdd' | _translate }}
+      </button>
+    </form>
+  </div>
+  <div class="col-12 mt-3" *ngIf="resetPersonalKeyResponse != ''">
+    <span [innerHTML]="resetPersonalKeyResponse"></span>
+    <form class="form-inline mt-2">
+      <div class="form-group mb-2">
+        <input [(ngModel)]="resetCode"
+               type="text" class="form-control"
+               name="resetCode">
+      </div>
+      <button (click)="submitResetCode()" class="btn btn-primary btn-fab ml-2"
+              type="button">
+        {{'langReset' | _translate }}
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="row" *ngIf="!response.PersonalKeyChallengeFound">
+  <div class="col-12">
+    <div class="form-group">
+      <h5>{{ response.Password.Title }}</h5>
+      <input [(ngModel)]="personalKey"
+             type="password" class="form-control"
+             name="personalKey"
+             placeholder="{{ response.Password.Placeholder }}">
+
+    </div>
+  </div>
+  <div class="row mt-4">
+    <div class="col-12 text-right">
+      <button (click)="addPersonalKey()" class="btn btn-primary btn-fab ml-2"
+              type="button">
+        {{ response.AddPersonalKeyButtonText }}
+      </button>
+    </div>
+  </div>
+</div>

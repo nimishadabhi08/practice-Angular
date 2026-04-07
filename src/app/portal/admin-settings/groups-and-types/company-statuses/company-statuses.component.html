@@ -1,0 +1,61 @@
+<div 
+  class="widget" 
+  widget>
+  <div class="widget-body">
+
+    <div class="row mx-3">
+      <header class="col-12 mb-3 overflowDropdown">
+        <div class="widget-controls head_btn_group">
+          <portal-details-options 
+            *ngIf="options.length" 
+            [options]="options" 
+            (accessList)="onOptionClick($event)"
+            class="float-right">
+          </portal-details-options>
+        </div>
+        <h2>
+          <span class="fw-semi-bold">
+            <i class="{{ 'fa ' + icon  }}"></i> 
+            {{'langCompany' | _translate }} {{'langStatuses' | _translate }}
+          </span>
+        </h2>
+      </header>
+    </div>
+
+    <div class="tabbable tabs-right">
+      <ul 
+        id="tabs33" 
+        class="nav nav-tabs">
+        <li class="nav-item">
+          <a 
+            class="nav-link active" 
+            href="#tab-statuses" 
+            data-toggle="tab">
+            {{'langStatuses' | _translate }}
+          </a>
+        </li>
+      </ul>
+
+      <div class="tab-content space-mobile-remove">
+
+        <div 
+          class="tab-pane btn-eye active show" 
+          id="tab-statuses">
+          <type-list 
+            [headers]="typeHeaders" 
+            [types]="statuses" 
+            [icon]="icon" 
+            [allowDeleting]="false"
+            (editType)="openEditStatusModal($event)">
+          </type-list>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<edit-status 
+  #editStatusComponent
+  (saveEvent)="saveStatus($event)">
+</edit-status>

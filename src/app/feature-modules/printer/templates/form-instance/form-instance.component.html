@@ -1,0 +1,71 @@
+<div #content
+     class="content d-none">
+  <!-- Wrap content to contain header/footer on every page -->
+  <ng-container *ngIf="object?.AccessDenied==true||object?.AccessDenied=='true'">
+
+    <!-- Wrap content to contain header/footer on every page -->
+    <table class="paging no-borders page-break" cellspacing="0" cellpadding="0">
+      <thead><tr><td>&nbsp;</td></tr></thead>
+      <tbody>
+        <tr>
+          <td>
+            <div class="content-body">
+              <pdf-header [itemType]="'Forms'"
+                          [title]="getTitle(object?.AccessErrorAdminNotes)"
+                          [description]="">
+              </pdf-header>
+              <h4 *ngIf="object?.Message" 
+                  [innerHTML]="object?.Message">
+              </h4>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+      <tfoot *ngIf="displayFooter"><tr><td>&nbsp;</td></tr></tfoot>
+    </table>
+
+  </ng-container>
+
+  <ng-container *ngIf="object?.AccessDenied!=true||object?.AccessDenied!='true'">
+    <table class="paging no-borders" cellspacing="0" cellpadding="0"
+           [ngClass]="LinebreakFormInstance == false ? '' : 'page-break' ">
+      <thead><tr><td>&nbsp;</td></tr></thead>
+      <tbody>
+        <tr>
+          <td>
+            <div [ngClass]="LinebreakFormInstance == false ? '' : 'content-body' ">
+              <pdf-header [title]="object?.HTMLTitle"></pdf-header>
+
+              <div class="headerMargin">
+
+                <h3 *ngIf="object && object.notes" class="underline">Notes</h3>
+                <div *ngIf="object?.notes" class="greyText"
+                     [innerHTML]="object?.notes">
+                </div>
+              </div>
+
+              <printer-custom-template [dateFormatForMoment]="dateFormatForMoment"
+                                       [sections]="object?.Form">
+              </printer-custom-template>
+
+              <pdf-relationships [relationships]="relationships"></pdf-relationships>
+
+              <pdf-folders [folders]="folders"
+                           [dateFormatForMoment]="dateFormatForMoment">
+              </pdf-folders>
+
+              <pdf-interactions [interactions]="interactions"
+                                [dateFormatForMoment]="dateFormatForMoment">
+              </pdf-interactions>
+
+            </div>
+          </td>
+        </tr>
+      </tbody>
+      <tfoot *ngIf="displayFooter"><tr><td>&nbsp;</td></tr></tfoot>
+    </table>
+  </ng-container>
+    <footer class="footer" *ngIf="displayFooter">
+      <img [src]="footerImg" class="logo" alt="logo" />
+    </footer>
+</div>

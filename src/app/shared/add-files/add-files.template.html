@@ -1,0 +1,28 @@
+<!--Add Files -->
+<div bsModal #addFilesModal="bs-modal" class="modal fade child-overlay" tabindex="-1" role="dialog"
+    aria-labelledby="mySmallModalLabel" aria-hidden="true">
+    <div class="model fade in show sub-child-popup" role="dialog" aria-labelledby="dialog-auto-name">
+        <form>
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4>{{'langUpload' | _translate }}</h4>
+                        <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <p-fileUpload #form name="myfile[]" customUpload="true"
+                            multiple="multiple" [showUploadButton]="false" auto="true" [showCancelButton]="false"
+                            (uploadHandler)="onUpload($event,form)" styleClass="uploader_custom">
+                            <ng-template let-file pTemplate="file">
+                                <div>{{file.name}}</div>
+                            </ng-template>
+                        </p-fileUpload>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<app-loader [Show]="loading"></app-loader>

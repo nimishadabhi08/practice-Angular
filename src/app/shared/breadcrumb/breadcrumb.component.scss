@@ -1,0 +1,21 @@
+.breadcrumb-widget {
+    position: relative;
+    margin-top: -24px;
+    padding: 15px 20px;
+    border-radius: 0.25rem;
+    border: 0;
+    font-size: 1rem;
+    font-weight: normal;
+    width: 100%;
+}
+
+a {
+    color: black;
+}
+
+:host {
+    ::ng-deep .ui-dropdown {
+        bottom: 1px;
+        min-width: 20em;
+    }
+}

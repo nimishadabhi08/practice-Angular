@@ -1,0 +1,78 @@
+<div bsModal #CloneObject="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true" id="EditModal"
+     [config]="{backdrop: 'static',  keyboard: false}">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+      <div class="modal-dialog modal-xl" style="max-width: 680px;">
+        <div class="modal-content" style="min-height: 500px;">
+          <div class="modal-header">
+            <div class="d-flex w-100 flex-row flex-wrap">
+              <h2>{{'langClone' | _translate }}  {{'langObject' | _translate }}</h2>
+            </div>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="row">
+              <div class="col-12 mt-3">
+                <div class="form-group">
+                  <label>{{'langCloneObjectName' | translate }}</label>
+                  <input type="text" name="cloneName" class="form-control" [(ngModel)]="CloneName">
+                </div>
+              </div>
+              <div class="col-12 mt-3">
+                <div class="form-group">
+                  <label>{{'langObject' | _translate }}</label>
+                  <p-dropdown [(ngModel)]="cloneToObjectType" [options]="cloneObjectTypeArray" filter="true" (onChange)="onChange()"
+                              class="form-control-select"></p-dropdown>
+
+                </div>
+              </div>
+              <div class="col-12 mt-3" *ngIf="cloneToObjectType!='Site' && cloneToObjectType!='Cabinet' && cloneToObjectType!='IPNetwork'">
+                <div class="form-group">
+                  <label>{{'langType' | _translate }}</label>
+                  <p-dropdown [(ngModel)]="cloneTypeId" [options]="cloneTypes"
+                              filter="true" (onChange)="onChangeType()"
+                              class="form-control-select"></p-dropdown>
+
+                </div>
+              </div>
+              <div class="ml-2" *ngIf="errorForObjectTypeNeeded">
+                <div class="text-danger">
+                  {{'langerrorForObjectTypeNeeded' | _translate }}
+                </div>
+              </div>
+
+              <div class="col-12 mt-3" *ngIf="cloneSubTypes.length>0">
+                <div class="form-group">
+                  <label>{{'langSubType' | _translate }}</label>
+                  <p-dropdown [options]="cloneSubTypes" name="subTypes" filter="true" (onChange)="onChangeSubType()"
+                              class="form-control-select select-type" [(ngModel)]="cloneSubTypesId">
+                  </p-dropdown>
+
+                </div>
+              </div>
+              <div class="ml-2" *ngIf="errorForObjectSubTypeNeeded">
+                <div class="text-danger">
+                  {{'langerrorForObjectSubTypeNeeded' | _translate }}
+                </div>
+              </div>
+              <div class="col-12 mt-3">
+                <label class="checkbox">
+                  <input [ngModelOptions]="{standalone: true}"
+                         [(ngModel)]="copyAll" type="checkbox"
+                         name="copyAll"
+                         value="false"><i></i> <span class="ml-1 mb-2">{{'langCopyAll' | _translate }}</span>
+                </label>
+              </div>
+            </div>
+            </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" (click)="close()">{{'langBack' | _translate }}</button>
+            <button class="btn btn-success btn-fab" (click)="copy()">{{'langCopy' | _translate }}</button>
+          </div>
+        </div>
+      </div>
+  </div>
+</div>
+<!--<app-loader [Show]="loading || saving"></app-loader>-->

@@ -1,0 +1,28 @@
+@import "../../../scss/helpers";
+
+/***********************************/
+/**           ACCOUNTS            **/
+/***********************************/
+pre{
+    margin-bottom: 0px;
+}
+.widget-footer{
+    border-width:0px;
+    border-top-width: 1px;
+}
+.input-group-text{
+    border:0px
+}
+.rigth-side{
+    left:initial;
+    right: 0px;
+}
+.flex-direction-none{
+    flex-direction: unset;
+}
+.line-height-0{
+    line-height: 0px;
+}
+.formsList{
+    text-align:center !important;
+}

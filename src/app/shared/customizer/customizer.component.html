@@ -1,0 +1,286 @@
+<!--Theme customizer Starts-->
+<div #customizer class="customizer border-left-blue-grey border-left-lighten-4 d-none d-sm-none d-md-block" [ngClass]="{open: isOpen}">
+  <a class="customizer-close" (click)="closeCustomizer()">
+    <i class="fas fa-times font-medium-3"></i>
+  </a>
+  <a class="customizer-toggle bg-danger custom_toogle" id="customizer-toggle-icon" (click)="toggleCustomizer()">
+    <i class="font-medium-4 fas fa-palette white align-middle"></i>
+  </a>
+  <a class="customizer-toggle bg-primary " id="customizer-toggle-icon-log"  (click)="logFeedShow()" *ngIf="!isKBPortal && feedButtonShow">
+    <i class="font-medium-4 fas fa-rss white align-middle"></i>
+  </a>
+  <div [perfectScrollbar] class="customizer-content p-3 ps-container ps-theme-dark text-left" data-ps-id="df6a5ce4-a175-9172-4402-dabd98fc9c0a">
+    <div class="d-flex flex-row align-items-center justify-content-between mt-2">
+      <div class="d-flex flex-column">
+        <h4 class="text-uppercase mb-0 text-bold-400">{{'langThemeCustomizer' | _translate }}</h4>
+        <p class="mb-0">{{'langPreviewInRealTime' | _translate }}</p>
+      </div>
+      <app-help-link href="https://kb.siportal.com/?U=E45tduld" tooltipContent="{{ 'langHelpThemeCustomizer' | _translate }}"></app-help-link>
+    </div>
+
+    <hr>
+
+    <!-- Layout Options-->
+    <h6 class="text-center text-bold-500 mb-3 text-uppercase">{{'langLayoutOptions' | _translate }}</h6>
+    <div class="layout-switch ml-4">
+      <div class="custom-control custom-radio d-inline-block custom-control-inline light-layout">
+
+        <input class="custom-control-input" id="ll-switch" type="radio" name="layout-switch" [checked]="config.layout.variant === 'Light'" (click)="onLightLayout()" />
+        <label class="custom-control-label" for="ll-switch">{{'langLight' | _translate }}</label>
+
+      </div>
+      <div class="custom-control custom-radio d-inline-block custom-control-inline dark-layout">
+        <input class="custom-control-input" id="dl-switch" type="radio" name="layout-switch" [checked]="config.layout.variant === 'Dark'" (click)="onDarkLayout()" />
+        <label class="custom-control-label" for="dl-switch">{{'langDark' | _translate }}</label>
+      </div>
+      <div class="custom-control custom-radio d-inline-block custom-control-inline transparent-layout">
+        <input class="custom-control-input" id="tl-switch" type="radio" name="layout-switch" [checked]="config.layout.variant === 'Transparent'" (click)="onTransparentLayout()" />
+        <label class="custom-control-label" for="tl-switch">{{'langTransparent' | _translate }}</label>
+      </div>
+    </div>
+    <hr />
+
+    <!-- Sidebar Options Starts-->
+    <h6 *ngIf="!this.options.topbarNavigation" class="text-center text-bold-500 mb-3 text-uppercase sb-options">{{'langSidebarColorOptions' | _translate }}</h6>
+    <h6 *ngIf="this.options.topbarNavigation" class="text-center text-bold-500 mb-3 text-uppercase sb-options">{{'langTopbarColorOptions' | _translate }}</h6>
+    <div class="cz-bg-color sb-color-options">
+      <div class="row p-1">
+        <div class="col">
+          <span class="gradient-pomegranate d-block rounded-circle" style="width:20px; height:20px;"
+                data-bg-color="pomegranate" [ngClass]="{'selected': selectedBgColor === 'pomegranate'}" (click)="changeSidebarBgColor('pomegranate')"></span>
+        </div>
+        <div class="col">
+          <span class="gradient-king-yna d-block rounded-circle" style="width:20px; height:20px;"
+                data-bg-color="king-yna" [ngClass]="{'selected': selectedBgColor === 'king-yna'}" (click)="changeSidebarBgColor('king-yna')"></span>
+        </div>
+        <div class="col">
+          <span class="gradient-ibiza-sunset d-block rounded-circle" style="width:20px; height:20px;"
+                data-bg-color="ibiza-sunset" [ngClass]="{'selected': selectedBgColor === 'ibiza-sunset'}" (click)="changeSidebarBgColor('ibiza-sunset')"></span>
+        </div>
+        <div class="col">
+          <span class="gradient-flickr d-block rounded-circle" style="width:20px; height:20px;"
+                data-bg-color="flickr" [ngClass]="{'selected': selectedBgColor === 'flickr'}" (click)="changeSidebarBgColor('flickr')"></span>
+        </div>
+        <div class="col">
+          <span class="gradient-purple-bliss d-block rounded-circle" style="width:20px; height:20px;"
+                data-bg-color="purple-bliss" [ngClass]="{'selected': selectedBgColor === 'purple-bliss'}" (click)="changeSidebarBgColor('purple-bliss')"></span>
+        </div>
+        <div class="col">
+          <span class="gradient-man-of-steel d-block rounded-circle" style="width:20px; height:20px;"
+                data-bg-color="man-of-steel" [ngClass]="{'selected': selectedBgColor === 'man-of-steel'}" (click)="changeSidebarBgColor('man-of-steel')"></span>
+        </div>
+        <div class="col">
+          <span class="gradient-purple-love d-block rounded-circle" style="width:20px; height:20px;"
+                data-bg-color="purple-love" [ngClass]="{'selected': selectedBgColor === 'purple-love'}" (click)="changeSidebarBgColor('purple-love')"></span>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col"><span class="bg-black d-block rounded-circle" style="width:20px; height:20px;" data-bg-color="black" [ngClass]="{'selected': selectedBgColor === 'black'}" (click)="changeSidebarBgColor('black')"></span></div>
+        <div class="col"><span class="bg-grey d-block rounded-circle" style="width:20px; height:20px;" data-bg-color="white" [ngClass]="{'selected': selectedBgColor === 'white'}" (click)="changeSidebarBgColor('white')"></span></div>
+        <div class="col"><span class="bg-primary d-block rounded-circle" style="width:20px; height:20px;" data-bg-color="primary" [ngClass]="{'selected': selectedBgColor === 'primary'}" (click)="changeSidebarBgColor('primary')"></span></div>
+        <div class="col"><span class="bg-success d-block rounded-circle" style="width:20px; height:20px;" data-bg-color="success" [ngClass]="{'selected': selectedBgColor === 'success'}" (click)="changeSidebarBgColor('success')"></span></div>
+        <div class="col"><span class="bg-warning d-block rounded-circle" style="width:20px; height:20px;" data-bg-color="warning" [ngClass]="{'selected': selectedBgColor === 'warning'}" (click)="changeSidebarBgColor('warning')"></span></div>
+        <div class="col"><span class="bg-info d-block rounded-circle" style="width:20px; height:20px;" data-bg-color="info" [ngClass]="{'selected': selectedBgColor === 'info'}" (click)="changeSidebarBgColor('info')"></span></div>
+        <div class="col"><span class="bg-danger d-block rounded-circle" style="width:20px; height:20px;" data-bg-color="danger" [ngClass]="{'selected': selectedBgColor === 'danger'}" (click)="changeSidebarBgColor('danger')"></span></div>
+      </div>
+      <hr />
+
+    </div>
+
+    <!-- Sidebar Options Ends-->
+    <h6 class="text-center text-bold-500 mb-3 text-uppercase ">{{'langDataGridColorOptions' | _translate }}</h6>
+    <div class="row">
+      <p-colorPicker class="colorpickerCustom" [inline]="false" (onChange)="changeDataGridColor()" [(ngModel)]="selectedGridColor"></p-colorPicker>
+      <input type="text" name="selectedGridColor" (input)="changeDataGridColor()" [(ngModel)]="selectedGridColor"
+             class="form-control textboxGridColor">
+
+    </div>
+    <hr *ngIf="!options.topbarNavigation" />
+    <!-- Transparent Layout Bg color Options-->
+    <h6 class="text-center text-bold-500 mb-3 text-uppercase tl-color-options d-none">{{'langBackgroundColors' | _translate }}</h6>
+    <div class="cz-tl-bg-color d-none">
+      <div class="row p-1">
+        <div class="col">
+          <span class="bg-hibiscus d-block rounded-circle" style="width:20px; height:20px;"
+                data-bg-color="bg-hibiscus" [ngClass]="{'selected': selectedTLBgColor === 'bg-hibiscus'}" (click)="changeSidebarTLBgColor('bg-hibiscus')"></span>
+        </div>
+        <div class="col">
+          <span class="bg-purple-pizzazz d-block rounded-circle" style="width:20px; height:20px;"
+                data-bg-color="bg-purple-pizzazz" [ngClass]="{'selected': selectedTLBgColor === 'bg-purple-pizzazz'}" (click)="changeSidebarTLBgColor('bg-purple-pizzazz')"></span>
+        </div>
+        <div class="col">
+          <span class="bg-blue-lagoon d-block rounded-circle" style="width:20px; height:20px;"
+                data-bg-color="bg-blue-lagoon" [ngClass]="{'selected': selectedTLBgColor === 'bg-blue-lagoon'}" (click)="changeSidebarTLBgColor('bg-blue-lagoon')"></span>
+        </div>
+        <div class="col">
+          <span class="bg-electric-violet d-block rounded-circle" style="width:20px; height:20px;"
+                data-bg-color="bg-electric-violet" [ngClass]="{'selected': selectedTLBgColor === 'bg-electric-violet'}" (click)="changeSidebarTLBgColor('bg-electric-violet')"></span>
+        </div>
+        <div class="col"><span class="bg-portage d-block rounded-circle" style="width:20px; height:20px;" data-bg-color="bg-portage" [ngClass]="{'selected': selectedTLBgColor === 'bg-portage'}" (click)="changeSidebarTLBgColor('bg-portage')"></span></div>
+        <div class="col"><span class="bg-tundora d-block rounded-circle" style="width:20px; height:20px;" data-bg-color="bg-tundora" [ngClass]="{'selected': selectedTLBgColor === 'bg-tundora'}" (click)="changeSidebarTLBgColor('bg-tundora')"></span></div>
+      </div>
+    </div>
+    <!-- Transparent Layout Bg color Ends-->
+    <!--Sidebar BG Image Starts-->
+    <h6 class="text-center text-bold-500 mb-3 text-uppercase sb-bg-img" *ngIf="!options.topbarNavigation">{{'langSidebarBackgroundImage' | _translate }}</h6>
+    <div class="cz-bg-image row sb-bg-img" *ngIf="!options.topbarNavigation">
+      <div class="col-sm-2 mb-3"><img class="rounded sidebarBgImage" src="assets/images/sidebar-bg/01.jpg" width="90" [ngClass]="{'selected': selectedBgImage === 'assets/images/sidebar-bg/01.jpg'}" (click)="changeSidebarBgImage('assets/images/sidebar-bg/01.jpg')" /></div>
+      <div class="col-sm-2 mb-3"><img class="rounded sidebarBgImage" src="assets/images/sidebar-bg/02.jpg" width="90" [ngClass]="{'selected': selectedBgImage === 'assets/images/sidebar-bg/02.jpg'}" (click)="changeSidebarBgImage('assets/images/sidebar-bg/02.jpg')" /></div>
+      <div class="col-sm-2 mb-3"><img class="rounded sidebarBgImage" src="assets/images/sidebar-bg/03.jpg" width="90" [ngClass]="{'selected': selectedBgImage === 'assets/images/sidebar-bg/03.jpg'}" (click)="changeSidebarBgImage('assets/images/sidebar-bg/03.jpg')" /></div>
+      <div class="col-sm-2 mb-3"><img class="rounded sidebarBgImage" src="assets/images/sidebar-bg/04.jpg" width="90" [ngClass]="{'selected': selectedBgImage === 'assets/images/sidebar-bg/04.jpg'}" (click)="changeSidebarBgImage('assets/images/sidebar-bg/04.jpg')" /></div>
+      <div class="col-sm-2 mb-3"><img class="rounded sidebarBgImage" src="assets/images/sidebar-bg/05.jpg" width="90" [ngClass]="{'selected': selectedBgImage === 'assets/images/sidebar-bg/05.jpg'}" (click)="changeSidebarBgImage('assets/images/sidebar-bg/05.jpg')" /></div>
+      <div class="col-sm-2 mb-3"><img class="rounded sidebarBgImage" src="assets/images/sidebar-bg/06.jpg" width="90" [ngClass]="{'selected': selectedBgImage === 'assets/images/sidebar-bg/06.jpg'}" (click)="changeSidebarBgImage('assets/images/sidebar-bg/06.jpg')" /></div>
+    </div>
+    <!-- Transparent BG Image Ends-->
+    <div class="tl-bg-img d-none">
+      <hr />
+      <h6 class="text-center text-bold-500 text-uppercase">{{'langBackgroundImages' | _translate }}</h6>
+      <div class="cz-tl-bg-image row">
+        <div class="col-sm-3"><img class="rounded bg-glass-1 sidebarBgImage" src="assets/images/gallery/bg-glass-1.jpg" width="90" [ngClass]="{'selected': selectedTLBgImage === 'bg-glass-1'}" (click)="changeSidebarTLBgImage('bg-glass-1')" /></div>
+        <div class="col-sm-3"><img class="rounded bg-glass-2 sidebarBgImage" src="assets/images/gallery/bg-glass-2.jpg" width="90" [ngClass]="{'selected': selectedTLBgImage === 'bg-glass-2'}" (click)="changeSidebarTLBgImage('bg-glass-2')" /></div>
+        <div class="col-sm-3"><img class="rounded bg-glass-3 sidebarBgImage" src="assets/images/gallery/bg-glass-3.jpg" width="90" [ngClass]="{'selected': selectedTLBgImage === 'bg-glass-3'}" (click)="changeSidebarTLBgImage('bg-glass-3')" /></div>
+        <div class="col-sm-3"><img class="rounded bg-glass-4 sidebarBgImage" src="assets/images/gallery/bg-glass-4.jpg" width="90" [ngClass]="{'selected': selectedTLBgImage === 'bg-glass-4'}" (click)="changeSidebarTLBgImage('bg-glass-4')" /></div>
+      </div>
+    </div>
+
+    <hr />
+    <!-- Transparent BG Image Ends-->
+    <!--Sidebar BG Image Ends-->
+    <h6 class="text-center text-bold-500 mb-3 text-uppercase sb-bg-img" *ngIf="options.topbarNavigation">{{'langTopbarBackgroundImage' | _translate }}</h6>
+    <div class="cz-bg-image row sb-bg-img" *ngIf="options.topbarNavigation">
+      <div class="col-sm-6 mb-3"><img class="rounded-topbar " src="assets/images/topbar-bg/01.jpg" width="90" [ngClass]="{'selected': selectedTopbarBgImage === 'assets/images/topbar-bg/01.jpg'}" (click)="changeTopbarBgImage('assets/images/topbar-bg/01.jpg')" /></div>
+      <div class="col-sm-6 mb-3"><img class="rounded-topbar " src="assets/images/topbar-bg/02.png" width="90" [ngClass]="{'selected': selectedTopbarBgImage === 'assets/images/topbar-bg/02.png'}" (click)="changeTopbarBgImage('assets/images/topbar-bg/02.png')" /></div>
+      <div class="col-sm-6 mb-3"><img class="rounded-topbar " src="assets/images/topbar-bg/03.jpg" width="90" [ngClass]="{'selected': selectedTopbarBgImage === 'assets/images/topbar-bg/03.jpg'}" (click)="changeTopbarBgImage('assets/images/topbar-bg/03.jpg')" /></div>
+      <div class="col-sm-6 mb-3"><img class="rounded-topbar " src="assets/images/topbar-bg/04.jpg" width="90" [ngClass]="{'selected': selectedTopbarBgImage === 'assets/images/topbar-bg/04.jpg'}" (click)="changeTopbarBgImage('assets/images/topbar-bg/04.jpg')" /></div>
+      <div class="col-sm-6 mb-3"><img class="rounded-topbar " src="assets/images/topbar-bg/05.jpg" width="90" [ngClass]="{'selected': selectedTopbarBgImage === 'assets/images/topbar-bg/05.jpg'}" (click)="changeTopbarBgImage('assets/images/topbar-bg/05.jpg')" /></div>
+      <div class="col-sm-6 mb-3"><img class="rounded-topbar " src="assets/images/topbar-bg/06.png" width="90" [ngClass]="{'selected': selectedTopbarBgImage === 'assets/images/topbar-bg/06.png'}" (click)="changeTopbarBgImage('assets/images/topbar-bg/06.png')" /></div>
+    </div>
+
+    <!-- Topbar Align -->
+    <h6 *ngIf="options.topbarNavigation" class="text-center text-bold-500 mb-3 text-uppercase">{{'langTopbarAlign' | _translate }}</h6>
+    <div class="layout-switch ml-4" *ngIf="options.topbarNavigation">
+      <div class="custom-control custom-radio d-inline-block custom-control-inline light-layout">
+
+        <input class="custom-control-input" id="Rl-switch" type="radio" name="align-switch"  [checked]="config.topbarAlign === 'left'" (click)="onTopbarAlign('left')"  />
+        <label class="custom-control-label" for="Rl-switch">
+          <i class="fa-solid fa-objects-align-right"></i>
+          {{'langLeft' | _translate }}
+        </label>
+      </div>
+      <div class="custom-control custom-radio d-inline-block custom-control-inline transparent-layout">
+        <input class="custom-control-input" id="Cl-switch" type="radio" name="align-switch" [checked]="config.topbarAlign === 'center'" (click)="onTopbarAlign('center')" />
+        <label class="custom-control-label" for="Cl-switch">
+          <i class="fa-sharp fa-solid fa-objects-align-center-horizontal"></i>{{'langCenter' | _translate }}
+        </label>
+      </div>
+      <div class="custom-control custom-radio d-inline-block custom-control-inline dark-layout">
+        <input class="custom-control-input" id="Ll-switch" type="radio" name="align-switch"  [checked]="config.topbarAlign === 'right'" (click)="onTopbarAlign('right')"/>
+        <label class="custom-control-label" for="Ll-switch">
+          <i class="fa-solid fa-objects-align-left"></i>
+          {{'langRight' | _translate }}
+        </label>
+      </div>
+
+    </div>
+    <hr *ngIf="options.topbarNavigation" />
+
+    <!-- Topbar navigation -->
+
+    <div class="togglebutton">
+      <div class="switch switch border-0 d-flex justify-content-between w-100">
+        <span>{{ 'langTopbarNavigation' | _translate }}</span>
+        <div class="float-right">
+          <div class="custom-control custom-checkbox mb-2 mr-sm-2 mb-sm-0">
+            <input type="checkbox" [checked]="config.layout.topbarNavigation" class="custom-control-input cz-compact-menu" id="cz-top-nav-menu" (change)="toggleTopbarNavigation($event)">
+            <label class="custom-control-label d-block" for="cz-top-nav-menu"></label>
+          </div>
+        </div>
+      </div>
+      <hr>
+    </div>
+
+    <div class="togglebutton toggle-sb-bg-img" *ngIf="options.topbarNavigation">
+      <div class="switch switch border-0 d-flex justify-content-between w-100">
+        <span>{{'langTopbarBgImages' | _translate }}</span>
+        <div class="float-right">
+          <div class="custom-control custom-checkbox mb-2 mr-sm-2 mb-sm-0">
+            <input type="checkbox" class="custom-control-input cz-bg-image-display" [checked]="config.layout.sidebar.topbarBackgroundImage" id="topbar-bg-img" (change)="topbarBgImageDisplay($event)">
+            <label class="custom-control-label d-block" for="topbar-bg-img"></label>
+          </div>
+        </div>
+      </div>
+      <hr>
+    </div>
+
+    <!--Sidebar BG Image Toggle Starts-->
+    <div class="togglebutton toggle-sb-bg-img" *ngIf="!options.topbarNavigation">
+      <div class="switch switch border-0 d-flex justify-content-between w-100">
+        <span>{{'langSidebarBgImage' | _translate }}</span>
+        <div class="float-right">
+          <div class="custom-control custom-checkbox mb-2 mr-sm-2 mb-sm-0">
+            <input type="checkbox" class="custom-control-input cz-bg-image-display" [checked]="config.layout.sidebar.backgroundImage" id="sidebar-bg-img" (change)="bgImageDisplay($event)">
+            <label class="custom-control-label d-block" for="sidebar-bg-img"></label>
+          </div>
+        </div>
+      </div>
+      <hr>
+    </div>
+    <!--Sidebar BG Image Toggle Ends-->
+    <!--Compact Menu Starts-->
+    <div class="togglebutton" *ngIf="!options.topbarNavigation">
+      <div class="switch switch border-0 d-flex justify-content-between w-100">
+        <span>{{'langCompactMenu' | _translate }}</span>
+        <div class="float-right">
+          <div class="custom-control custom-checkbox mb-2 mr-sm-2 mb-sm-0">
+            <input type="checkbox" [checked]="config.layout.sidebar.collapsed"
+                   class="custom-control-input cz-compact-menu" id="cz-compact-menu" (change)="toggleCompactMenu($event)">
+            <label class="custom-control-label d-block" for="cz-compact-menu"></label>
+          </div>
+        </div>
+      </div>
+      <hr>
+    </div>
+    <!--Compact Menu Ends-->
+
+    <div>
+      <label for="cz-sidebar-width">{{'langSize' | _translate }}</label>
+      <select id="cz-sidebar-width" #width class="custom-select cz-sidebar-width float-right" (change)="toogleZoom($event)">
+        <option value="sm" [selected]="screenSize === 'sm'">{{'langSmall' | _translate }}</option>
+        <option value="md" [selected]="screenSize === 'md'">{{'langMedium' | _translate }}</option>
+        <option value="lg" [selected]="screenSize === 'lg'">{{'langLarge' | _translate }}</option>
+      </select>
+    </div>
+
+
+    <!--RTL Starts-->
+    <!--<hr>
+  <div class="togglebutton">
+    <div class="switch switch border-0 d-flex justify-content-between w-100">
+      <span>RTL</span>
+      <div class="float-right">
+        <div class="custom-control custom-checkbox mb-2 mr-sm-2 mb-sm-0">
+          <input type="checkbox" [checked]="options.direction == 'rtl' ? 'checked' : false" class="custom-control-input cz-rtl"
+            id="cz-rtl" (change)="options.direction = (options.direction == 'rtl' ? 'ltr' : 'rtl'); sendOptions()">
+          <label class="custom-control-label d-block" for="cz-rtl"></label>
+        </div>
+      </div>
+    </div>
+  </div>-->
+    <!--RTL Ends-->
+    <hr style="margin-top:60px">
+
+    <!--Sidebar Width Starts-->
+    <div>
+      <label for="cz-sidebar-width">{{'langSidebarWidth' | _translate }}</label>
+      <select id="cz-sidebar-width" #width class="custom-select cz-sidebar-width float-right" (change)="changeSidebarWidth($event)">
+
+        <option value="sidebar-sm" [selected]="size === 'sidebar-sm'">{{'langSmall' | _translate }}</option>
+        <option value="sidebar-md" [selected]="size === 'sidebar-md'">{{'langMedium' | _translate }}</option>
+        <option value="sidebar-lg" [selected]="size === 'sidebar-lg'">{{'langLarge' | _translate }}</option>
+
+      </select>
+    </div>
+    <!--Sidebar Width Ends-->
+  </div>
+</div>
+<!--Theme customizer Ends-->

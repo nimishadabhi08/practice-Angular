@@ -1,0 +1,21 @@
+/.angular/cache
+# Logs
+logs
+*.log
+
+# Node Files #
+/node_modules
+
+# Dist #
+/dist
+/dist/**
+
+# IDE #
+.idea/
+*.swp
+.vs/
+.vscode/
+
+# Yarn #
+yarn.lock
+testpush.json

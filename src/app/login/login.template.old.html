@@ -1,0 +1,143 @@
+<header class="web-header">
+  <div class="container-fluid">
+    <a href="javascript:void(0);">
+      <img src="../../assets/images/ITportal-small-v4.png" />
+    </a>
+  </div>
+</header>
+<div class="container pt-5" (caps-lock)="capsLock=$event">
+  <div class="row">
+    <div class="col-xs-12 col-sm-12 col-md-6 col-lg-8 hidden-xs hidden-sm">
+      <h1 class="txt-color-red login-header-big"></h1>
+      <h1 class="txt-color-green login-header-big">
+        IT Portal
+      </h1>
+      <div class="row">
+        <div class="col-12 col-lg-7 login-desc-box-l">
+          <p align="justify" style="text-align:justify"></p>
+          <h2>Please contact sales@it-portal.com to request access to the demo site.</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-6 col-lg-4">
+      <div class="well p-0 mb-4">
+        <form class="smart-form client-form" name="fLogin" #f="ngForm" (ngSubmit)="f.form.valid && submit()">
+          <header>Sign in</header>
+          <br>
+          <fieldset>
+            <section>
+              <label class="label">Username</label>
+              <label class="input">
+                
+                <input id="login-email" class="form-control" type="text" name="un" tabindex="2" placeholder="Enter username" [(ngModel)]="username"
+                  #un="ngModel" required [ngClass]="f.submitted&&!un.valid?'error':''"/>
+                  <i class="icon-append fa fa-user"></i>
+                <b class="tooltip tooltip-top-right">
+                  <i class="fa fa-user txt-color-teal"></i> Please enter your username
+                </b>
+                <!--<span *ngIf="f.submitted" class="glyphicon form-control-feedback" [ngClass]="{'glyphicon-ok ': email.valid, 'glyphicon-remove' : !email.valid}" aria-hidden="true"></span>-->
+                <span class="text-danger" *ngIf="f.submitted && !un.valid">
+                  *Please enter your username
+                </span>
+              </label>
+            </section>
+            <section>
+              <label class="label">
+                <div>Password</div>
+              </label>
+              <label class="input">
+                <input type="password" id="login-password" name="pwd" placeholder="Enter password" class="form-control" [(ngModel)]="password"
+                  #pwd="ngModel" required tabindex="3" [ngClass]="f.submitted&&!un.valid?'error':''"/>  
+                  <i class="icon-append fa fa-lock"></i>              
+                <span *ngIf="capsLock" class="text-danger" style="margin-top: 5px; display: block;" id="capsLock">*WARNING! Caps lock is ON</span>
+                <span class="text-danger" *ngIf="f.submitted && ! pwd.valid">
+                    *Please enter your password
+                  </span>
+              </label>
+              <div class="note">
+                <table width="100%" border="0">
+                  <tbody>
+                    <tr>
+                      <td>
+                        <a href="http://acdev.siportal.com/portal3/login/?rID=PWD" target="_blank">Forgot password</a>
+                        <br>&nbsp;</td>
+                      <td align="right">
+                        <div id="divOTP2">
+                          <a *ngIf="!showAuthOption" id="myLink" href="javascript:void(0)" (click)="setAuthOption(true)">Two Factor Authentication?</a>
+                          <a *ngIf="showAuthOption" id="myLink" (click)="getOneTimePassword()">One Time Password?</a><br>
+                          <a *ngIf="showAuthOption" id="myLink"(click)="setEnableGoogleAuth()">Enable Google Auth?</a><br>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+            <section>
+              <table width="100%">
+                <tbody>
+                  <tr>
+                    <td>
+                      <label class="checkbox">
+                        <input tabindex="6" type="checkbox">
+                        <i></i>Save Username
+                      </label>
+                    </td>
+                    <td></td>
+                    <td align="left" nowrap="">
+                      <label class="checkbox">
+                        <input type="checkbox" tabindex="7">
+                        <i></i>Save Password
+                      </label>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td align="center" colspan="3" nowrap="">
+                      <select tabindex="8" class="select mt-3">
+                        <option value="20">Idle Timeout: 20 Minutes (System Default)</option>
+                        <option value="5">Idle Timeout: 5 Minutes</option>
+                        <option value="15">Idle Timeout: 15 Minutes</option>
+                        <option value="30">Idle Timeout: 30 Minutes</option>
+                        <option value="45">Idle Timeout: 45 Minutes</option>
+                        <option value="60">Idle Timeout: 1 Hours</option>
+                        <option value="120">Idle Timeout: 2 Hours</option>
+                        <option value="240">Idle Timeout: 4 Hours</option>
+                        <option value="480">Idle Timeout: 8 Hours</option>
+                      </select>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+          </fieldset>
+          <footer class="d-block text-right">
+            <button tabindex="9" type="submit" class="btn btn-danger btn-fab btn-sm">
+                <i *ngIf="loading" class="fa fa-gear fa-1x fa-spin"></i> Sign in</button>
+          </footer>
+        </form>
+      </div>
+      <!--<div class="alert alert-success">-->
+      <div class="alert alert-danger">
+
+        <button class="close" data-dismiss="alert">x</button>
+        <i class="fa-fw fa fa-times"></i>
+        <!--<i class="fa-fw fa fa-check"></i>-->
+        <strong>HTTPS Not Detected</strong>
+        <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1. Credentials can be compromised!
+        <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2. Unsupported as features may not work!
+        <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Install a cert before contacting support.
+        <a href="" target="ds" style="color: rgb(255,255,0)">
+          <b>(KB)</b>
+        </a>
+      </div>
+    </div>
+  </div>
+  <footer class="page-footer">
+    2019 &copy; SI Portal 4.0
+  </footer>
+</div>
+
+<!-- <div [innerHTML]="html"></div> -->

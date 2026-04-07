@@ -1,0 +1,438 @@
+<breadcrumb [breadcrumb]="deviceResponse?.Breadcrumb"></breadcrumb>
+<div class="widget" widget>
+  <header *ngIf="deviceResponse" class="d-flex flex-row align-items-center justify-content-between">
+    <h2>
+      <span class="fw-semi-bold"><i [ngClass]="['fa', deviceResponse.icon ? deviceResponse.icon : '']"></i> {{'langDocument' | _translate }} {{'langRepositories' | _translate }}  {{reportName}}</span>
+    </h2>
+    <app-help-link href="https://kb.siportal.com/?U=WpytlA7D" tooltipContent="{{ 'langHelpDocuments' | _translate }}"></app-help-link>
+  </header>
+  <div class="widget-body mt-0">
+    <ng-container>
+      <p [innerHtml]="deviceResponse?.typedescription" class="mb-0">
+      </p>
+      <div style="display: inline-flex;">
+        <a class="hide-description" *ngIf="!hideDescription" href="javascript:void(0)" (click)="hideHelp()">
+          &times;
+        </a>
+        <p *ngIf="!hideDescription" [innerHtml]="deviceResponse?.description" class="d-block">
+        </p>
+      </div>
+      <br />
+      <div class="row col-12 justify-content-end">
+        <button class="btn btn-success btn-fab " *ngIf="orderChange" (click)="openDefaultColumnSetModal('Documents',deviceResponse.name,DocumentTypeID,selectedColumns,columnTypes)">{{'langSetAsDefault' | _translate }}</button>
+      </div>
+      <div class="input-group row mb-2 grid-gilter-option" *ngIf="width<=550">
+        <div class="input-group col-8 col-sm-8 col-md-8" style="padding:0px">
+          <div class="input-group-prepend">
+            <div class="input-group-text"><i class="fa-fw fa fa-search"></i></div>
+          </div>
+          <input #filter *ngIf="config.filtering" style=" width: 70% !important;" [ngTableFiltering]="config.filtering" (tableChanged)="changeFilter(config)"
+                 class="form-control input-no-border bg-gray-lighter filter-grid" placeholder="{{'langFilter' | _translate }}" type="text" />&nbsp;
+
+        </div>
+        <div class="col-4 col-sm-4 col-md-4" style="padding:0px">
+          <div class="btn-group" dropdown>
+            <button id="button-basic" style="margin-top: 0px; margin-left: 5px; " dropdownToggle type="button" class="btn btn-sm btn-default dropdown-toggle option-btn actions" aria-controls="dropdown-basic">
+              {{'langOptions' | _translate }} <i class="fa-fw fa fa-caret-down"></i>
+            </button>
+            <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
+              <li role="menuitem" *ngIf="current_user.addpermissions"><a class="dropdown-item" href="javascript:void(0)" (click)="addDocument()">{{'langAddDocuments' | _translate }}</a></li>
+              <li role="menuitem"><a class="dropdown-item" href="javascript:void(0)" (click)="massDelete()">{{'langMassChange' | _translate }}</a></li>
+              <li *ngIf="canAllowShowDeletedOption()" role="menuitem">
+                <a class="dropdown-item" href="javascript:void(0)" (click)="showDeleted()">
+                  <span *ngIf="!isShowDeleted">
+                    {{'langShowDeleted' | _translate }}
+                  </span>
+                  <span *ngIf="isShowDeleted">
+                    {{'langShowNonDeleted' | _translate }}
+                  </span>
+                </a>
+              </li>
+              <li role="menuitem"><a class="dropdown-item" href="javascript:void(0)" *ngIf="!isShowDeleteDocuments" (click)="getDeleteDocuments()">{{'langRecoverDocument' | _translate }}</a></li>
+              <li role="menuitem"><a class="dropdown-item" href="javascript:void(0)" *ngIf="isShowDeleteDocuments" (click)="getDocumentList()">{{'langDocument' | _translate }} {{'langLists' | _translate }}</a></li>
+              <li role="menuitem" *ngIf="hidePortalSavePrintOptionColumn"><a class="dropdown-item" href="javascript:void(0)" (click)="printList()">{{'langPrint' | _translate }} {{'langList' | _translate }}</a></li>
+              <li role="menuitem" *ngIf="hidePortalSavePrintOptionColumn"><a class="dropdown-item" href="javascript:void(0)" (click)="printReport()">{{'langPrintReport' | _translate }}</a></li>
+              <li role="menuitem" *ngIf="hidePortalSavePrintOptionColumn"><a class="dropdown-item" href="javascript:void(0)" (click)="exportTableToCSV()">{{'langSave' | _translate }} (csv)</a></li>
+              <li role="menuitem"><a class="dropdown-item" href="javascript:void(0)" *ngIf="ClientID" (click)="accessList()">{{'langDocumentAccess' | _translate }}</a></li>
+              <li *ngIf="publicURL" role="menuitem"><a class="dropdown-item" href="javascript:void(0)" (click)="copyLink(publicURL)">{{'langPublicDocuments' | _translate }}</a></li>
+              <li *ngIf="ClientID" role="menuitem">
+                <a class="dropdown-item" href="javascript:void(0)" (click)="switchSubscription(subscriptionType.DocumentsClient, deviceResponse, ClientID)">
+                  {{ deviceResponse?.Subscription === subscriptionState.OFF ? ('langTurnSubscriptionOn' | _translate) : ('langTurnSubscriptionOff' | _translate) }}
+                </a>
+              </li>
+              <li role="menuitem">
+                <a class="dropdown-item" href="javascript:void(0)"
+                   (click)="advanceFilter=true">{{'langAdvanceFilter' | _translate }}</a>
+              </li>
+              <li role="menuitem">
+                <a class="dropdown-item" href="javascript:void(0)"
+                   (click)="doShowHideOutOfServiceObject()">
+                  {{showHideOutOfServiceObject==null || showHideOutOfServiceObject==true ? ('langHideOutofServiceObjects' | _translate) :('langViewOutofServiceObjects' | _translate)}}
+                </a>
+              </li>
+            </ul>
+
+          </div>
+        </div>
+        <div class="col-12 col-sm-12 col-md-12" style="padding: 0px; margin-right: 5px;">
+          <button type="button" *ngIf="isMassDelete || isPrintReport" (click)="utilities.selectAll(paginatedDocumentList, true)" class="btn btn-default btn-sm ml-1">{{'langSelectMass' | _translate }} {{'langAll' | _translate }}</button>
+          <button type="button" *ngIf="isMassDelete || isPrintReport" (click)="utilities.selectAll(paginatedDocumentList)" class="btn btn-default btn-sm mx-1">{{'langDeselect' | _translate }} {{'langAll' | _translate }}</button>
+          <div *ngIf="isMassDelete">
+            <button type="button" *ngIf="isMassDelete && current_user.editpermissions" (click)="moveSelected()"
+                    class="btn bg-success text-white btn-sm">
+              {{'langMassChange' | _translate }}
+            </button>
+            <button type="button" *ngIf="isMassDelete && permissionService.hasDeletePermissions" (click)="deleteSelected()" class="btn bg-danger text-white btn-sm ml-1">{{'langDelete' | _translate }}</button>
+            <button type="button" *ngIf="isMassDelete && permissionService.hasEditPermissions && current_user.editpermissions" (click)="massIn()" class="btn bg-success text-white btn-sm ml-1">{{'langMarkIn' | _translate }}</button>
+            <button type="button" *ngIf="isMassDelete && permissionService.hasEditPermissions && current_user.editpermissions" (click)="massOut()" class="btn bg-danger text-white btn-sm ml-1">{{'langMarkOut' | _translate }}</button>
+            <button type="button" *ngIf="isMassDelete && permissionService.hasEditPermissions" (click)="clearExpiryNotifications('Document')" class="btn bg-warning text-white btn-sm ml-1"><i class="fas fa-trash"></i>&nbsp;{{ 'langClearExpirations' | _translate }}</button>
+            &nbsp;
+          </div>
+          <button type="button" *ngIf="isPrintReport" (click)="onPrintReport()" class="btn btn-default btn-sm mr-1">{{'langPrintReport' | _translate }}</button>
+          <button type="button" *ngIf="isAllDelete" (click)="deleteAllDocumentsConfirmation(true)" class="btn bg-danger text-white btn-sm">{{'langDelete' | _translate }} {{'langAll' | _translate }} </button>
+        </div>
+        <div class="col-12 col-sm-12 col-md-12" style="padding: 0px; margin-right: 5px;">
+          <p-multiSelect (onChange)="onChangeColumns(selectedColumns,objectType)" [options]="columns" [(ngModel)]="selectedColumns" optionLabel="header" 
+                         selectedItemsLabel="{0}
+					   {{'langColumns' | _translate | lowercase }}
+                       {{'langSelected' | _translate | lowercase }}"
+                         [style]="{minWidth: '200px'}" defaultLabel="{{'langChoose' | _translate }} {{'langColumns' | _translate }}">
+          </p-multiSelect>
+        </div>
+      </div>
+
+      <div class="input-group mb-2 grid-gilter-option" *ngIf="width>=550">
+        <div class="input-group-prepend">
+          <div class="input-group-text"><i class="fa-fw fa fa-search"></i></div>
+        </div>
+        <input #filter *ngIf="config.filtering" [ngTableFiltering]="config.filtering" (tableChanged)="changeFilter(config)"
+               class="form-control input-no-border bg-gray-lighter filter-grid" placeholder="{{'langFilter' | _translate }}" type="text" />&nbsp;
+        <div *ngIf="isMassDelete || isPrintReport">
+          <button type="button" (click)="utilities.selectAll(paginatedDocumentList, true)" class="btn btn-default btn-sm ml-1">{{'langSelectMass' | _translate }} {{'langAll' | _translate }}</button>
+          <button type="button" (click)="utilities.selectAll(paginatedDocumentList)" class="btn btn-default btn-sm mx-1">{{'langDeselect' | _translate }} {{'langAll' | _translate }}</button>
+        </div>
+        <div *ngIf="isMassDelete">
+          <button type="button" *ngIf="isMassDelete && current_user.editpermissions" (click)="moveSelected()"
+                  class="btn bg-success text-white btn-sm">
+            {{'langMassChange' | _translate }}
+          </button>
+          <button type="button" *ngIf="isMassDelete && permissionService.hasDeletePermissions" (click)="deleteSelected()" class="btn bg-danger text-white btn-sm ml-1">{{'langDelete' | _translate }}</button>
+          <button type="button" *ngIf="isMassDelete && permissionService.hasEditPermissions && current_user.editpermissions" (click)="massIn()" class="btn bg-success text-white btn-sm ml-1">{{'langMarkIn' | _translate }}</button>
+          <button type="button" *ngIf="isMassDelete && permissionService.hasEditPermissions && current_user.editpermissions" (click)="massOut()" class="btn bg-danger text-white btn-sm ml-1">{{'langMarkOut' | _translate }}</button>
+          <button type="button" *ngIf="isMassDelete && permissionService.hasEditPermissions" (click)="clearExpiryNotifications('Document')" class="btn bg-warning text-white btn-sm ml-1"><i class="fas fa-trash"></i>&nbsp;{{ 'langClearExpirations' | _translate }}</button>
+          &nbsp;
+        </div>
+        <div *ngIf="isPrintReport">
+          <button type="button" (click)="this.displayPasswordsUnmasked.show()" class="btn btn-default btn-sm mr-1">{{'langPrintReport' | _translate }}</button>
+        </div>
+
+        <div *ngIf="isAllDelete">
+          <button type="button" (click)="deleteAllDocumentsConfirmation(true)" class="btn bg-danger text-white btn-sm">{{'langDelete' | _translate }} {{'langAll' | _translate }} </button>
+          &nbsp;
+        </div>
+
+        <div class="btn-group" dropdown>
+          <button id="button-basic" dropdownToggle type="button" class="btn btn-sm btn-default dropdown-toggle option-btn actions" aria-controls="dropdown-basic">
+            {{'langOptions' | _translate }} <i class="fa-fw fa fa-caret-down"></i>
+          </button>
+          <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
+            <li role="menuitem" *ngIf="current_user.addpermissions"><a class="dropdown-item" href="javascript:void(0)" (click)="addDocument()">{{'langAddDocuments' | _translate }}</a></li>
+            <li role="menuitem"><a class="dropdown-item" href="javascript:void(0)" (click)="massDelete()">{{'langMassChange' | _translate }}</a></li>
+            <li *ngIf="canAllowShowDeletedOption()" role="menuitem">
+              <a class="dropdown-item" href="javascript:void(0)" (click)="showDeleted()">
+                <span *ngIf="!isShowDeleted">
+                  {{'langShowDeleted' | _translate }}
+                </span>
+                <span *ngIf="isShowDeleted">
+                  {{'langShowNonDeleted' | _translate }}
+                </span>
+              </a>
+            </li>
+            <li role="menuitem"><a class="dropdown-item" href="javascript:void(0)" *ngIf="!isShowDeleteDocuments" (click)="getDeleteDocuments()">{{'langRecoverDocument' | _translate }}</a></li>
+            <li role="menuitem"><a class="dropdown-item" href="javascript:void(0)" *ngIf="isShowDeleteDocuments" (click)="getDocumentList()">{{'langDocument' | _translate }} {{'langLists' | _translate }}</a></li>
+            <li role="menuitem" *ngIf="hidePortalSavePrintOptionColumn"><a class="dropdown-item" href="javascript:void(0)" (click)="printList()">{{'langPrint' | _translate }} {{'langList' | _translate }}</a></li>
+            <li role="menuitem" *ngIf="hidePortalSavePrintOptionColumn"><a class="dropdown-item" href="javascript:void(0)" (click)="printReport()">{{'langPrintReport' | _translate }}</a></li>
+            <li role="menuitem" *ngIf="hidePortalSavePrintOptionColumn"><a class="dropdown-item" href="javascript:void(0)" (click)="exportTableToCSV()">{{'langSave' | _translate }} (csv)</a></li>
+            <li role="menuitem"><a class="dropdown-item" href="javascript:void(0)" *ngIf="ClientID" (click)="accessList()">{{'langDocumentAccess' | _translate }}</a></li>
+            <li *ngIf="publicURL" role="menuitem"><a class="dropdown-item" href="javascript:void(0)" (click)="copyLink(publicURL)">{{'langPublicDocuments' | _translate }}</a></li>
+            <li *ngIf="ClientID" role="menuitem">
+              <a class="dropdown-item" href="javascript:void(0)" (click)="switchSubscription(subscriptionType.DocumentsClient, deviceResponse, ClientID)">
+                {{ deviceResponse?.Subscription === subscriptionState.OFF ? ('langTurnSubscriptionOn' | _translate) : ('langTurnSubscriptionOff' | _translate) }}
+              </a>
+            </li>
+            <li role="menuitem">
+              <a class="dropdown-item" href="javascript:void(0)"
+                 (click)="advanceFilter=true">{{'langAdvanceFilter' | _translate }}</a>
+            </li>
+            <li role="menuitem">
+              <a class="dropdown-item" href="javascript:void(0)"
+                 (click)="doShowHideOutOfServiceObject()">
+                {{showHideOutOfServiceObject==null || showHideOutOfServiceObject==true ? ('langHideOutofServiceObjects' | _translate) :('langViewOutofServiceObjects' | _translate)}}
+              </a>
+            </li>
+          </ul>
+        </div>&nbsp;
+        <p-multiSelect (onChange)="onChangeColumns(selectedColumns,objectType)" [options]="columns" [(ngModel)]="selectedColumns" optionLabel="header" 
+                       selectedItemsLabel="{0}
+					   {{'langColumns' | _translate | lowercase }}
+                       {{'langSelected' | _translate | lowercase }}"
+                       [style]="{minWidth: '200px'}" defaultLabel="{{'langChoose' | _translate }} {{'langColumns' | _translate }}">
+        </p-multiSelect>
+      </div>
+
+      <div class="primeng-datatable-container mobile-scroll-class">
+        <p-table #dataTable (onFilter)="onFilter($event, dataTable)"
+                 [tableStyle]="{'table-layout':'auto'}"
+                 (onLazyLoad)="getDocumentList()"
+                 [columns]="selectedColumns"
+                 [value]="paginatedDocumentList"
+                 [paginator]="false"
+                 [lazy]="true"
+                 [responsive]="true"
+                 [scrollable]="false"
+                 rows="itemsPerPage"
+                 [reorderableColumns]="true"
+                 [resizableColumns]="true"
+                 [autoLayout]="true"
+                 columnResizeMode="fit"
+                 (onColReorder)="onColumnReorder($event)">
+          <ng-template pTemplate="header" let-columns>
+            <tr>
+              <th *ngIf="current_user.editpermissions" width="20">
+                <span class="d-flex justify-content-center align-items-center">
+                  <a href="javascript:void(0)" class="m-1" *ngIf="editShow" tooltip="Edit All" (click)="doAllEdit()"><i class="fa fa-pencil"></i></a>
+                  <a href="javascript:void(0)" class="m-1" *ngIf="cancelSaveShow" (click)="doAllEditCancel(record)"><i class="fa fa-times"></i></a>
+                  <a href="javascript:void(0)" class="m-1" *ngIf="cancelSaveShow" (click)="saveAllField()"><i class="fa fa-save"></i></a>
+                </span>
+              </th>
+              <th *ngIf="isMassDelete || isPrintReport" class="mass_delete_check"></th>
+              <th *ngFor="let c of columns"
+                  [pSortableColumn]="c.field"
+                  (click)="changeSort($event)"
+                  pReorderableColumn
+                  pResizableColumn
+                  [ngClass]="dataTable.sortField == c.field  ? 'ui-state-highlight': '' ">
+                <div class="d-flex justify-content-between align-items-center">
+                  <span>{{ c.langKey | _translate }}</span>
+                  <span *ngIf="dataTable.sortField == c.field">
+                    <i class="ml-2 mr-1" [ngClass]="dataTable.sortOrder === 1 ? 'fa fa-sort-up':'fa fa-sort-down mb-1'"></i>
+                  </span>
+                </div>
+              </th>
+              <th *ngIf="!hidePortalObjectListOptionsColumn" class="width-option">
+                {{'langOptions' | _translate }}
+              </th>
+            </tr>
+            <tr *ngIf="advanceFilter">
+              <th>
+              </th>
+              <th *ngIf="isMassDelete || isPrintLables || isPrintReport" class="mass_delete_check"></th>
+
+              <th *ngFor="let c of columns" [ngSwitch]="c.field">
+                <input *ngIf="c.field!='DocumentType' && c.field!='InOut'" class="form-control"
+                       pInputText type="text"
+                       (input)="dataTable.filter($event.target.value, c.field, 'contains')">
+
+                <p-multiSelect [style]="{'width':'100%'}" *ngSwitchCase="'DocumentType'" [options]="documentTypes" class="space-moible-type" appendTo="body"
+                               defaultLabel="All Type" (onChange)="dataTable.filter($event.value, c.field, 'in')"></p-multiSelect>
+
+              </th>
+              <th></th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-record="$implicit" let-rowIndex="rowIndex" let-columns="columns">
+            <tr [ngClass]="record.InOut ? '' : 'inout' ">
+              <td *ngIf="current_user.editpermissions" width="20">
+                <span class="d-flex justify-content-center align-items-center">
+                  <a href="javascript:void(0)" class="m-1" *ngIf="!record.isEdit" (click)="doEdit(record)" tooltip="{{'langEdit' | _translate }}"><i class="fa fa-pencil" ></i></a>
+                  <a href="javascript:void(0)" class="m-1" *ngIf="record.isEdit" (click)="doEditCancel(record)"><i class="fa fa-times"></i></a>
+                  <a href="javascript:void(0)" class="m-1" *ngIf="record.isEdit" (click)="saveField(record)"><i class="fa fa-save"></i></a>
+                </span>
+              </td>
+              <td *ngIf="isMassDelete || isPrintReport" class="text-center mass_delete_check">
+                <p-checkbox [name]="'check'+rowIndex" binary="true" [(ngModel)]="record.checked" (onChange)="checkValue(record)">
+                </p-checkbox>
+              </td>
+              <ng-container *ngFor="let c of columns" [ngSwitch]="c.field">
+                <ng-container *ngSwitchCase="'DocumentType'">
+                  <td (click)="detail($event, record)" *ngIf="!record.isEdit">
+                    <span class="d-flex align-items-center inline_text_icon">
+                      <i class="fa-1_5x fas fa-document"></i>
+                      <span class="ml-1 d-inline-block">
+                        <a *ngIf="record.documenttypeid && DocumentTypeID" [routerLink]="['/app', 'documents', record.clientid, record.DocumentID]" class="font-weight" (click)="stopPropagation($event)">
+                          {{record.DocumentType}}
+                        </a>
+                        <a *ngIf="record.documenttypeid && !DocumentTypeID" [routerLink]="['/app', 'documents', record.documenttypeid]" class="font-weight" (click)="stopPropagation($event)">
+                          {{record.DocumentType}}
+                        </a>
+                      </span>
+                    </span>
+                  </td>
+                  <td *ngIf="record.isEdit">
+                    <p-dropdown [options]="documentType" name="documentType" filter="true" *ngIf="documentType.length>0"
+                                appendTo="body" class="form-control-select"
+                                (onChange)="changeDocumentType($event,record)"
+                                [(ngModel)]="record.documenttypeid">
+                    </p-dropdown>
+                  </td>
+                </ng-container>
+
+                <ng-container *ngSwitchCase="'DocName'">
+                  <td (click)="detail($event, record)" *ngIf="!record.isEdit">
+                    <a *ngIf="record.clientid" [routerLink]="['/app', 'documents', record.clientid, record.DocumentID]" class="font-weight" (click)="stopPropagation($event)">
+                      {{record.DocName}}
+                      <img *ngIf="sharedService.isItemNewIn7Days(record?.SubmitDate)" [src]="appConfig.config.rootURL + '/portal3/img/new.png'" alt="">
+                    </a>
+                  </td>
+                  <td *ngIf="record.isEdit">
+                    <input pInputText type="text" [(ngModel)]="record.DocName"
+                           [ngClass]="{ 'is-invalid': DocName.invalid && (DocName.dirty || DocName.touched)}"
+                           #DocName="ngModel" required maxlength="500">
+                    <div class="form-control-feedback" *ngIf="DocName.errors && (DocName.dirty || DocName.touched)">
+                      <small *ngIf="DocName.errors.required" class="text-danger">*{{'langPleaseenterDocName' | _translate }}</small>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <td (click)="detail($event, record)" *ngSwitchCase="'clientname'">
+                  <ng-container *ngIf="!record.isEdit">
+                    <a (click)="stopPropagation($event)" *ngIf="record.clientid" [routerLink]="['/app', 'companies', record.clientid]" class="font-weight">
+                      {{record.clientname}}
+                    </a>
+                  </ng-container>
+                  <ng-container *ngIf="record.isEdit">
+                    <label class="lable_whiteSpace"> {{record.clientname}}</label>
+                  </ng-container>
+                </td>
+
+                <ng-container *ngSwitchCase="'Description'">
+                  <td (click)="detail($event, record)" *ngIf="!record.isEdit">
+                    {{record.Description}}
+                  </td>
+                  <td *ngIf="record.isEdit">
+                    <input pInputText type="text" [(ngModel)]="record.Description" maxlength="3000">
+                  </td>
+                </ng-container>
+
+
+                <ng-container *ngSwitchCase="'classification'">
+                  <td (click)="detail($event, record)" *ngIf="!record.isEdit">
+                    {{record.classification}}
+                  </td>
+                  <td *ngIf="record.isEdit">
+                    <input pInputText type="text" [(ngModel)]="record.classification" maxlength="100">
+                  </td>
+                </ng-container>
+
+
+                <td (click)="detail($event, record)" *ngSwitchCase="'FileName'">
+                  <ng-container *ngIf="!record.isEdit">
+                    <ng-container *ngIf="isShowDeleteDocuments">
+                      {{record.FileName}}
+                    </ng-container>
+                  </ng-container>
+                  <ng-container *ngIf="record.isEdit">
+                    <label class="lable_whiteSpace">  {{record.FileName}}</label>
+                  </ng-container>
+                </td>
+
+
+                <td (click)="detail($event, record)" *ngSwitchCase="'ModifiedBy'">
+                  <ng-container *ngIf="!record.isEdit">
+                    <a (click)="stopPropagation($event)" *ngIf="record.clientid" [routerLink]="['/app', 'companies', record.clientid]" class="font-weight">
+                      {{record.ModifiedBy}}
+                    </a>
+                  </ng-container>
+                  <ng-container *ngIf="record.isEdit">
+                    <label class="lable_whiteSpace">   {{record.ModifiedBy}}</label>
+                  </ng-container>
+                </td>
+                <td (click)="detail($event, record)" *ngSwitchCase="'Modifieddate'">
+                  <ng-container *ngIf="!record.isEdit">
+                    {{ record?.Modifieddate ? moment(record?.Modifieddate).format(dateFormatForMoment) : '' }} {{ record.Modifiedtime ? (record.Modifiedtime | date: "HH:mm:ss a") : '' }}
+                  </ng-container>
+                  <ng-container *ngIf="record.isEdit">
+                    <label class="lable_whiteSpace">
+                      {{ record?.Modifieddate ? moment(record?.Modifieddate).format(dateFormatForMoment) : '' }} {{ record.Modifiedtime ? (record.Modifiedtime | date: "HH:mm:ss a") : '' }}
+                    </label>
+                  </ng-container>
+                </td>
+
+                <td (click)="detail($event, record)" *ngSwitchDefault>
+                  <ng-container *ngIf="!record.isEdit">
+                    {{ record[c.field] }}
+                  </ng-container>
+                  <ng-container *ngIf="record.isEdit">
+                    <label class="lable_whiteSpace"> {{ record[c.field] }}</label>
+                  </ng-container>
+                </td>
+              </ng-container>
+              <td *ngIf="!hidePortalObjectListOptionsColumn" class="width-option actions">
+                <ng-container *ngIf="!isShowDeleteDocuments; else else_block">
+                  <span class="d-flex justify-content-center align-items-center">
+                    <a href="javascript:void(0)" *ngIf="current_user.editpermissions" (click)="onCellClick(record)" tooltip="{{'langEdit' | _translate }}"
+                       class="m-1 text-dark"><i class="fas fa-edit"></i></a>
+                    <a href="javascript:void(0)" *ngIf="current_user.delpermissions" (click)="deleteDocument(record)" tooltip="{{'langDelete' | _translate }}"
+                       class="m-1 text-danger"><i class="fas fa-trash-alt"></i></a>
+                    <div class="d-inline-flex align-items-center checkbox-ios" *ngIf="current_user.editpermissions">
+                      <label class="switch m-0 mr-2" for="checkbox-ios-{{rowIndex}}" tooltip="{{getInOutNote(record.InOut)}}">
+                        <input class="ios" type="checkbox" (change)="toggleUser(record)"
+                               [(ngModel)]="record.InOut==null? true : record.InOut" id="checkbox-ios-{{rowIndex}}"><i></i>
+                      </label>
+                    </div>
+                  </span>
+                </ng-container>
+                <ng-template #else_block>
+                  <span class="d-flex justify-content-center align-items-center">
+                    <a href="javascript:void(0)" (click)="recoverDocumentConfirmation(record)"
+                       class="m-1 text-dark"><i class="fas fa-redo-alt"></i></a>
+
+                    <a href="javascript:void(0)" (click)="deleteDocumentConfirmation(record)" *ngIf="current_user.delpermissions"
+                       class="m-1 text-danger"><i class="fas fa-trash-alt"></i></a>
+                  </span>
+                </ng-template>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+        <div class="primeng-no-data" *ngIf="paginatedDocumentList?.length==0">
+          {{'langNoData' | _translate }}
+        </div>
+        <div class="primeng-paging-container">
+          <p-paginator #paginator [rows]="itemsPerPage" [totalRecords]="filteredDocumentList?.length"
+                       (onPageChange)="changePage($event,config)"></p-paginator>
+          <p class="card card-block card-header flex-direction-none align-items-center d-flex justify-content-between">
+            <span *ngIf="config.paging">{{'langPage' | _translate }}: {{page}} / {{numPages}}</span>
+            <span>
+              {{'langPer' | _translate }} {{'langPage' | _translate }}:
+              <select (change)="onPageLengthChange($event)" [value]="itemsPerPageSelection">
+                <option *ngFor="let x of perPageList" [ngValue]="x.toString()">{{x}}</option>
+                <option [value]="'All'">{{'langAll' | _translate }}</option>
+              </select>
+            </span>
+            <span>
+              {{'langTotalRecords' | _translate }}: {{ deviceList?.length }}
+            </span>
+          </p>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>
+<printer (printReportClose)="closeReport()"></printer>
+<add-edit-document #addEditDocumentModal (modalClose)="modalClose($event)" (_emitter)="getDocumentList()" (_emitterForPagination)="changePaginationPage($event)"> </add-edit-document>
+<app-confirmation [Show]="isConfirmation"
+                  [Id]="confirmationId"
+                  [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader"
+                  (confirm)="confirmationEvent($event)"
+                  (cancel)="closeConfirmation()">
+</app-confirmation>
+<confim-status #confirmStatusModal (modalSave)="updateStatus($event)"></confim-status>
+<iframe name="print_frame" width="0" height="0" frameborder="0" src="about:blank"></iframe>
+<access-list #accessListModalComponent></access-list>
+<app-move-objects #moveObjectModal
+                  (modalSave)="moveObjectCompleted()"></app-move-objects>
+<display-passwords-unmasked (startPrintingEvent)="printOption(onPrintReport)"></display-passwords-unmasked>
+<app-set-default #SetDefaultColumn (saveDefaultColumns)="saveDefalutColumnData($event)" (saveDefaultAllColumns)="saveDefaultAllColumns($event)"></app-set-default>
+<report-option #reportOptionModal (printReport)="onPrintReport(shouldGetPasswords,$event)"></report-option>

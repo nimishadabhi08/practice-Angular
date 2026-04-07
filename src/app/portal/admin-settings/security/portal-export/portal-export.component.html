@@ -1,0 +1,52 @@
+<div class="widget" widget>
+  <div class="widget-body mx-3">
+
+    <div class="row">
+      <header class="col-12 mb-3 overflowDropdown d-flex flex-row align-items-center justify-content-between">
+        <h2>
+          <span class="fw-semi-bold d-flex flex-row align-items-center">
+            <i class="fa fa-sync mr-1"></i> {{ portalExportModel?.Title }}
+          </span>
+        </h2>
+        <app-help-link href="https://kb.siportal.com/?U=15692665897341" tooltipContent="{{ 'langHelpPortalExport' | _translate }}"></app-help-link>
+      </header>
+    </div>
+
+    <div class="row">
+      <div class="col-12 mb-3">
+        <p [innerHTML]="portalExportModel?.Description"></p>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-12">
+        <div class="table-responsive">
+          <table class="table table-bordered table-striped">
+            <tbody>
+              <tr>
+                <th>{{'langUser' | _translate }}</th>
+                <th>{{'langLastConnected' | _translate }}</th>
+                <th>{{'langMachineName' | _translate }}</th>
+                <th>{{'langIPAddress' | _translate}}</th>
+                <th>{{'langApproved' | _translate }}</th>
+              </tr>
+              <tr *ngFor="let item of portalExportModel?.PXSetups">
+                <td>{{ item?.User }}</td>
+                <td>{{ moment(item?.LastConnected).format(dateFormatForMoment) }} - {{ item?.LastConnected | date: "HH:mm:ss a" }}</td>
+                <td>{{ item?.MachineName }}</td>
+                <td>{{ item?.IPAddress }}</td>
+                <td>
+                  <p-inputSwitch [(ngModel)]="item.ITPortalSyncApproval.Value" (click)="switchApproved(item)"></p-inputSwitch>
+                </td>
+              </tr>
+              <tr *ngIf="portalExportModel?.PXSetups?.length === 0">
+                <td colspan="4" class="text-center">{{'langNoData' | _translate }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+
+  </div>

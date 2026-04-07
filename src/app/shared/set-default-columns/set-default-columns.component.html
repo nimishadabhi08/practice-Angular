@@ -1,0 +1,37 @@
+<div bsModal #SetDefaultColumn="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true" id="EditModal"
+     [config]="{backdrop: 'static',  keyboard: false}">
+  <div class="model fade in show sub-child-popup" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog modal-md">
+      <div class="modal-content" style="min-height: 250px;">
+        <div class="modal-header">
+          <div class="d-flex w-100 flex-row flex-wrap">
+            <h2>{{'langSetDefaultColumms' | _translate }} </h2>
+          </div>
+          <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-inline">
+            <div class="form-check abc-radio mr-3">
+              <input name="default" (change)="setDefaultValue($event)" class="form-check-input" type="radio" value="All">
+              <label class="form-check-label"> {{'langAll' | _translate }}</label>
+            </div>
+          </div>
+          <div class="form-inline">
+            <div class="form-check abc-radio mr-3">
+              <input name="default" (change)="setDefaultValue($event)" class="form-check-input" type="radio" value="{{type}}">
+              <label class="form-check-label"> {{type}}</label>
+            </div>
+          </div>
+        </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" (click)="close()">{{'langBack' | _translate }}</button>
+            <button class="btn btn-success btn-fab" (click)="setDefaultColumn()">{{'langSetAsDefault' | _translate }}</button>
+          </div>
+        </div>
+    </div>
+  </div>
+</div>
+

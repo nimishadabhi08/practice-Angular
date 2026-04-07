@@ -1,0 +1,131 @@
+<div class="widget" widget>
+  <div *ngIf="fileRepositoriesResponse" class="widget-body">
+
+    <div class="row mx-3">
+      <header class="col-12 mb-3 overflowDropdown">
+        <div class="d-flex align-items-center justify-content-between">
+          <h2>
+            <span class="fw-semi-bold">
+              <i class="fa fa-cloud-download main-credential-icon"></i> {{ 'langFileRepositories' | _translate }}
+            </span>
+          </h2>
+          <div class="btn-group" dropdown>
+            <button id="button-basic" dropdownToggle type="button"
+              class="btn btn-sm btn-default dropdown-toggle option-btn actions" aria-controls="dropdown-basic">
+              {{'langOptions' | _translate }} <i class="fa-fw fa fa-caret-down"></i>
+            </button>
+            <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
+              <li role="menuitem" *ngIf="current_user.addpermissions">
+                <a class="dropdown-item" href="javascript:void(0)" (click)="addFileRepository()">
+                  {{ 'langAddFileRepository' | _translate }}
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <p [innerHTML]="'langRepositoriesDescription' | _translate" *ngIf="!hideHelp">
+       </p>
+      </header>
+    </div>
+
+    <div class="widget-body px-3">
+      <div class="row">
+        <div class="col-12">
+          <div class="primeng-datatable-container mobile-scroll-class">
+            <p-table #dataTable (onLazyLoad)="getFileRepositories()"
+              [value]="paginatedList" [paginator]="false" [lazy]="true"
+              [responsive]="true" [scrollable]="true" ScrollWidth="100%" rows="itemsPerPage">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th pSortableColumn="Name" (click)="changeSort($event)" *ngIf="visibility('Name')">
+                    {{ 'langName' | _translate }}
+                    <p-sortIcon field="Name"></p-sortIcon>
+                  </th>
+                  <th pSortableColumn="Description" (click)="changeSort($event)" *ngIf="visibility('Description')">
+                    {{ 'langDescription' | _translate }}
+                    <p-sortIcon field="Description"></p-sortIcon>
+                  </th>
+                  <th pSortableColumn="Path" (click)="changeSort($event)" *ngIf="visibility('Path')">
+                    {{ 'langPath' | _translate }}
+                    <p-sortIcon field="Path"></p-sortIcon>
+                  </th>
+                  <th pSortableColumn="AccountName" (click)="changeSort($event)" *ngIf="visibility('AccountName')">
+                    {{ 'langAccount' | _translate }}
+                    <p-sortIcon field="AccountName"></p-sortIcon>
+                  </th>
+                  <th pSortableColumn="AccessLevel" (click)="changeSort($event)" *ngIf="visibility('AccessLevel')">
+                    {{ 'langAccessLevel' | _translate }}
+                    <p-sortIcon field="AccessLevel"></p-sortIcon>
+                  </th>
+                  <th pSortableColumn="ClientName" (click)="changeSort($event)" *ngIf="visibility('ClientName')">
+                    {{ 'langCompany' | _translate }}
+                    <p-sortIcon field="ClientName"></p-sortIcon>
+                  </th>
+                  <th pSortableColumn="ShareType" (click)="changeSort($event)" *ngIf="visibility('ShareType')">
+                    {{ 'langType' | _translate }}
+                    <p-sortIcon field="ShareType"></p-sortIcon>
+                  </th>
+                  <th *ngIf="visibility('options')" class="width-option">
+                    {{'langOptions' | _translate }}
+                  </th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-record="$implicit" let-rowIndex="rowIndex">
+                <tr>
+                  <td (click)="detail($event, record)" *ngIf="visibility('Name')">
+                    {{record.Name}}
+                  </td>
+                  <td (click)="detail($event, record)" *ngIf="visibility('Description')">
+                    {{record.Description}}
+                  </td>
+                  <td (click)="detail($event, record)" *ngIf="visibility('Path')">
+                    {{record.Path}}
+                  </td>
+                  <td (click)="detail($event, record)" *ngIf="visibility('AccountName')">
+                    {{record.AccountName}}
+                  </td>
+                  <td (click)="detail($event, record)" *ngIf="visibility('AccessLevel')">
+                    {{record.AccessLevel}}
+                  </td>
+                  <td (click)="detail($event, record)" *ngIf="visibility('ClientName')">
+                    <a *ngIf="record?.ShareType != 'SharePoint'"
+                       [routerLink]="['/app', 'companies', record.ClientID]" class="font-weight">
+                      {{record.ClientName}}
+                    </a>
+
+                    <a *ngIf="record.ShareType == 'SharePoint' && record.SharePointClientID"
+                       [routerLink]="['/app', 'companies', record.SharePointClientID]" class="font-weight">
+                      {{record.SharePointClientName}}
+                    </a>
+                  </td>
+                  <td (click)="detail($event, record)" *ngIf="visibility('ShareType')">
+                    {{record.ShareType}}
+                  </td>
+                  <td *ngIf="visibility('options')"
+                    class="width-option actions">
+                    <a href="javascript:void(0)" *ngIf="current_user.editpermissions" (click)="edit(record)"
+                      class="m-1 text-dark"><i class="fas fa-edit"></i></a>
+                    <a href="javascript:void(0)" *ngIf="current_user.delpermissions" class="m-1 text-danger"
+                    (click)="remove(record)"><i class="fas fa-trash-alt"></i></a>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+            <div class="primeng-no-data" *ngIf="paginatedList?.length==0">
+              {{'langNoData' | _translate }}
+            </div>
+            <div class="primeng-paging-container">
+              <p-paginator #paginator [rows]="itemsPerPage" [totalRecords]="filteredList?.length"
+                (onPageChange)="changePage($event,config)">
+            </p-paginator>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<app-confirmation [Show]="isConfirmation" [Id]="confirmationId" [Message]="confirmationMessage"
+  [MessageHeader]="confirmationMessageHeader" (confirm)="confirmationEvent($event)" (cancel)="closeConfirmation()">
+</app-confirmation>
+<add-edit-file-repository #addEditFileRepositoryModal (_emitter)="getFileRepositories(true)"></add-edit-file-repository>

@@ -1,0 +1,616 @@
+<div class="widget" widget>
+  <div class="widget-body">
+
+    <div class="row mx-3">
+      <header class="col-12 mb-3 overflowDropdown d-flex flex-row align-items-center justify-content-between">
+        <h2>
+          <span class="fw-semi-bold">
+            <i class="fa fa-gear"></i> {{'langMySettings' | _translate }}
+          </span>
+        </h2>
+        <app-help-link href="https://kb.siportal.com/?U=WGMVXz5q" tooltipContent="{{ 'langHelpMySettings' | _translate }}"></app-help-link>
+      </header>
+    </div>
+
+    <div class="tabbable tabs-right">
+      <ul id="tabs33" class="nav nav-tabs">
+        <li class="nav-item">
+          <a class="nav-link active userSettings" href="#tab-userSettings" data-toggle="tab">{{'langUserSettings' | _translate }}</a>
+        </li>
+        <li *ngIf="displayChangePassword" class="nav-item">
+          <a class="nav-link" href="#tab-changePassword" data-toggle="tab">{{'langChangePassword' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#tab-secretQuestion" data-toggle="tab">{{'langSecretQuestion' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#tab-googleAuthenticator" data-toggle="tab">{{'langGoogleAuthenticator' | _translate }}</a>
+        </li>
+        <li *ngIf="mySettingsModel?.DisplayRSSFeedOptions && mySettingsModel?.DisplayRSSFeeds" class="nav-item">
+          <a class="nav-link" href="#tab-RSSFeeds" data-toggle="tab">{{'langRSSFeeds' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#tab-notifications" data-toggle="tab">{{'langNotifications' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#tab-support" data-toggle="tab">{{'langSupport' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link chromeExtension" href="#tab-chromeExtension" data-toggle="tab">{{'langBrowserExtension' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link ConnectwiseExtension" href="#tab-ConnectwiseExtension" data-toggle="tab" (click)="getCWExtensionKeyList()">{{'langConnectwiseExtension' | _translate }}</a>
+        </li>
+      </ul>
+
+      <div class="tab-content space-mobile-remove">
+
+        <!-- User Settings -->
+        <div class="tab-pane btn-eye active show" id="tab-userSettings">
+          <form [formGroup]="userSettingsGroup">
+            <div class="row">
+
+              <div class="col-12 col-md-6">
+                <div class="form-group">
+                  <label class="label">{{'langdateformat' | _translate }}</label>
+                  <p-dropdown formControlName="selectedDateFormat" [options]="dateFormatOptions"
+                              name="selectedDateFormat" id="selectedDateFormat" filter="true"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12 col-md-6">
+                <div class="form-group">
+                  <label class="label">{{'langPhoneFormat' | _translate }}</label>
+                  <p-dropdown formControlName="selectedCountryCode"
+                              [options]="countryOptions"
+                              name="selectedCountryCode"
+                              id="selectedCountryCode"
+                              filter="true"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12 mt-2">
+                <div class="form-group">
+                  <label class="label">{{'langTimeZone' | _translate }}</label>
+                  <p-dropdown formControlName="selectedTimeZone" [options]="timeZoneOptions" name="selectedTimeZone"
+                              id="selectedTimeZone" filter="true" class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12 mt-2">
+                <div class="form-group">
+                  <label class="label">{{'langLanguage' | _translate }}</label>
+                  <p-dropdown formControlName="selectedLanguage"
+                              [options]="languages"
+                              name="selectedLanguage"
+                              id="selectedLanguage"
+                              filter="true"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12 mt-2">
+                <div class="form-group">
+                  <label class="label">{{'langDefaultO365DocumentOpenOption' | _translate }}</label>
+                  <p-dropdown formControlName="defaultFileOpenOption"
+                              name="defaultFileOpenOption"
+                              id="defaultFileOpenOption"
+                              [options]="fileOpenOptions"
+                               filter="true"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+
+              </div>
+
+             
+
+              <div *ngIf="mySettingsModel?.DisplayPasswordAccessAlert" class="col-12 mt-2">
+                <div class="form-group">
+                  <label class="label">{{ mySettingsModel?.PasswordAccessAlert.Title }}</label>
+                  <div class="form-inline">
+                    <div *ngFor="let item of mySettingsModel?.PasswordAccessAlert.Options[0].RadioOptions"
+                         class="form-check abc-radio mr-3">
+                      <input formControlName="selectedPasswordAccessAlert" class="form-check-input" type="radio"
+                             value="{{ item.Value }}">
+                      <label class="form-check-label">{{ item.Text }}</label>
+                    </div>
+                  </div>
+                  <p class="text-muted"><small>{{ mySettingsModel?.PasswordAccessAlert.Note }}</small></p>
+                </div>
+              </div>
+              <div *ngIf="mySettingsModel?.PasswordChangesAlert.Display && _currentUser?.PasswordAdmin" class="col-12 mt-2">
+                <div class="form-group">
+                  <label class="label">{{ mySettingsModel?.PasswordChangesAlert.Title }}</label>
+                  <div class="form-inline">
+                    <div *ngFor="let item of mySettingsModel?.PasswordChangesAlert.Options[0].RadioOptions"
+                         class="form-check abc-radio mr-3">
+                      <input formControlName="selectedPasswordChangesAccessAlert" class="form-check-input" type="radio"
+                             [checked]="item.Selected" value="{{ item.Value }}">
+                      <label class="form-check-label">{{ item.Text }}</label>
+                    </div>
+                  </div>
+                  <p class="text-muted"><small>{{ mySettingsModel?.PasswordChangesAlert.Note }}</small></p>
+                </div>
+              </div>
+
+              <div class="col-12 mt-2">
+                <div class="form-group">
+                  <label class="label">{{'langPermissions' | _translate }}</label>
+                  <div class="form-inline">
+                    <div *ngFor="let option of mySettingsModel?.Permissions" class="mr-4">
+                      <label class="checkbox" for="Permissions">
+                        <input type="checkbox" name="Permissions" class="mr-1" [checked]="option.Value" disabled>
+                        <i></i>{{ option.Text }}
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="row">
+              <div class="col-12">
+                <button class="btn btn-primary btn-fab" type="button" (click)="updateUserSettings()"
+                        [disabled]="!userSettingsGroup.valid">
+                  {{'langUpdateSettings' | _translate }}
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div *ngIf="displayChangePassword" class="tab-pane btn-eye show" id="tab-changePassword">
+          <form [formGroup]="changePasswordGroup">
+            <div class="row">
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langCurrentPassword' | _translate }}</label>
+                  <input formControlName="currentPassword" type="password" name="currentPassword" class="form-control">
+                </div>
+              </div>
+
+              <div class="col-12 mt-2">
+                <div class="form-group">
+                  <label class="label">{{'langNewPassword' | _translate }}</label>
+                  <input formControlName="newPassword" type="password" name="newPassword" class="form-control">
+                </div>
+              </div>
+
+              <div class="col-12 mt-2">
+                <div class="form-group">
+                  <label class="label">{{'langConfirmNewPassword' | _translate }}</label>
+                  <input formControlName="confirmNewPassword" type="password" name="confirmNewPassword"
+                         [disabled]="!changePasswordGroup.valid"
+                         class="form-control">
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-12">
+                <button class="btn btn-primary btn-fab" type="button" (click)="updateUserSettings()"
+                        [disabled]="!changePasswordGroup.valid">
+                  {{'langUpdateSettings' | _translate }}
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Secret Question -->
+        <div class="tab-pane btn-eye show" id="tab-secretQuestion">
+          <form [formGroup]="secretQuestionGroup">
+            <div class="row">
+
+              <div class="col-12">
+                <p class="text-muted" [innerHTML]="mySettingsModel?.SecurityQuestionDescription"></p>
+              </div>
+
+              <div class="col-12 mt-2">
+                <div class="form-group">
+                  <label class="label">{{'langCurrentPassword' | _translate }}</label>
+                  <input formControlName="currentPassword" type="password" name="currentPassword" class="form-control">
+                </div>
+              </div>
+
+              <div class="col-12 mt-2">
+                <div class="form-group">
+                  <label class="label">
+                    {{'langSecurityQuestion' | _translate }} <span (click)="switchDisplaySecurityText(securityQuestion)"
+                                                                   (mouseenter)="switchSecurityTextVisibility(securityQuestion)"
+                                                                   (mouseleave)="switchSecurityTextVisibility(securityQuestion)" class="link">({{'langshow' | _translate }})</span>
+                  </label>
+                  <input #securityQuestion formControlName="securityQuestion" type="password" name="securityQuestion"
+                         id="securityQuestion" class="form-control" autocomplete="new-password">
+                </div>
+              </div>
+
+              <div class="col-12 mt-2">
+                <div class="form-group">
+                  <label class="label">
+                    {{'langAnswer' | _translate }} <span (click)="switchDisplaySecurityText(securityAnswer)"
+                                                         (mouseenter)="switchSecurityTextVisibility(securityAnswer)"
+                                                         (mouseleave)="switchSecurityTextVisibility(securityAnswer)" class="link">({{'langshow' | _translate }})</span>
+                  </label>
+                  <input #securityAnswer formControlName="securityAnswer" type="password" name="securityAnswer"
+                         id="securityAnswer" class="form-control" autocomplete="new-password">
+                </div>
+              </div>
+
+            </div>
+
+            <div class="row">
+              <div class="col-12">
+                <button class="btn btn-primary btn-fab" type="button" (click)="updateSecretQuestion()"
+                        [disabled]="!secretQuestionGroup.valid">
+                  {{'langUpdateSettings' | _translate }}
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Google Authenticator -->
+        <div class="tab-pane btn-eye show" id="tab-googleAuthenticator">
+          <form>
+            <div class="row">
+              <div class="col-12">
+                <p [innerHTML]="mySettingsModel?.GoogleAuthenticatorDescription"></p>
+              </div>
+
+              <div *ngIf="mySettingsModel?.DisplayGoogleAuthenticatorTest" class="col-12">
+                <label class="label">
+                  {{'langTestYourKey' | _translate }}
+                </label>
+                <input #key type="text" name="key" class="form-control">
+
+                <button class="btn btn-primary btn-fab mt-3" type="button" (click)="testGAuthKey(key)"
+                        [disabled]="!key.value">
+                  {{'langTestKey' | _translate }}
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- RSS Feeds -->
+        <div *ngIf="mySettingsModel?.DisplayRSSFeedOptions && mySettingsModel?.DisplayRSSFeeds"
+             class="tab-pane btn-eye show" id="tab-RSSFeeds">
+          <form>
+            <div class="row">
+              <div class="col-12 mt-2" *ngFor="let item of mySettingsModel?.RSSFeeds">
+                <div class="form-group">
+                  <label class="label"><i class="fas fa-rss"></i> {{ item.Title }}</label>
+                  <div class="form-inline">
+                    <div class="form-check abc-radio mr-3">
+                      <input (click)="switchRSS(item, true)" class="form-check-input" type="radio" value="on"
+                             [checked]="item.Active ? true : false" name="{{ item.Title }}">
+                      <label class="form-check-label">{{'langATOverwriteON' | _translate }}</label>
+                    </div>
+                    <div class="form-check abc-radio mr-3">
+                      <input (click)="switchRSS(item, false)" class="form-check-input" type="radio" value="off"
+                             [checked]="item.Active ? false : true" name="{{ item.Title }}">
+                      <label class="form-check-label">{{'langATOverwriteOFF' | _translate }}</label>
+                    </div>
+                  </div>
+                  <p *ngIf="!item.Active" class="text-muted"><small>{{ item.Description }}</small></p>
+                  <p *ngIf="item.Active"><a href="{{item.RSSFeedURL}}" target="_blank">{{'langRSSLink' | _translate }}</a></p>
+                </div>
+              </div>
+
+            </div>
+          </form>
+        </div>
+
+        <!-- Notifications -->
+        <div class="tab-pane btn-eye show" id="tab-notifications">
+          <form [formGroup]="notificationsGroup">
+            <div class="row">
+              <div *ngIf="mySettingsModel?.EmailAlert.Display" class="col-12 mb-3">
+                <div class="form-group">
+                  <label class="label">{{ mySettingsModel?.EmailAlert.Title }}</label>
+                  <div class="form-inline">
+                    <div *ngFor="let item of mySettingsModel?.EmailAlert.Options[0].RadioOptions"
+                         class="form-check abc-radio mr-3">
+                      <input (click)="switchEmailAlert(item)" class="form-check-input" type="radio"
+                             value="{{ item.Value }}" [checked]="item.Selected" name="emailAlertFrequency">
+                      <label class="form-check-label">{{ item.Text }}</label>
+                    </div>
+                  </div>
+                  <p class="text-muted"><small>{{ mySettingsModel?.EmailAlert.Note }}</small></p>
+                </div>
+              </div>
+
+              <div *ngIf="displayFrequencyOptions" class="col-12 mt-2">
+                <div class="form-group">
+                  <label class="label">{{'langNotifyFrequency' | _translate }}</label>
+                  <p-dropdown formControlName="selectedFrequency" [options]="frequencyOptions" name="selectedFrequency"
+                              id="selectedFrequency" filter="true" class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+
+                <button class="btn btn-primary btn-fab" type="button" (click)="updateNotifyFrequency()">{{'langSubmit' | _translate }}</button>
+              </div>
+
+              <div *ngFor="let table of mySettingsModel?.IndividualObjectNotifications" class="col-12 table-responsive">
+                <h4>{{ table.Title }}</h4>
+                <table class="table table-bordered table-striped">
+                  <thead>
+                    <tr>
+                      <th>{{'langUsername' | _translate }}</th>
+                      <th>{{'langCompany' | _translate }}</th>
+                      <th>{{'langItem' | _translate }}</th>
+                      <th>{{'langFrequency' | _translate }}</th>
+                      <th>{{'langOptions' | _translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let notification of table.Notifications">
+                      <td>{{ notification.Contact }}</td>
+                      <td>
+                        <a [routerLink]="['/app', 'companies', notification.CompanyURL.split('ItemID=')[1]]">{{ notification.Company }}</a>
+                      </td>
+                      <td>{{ notification.ItemName }}</td>
+                      <td>{{ notification.Frequency }}</td>
+                      <td class="text-center">
+                        <a href="javascript:void(0)" (click)="deleteNotification(table.Title, notification)"
+                           tooltip="{{'langDelete' | _translate }}" class="m-1 text-danger"><i class="fas fa-trash-alt"></i></a>
+                      </td>
+                    </tr>
+                    <tr *ngIf="table.Notifications.length == 0">
+                      <td colspan="5" class="text-center">{{'langNoData' | _translate }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+            </div>
+          </form>
+        </div>
+
+        <!-- Support -->
+        <div class="tab-pane btn-eye show" id="tab-support">
+          <form [formGroup]="supportGroup">
+            <div class="row">
+              <div class="col-12">
+                <p-message severity="warn" text="{{ mySettingsModel?.SupportDescription }}"></p-message>
+              </div>
+
+              <div class="col-12 mt-3">
+                <div class="form-group">
+                  <label class="label">{{'langTicketNumber' | _translate }}</label>
+                  <input formControlName="ticketNumber" type="text" name="ticketNumber" class="form-control" required (ngModelChange)="valueChanges($event)">
+                  <div *ngIf="ticketNumber.invalid && (ticketNumber.dirty || ticketNumber.touched)">
+                    <div class="text-danger" *ngIf="ticketNumber.errors.required">
+                      {{'langPleaseprovideTicketNumber' | _translate }}.
+                    </div>
+                  </div>
+                  <div *ngIf="ticketError">
+                    <div class="text-danger">
+                      {{'langTicketnumbermustbeaninteger' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <button class="btn btn-primary btn-fab" type="button"
+                        (click)="generateSupportKey()">
+                  {{'langGenerateSupportKey' | _translate }}
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <div class="row">
+            <div *ngIf="supportKeys" class="col-12 table-responsive">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>{{'langActive' | _translate }}</th>
+                    <th>{{'langTicketNumber' | _translate }}</th>
+                    <th>{{'langDateActivated' | _translate }}</th>
+                    <th>{{'langLogs' | _translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of supportKeys">
+                    <td>
+                      <p-inputSwitch [(ngModel)]="item.Active" (onChange)="onLogActiveChange(item)"></p-inputSwitch>
+                    </td>
+                    <td>{{ item.TicketNumber }}</td>
+                    <td>
+                      {{ moment(item.DateActivated).format(dateFormatForMoment) }}
+                      {{ item.DateActivated | date: 'HH:mm:ss a' }}
+                    </td>
+                    <td (click)="getLogDetails(item.TicketNumber)" class="link">{{ item.LogCount }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chrome Extenstion -->
+        <div class="tab-pane btn-eye show" id="tab-chromeExtension">
+          <form [formGroup]="chromeKeyGroup">
+            <div class="row">
+              <div class="col-12">
+                <p-message severity="warn" text="{{ mySettingsModel?.ChromeExtensionDescription }}"></p-message>
+              </div>
+              <div class="col-12 mt-3">
+                <div class="form-group">
+                  <label class="label">{{'langKeyName' | _translate }}</label>
+                  <input formControlName="name" type="text" name="name" class="form-control" required (ngModelChange)="valueChanges($event)">
+                  <div *ngIf="name.invalid && (submitted || name.dirty || name.touched)">
+                    <div class="text-danger" *ngIf="name.errors.required">
+                      {{'langProvideName' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 mt-2 mb-3">
+                <button class="btn btn-primary btn-fab" type="button"
+                        (click)="generateChromeExtensionKey()">
+                  {{'langGenerateKey' | _translate }}
+                </button>
+                <a href="https://chrome.google.com/webstore/detail/it-portal-password-lookup/dijocadohljfnagfjhpglffpmcodjpgn"
+                   class="btn btn-primary btn-fab ml-2" target="_blank">
+                  {{'langInstallChromeExtension' | _translate }}
+                </a>
+                <a href="https://chrome.google.com/webstore/detail/it-portal-password-lookup/dijocadohljfnagfjhpglffpmcodjpgn"
+                   class="btn btn-primary btn-fab ml-2" target="_blank">
+                  {{'langInstallEdgeExtension' | _translate }}
+                </a>
+                <a href="https://addons.mozilla.org/en-US/firefox/addon/it-portal-password-lookup/"
+                   class="btn btn-primary btn-fab ml-2" target="_blank">
+                  {{'langInstallFirefoxExtension' | _translate }}
+                </a>
+              </div>
+            </div>
+          </form>
+
+
+          <div class="row">
+            <div *ngIf="chromeExtenstionKeys" class="col-12 table-responsive">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>{{'langName' | _translate }}</th>
+                    <th>{{'langActive' | _translate }}</th>
+                    <th>{{'langDateActivated' | _translate }}</th>
+                    <th>{{'langLastConnected' | _translate }}</th>
+                    <th>{{'langIP' | _translate }}</th>
+                    <th style="width:300px">{{'langUser' | _translate }} {{'langAgent' | _translate }}</th>
+                    <th class="width-option actions">{{'langOption' | _translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of chromeExtenstionKeys">
+                    <td>{{ item.Name }}</td>
+                    <td>
+                      <p-inputSwitch (onChange)="logOutChromeExtension(item)" [disabled]="!item.Active" [(ngModel)]="item.Active"></p-inputSwitch>
+                    </td>
+                    <td>
+                      {{ item?.DateActivated ? moment(item?.DateActivated).format(dateFormatForMoment) : '' }}
+                    </td>
+                    <td>
+                      {{ item?.LastConnected ? moment(item?.LastConnected).format(dateFormatForMoment) : '' }}
+                    </td>
+                    <td>{{ item.IP }}</td>
+                    <td style="width:300px">{{ item.user_agent }}</td>
+                    <td class="width-option actions">
+                      <span class="d-flex justify-content-center align-items-center">
+                        <a *ngIf="!item.Active" title="Copy Key" href="javascript:void(0)" (click)="copyChromeExtensionKey(item)"
+                           class="m-1 text-dark"><i class="fa fa-copy"></i></a>
+                        <a title="Delete Key" href="javascript:void(0)"
+                           class="m-1 text-danger" (click)="delChromeExtensionKey(item)">
+                          <i class="fas fa-trash-alt"></i>
+                        </a>
+                        <!--<a href="javascript:void(0)" *ngIf="item.Active"
+                     class="m-1" (click)="logOutChromeExtension(item)">
+                    <i class="fas fa-sign-out-alt"></i>
+                  </a>-->
+                      </span>
+                    </td>
+                  </tr>
+                  <tr *ngIf="chromeExtenstionKeys?.length==0">
+                    <td class="text-center" colspan="7">{{'langNoData' | _translate }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane btn-eye show" id="tab-ConnectwiseExtension">
+          <form [formGroup]="connectwiseKeyGroup">
+            <div class="row">
+              <div class="col-12">
+                <p-message severity="warn" text="{{ConnectwiseExtensionDescription}}"></p-message>
+              </div>
+              <div class="col-12 mt-3">
+                <div class="form-group">
+                  <label class="label">{{'langKeyName' | _translate }}</label>
+                  <input formControlName="name" type="text" name="name" class="form-control" required (ngModelChange)="valueChanges($event)">
+                  <div *ngIf="Name.invalid && (submitted || Name.dirty || Name.touched)">
+                    <div class="text-danger" *ngIf="Name.errors.required">
+                      {{'langProvideName' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 mt-2 mb-3">
+                <button class="btn btn-primary btn-fab" type="button"
+                        (click)="generateConnectwiseExtensionKey()">
+                  {{'langGenerateKey' | _translate }}
+                </button>
+              </div>
+            </div>
+          </form>
+
+
+          <div class="row">
+            <div *ngIf="connectwiseExtenstionKeys" class="col-12 table-responsive">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>{{'langName' | _translate }}</th>
+                    <th>{{'langActive' | _translate }}</th>
+                    <th>{{'langDateActivated' | _translate }}</th>
+                    <th>{{'langLastConnected' | _translate }}</th>
+                    <th>{{'langIP' | _translate }}</th>
+                    <th style="width:300px">{{'langUser' | _translate }} {{'langAgent' | _translate }}</th>
+                    <th class="width-option actions">{{'langOption' | _translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of connectwiseExtenstionKeys">
+                    <td>{{ item.Name }}</td>
+                    <td>
+                      <p-inputSwitch (onChange)="logOutCWExtension(item)" [disabled]="!item.Active" [(ngModel)]="item.Active"></p-inputSwitch>
+                    </td>
+                    <td>
+                      {{ item?.DateActivated ? moment(item?.DateActivated).format(dateFormatForMoment) : '' }}
+                    </td>
+                    <td>
+                      {{ item?.LastConnected ? moment(item?.LastConnected).format(dateFormatForMoment) : '' }}
+                    </td>
+                    <td>{{ item.IP }}</td>
+                    <td style="width:300px">{{ item.user_agent }}</td>
+                    <td class="width-option actions">
+                      <span class="d-flex justify-content-center align-items-center">
+                        <a *ngIf="!item.Active" title="Copy Key" href="javascript:void(0)" (click)="copyCWExtensionKey(item)"
+                           class="m-1 text-dark"><i class="fa fa-copy"></i></a>
+                        <a title="Delete Key" href="javascript:void(0)"
+                           class="m-1 text-danger" (click)="delCWExtensionKey(item)">
+                          <i class="fas fa-trash-alt"></i>
+                        </a>
+                      </span>
+                    </td>
+                  </tr>
+                  <tr *ngIf="connectwiseExtenstionKeys?.length==0">
+                    <td class="text-center" colspan="7">{{'langNoData' | _translate }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+    <app-confirmation [Show]="isConfirmation" [Id]="confirmationId" [Message]="confirmationMessage"
+                    [MessageHeader]="confirmationMessageHeader" (confirm)="confirmationEvent($event)" (cancel)="closeConfirmation()">
+  </app-confirmation>
+  <log-list-modal #logListModal></log-list-modal>

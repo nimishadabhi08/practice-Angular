@@ -1,0 +1,441 @@
+<div bsModal
+     #modal="bs-modal"
+     class="modal fade"
+     tabindex="-1"
+     role="dialog"
+     aria-labelledby="synopsisSelector"
+     aria-hidden="true">
+  <div class="model fade in show"
+       role="dialog"
+       aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-content" *ngIf="!isWMIReport">
+        <form [formGroup]="form">
+          <div class="modal-header">
+            <header class="mb-3">
+              <h2>{{'langReportOptions' | translate }}</h2>
+            </header>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+
+          <div class="modal-body">
+            <div class="tabbable tabs-right">
+              <ul id="tabs33" class="nav nav-tabs">
+                <li class="nav-item">
+                  <a class="nav-link active" href="#tab-Display" data-toggle="tab">{{'langDisplay' | translate }}</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#tab-option" data-toggle="tab">{{'langOptions' | translate }}</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#tab-lineBreak" data-toggle="tab">{{'langpageBreak' | translate }}</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#tab-IncludeListing" data-toggle="tab">{{'langIncludeListing' | translate }}</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#tab-Password" data-toggle="tab">{{'langPassword' | translate }}</a>
+                </li>
+              </ul>
+              <div class="tab-content space-mobile-remove">
+                <div class="tab-pane active show" id="tab-Display">
+                  <div class="row border-bottom">
+                    <div class="col-6">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="Account"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langAccounts' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-6">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="Agreement"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langAgreements' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-6">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="Configuration"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langConfigurations' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-6">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="Device"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langDevices' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-6">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="Document"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langDocuments' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-6">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="KB"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langKBs' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-6">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="Form"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langForms' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-6">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="Site"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langSites' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-6">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="Facility"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langFacilities' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-6">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="Cabinet"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langCabinets' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-6">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="IPNetwork"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langIPNetworks' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-6">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="Contact"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langContacts' | translate }}</label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="tab-pane" id="tab-option">
+                  <div class="row border-bottom">
+                    <div class="col-12">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="PortalLogo"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langReportIncludeLogo' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="Header"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langReportIncludeHeader' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="Footer"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langLogoOnPageFooter' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="Synopsis"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langSynopsis' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="Listing"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langDisplayObjectsInDatagrid' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-12 ">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="HideOutOfServiceObjects"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langHideOutofServiceObjects' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-12 ">
+                      <div class="form-group d-flex">
+                        <label class="label input-switch-label pt-1">{{'langReportClassification' | translate }}</label>
+                        <input class="form-control w-auto" [(ngModel)]="reportClassification" [ngModelOptions]="{standalone: true}" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="tab-pane" id="tab-lineBreak">
+                  <div class="row">
+                    <div class="col-12 col-md-4">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="LinebreakAccount"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langAccount' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="LinebreakAgreement"></p-inputSwitch>
+                        <label class="label input-switch-label">{{'langAgreement' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="LinebreakCabinet"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langCabinet' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="LinebreakConfigObject"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langConfiguration' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="LinebreakContact"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langContact' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="LinebreakDevice"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langDevice' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="LinebreakDocument"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langDocument' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="LinebreakFacility"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langFacility' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="LinebreakFormInstance"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langFormInstance' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="LinebreakKB"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langKB' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="LinebreakSite"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langSite' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="LinebreakIPNetwork"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langIPNetwork' | translate }}</label>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+
+                <div class="tab-pane" id="tab-IncludeListing">
+                  <div class="row">
+                    <label class="label">{{'langIncludeLisingInFacility' | translate }}</label>
+                  </div>
+                  <div class="row">
+                    <div class="col-12 col-md-4">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="CabinetListingInFacility"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langCabinet' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="DeviceListingInFacility"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langDevice' | translate }}</label>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <label class="label"> {{'langIncludeLisingInIPNetwork' | translate }}</label>
+                  </div>
+                  <div class="row">
+                    <div class="col-12 col-md-4">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="DeviceListingInIPNetwork"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langDevice' | translate }}</label>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <label class="label"> {{'langIncludeLisingInCabinet' | translate }}</label>
+                  </div>
+                  <div class="row">
+                    <div class="col-12 col-md-4">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="DeviceListingInCabinet"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langDevice' | translate }}</label>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <label class="label">{{'langIncludeLisingInSite' | translate }}</label>
+                  </div>
+                  <div class="row">
+                    <div class="col-12 col-md-4">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="AccountListingInSite"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langAccount' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="ContactListingInSite"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langContact' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="AgreementListingInSite"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langAgreement' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="DeviceListingInSite"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langDevice' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="FacilityListingInSite"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langFacility' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="CabinetListingInSite"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langCabinet' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="IPNetworkListingInSite"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langIPNetwork' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="ConfigListingInSite"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langConfiguration' | translate }}</label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="tab-pane" id="tab-Password">
+                  <div class="row border-bottom">
+
+                    <div class="col-12" *ngIf="current_user?.PasswordAccess">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="IncludePasswords"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langReportIncludePasswords' | translate }}</label>
+                      </div>
+                    </div>
+					<div class="col-12">
+					 <div class="form-group d-flex">
+					   <p-inputSwitch 
+						 formControlName="IncludeMFA" 
+						 [disabled]="!current_user?.PasswordAdmin"
+						 (ngModelChange)="handleMFAChange($event)">
+					   </p-inputSwitch>
+					   <label class="label input-switch-label pt-1">
+						 {{'langReportIncludeMFA' | translate }}
+						 <span *ngIf="!current_user?.PasswordAdmin" class="text-danger ms-2">
+						   {{'Unfortunately, only Password Admins can export MFA Codes' | translate }}
+						 </span>
+					   </label>
+					 </div>
+					</div>
+                    <div class="col-12" *ngIf="current_user?.PasswordAdmin">
+                      <div class="form-group d-flex">
+                        <p-inputSwitch formControlName="PasswordSection"></p-inputSwitch>
+                        <label class="label input-switch-label pt-1">{{'langPasswordList' | translate }}</label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" (click)="onResetPortalReport()" class="btn btn-primary btn-fab ml-2">
+              {{'langReset' | translate }}
+            </button>
+            <button class="btn btn-primary btn-fab"
+                    type="button"
+                    (click)="submit()">
+              {{'langGenerateReport' | translate }}
+            </button>
+          </div>
+        </form>
+      </div>
+        <div class="modal-content" *ngIf="isWMIReport">
+          <div class="modal-header">
+            <header class="mb-3">
+              <h2>{{'langGenerateWMIReports' | translate }}</h2>
+            </header>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+
+          <div class="modal-body">
+            <header class="mb-3">
+              <h2>{{'langDisplay' | translate }}</h2>
+            </header>
+            <div class="row">
+              <div class="col-4" *ngFor="let wmi of wmiReportOptions;let i=index">
+                <div class="form-group d-flex" *ngIf="wmi.options == null">
+                  <p-inputSwitch [(ngModel)]="wmi.checked" [ngModelOptions]="{standalone: true}" id="{{wmi.name}}"></p-inputSwitch>
+                  <label class="label input-switch-label pt-1" for="{{wmi.name}}">
+                    {{wmi.title}}
+                  </label>
+
+                </div>
+
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-6" *ngFor="let wmi of wmiReportOptions;let i=index">
+                <div class="form-group d-flex" *ngIf="wmi.options != null">
+                  <div class="row d-flex col-6">
+                    <p-inputSwitch [(ngModel)]="wmi.checked" [ngModelOptions]="{standalone: true}" id="{{wmi.name}}"></p-inputSwitch>
+                    <label class="label input-switch-label pt-1" for="{{wmi.name}}">
+                      {{wmi.title}}
+                    </label>
+                  </div>
+                  <div class="row d-flex col-6">
+                    <p-dropdown *ngIf="wmi.options != null" [options]="wmi.options" filter="true"
+                                class="form-control-select select-type" [(ngModel)]="wmi.valueS">
+                    </p-dropdown>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" (click)="resetWMIReport()" class="btn btn-primary btn-fab">
+              {{'langReset' | translate }}
+            </button>
+            <button type="button" (click)="submitWMIReport()" class="btn btn-primary btn-fab ml-2">
+              {{'langGenerateReport' | translate }}
+            </button>
+          </div>
+        </div>
+    </div>
+  </div>
+</div>

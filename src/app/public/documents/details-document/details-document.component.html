@@ -1,0 +1,265 @@
+<div class="widget" widget>
+  <div class="widget-body"
+       *ngIf="(isGlobalPublicPasswordRequired || isPublicPasswordRequired || isEncryptionKeyRequired) && document">
+    <ng-container *ngIf="isPublicPasswordRequired">
+      <app-public-login isPublicPassword="true" (onSubmit)="getObjectDetails(true)"
+                        [response]="document.PublicPassword">
+
+      </app-public-login>
+    </ng-container>
+    <ng-container *ngIf="isEncryptionKeyRequired">
+      <app-public-login isEncryptionKey="true" (onSubmit)="getObjectDetails(true)"
+                        [response]="document.EncryptionKey">
+
+      </app-public-login>
+    </ng-container>
+    <ng-container *ngIf="isGlobalPublicPasswordRequired">
+      <app-public-login (onSubmit)="getObjectDetails(true)"
+                        [response]="document.GlobalPublicPassword">
+
+      </app-public-login>
+    </ng-container>
+  </div>
+  <div class="widget-body" *ngIf="!isError && document">
+    <div *ngIf="!isGlobalPublicPasswordRequired && !isPublicPasswordRequired && !isEncryptionKeyRequired" class="row m-auto">
+      <header class="col-12 mb-3 overflowDropdown">
+        <h2>
+          <span class="fw-semi-bold">
+            <div class="head-lockicn">
+              <i [class]="getIcon(contact)"></i>
+            </div>
+            {{document?.Title}}
+            <span class="hidden-380"> - {{document?.DocName}}</span>
+          </span>
+        </h2>
+        <h4 class="sub-heading hidden-380">
+          {{document?.Description | usescapeHTML }}
+        </h4>
+      </header>
+    </div>
+    <div class="tabbable tabs-right"
+         *ngIf="!isGlobalPublicPasswordRequired && !isPublicPasswordRequired && !isEncryptionKeyRequired">
+      <ul id="tabs33" class="nav nav-tabs">
+        <li class="nav-item">
+          <a class="nav-link active" id="tab-General-detail" href="#tab-General" data-toggle="tab">{{'langGeneral' | _translate }}</a>
+        </li>
+        <ng-container *ngFor="let template of templateTabs">
+          <li *ngIf="template.ShowInSeperateTab" class="nav-item" (click)="templateTab(template.TabID);">
+            <a class="nav-link" href="#tab-CustomTemplate-{{ template.TabID}}" data-toggle="tab">{{template.TabName}} <span *ngIf="template.Count > 1">({{ template.Count }})</span></a>
+          </li>
+        </ng-container>
+        <ng-container *ngFor="let template of document?.Tabs">
+          <ng-container *ngIf="template.TabName=='Folders'">
+            <li class="nav-item">
+              <a class="nav-link" href="#tab-{{template.TabName}}" data-toggle="tab">{{template.TabName}} <span>({{ template.Count }})</span></a>
+            </li>
+          </ng-container>
+        </ng-container>
+      </ul>
+      <div id="tabs34c" class="tab-content space-mobile-remove" *ngIf="document">
+        <div class="tab-pane active show" id="tab-General">
+          <div class="row">
+            <div class="col-6">
+              <div class="row">
+                <ul class="news-list stretchable">
+                  <li *ngIf="document?.ExpireDate != null && document?.ExpireDate != ''">
+                    <span class="icon bg-dark text-white">
+                      <i class="fa fa-calendar"></i>
+                    </span>
+                    <div class="news-item-info">
+                      <h6 class="name m-0 mb-1">{{'langExpire' | _translate }}</h6>
+                      <p class="fs-mini" [ngClass]="this.sharedService.isExpiredIn30Days(document.ExpireDate) ? 'text-danger' : ''">
+                        {{ document.ExpireDate | date:'mediumDate' }}
+                      </p>
+                    </div>
+                  </li>
+
+                  <file-list-item *ngIf="!document?.FileDeleted && document?.FileName"
+                                  [object]="document"
+                                  [isPublic]="'true'"
+                                  (downloadFileEvent)="downloadFile($event)"
+                                   [documentOpenLink]="documentOpenLink"
+                                  (navigateToO365Event)="navigateToO365Event($event)">
+                  </file-list-item>
+                </ul>
+              </div>
+            </div>
+            <div class="col-6">
+              <ul class="news-list stretchable">
+                <li *ngIf="document?.Link">
+                  <span class="icon bg-dark text-white">
+                    <i class="fa fa-globe"></i>
+                  </span>
+                  <div class="news-item-info">
+                    <h6 class="name m-0 mb-1">{{'langURL' | _translate }}</h6>
+                    <app-link [URLMetaData]="document?.URLMetaData" [link]="document?.Link"></app-link>
+
+                  </div>
+                </li>
+
+              </ul>
+            </div>
+
+            <div *ngIf="document?.Classification">
+              <ul class="news-list stretchable">
+                <li>
+                  <span class="icon bg-dark text-white">
+                    <i class="far fa-folder-tree"></i>
+                  </span>
+                  <div class="news-item-info">
+                    <h6 class="name m-0 mb-1">{{'langClassification' | _translate }}</h6>
+                    <p class="fs-mini">{{ document.Classification }}</p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div style="margin-top: 10px; width: 100%;">
+              <ul class="news-list stretchable">
+                <li *ngIf="FileRevisions.length > 0 && showFileRevisions">
+                  <a href="javascript: void(0)" (click)="showFileRevisions = false;displayFileRevisions = true">
+                    <span class="icon bg-dark text-white">
+                      <i class="fa fa-rotate-left">
+                      </i>
+                    </span>
+                    <div class="news-item-info">
+                      <h6 class="name m-0 mb-1 mt-2">({{'langRevisions' | _translate}})</h6>
+                    </div>
+                  </a>
+                </li>
+                <li *ngIf="displayFileRevisions">
+                  <table style="width: 100%;">
+                    <tbody>
+                      <tr *ngFor="let file of FileRevisions ">
+                        <td>
+                          <span class="icon bg-dark text-white">
+                            <i class="fa fa-download"></i>
+                          </span>
+                          <a (click)="downloadRevisionFile(file)" href="javascript:void(0)">
+                            <img src="assets/{{file?.FileIcon}}">
+                            {{file.FileName}}
+                          </a>
+                        </td>
+                        <td>{{ file?.SubmitBy }}</td>
+                        <td>{{ moment(file?.SubmitDate).format(dateFormatForMoment) }}</td>
+                        <td>{{ moment(file?.SubmitTime).format("HH:mm:ss") }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </li>
+              </ul>
+            </div>
+            <div class="col-12 mt-3 fr-view" *ngIf="document?.Doc">
+              <h3>
+                <i>
+                  {{'langNotes' | _translate}}
+                </i>
+              </h3>
+              <div class="mt-3 table-responsive" [innerHTML]="renderMarkdownToHtml(document?.Doc) | links:'newTab' | safeHtml | codeCopy | fullscreenImages | linksTitle"></div>
+              <div class="notes-revision" *ngIf="showRevision">
+
+                <hr>
+                <select name="notes" (change)="onChange($event.target.value)">
+                  <option value="">{{'langSelectRevision' | _translate }}</option>
+                  <option *ngFor="let revision of notes?.NotesRevisions; let i = index" [value]="revision.RevisionText">
+                    {{ moment(revision.SubmitDate).format(dateFormatForMoment) }} - {{ revision.SubmitTime }} - {{ revision.Name }} -
+                    {{ revision.RevisionType }}
+                  </option>
+                </select>
+                <div *ngIf="revisedText" class="mt-3">
+                  <h3>{{'langValueBeforeChange' | _translate }}</h3>
+                  <p>
+                    <button class="btn btn-default" (click)="copyTextToClipboard($event, revisedText)">
+                      {{'langClickToCopytoClipboard' | _translate}}
+                    </button>
+                    <span class="copySuccessMessage ml-3 text-success d-none">{{'langCopied' | _translate }}!</span>
+                  </p>
+                </div>
+                <div *ngIf="showRevisedText" class="mt-3" [innerHTML]="revisedText"></div>
+              </div>
+            </div>
+            <div class="col-md-12" style="text-align:right">
+              <a *ngIf="notes && notes.NotesRevisions.length > 0"
+                 (click)="showRevision = true" href="javascript:void(0)">
+                <i class="fa fa-lg fa-fw fa-history" aria-hidden="true"></i>
+                <i>{{'langRevisions' | _translate }}</i>
+              </a>
+            </div>
+            <div class="col-md-12">
+              <ng-container *ngFor="let template of templateTabs">
+                <div *ngIf="template.ShowInGeneralTab">
+                  <custom-template ShowInGeneralTab="true"
+                                   [templateId]="template.TabID"
+                                   [type]="'Document'"
+                                   [Id]="this.document.DocumentID"
+                                   [clientId]="this.document.ClientID"
+                                   [displayType]="'view'"
+                                    [isPublic]="'true'"
+                                   [activeTabId]="template.TabID">
+                  </custom-template>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+        <div class="tab-pane" id="tab-Folders">
+          <div class="row">
+            <div class="col-12">
+              <p class="text-right"><a (click)="expandAll()">({{showDiv ? 'Hide' : 'Expand'}} {{'langAll' | _translate }} {{'langFolders' | _translate }})</a></p>
+              <div class="card col-12 border" *ngFor="let folder of folderValue?.Folders; let i = index">
+                <div class="card-header row">
+                  <div class="col-12">
+                    <div class="row justify-content-between m-0 ">
+                      <h3 class="d-inline-block pr-3 col-12">
+                        {{folder.Name}}
+                        &nbsp;
+                        <small>
+                          <a [id]="i" (click)="expandSingle(i)">({{folder.Files.length}}) {{'langFiles' | _translate }} </a>
+                        </small>
+                        <span class="pull-right word-break">{{folder.Description}}</span>
+                      </h3>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div [id]="'name_'+i" class="col-12 folder-list justify-content-between p-3"
+                       [style.display]="(showDiv == true) ? 'block' : 'none'">
+                    <ng-container *ngIf="activeFolderTab === 'list'">
+                      <files-table [isPublic]="'true'" [folder]="folder"
+                                   [dateFormatForMoment]="dateFormatForMoment"
+                                   (onDownloadPublicFile)="downloadFolderFile($event)"
+                                   (navigateToO365Event)="navigateToO365Event($event)">
+                      </files-table>
+                    </ng-container>
+                    <div class="text-center" *ngIf="folder?.Files?.length==0">{{'langNoData' | _translate }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ng-container *ngFor="let template of templateTabs">
+          <div class="tab-pane" id="tab-CustomTemplate-{{ template.TabID }}">
+            <custom-template [templateId]="template.TabID"
+                             [type]="'Document'"
+                             [Id]="this.document.DocumentID"
+                             [clientId]="this.document.ClientID"
+                             [displayType]="'view'"
+                             [isPublic]="'true'"
+                             [activeTabId]="activeTabId">
+            </custom-template>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+
+    <created-modified-footer [dateFormatForMoment]="dateFormatForMoment"
+                             [creatorName]="document?.SubmittedBy"
+                             [creationDateTime]="document?.UserTimezoneCreatedDateTime"
+                             [modifierName]="document?.ChangedBy"
+                             [modificationDateTime]="document?.UserTimezoneModifiedDateTime">
+    </created-modified-footer>
+
+  </div>
+</div>
+<app-loader [Show]="loading"></app-loader>

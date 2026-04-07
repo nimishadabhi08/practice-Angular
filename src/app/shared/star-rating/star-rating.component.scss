@@ -1,0 +1,38 @@
+.star-rating-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+
+    .star-svg {
+        width: 20px;
+        height: 20px;
+
+        & polygon {
+            fill: #e2e2e2;
+        }
+
+        &.active-1 polygon {
+            fill: #e42020;
+        }
+
+        &.active-2 polygon {
+            fill: #f3bf15;
+        }
+
+        &.active-3 polygon {
+            fill: #ffff44;
+        }
+
+        &.active-4 polygon {
+            fill: #b8e71e;
+        }
+
+        &.active-5 polygon {
+            fill: #23df52;
+        }
+
+        &.editable {
+            cursor: pointer;
+        }
+    }
+}

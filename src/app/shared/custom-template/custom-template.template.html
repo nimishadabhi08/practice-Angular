@@ -1,0 +1,1138 @@
+<div *ngIf="activeTabName == 'DNS Info'" class="row mb-2">
+  <button (click)="updateDNSInfo()" class="btn btn-primary btn-fab"
+          type="button">
+    {{'langUpdateDNSInfo' | _translate }}
+  </button>
+</div>
+
+<div *ngIf="activeTabName == 'Certificate Info'" class="row mb-2">
+  <button (click)="updateSSLInfo()" class="btn btn-primary btn-fab"
+          type="button">
+    {{'langUpdateCertificateInfo' | _translate }}
+  </button>
+</div>
+
+<div *ngFor="let section of templateSections;let sectionIndex=index"  class="custom-template">
+  <div *ngIf="section.Visible == undefined || section.Visible == true">
+    <i (click)="collapseSection(section)"
+       *ngIf="displayType=='view'"
+       style="position: relative; top: 20px; left: -13px; font-weight: bold"
+       class="fa cursor-pointer"
+       [ngClass]="!section.collapse ? 'fa-angle-down' : 'fa-angle-right' "></i>
+    <div class="pb-1 section-legend mt-2">
+      <span [innerHTML]="section.SectionName"></span>
+      <span class="float-right d-flex flex-row sectionTime" *ngIf="displayType && section.SectionTimeTotal"><i class="fa-solid fa-hourglass-end mr-2"></i>{{transformTimeDiff(section.SectionTimeTotal)}}</span>
+    </div>
+    <p *ngIf="section.SectionDescription">
+      <small [innerHTML]="section.SectionDescription"></small>
+    </p>
+    <ng-container *ngFor="let field of section.Fields;let i=index">
+      <div class="row" [hidden]="section.collapse">
+        <ng-container *ngIf="field.FieldType=='ntext'">
+          <div class="col-12 col-sm-12" [ngClass]="{ 'd-none': displayType && !field.Display }">
+            <div class="form-group">
+              <label class="label w-100">
+                <i class="fas {{field.Icon}}"></i>
+                {{field.FieldName}}
+                <p *ngIf="!displayType && field.FieldDescription || (displayType === 'view' && field.FieldDescription && field.ShowDescription === true)"
+                   class="text-secondary font-italic ml-2 mt-2 mb-0">
+                  <i class="fas fa-info-circle mr-1"></i>
+                  <small class="descriptionText" [innerHTML]="field.FieldDescription"></small>
+                </p>
+                <div class="float-right d-flex flex-row">
+                  <i *ngIf="displayType === 'view' && field.FieldDescription"
+                     class="fas fa-question-circle text-info cursor-pointer mr-1"
+                     (click)="onToggleDescription(field)">
+                  </i>
+                  <i *ngIf="displayType && field.User && field.ModifiedDate"
+                     class="fas fa-info-circle"
+                     [popover]="modifiedPopover"
+                     [popoverContext]="{ user: field.User, modifiedDate: field.ModifiedDate }"
+                     triggers="mouseenter:mouseleave"
+                     placement="left">
+                  </i>
+                </div>
+              </label>
+              <textarea *ngIf="!displayType && !field.AllowHTML" type="text"
+                        rows="5"
+                        [id]="'field'+field.FieldID"
+                        [name]="'field'+field.FieldID"
+                        class="form-control"
+                        (change)="onChange(field.FieldValue, field)"
+                        [(ngModel)]="field.FieldValue"
+                        (keyup)="textAreaAdjust('field' + field.FieldID)">
+              </textarea>
+
+              <p *ngIf="(displayType || checkReadOnly(field.FieldName)) && !field.AllowHTML">
+                {{textAreaAdjust('field' + field.FieldID)}}
+                <textarea type="text"
+                          disabled
+                          [id]="'field'+field.FieldID"
+                          [name]="'field'+field.FieldID"
+                          class="form-control view_textbox"
+                          [(ngModel)]="field.FieldValue">
+              </textarea>
+              </p>
+
+              <ng-container *ngIf="!displayType && field.AllowHTML">
+                <edit-note [hideDraft]="true"
+                           [draftExists]="false"
+                           [displayNoteBit]="false"
+                           [allowChangeNotify]="true"
+                           [objectId]="field.FieldID"
+                           (notesChange)="notesChange($event)"
+                           [options]="options()"
+                           [(notes)]="field.FieldValue">
+                </edit-note>
+              </ng-container>
+              <ng-container *ngIf="displayType && field.AllowHTML && field.FieldValue">
+                <div class="mt-3 ml-2" [innerHTML]="renderMarkdownToHtml(field.FieldValue) | safeHtml"></div>
+              </ng-container>
+
+              <!--<p *ngIf="!displayType && field.FieldDescription || (displayType === 'view' && field.FieldDescription && field.ShowDescription === true)"
+           class="text-secondary font-italic ml-2 mt-2">
+          <i class="fas fa-info-circle mr-1"></i>
+          <small [innerHTML]="field.FieldDescription"></small>
+        </p>-->
+
+            </div>
+            <!--<p *ngIf="!displayType && field.FieldDescription && field.FieldValue" class="text-secondary font-italic ml-2 mt-2">
+        <i class="fas fa-info-circle mr-1"></i>
+        <small [innerHTML]="field.FieldDescription"></small>
+      </p>-->
+          </div>
+        </ng-container>
+        <ng-container *ngIf="field.FieldType=='rtext' || field.FieldType=='hyperlink'">
+          <div class="col-12 col-sm-12" [ngClass]="{ 'd-none': displayType && !field.Display }">
+            <div class="form-group">
+              <label class="label w-100">
+                <i class="fas {{field.Icon}}"></i>
+                {{field.FieldName}}
+                <p *ngIf="!displayType && field.FieldDescription || (displayType === 'view' && field.FieldDescription && field.ShowDescription === true)"
+                   class="text-secondary font-italic ml-2 mt-2 mb-0">
+                  <i class="fas fa-info-circle mr-1"></i>
+                  <small class="descriptionText" [innerHTML]="field.FieldDescription"></small>
+                </p>
+                <div class="float-right d-flex flex-row">
+                  <i *ngIf="displayType === 'view' && field.FieldDescription"
+                     class="fas fa-question-circle text-info cursor-pointer mr-1"
+                     (click)="onToggleDescription(field)">
+                  </i>
+                  <i *ngIf="displayType && field.User && field.ModifiedDate"
+                     class="fas fa-info-circle"
+                     [popover]="modifiedPopover"
+                     [popoverContext]="{ user: field.User, modifiedDate: field.ModifiedDate }"
+                     triggers="mouseenter:mouseleave"
+                     placement="left">
+                  </i>
+                </div>
+              </label>
+              <ng-container *ngIf="displayType && field.FieldType=='hyperlink'; else else_block">
+                <p class="ml-2">
+                  <app-link [URLMetaData]="field.URLMetaData" [link]="field.FieldValue"></app-link>
+                </p>
+              </ng-container>
+              <ng-template #else_block>
+                <input type="text"
+                       class="form-control"
+                       [id]="'field'+field.FieldID"
+                       (change)="onChange(field.FieldValue, field)"
+                       [(ngModel)]="field.FieldValue"
+                       [name]="'field'+field.FieldID"
+                       [readonly]="displayType ? true : false" />
+
+                <!--<p *ngIf="!displayType && field.FieldDescription && field.FieldValue" class="text-secondary font-italic ml-2 mt-2">
+            <i class="fas fa-info-circle mr-1"></i>
+            <small [innerHTML]="field.FieldDescription"></small>
+          </p>-->
+              </ng-template>
+
+            </div>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="field.FieldType=='bool'">
+          <div class="col-12 col-sm-12" [ngClass]="{ 'd-none': displayType && !field.Display }">
+            <div class="form-group mb-1">
+              <div class="d-inline-flex align-items-center checkbox-ios bool w-100">
+                <label class="switch m-0 mr-2 mt-2" (click)="disableMessage(displayType)">
+                  <input class="ios"
+                         type="checkbox"
+                         [name]="'field'+field.FieldID"
+                         (change)="onChange(field.FieldValue, field)"
+                         [disabled]="displayType ? true : false"
+                         [(ngModel)]="field.FieldValue" /><i></i>
+                </label>
+                <i style="margin-top:-5px;" class="fas {{field.Icon}} mt-1 mr-1"></i>
+                <div class="label w-100"
+                     style="margin-top: 0.15rem !important">
+                  <span [innerHTML]="field.FieldName"></span>
+                  <span class="float-right d-flex flex-row mr-4" *ngIf="displayType && field.FieldTimeTotal"><i class="fa-solid fa-hourglass-end mr-2"></i>{{transformTimeDiff(field.FieldTimeTotal)}}</span>
+
+                </div>
+                <div class="float-right d-flex flex-row">
+                  <i *ngIf="displayType === 'view' && field.FieldDescription"
+                     class="fas fa-question-circle text-info cursor-pointer mr-1"
+                     (click)="onToggleDescription(field)">
+                  </i>
+                  <i *ngIf="displayType && field.User && field.ModifiedDate"
+                     class="fas fa-info-circle"
+                     [popover]="modifiedPopover"
+                     [popoverContext]="{ user: field.User, modifiedDate: field.ModifiedDate }"
+                     triggers="mouseenter:mouseleave"
+                     placement="left"
+                     style="margin-right: 0.28em">
+                  </i>
+                </div>
+
+                <div class="float-right d-flex flex-row" *ngIf="!displayType" tooltip="{{'langTooltipNotes' | _translate }}" (click)="showNote(field)"><i class="fa-solid fa-notes text-info cursor-pointer mr-1 ng-star-inserted" aria-hidden="true"></i></div>
+
+              </div>
+              <div class="mb-1" [ngClass]="{'ml-4': !displayType}">
+                <p *ngIf="!displayType && field.FieldDescription || (displayType === 'view' && field.FieldDescription && field.ShowDescription === true)"
+                   class="text-secondary font-italic  mt-2 mb-0" [ngClass]="{'ml-2': !displayType}">
+                  <i class="fas fa-info-circle mr-1"></i>
+                  <small class="descriptionText" [innerHTML]="field.FieldDescription"></small>
+                </p>
+              </div>
+              <div *ngIf="displayType">
+                <span class="mr-2" *ngIf="field.StartTime"><b>Start Time : </b>{{field.StartTime | date: 'dd/MM/yyyy hh:mm'}}</span>
+                <span class="ml-2" *ngIf="field.EndTime"><b>End Time : </b>{{field.EndTime | date: 'dd/MM/yyyy hh:mm'}}</span>
+              </div>
+
+              <div class="col-12" *ngIf="!displayType && field.displayNote == true">
+
+                <div class="form-group">
+                  <div class="input-group">
+                    <!-- Start Time Input -->
+                    <div class="input-group-prepend">
+                      <span class="input-group-text">
+                        <i class="fa-solid fa-hourglass-start" (click)="setTime('StartTime', field,sectionIndex,i)"></i>
+                      </span>
+                    </div>
+                    <input type="datetime-local"
+                           id="StartTime"
+                           name="StartTime"
+                           [(ngModel)]="field.StartTime"
+                           (ngModelChange)="updateStartTime(field.StartTime, field)" />
+                    <!-- Stop Time Input -->
+                    <div class="input-group-prepend ml-2">
+                      <span class="input-group-text">
+                        <i class="fa-solid fa-hourglass-end" (click)="setTime('EndTime', field,sectionIndex,i)"></i>
+                      </span>
+                    </div>
+                    <input type="datetime-local"
+                           id="EndTime"
+                           name="EndTime"
+                           [(ngModel)]="field.EndTime"
+                           (ngModelChange)="updateEndTime(field.EndTime, field)" />
+
+                  </div>
+                  <!-- Notes Textarea -->
+                  <textarea rows="5" name="note" [(ngModel)]="field.Notes" (change)="updateNotes(field.Notes, field)" class="form-control"></textarea>
+                </div>
+              </div>
+
+
+              <ng-container *ngIf="displayType === 'view' && field.Notes">
+                <label>
+                  <p class="text-secondary font-italic mt-2 mb-0">
+                    <i class="fa-solid fa-notes mr-1"></i>
+                    <b>{{'langNotes' | _translate }}: </b> <small class="descriptionText" *ngIf="field.User && field.ModifiedDate">{{field.User}} on {{field.ModifiedDate| date : 'MM/dd/yyyy'}} note </small>
+                    <br><small class="descriptionText" [innerHTML]="getNotes(field.Notes)"> <b></b></small>
+                  </p>
+                </label>
+                <br />
+              </ng-container>
+              <!--<label>
+          <p *ngIf="!displayType && field.FieldDescription || (displayType === 'view' && field.FieldDescription && field.ShowDescription === true)"
+             class="text-secondary font-italic mt-2 mb-0">
+            <i class="fas fa-info-circle mr-1"></i>
+            <small class="descriptionText" [innerHTML]="field.FieldDescription"></small>
+          </p>
+        </label>-->
+            </div>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="field.FieldType=='decimal'">
+          <div class="col-12 col-sm-12" [ngClass]="{ 'd-none': displayType && !field.Display }">
+            <div class="form-group">
+              <label class="label w-100">
+                <i class="fas {{field.Icon}}"></i>
+                {{field.FieldName}}
+                <p *ngIf="!displayType && field.FieldDescription || (displayType === 'view' && field.FieldDescription && field.ShowDescription === true)"
+                   class="text-secondary font-italic ml-2 mt-2 mb-0">
+                  <i class="fas fa-info-circle mr-1"></i>
+                  <small class="descriptionText" [innerHTML]="field.FieldDescription"></small>
+                </p>
+                <div class="float-right d-flex flex-row">
+                  <i *ngIf="displayType === 'view' && field.FieldDescription"
+                     class="fas fa-question-circle text-info cursor-pointer mr-1"
+                     (click)="onToggleDescription(field)">
+                  </i>
+                  <i *ngIf="displayType && field.User && field.ModifiedDate"
+                     class="fas fa-info-circle"
+                     [popover]="modifiedPopover"
+                     [popoverContext]="{ user: field.User, modifiedDate: field.ModifiedDate }"
+                     triggers="mouseenter:mouseleave"
+                     placement="left">
+                  </i>
+                </div>
+              </label>
+              <input type="text"
+                     class="form-control"
+                     [(ngModel)]="field.FieldValue"
+                     (change)="validate(field.FieldName,field.FieldValue,field.FieldType, field.FieldID, field)"
+                     [name]="'field'+field.FieldID"
+                     [id]="'field'+field.FieldID"
+                     [readonly]="displayType ? true : false" />
+
+            </div>
+            <!--<p *ngIf="!displayType && field.FieldDescription && field.FieldValue" class="text-secondary font-italic ml-2 mt-2">
+        <i class="fas fa-info-circle mr-1"></i>
+        <small [innerHTML]="field.FieldDescription"></small>
+      </p>-->
+          </div>
+        </ng-container>
+        <ng-container *ngIf="field.FieldType=='int'">
+          <div class="col-12 col-sm-12" [ngClass]="{ 'd-none': displayType && !field.Display }">
+            <div class="form-group">
+              <label class="label w-100">
+                <i class="fas {{field.Icon}}"></i>
+                {{field.FieldName}}
+                <p *ngIf="!displayType && field.FieldDescription || (displayType === 'view' && field.FieldDescription && field.ShowDescription === true)"
+                   class="text-secondary font-italic ml-2 mt-2 mb-0">
+                  <i class="fas fa-info-circle mr-1"></i>
+                  <small class="descriptionText" [innerHTML]="field.FieldDescription"></small>
+                </p>
+                <div class="float-right d-flex flex-row">
+                  <i *ngIf="displayType === 'view' && field.FieldDescription"
+                     class="fas fa-question-circle text-info cursor-pointer mr-1"
+                     (click)="onToggleDescription(field)">
+                  </i>
+                  <i *ngIf="displayType && field.User && field.ModifiedDate"
+                     class="fas fa-info-circle"
+                     [popover]="modifiedPopover"
+                     [popoverContext]="{ user: field.User, modifiedDate: field.ModifiedDate }"
+                     triggers="mouseenter:mouseleave"
+                     placement="left">
+                  </i>
+                </div>
+              </label>
+              <input type="text"
+                     class="form-control"
+                     [(ngModel)]="field.FieldValue"
+                     (change)="validate(field.FieldName,field.FieldValue,field.FieldType, field.FieldID, field)"
+                     [name]="'field'+field.FieldID"
+                     [id]="'field'+field.FieldID"
+                     [readonly]="displayType ? true : false" />
+
+            </div>
+            <!--<p *ngIf="!displayType && field.FieldDescription && field.FieldValue" class="text-secondary font-italic ml-2 mt-2">
+        <i class="fas fa-info-circle mr-1"></i>
+        <small [innerHTML]="field.FieldDescription"></small>
+      </p>-->
+          </div>
+        </ng-container>
+        <ng-container *ngIf="field.FieldType=='object'">
+          <div class="col-12 col-sm-12" [ngClass]="{ 'd-none': displayType && !field.Display }">
+            <div class="form-group">
+              <label class="label w-100">
+                <i class="fas {{field.Icon}}"></i>
+                {{field.FieldName}}
+                <p *ngIf="!displayType && field.FieldDescription || (displayType === 'view' && field.FieldDescription && field.ShowDescription === true)"
+                   class="text-secondary font-italic ml-2 mt-2 mb-0">
+                  <i class="fas fa-info-circle mr-1"></i>
+                  <small class="descriptionText" [innerHTML]="field?.FieldDescription"></small>
+                </p>
+                <i *ngIf="!displayType"
+                   (click)="openAddObjectFieldModal(field)"
+                   class="fa fa-plus pb-1 cursor-pointer"
+                   tooltip="{{'langAdd' | _translate }}">
+                </i>
+                <div class="float-right d-flex flex-row">
+                  <i *ngIf="displayType === 'view' && field.FieldDescription"
+                     class="fas fa-question-circle text-info cursor-pointer mr-1"
+                     (click)="onToggleDescription(field)">
+                  </i>
+                  <i *ngIf="displayType && field.User && field.ModifiedDate"
+                     class="fas fa-info-circle"
+                     [popover]="modifiedPopover"
+                     [popoverContext]="{ user: field.User, modifiedDate: field.ModifiedDate }"
+                     triggers="mouseenter:mouseleave"
+                     placement="left">
+                  </i>
+                </div>
+              </label>
+              <div>
+                <p *ngFor="let value of field?.FieldValue" class="tag-cls">
+                  <a [routerLink]="navigateToObject(value)" data-add-cid="false" target="_blank" class="btn btn-primary btn-fab">
+                    <span>
+                      {{value.ObjectItemType}} {{value.ObjectItemName}}
+                    </span>
+
+                  </a>
+                  <i *ngIf="!displayType"
+                     class="far fa-trash ml-2" style="color: #009DA0 !important;cursor:pointer"
+                     (click)="removeObject(value, field)"></i>
+                </p>
+              </div>
+
+            </div>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="field.FieldType=='password'">
+          <div class="col-12 col-sm-12" [ngClass]="{ 'd-none': displayType && !field.Display, 'mb-3': !displayType }">
+            <div class="form-group">
+              <label class="label w-100">
+                <i class="fas {{field.Icon}}"></i>
+                {{field.FieldName}}
+                <p *ngIf="!displayType && field.FieldDescription || (displayType === 'view' && field.FieldDescription && field.ShowDescription === true)"
+                   class="text-secondary font-italic ml-2 mt-2 mb-0">
+                  <small class="descriptionText" [innerHTML]="field.FieldDescription"></small>
+                </p>
+                <div class="float-right d-flex flex-row">
+                  <i *ngIf="displayType === 'view' && field.FieldDescription"
+                     class="fas fa-question-circle text-info cursor-pointer mr-1"
+                     (click)="onToggleDescription(field)">
+                  </i>
+                  <i *ngIf="displayType && field.User && field.ModifiedDate"
+                     class="fas fa-info-circle"
+                     [popover]="modifiedPopover"
+                     [popoverContext]="{ user: field.User, modifiedDate: field.ModifiedDate }"
+                     triggers="mouseenter:mouseleave"
+                     placement="left">
+                  </i>
+                </div>
+              </label>
+              <div class="input-group w-100">
+                <div id="input_container" class="flex-1">
+                  <input [type]='showPassword == field.FieldID ? "text" : "password"' #searchInput
+                         class="form-control input_field"
+                         (ngModelChange)="onChange(field.FieldValue, field)"
+                         (input)="onPasswordChange(field)"
+                         [(ngModel)]="field.FieldValue=='********'?field.FieldValue:field.FieldValue.DecryptedPassword"
+                         [readonly]="(displayType || field.FieldValue=='********') ? true : false"
+                         [name]="'field'+field.FieldID"
+                         [id]="'field'+field.FieldID" />
+
+                  <a *ngIf="showPassword == field.FieldID"
+                     (click)="showPassword = -1">
+                    <i class="far fa-eye input_icon"></i>
+                  </a>
+                  <a *ngIf="showPassword != field.FieldID"
+                     (click)="showFieldPassword(field)">
+                    <i class="far fa-eye-slash input_icon"></i>
+                  </a>
+              </div>
+                <div class="input-group-append">
+                  <a class="btn btn-info text-white" (click)="copyToClipboard(field)" tooltip="{{ 'langClickToCopytoClipboard' | _translate }}">
+                    <i class="far fa-copy"></i>
+                  </a>
+                </div>
+              </div>
+
+              <div class="col-12 passwordGenerator" *ngIf="!displayType && !isPublic">
+                <div class="form-group btnRight">
+                  <button #pop="bs-popover" type="button" class="btn btn-primary btn-fab mb-2 mr-2" [popover]="popTemplate"
+                          data-toggle="popover" [outsideClick]="true" name="popovertemp" [disabled]="(field.FieldValue=='********')"
+                          popoverTitle=" Generate Password">
+                    {{'langGeneratePassword' | _translate }}
+                  </button>
+                  <ng-template #popTemplate>
+                    <generate-password (_close)="pop.hide()" (_emitter)="applyGeneratePassword(field,$event)"></generate-password>
+                  </ng-template>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="field.FieldType=='date'">
+          <div class="col-12 col-sm-12" [ngClass]="{ 'd-none': displayType && !field.Display }">
+            <div class="form-group expire_date">
+              <label class="label w-100">
+                <i class="fas {{field.Icon}}"></i>
+                {{field.FieldName}}
+                <p *ngIf="!displayType && field.FieldDescription || (displayType === 'view' && field.FieldDescription && field.ShowDescription === true)"
+                   class="text-secondary font-italic ml-2 mt-2 mb-0">
+                  <small class="descriptionText" [innerHTML]="field.FieldDescription"></small>
+                </p>
+                <div class="float-right d-flex flex-row">
+                  <i *ngIf="displayType === 'view' && field.FieldDescription"
+                     class="fas fa-question-circle text-info cursor-pointer mr-1"
+                     (click)="onToggleDescription(field)">
+                  </i>
+                  <i *ngIf="displayType && field.User && field.ModifiedDate"
+                     class="fas fa-info-circle"
+                     [popover]="modifiedPopover"
+                     [popoverContext]="{ user: field.User, modifiedDate: field.ModifiedDate }"
+                     triggers="mouseenter:mouseleave"
+                     placement="left">
+                  </i>
+                </div>
+              </label>
+              <div >
+              <datetime  class="'Adatetime' + field.FieldID" name="'Adatetime' + field.FieldID" *ngIf="!field.IncludeTime"
+                        [id]="'field'+field.FieldID"
+                        [(ngModel)]="field.FieldValue"
+                        [datepicker]="{icon: 'fa fa-calendar', autoclose:true, placeholder: displayType ? '' : field.FieldDescription,clearBtn: true, autocomplete:false, format: dateFormatForNg2Datetime}" 
+                        (ngModelChange)="onChange(field.FieldValue, field)"
+                        [timepicker]="false"
+                        [readonly]="displayType ? true : false">
+              </datetime>
+              </div>
+              <div >
+              <datetime class="'Adatetime'+field.FieldID" name="'Adatetime'+field.FieldID" *ngIf="field.IncludeTime"
+                        [id]="'field'+field.FieldID"
+                        [(ngModel)]="field.FieldValue"
+                        [datepicker]="{icon: 'fa fa-calendar', autoclose:true,  clearBtn: true,placeholder: displayType ? '' : field.FieldDescription , autocomplete:false, format: dateFormatForNg2Datetime}"
+                        (ngModelChange)="onChange(field.FieldValue, field)"
+                        [timepicker]="{ container: 'body', icon: 'fa fa-clock-o', format: 'HH:mm:ss', hourStep: 1, minuteStep: 1, showMeridian: true }"
+                        [readonly]="displayType ? true : false">
+              </datetime>
+            </div>
+            </div>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="field.FieldType=='file'">
+          <div class="col-12 col-sm-12" [ngClass]="{ 'd-none': displayType && !field.Display }">
+            <div class="form-group">
+              <label class="label w-100">
+                <i class="fas {{field.Icon}}"></i>
+                {{field.FieldName}}
+                <p *ngIf="!displayType && field.FieldDescription || (displayType === 'view' && field.FieldDescription && field.ShowDescription === true)"
+                   class="text-secondary font-italic ml-2 mt-2 mb-0">
+                  <i class="fas fa-info-circle mr-1"></i>
+                  <small class="descriptionText" [innerHTML]="field.FieldDescription"></small>
+                </p>
+                <div class="float-right d-flex flex-row">
+                  <i *ngIf="displayType === 'view' && field.FieldDescription"
+                     class="fas fa-question-circle text-info cursor-pointer mr-1"
+                     (click)="onToggleDescription(field)">
+                  </i>
+                  <i *ngIf="displayType && field.User && field.ModifiedDate"
+                     class="fas fa-info-circle"
+                     [popover]="modifiedPopover"
+                     [popoverContext]="{ user: field.User, modifiedDate: field.ModifiedDate }"
+                     triggers="mouseenter:mouseleave"
+                     placement="left">
+                  </i>
+                </div>
+              </label>
+              <div class="row" *ngIf="!displayType">
+                <div class="col-12 col-sm-12"
+                     *ngIf="!field.FieldValue?.FileName || isUpload">
+                  <p-fileUpload [name]="'field'+field.FieldID"
+                                height="100"
+                                customUpload="true"
+                                [showUploadButton]="false"
+                                auto="true"
+                                [showCancelButton]="false"
+                                (uploadHandler)="uploadFile($event,field)">
+                    <ng-template let-file pTemplate="file">
+                      <div>{{file.name}}</div>
+                    </ng-template>
+                  </p-fileUpload>
+                </div>
+                <ng-container *ngIf="field.FieldValue?.FileName && !isUpload">
+                  <div class="col-12 col-sm-10">
+                    <input type="text"
+                           class="form-control"
+                           (change)="onChange(field.FieldValue.FileName, field)"
+                           
+                           [(ngModel)]="field.FieldValue.FileName"
+                           [name]="'field'+field.FieldID"
+                           readonly />
+                  </div>
+                  <div class="col-12 col-sm-2">
+                    <button class="btn btn-primary btn-fab"
+                            *ngIf="user?.addpermissions"
+                            type="button"
+                            (click)="isUpload=true">
+                      {{'langAddFile' | _translate }}
+                    </button>
+                  </div>
+                </ng-container>
+              </div>
+
+              <br />
+              <label *ngIf="displayType">
+                <a *ngIf="field.FieldValue?.o365editorCoreLink"
+                   href="javascript:void(0)"
+                   class="o365-link"
+                   (click)="navigateToO365(field.FieldValue.o365editorCoreLink)">
+                  <img src="/portal3/img/o365.ico" class="file-image mr-2" />
+                </a>
+                <a href="/portal3/ajax-updates/?rID=DownloadFile&ID={{type}}-{{Id}}-{{field.FieldID}}-1-{{field.FieldValue?.FileID}}"
+                   target="_blank">
+                  {{field.FieldValue?.FileName}}
+                </a>
+              </label>
+            </div>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="field.FieldType=='multiSelect'">
+          <div class="col-12 col-sm-12" [ngClass]="{ 'd-none': displayType && !field.Display }">
+            <div class="form-group">
+              <label class="label w-100">
+                <i class="fas {{field.Icon}}"></i>
+                {{field.FieldName}}
+                <p *ngIf="!displayType && field.FieldDescription || (displayType === 'view' && field.FieldDescription && field.ShowDescription === true)"
+                   class="text-secondary font-italic ml-2 mt-2 mb-0">
+                  <i class="fas fa-info-circle mr-1"></i>
+                  <small class="descriptionText" [innerHTML]="field.FieldDescription"></small>
+                </p>
+                <div class="float-right d-flex flex-row">
+                  <i *ngIf="displayType === 'view' && field.FieldDescription"
+                     class="fas fa-question-circle text-info cursor-pointer mr-1"
+                     (click)="onToggleDescription(field)">
+                  </i>
+                  <i *ngIf="displayType && field.User && field.ModifiedDate"
+                     class="fas fa-info-circle"
+                     [popover]="modifiedPopover"
+                     [popoverContext]="{ user: field.User, modifiedDate: field.ModifiedDate }"
+                     triggers="mouseenter:mouseleave"
+                     placement="left">
+                  </i>
+                </div>
+              </label>
+
+
+
+              <div *ngIf="!displayType && optionShow" style="overflow:visible;">
+                <p-multiSelect (onChange)="onMultiSelectChange(field)"
+                               [style]="{minWidth: '400px',width: '100%'}"
+                               [id]="'field'+field.FieldID"
+                               optionLabel="label"
+                               [options]="field.FieldValues"
+                               [(ngModel)]="field.MFieldValue"
+                               defaultLabel="Select"
+                               >
+                  <ng-template let-value pTemplate="selectedItems">
+                    {{ multiselectValue(field.MFieldValue,field.FieldValues) }}
+                  </ng-template>
+                </p-multiSelect>
+              </div>
+
+              <div *ngIf="!displayType && !optionShow" style="overflow:visible;">
+                <p-multiSelect (onChange)="onMultiSelectChange(field)"
+                               [style]="{minWidth: '400px',width: '100%'}"
+                               [id]="'field'+field.FieldID"
+                               optionLabel="label"
+                               [options]="field.FieldValues"
+                               [(ngModel)]="field.MFieldValue"
+                               defaultLabel="Select"
+                               appendTo="body">
+                  <ng-template let-value pTemplate="selectedItems">
+                    {{ multiselectValue(field.MFieldValue,field.FieldValues) }}
+                  </ng-template>
+                </p-multiSelect>
+              </div>
+
+              <div *ngIf="displayType">
+                <!--<p-multiSelect [disabled]="true"
+                         [style]="{minWidth: '400px',width: '100%'}"
+                         [id]="'field'+field.FieldID"
+                         optionLabel="label"
+                         [options]="field.FieldValues"
+                         [(ngModel)]="field.MFieldValue"
+                         defaultLabel="Select"
+                         appendTo="body">
+          </p-multiSelect>-->
+                <div class="input-container">
+                  <input type="text" class="form-control" [(ngModel)]="field.FieldValue" readonly />
+                </div>
+                <!--<mat-select multiple
+                      #multiSelectField
+                      [(ngModel)]="field.FieldValue"
+                      (ngModelChange)="onChange($event, field)"
+                      [id]="'field'+field.FieldID"
+                      class="form-control w-100 custom-class-select"
+                      [disabled]="displayType ? true : false">
+            <ng-container *ngFor="let option of field.FieldValues">
+              <ng-container *ngIf="option && option !== '--OTHER--'">
+                <mat-option class="custom-class-option"
+                            *ngIf="!displayType"
+                            [value]="option">
+                  {{option}}
+                </mat-option>
+              </ng-container>
+              <ng-container *ngIf="option && option === '--OTHER--'">
+                <mat-option class="custom-class-option"
+                            *ngIf="!displayType"
+                            [value]="option"
+                            id="--OTHER--">
+                  {{ 'langOther' | _translate }}
+                </mat-option>
+              </ng-container>
+            </ng-container>
+            <ng-container *ngFor="let val of field.FieldValue">
+              <ng-container *ngIf="val && val !== '--OTHER--'">
+                <mat-option *ngIf="displayType" [value]="val">
+                  {{ val }}
+                </mat-option>
+              </ng-container>
+              <ng-container *ngIf="val && val === '--OTHER--'">
+                <mat-option *ngIf="displayType" [value]="val" id="--OTHER--">
+                  {{ 'langOther' | _translate }}
+                </mat-option>
+              </ng-container>
+            </ng-container>
+          </mat-select>-->
+              </div>
+
+            </div>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="field.FieldType=='option'">
+          <div class="col-12 col-sm-12" [ngClass]="{ 'd-none': displayType && !field.Display }">
+            <div class="form-group">
+              <label class="label w-100">
+                <i class="fas {{field.Icon}}"></i>
+                {{field.FieldName}}
+                <p *ngIf="!displayType && field.FieldDescription || (displayType === 'view' && field.FieldDescription && field.ShowDescription === true)"
+                   class="text-secondary font-italic ml-2 mt-2 mb-0">
+                  <i class="fas fa-info-circle mr-1"></i>
+                  <small class="descriptionText" [innerHTML]="field.FieldDescription"></small>
+                </p>
+                <div class="float-right d-flex flex-row">
+                  <i *ngIf="displayType === 'view' && field.FieldDescription"
+                     class="fas fa-question-circle text-info cursor-pointer mr-1"
+                     (click)="onToggleDescription(field)">
+                  </i>
+                  <i *ngIf="displayType && field.User && field.ModifiedDate"
+                     class="fas fa-info-circle"
+                     [popover]="modifiedPopover"
+                     [popoverContext]="{ user: field.User, modifiedDate: field.ModifiedDate }"
+                     triggers="mouseenter:mouseleave"
+                     placement="left">
+                  </i>
+                </div>
+              </label>
+              <select [name]="'field'+field.FieldID"
+                      [(ngModel)]="field.FieldValue"
+                      [disabled]="true" *ngIf="displayType"
+                      (change)="onChange($event.target.options, field, 'drop-down')"
+                      class="form-control w-100">
+                <option value="">Select an option</option>
+                <ng-container *ngFor="let option of field.FieldValues">
+                  <option [value]="option"
+                          [selected]="option == field.FieldValue">
+                    {{option}}
+                  </option>
+                </ng-container>
+              </select>
+              <p-dropdown [options]="field?.optionsList" filter="true" name="'field'+field.FieldID" class="form-control-select"
+                          [(ngModel)]="field.FieldValue" (onChange)="onChangeSearch($event.value, field, 'drop-down')">
+              </p-dropdown>
+            </div>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="field.FieldType=='keyvalue'">
+          <div class="col-12" [ngClass]="{ 'd-none': displayType && !field.Display }">
+            <label class="label w-100">
+              <i class="fas {{field.Icon}}"></i>
+              {{field.FieldName}}
+              <div class="float-right d-flex flex-row">
+                <i *ngIf="displayType === 'view' && field.FieldDescription"
+                   class="fas fa-question-circle text-info cursor-pointer mr-1"
+                   (click)="onToggleDescription(field)">
+                </i>
+                <i *ngIf="displayType && field.User && field.ModifiedDate"
+                   class="fas fa-info-circle"
+                   [popover]="modifiedPopover"
+                   [popoverContext]="{ user: field.User, modifiedDate: field.ModifiedDate }"
+                   triggers="mouseenter:mouseleave"
+                   placement="left">
+                </i>
+              </div>
+            </label>
+            <ng-container *ngIf="!displayType">
+              <button type="button"
+                      class="btn btn-default justify-content-end align-items-center"
+                      (click)="showAddKeyValueForm(field)"
+                      tooltip="{{'langAdd' | _translate }}"
+                      *ngIf="!isAddkeyValue && user?.addpermissions">
+                <i class="fa fa-plus"></i>
+              </button>
+              <button type="button"
+                      class="btn btn-default justify-content-end align-items-center"
+                      (click)="closeAddKeyValueForm(field)"
+                      tooltip="{{'langDelete' | _translate }}"
+                      *ngIf="isAddkeyValue && selectedField?.FieldID === field.FieldID">
+                <i class="fa fa-times"></i>
+              </button>
+            </ng-container>
+            <div class="card col-12 border"
+                 *ngIf="!displayType && isAddkeyValue && selectedField?.FieldID === field.FieldID">
+              <div class="card-body row" *ngIf="isAddkeyValue">
+                <div class="col-12">
+                  <div class="row mt-3">
+                    <div class="col-12 col-sm-5">
+                      <div class="form-group">
+                        <label class="label">{{getKeyName(field)}}</label>
+                        <input type="text"
+                               name="key"
+                               class="form-control"
+                               [(ngModel)]="key" />
+                      </div>
+                    </div>
+                    <div class="col-12 col-sm-5">
+                      <div class="form-group">
+                        <label class="label">{{getValueName(field)}}</label>
+                        <textarea name="value"
+                                  class="form-control"
+                                  [(ngModel)]="value"
+                                  rows="3"></textarea>
+                      </div>
+                    </div>
+                    <div class="col-12 col-sm-2">
+                      <label>&nbsp;</label><br />
+                      <button type="button"
+                              *ngIf="user?.addpermissions"
+                              class="btn btn-primary btn-fab m-1"
+                              (click)="addKey(field);">
+                        {{'langAdd' | _translate }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-sm-12 table-responsive" [ngClass]="{ 'd-none': displayType && !field.Display }">
+            <table class="table table-bordered key-value-table">
+              <thead>
+                <tr>
+                  <th *ngIf="displayType" width="25%">{{getKeyName(field)}}</th>
+                  <th *ngIf="!displayType" width="25%">
+                    {{getKeyName(field)}}
+                  </th>
+
+                  <th *ngIf="displayType" width="75%">
+                    {{getValueName(field)}}
+                  </th>
+                  <th *ngIf="!displayType" width="55%">
+                    {{getValueName(field)}}
+                  </th>
+
+                  <th *ngIf="!displayType" width="20%">
+                    {{'langOptions' | _translate }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let data of field.FieldValue">
+                  <td [innerHTML]="data.key"></td>
+                  <td>
+                    <pre [innerHTML]="data.value"></pre>
+                  </td>
+                  <td *ngIf="!displayType" class="text-center">
+                    <button class="btn btn-primary btn-fab"
+                            *ngIf="user?.editpermissions"
+                            type="button"
+                            (click)="editKey(data,field);">
+                      {{'langEdit' | _translate }}
+                    </button>
+                    &nbsp;
+                    <button class="btn btn-primary btn-fab"
+                            *ngIf="user?.delpermissions"
+                            type="button"
+                            (click)="deleteKey(data,field);">
+                      {{'langDelete' | _translate }}
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <p *ngIf="!displayType && field.FieldDescription || (displayType === 'view' && field.FieldDescription && field.ShowDescription === true)"
+               class="text-secondary font-italic ml-2 mt-2 mb-0">
+              <i class="fas fa-info-circle mr-1"></i>
+              <small class="descriptionText" [innerHTML]="field.FieldDescription"></small>
+            </p>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="field.FieldType=='sheet'">
+          <div class="col-12 col-sm-12">
+            <div class="form-group">
+              <label class="label w-100">
+                <i class="fas {{field.Icon}}"></i>
+                {{field.FieldName}}
+                <p *ngIf="!displayType && field.FieldDescription || (displayType === 'view' && field.FieldDescription && field.ShowDescription === true)"
+                   class="text-secondary font-italic ml-2 mt-2 mb-0">
+                  <i class="fas fa-info-circle mr-1"></i>
+                  <small class="descriptionText" [innerHTML]="field.FieldDescription"></small>
+                </p>
+                <div class="float-right d-flex flex-row">
+                  <i *ngIf="displayType === 'view' && field.FieldDescription"
+                     class="fas fa-question-circle text-info cursor-pointer mr-1"
+                     (click)="onToggleDescription(field)">
+                  </i>
+                  <i *ngIf="displayType && field.User && field.ModifiedDate"
+                     class="fas fa-info-circle"
+                     [popover]="modifiedPopover"
+                     [popoverContext]="{ user: field.User, modifiedDate: field.ModifiedDate }"
+                     triggers="mouseenter:mouseleave"
+                     placement="left">
+                  </i>
+                </div>
+              </label>
+
+              <!--<app-sheet [field]="field"
+                   [type]="type"
+                   submitType="Template"
+                   [Id]="Id"
+                   isTemplate="true"
+                   [displayType]="displayType"
+                   [templateId]="templateId">
+
+        </app-sheet>-->
+
+              <a (click)="setFieldLocalStorage(field)" *ngIf="displayType != 'view'"
+                 [queryParams]="{displaytype: displayType , templateid : templateId , itemid : Id, itemtype : type}"
+                 [routerLink]="['/sheet', getSheetLink(field.FieldID)]"
+                 target="_blank"
+                 class="btn btn-primary btn-fab m-1 p-1 btn-sheet">
+                {{'langSheet' | _translate }}{{field.FieldID}}
+              </a>
+              <div *ngIf="displayType === 'view'">
+                <iframe [src]="field.sheetUrl | safe" style="height:500px;width:100%"></iframe>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="field.FieldType=='weekday'">
+          <div class="col-12 col-sm-12" [ngClass]="{ 'd-none': displayType && !field.Display }">
+            <div class="form-group">
+              <label class="label w-100">
+                <i class="fas {{field.Icon}}"></i>
+                {{field.FieldName}}
+                <p *ngIf="!displayType && field.FieldDescription || (displayType === 'view' && field.FieldDescription && field.ShowDescription === true)"
+                   class="text-secondary font-italic ml-2 mt-2 mb-0">
+                  <i class="fas fa-info-circle mr-1"></i>
+                  <small class="descriptionText" [innerHTML]="field.FieldDescription"></small>
+                </p>
+                <div class="float-right d-flex flex-row">
+                  <i *ngIf="displayType === 'view' && field.FieldDescription"
+                     class="fas fa-question-circle text-info cursor-pointer mr-1"
+                     (click)="onToggleDescription(field)">
+                  </i>
+                  <i *ngIf="displayType && field.User && field.ModifiedDate"
+                     class="fas fa-info-circle"
+                     [popover]="modifiedPopover"
+                     [popoverContext]="{ user: field.User, modifiedDate: field.ModifiedDate }"
+                     triggers="mouseenter:mouseleave"
+                     placement="left">
+                  </i>
+                </div>
+              </label>
+
+
+
+              <div *ngIf="!displayType">
+                <p-multiSelect appendTo="body" (onChange)="onWeekDaySelectChange(field)"
+                               [style]="{minWidth: '400px',width: '100%'}"
+                               [id]="'field'+field.FieldID"
+                               optionLabel="label"
+                               [options]="field.FieldValues"
+                               [(ngModel)]="field.MFieldValue"
+                               defaultLabel="Select">
+                  <ng-template let-value pTemplate="selectedItems">
+                    {{ multiselectValue(field.MFieldValue,field.FieldValues) }}
+                  </ng-template>
+                </p-multiSelect>
+              </div>
+
+
+              <div *ngIf="displayType" class="ml-1">
+                <span>{{field.FieldValue}}</span>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="field.FieldType=='timerange'">
+          <div class="col-12 col-sm-12" [ngClass]="{ 'd-none': displayType && !field.Display }">
+            <div class="form-group">
+              <label class="label w-100">
+                <i class="fas {{field.Icon}}"></i>
+                {{field.FieldName}}
+
+                <p *ngIf="!displayType && field.FieldDescription || (displayType === 'view' && field.FieldDescription && field.ShowDescription === true)"
+                   class="text-secondary font-italic ml-2 mt-2 mb-0">
+                  <i class="fas fa-info-circle mr-1"></i>
+                  <small class="descriptionText" [innerHTML]="field.FieldDescription"></small>
+                </p>
+                <span style="font-weight:normal" *ngIf="displayType">
+                  : {{getTimeRangeDisplay(field)}}
+                </span>
+                <div class="float-right d-flex flex-row">
+                  <i *ngIf="displayType === 'view' && field.FieldDescription"
+                     class="fas fa-question-circle text-info cursor-pointer mr-1"
+                     (click)="onToggleDescription(field)">
+                  </i>
+                  <i *ngIf="displayType && field.User && field.ModifiedDate"
+                     class="fas fa-info-circle"
+                     [popover]="modifiedPopover"
+                     [popoverContext]="{ user: field.User, modifiedDate: field.ModifiedDate }"
+                     triggers="mouseenter:mouseleave"
+                     placement="left">
+                  </i>
+
+                </div>
+              </label>
+
+
+
+              <div *ngIf="!displayType">
+
+                <app-time-picker (onValueChange)="onTimePickerChange($event)" [field]="field"></app-time-picker>
+                <!--<div class="row">
+          <div class="col-3">-->
+                <!--<datetime [(ngModel)]="testDate" [id]="'field'+field.FieldID+'_from'" class="par-time-picker" [datepicker]="false"
+                    [timepicker]="{ icon: 'fa fa-clock-o' }">
+          </datetime>-->
+                <!--<input formControlName="from" [(ngModel)]="field.FieldValueFrom" (ngModelChange)="onTimeRangeChange(field)" class="form-control"
+                 [ngxTimepicker]="field.FieldID">
+          <ngx-material-timepicker #field.FieldID></ngx-material-timepicker>-->
+                <!--<app-time-picker (onValueChange)="onTimePickerChange($event)" [fieldID]="field.FieldID" isFrom="true" [value]="field.FieldValueFrom"></app-time-picker>
+
+          </div>
+          <div class="mt-2 ml-2">
+            <span> to </span>
+          </div>
+          <div class="col-3">-->
+                <!--<datetime (ngModelChange)="onTimeRangeChange(field)" [(ngModel)]="field.FieldValueTo" [id]="'field'+field.FieldID+'_to'" class="par-time-picker" [datepicker]="false"
+                    [timepicker]="{ icon: 'fa fa-clock-o' }">
+          </datetime>-->
+                <!--<input formControlName="to" class="form-control" (ngModelChange)="onTimeRangeChange(field)" [(ngModel)]="field.FieldValueTo"
+                 [ngxTimepicker]="timeTo">
+          <ngx-material-timepicker #timeTo></ngx-material-timepicker>-->
+                <!--<app-time-picker (onValueChange)="onTimePickerChange($event)" [fieldID]="field.FieldID" isFrom="false" [value]="field.FieldValueTo"></app-time-picker>
+            </div>
+          </div>-->
+
+              </div>
+
+
+            </div>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="field.FieldType=='drawdiagram'">
+          <div class="col-12 col-sm-12">
+            <div class="form-group">
+              <label class="label w-100">
+                <i class="fas {{field.Icon}}"></i>
+                {{field.FieldName}}
+                <p *ngIf="!displayType && field.FieldDescription || (displayType === 'view' && field.FieldDescription && field.ShowDescription === true)"
+                   class="text-secondary font-italic ml-2 mt-2 mb-0">
+                  <i class="fas fa-info-circle mr-1"></i>
+                  <small class="descriptionText" [innerHTML]="field.FieldDescription"></small>
+                </p>
+                <div class="float-right d-flex flex-row">
+                  <i *ngIf="displayType === 'view' && field.FieldDescription"
+                     class="fas fa-question-circle text-info cursor-pointer mr-1"
+                     (click)="onToggleDescription(field)">
+                  </i>
+                  <i *ngIf="displayType && field.User && field.ModifiedDate"
+                     class="fas fa-info-circle"
+                     [popover]="modifiedPopover"
+                     [popoverContext]="{ user: field.User, modifiedDate: field.ModifiedDate }"
+                     triggers="mouseenter:mouseleave"
+                     placement="left">
+                  </i>
+                </div>
+              </label>
+
+
+              <div *ngIf="displayType === 'view' && field.FieldValue != null && field.FieldValue != ''">
+                <iframe [src]="field.diagramUrl | safe" style="height:500px;width:100%"></iframe>
+              </div>
+
+              <a (click)="setFieldLocalStorage(field)" *ngIf="displayType != 'view'"
+                 [queryParams]="{displaytype: displayType ? displayType : 'edit' , templateid : templateId , itemid : Id, itemtype : type}"
+                 [routerLink]="['/draw_drawing', getDrawingLink(field.FieldID)]"
+                 target="_blank"
+                 class="btn btn-primary btn-fab m-1 p-1 btn-sheet">
+                <span *ngIf="field.FieldValue == null || field.FieldValue == ''">{{'langAdd' | _translate }} {{'langDrawing' | _translate }}</span>
+                <span *ngIf="field.FieldValue != null && field.FieldValue != ''">{{'langEdit' | _translate }} {{'langDrawing' | _translate }}</span>
+              </a>
+
+              <i *ngIf="field.FieldValue != null && field.FieldValue != '' && displayType != 'view'"
+                 class="far fa-trash ml-2" style="color: #009DA0 !important;cursor:pointer"
+                 (click)="removeDiagram(field)"></i>
+
+            </div>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="field.FieldType=='rating'">
+          <div class="col-12 col-sm-12" [ngClass]="{ 'd-none': displayType && !field.Display }">
+            <div class="form-group">
+              <label class="label w-100">
+                <i class="fas {{field.Icon}}"></i>
+                {{field.FieldName}}
+                <p *ngIf="!displayType && field.FieldDescription || (displayType === 'view' && field.FieldDescription && field.ShowDescription === true)"
+                   class="text-secondary font-italic ml-2 mt-2 mb-0">
+                  <i class="fas fa-info-circle mr-1"></i>
+                  <small class="descriptionText" [innerHTML]="field.FieldDescription"></small>
+                </p>
+                <div class="float-right d-flex flex-row">
+                  <i *ngIf="displayType === 'view' && field.FieldDescription"
+                     class="fas fa-question-circle text-info cursor-pointer mr-1"
+                     (click)="onToggleDescription(field)">
+                  </i>
+                  <i *ngIf="displayType && field.User && field.ModifiedDate"
+                     class="fas fa-info-circle"
+                     [popover]="modifiedPopover"
+                     [popoverContext]="{ user: field.User, modifiedDate: field.ModifiedDate }"
+                     triggers="mouseenter:mouseleave"
+                     placement="left">
+                  </i>
+                </div>
+              </label>
+              <app-star-rating *ngIf="displayType"
+                               [rating]="field.FieldValue"
+                               [originalRating]="field.FieldValue"
+                               [editable]="false"></app-star-rating>
+
+              <app-star-rating *ngIf="!displayType"
+                               [rating]="field.FieldValue"
+                               [originalRating]="field.FieldValue"
+                               [editable]="true"
+                               (change)="onRatingChange(field,$event)"></app-star-rating>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </ng-container>
+  </div>
+</div>
+
+<ng-template #modifiedPopover
+             let-user="user"
+             let-modifiedDate="modifiedDate">
+  <p>{{ 'langModifiedBy' | _translate }}: {{ user }}</p>
+  <p>{{ 'langModifiedDate' | _translate }}: {{ moment(modifiedDate).format(dateFormatForMoment) }}</p>
+</ng-template>
+
+<app-confirmation [Show]="isConfirmation"
+                  [Id]="confirmationId"
+                  [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader"
+                  (confirm)="confirmationEvent($event)"
+                  (cancel)="confirmationEvent($event)">
+</app-confirmation>
+<edit-keys #editKeysModal
+           (modalSave)="editKeyConfirm($event)">
+</edit-keys>
+<add-object-field #AddObjectFieldComponent
+                  [companyName]="companyName"
+                  [clientId]="clientId"
+                  [pageType]="type"
+                  [CustomTemplatePortalObject]="CustomTemplatePortalObject"
+                  (addEvent)="addObject($event)">
+</add-object-field>
+<add-new-option #addNewOptionModal
+                (closeModel)="closeModel($event)"
+                (save)="saveNewOption($event)">
+</add-new-option>
+<app-loader [Show]="loading"></app-loader>

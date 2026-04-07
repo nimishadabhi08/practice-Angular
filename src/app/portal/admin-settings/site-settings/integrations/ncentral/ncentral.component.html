@@ -1,0 +1,251 @@
+<div class="widget"
+     widget>
+  <div class="widget-body">
+
+    <widget-header icon="fa-cabinet"
+                   title="{{ ncentralModel?.Title }}"
+                   logTitle="N-Central"
+                   backLink="/app/admin-settings/site-settings/integrations"
+                   backText="{{'langBacktoIntegrations' | _translate }}">
+    </widget-header>
+
+    <div class="tabbable tabs-right">
+      <ul id="tabs33"
+          class="nav nav-tabs">
+        <li class="nav-item">
+          <a (click)="getSettings()"
+             class="nav-link active"
+             href="#tab-Configuration"
+             data-toggle="tab">
+            {{'langConfiguration' | _translate }}
+          </a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getSiteMappings()"
+             [ngClass]="{'disabled': !configurationFilled}"
+             class="nav-link"
+             href="#tab-SiteMappings"
+             data-toggle="tab">
+            {{'langSiteMappings' | _translate }}
+          </a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getDeviceTypeMappings()"
+             class="nav-link"
+             [ngClass]="{'disabled': !configurationFilled}"
+             href="#tab-DeviceTypeMappings"
+             data-toggle="tab">
+            {{'langDeviceTypeMappings' | _translate }}
+          </a>
+        </li>
+      </ul>
+
+      <div class="tab-content space-mobile-remove">
+
+        <div class="tab-pane btn-eye active show" id="tab-Configuration">
+          <div *ngIf="!this.configurationFilled"
+               class="row mb-3">
+            <div class="col-12">
+              <p-message severity="info"
+                         text="{{'langPleasesavethistabtocontinue' | _translate }}">
+              </p-message>
+            </div>
+          </div>
+
+          <form [formGroup]="configurationGroup">
+            <div class="row">
+              <div class="col-12 d-flex justify-content-start align-items-center all-tabs-show" *ngIf="ncentralModel?.NableDisableSiteSync.Display === true">
+                <form name="formImport" [formGroup]="importFormGroup">
+                  <div class="d-inline-flex align-items-center checkbox-ios ml-1 align-text-top">
+                    <label class="switch m-0 mr-2" for="checkbox-nc-disable-site-sync">
+                      <input formControlName="nableDisableSiteSync" class="ios" type="checkbox" [checked]="ncentralModel?.NableDisableSiteSync.Value" (change)="updateDisableSiteSync($event.target.checked ? 'on' : 'off')"
+                             id="checkbox-nc-disable-site-sync"><i></i>
+                    </label>
+                  </div>
+                  <label class="label">{{ ncentralModel?.NableDisableSiteSync.Title }}</label>
+                </form>
+              </div>
+              <div class="col-12">
+                <div class="form-group">
+                  <p-inputSwitch formControlName="enable"></p-inputSwitch>
+                  <label class="label ml-4"
+                         style="position: relative; bottom: 6px;">
+                    {{'langEnable' | _translate }} {{'langNcentral' | _translate }}
+                  </label>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ ncentralModel?.NableKey.Title }}</label>
+                  <input formControlName="enableKey"
+                         type="text"
+                         name="enableKey"
+                         class="form-control"
+                         required>
+                  <div *ngIf="enableKey.invalid && (enableKey.dirty || enableKey.touched)">
+                    <div class="text-danger"
+                         *ngIf="enableKey.errors.required">
+                      {{'langPleaseprovideapikey' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <button (click)="generateAPIKey()"
+                        class="btn btn-primary btn-fab">
+                  {{ ncentralModel?.GenerateKey.Text }}
+                </button>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ ncentralModel?.NableDefaultContactType.Title }}</label>
+                  <p-dropdown formControlName="defaultContactType"
+                              [options]="defaultContactTypeOptions"
+                              filter="true"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                  <small class="text-secondary">{{ ncentralModel?.NableDefaultContactType.Note }}</small>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <p-inputSwitch formControlName="syncContacts"></p-inputSwitch>
+                  <label class="label ml-4"
+                         style="position: relative; bottom: 6px;">
+                    {{'langSyncContacts' | _translate }}
+                  </label>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ ncentralModel?.Download.Title }}</label>
+                  <br>
+                  <small class="text-secondary">{{ ncentralModel?.Download.Note }}</small>
+                  <br>
+                  <a href="{{ rootURL }}/{{ncentralModel?.Download.URL}}">
+                    <i class="fa fa-edit"></i>
+                    {{ ncentralModel?.Download.Text }}
+                  </a>
+                </div>
+              </div>
+
+            </div>
+          </form>
+        </div>
+
+        <div class="tab-pane btn-eye"
+             id="tab-SiteMappings">
+          <table class="table table-bordered">
+            <thead>
+              <tr>
+                <th>{{'langCompany' | _translate }} - {{'langSite' | _translate }}</th>
+                <th>{{'langCompany' | _translate }}</th>
+                <th>{{'langSite' | _translate }}</th>
+              </tr>
+            </thead>
+            <tbody [formGroup]="siteMappingGroup">
+              <tr *ngFor="let row of siteMappingsModel?.ForeignSites; let i = index"
+                  formGroupName="{{ i }}">
+                <td>{{ row.ForeignClientSiteDisplayName }}</td>
+                <td style="display: contents;">
+                  <table class="table table-bordered m-0">
+                    <tr style="background-color:inherit">
+                      <td style="border: none; padding: 0; display: contents;">
+                        <div class="m-2">
+                          <company-search-bar name="company"
+                                              [selectedCompany]="row.MappedClientName"
+                                              (selectedCompanyChange)="onCompanyChange($event, i)">
+                          </company-search-bar>
+                        </div>
+                      </td>
+                      <td style="width: 50px; border: none; padding: 0">
+                        <button type="button" class="btn btn-primary ml-2 mt-2 btn-fab"
+                                (click)="setNewCompany(i)">
+                          <i class="fa fa-plus" tooltip="{{'langAdd' | _translate }}"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  </table>
+
+
+                </td>
+                <td>
+                  <p-dropdown formControlName="site"
+                              [options]="getSiteOptionsByIdentifier(i)"
+                              (onChange)="onSiteChange($event, i)"
+                              filter="true"
+                              appendTo="body"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </td>
+              </tr>
+              <tr *ngIf="siteMappingsModel?.ForeignSites.length == 0">
+                <td colspan="3"
+                    class="text-center">
+                  {{'langNoData' | _translate }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tab-pane btn-eye"
+             id="tab-DeviceTypeMappings">
+          <h6>{{ deviceTypeMappingsModel?.Note }}</h6>
+
+          <table class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>{{'langNcentral' | _translate }} {{'langType' | _translate }}</th>
+                <th>{{'langDeviceType' | _translate }}</th>
+                <th>{{'langDHCP' | _translate }}</th>
+              </tr>
+            </thead>
+            <tbody [formGroup]="deviceTypeMappingGroup">
+              <tr *ngFor="let row of deviceTypeMappingsModel?.ForeignTypes; let i = index" formGroupName="{{ i }}">
+                <td>{{ row.ForeignType }}</td>
+                <td>
+                  <p-dropdown formControlName="deviceType"
+                              [options]="deviceTypeOptions"
+                              (onChange)="onDeviceTypeChange($event, i)"
+                              filter="true" appendTo="body"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </td>
+                <td>
+                  <p-dropdown formControlName="dhcp"
+                              [options]="dhcpTypeOptions"
+                              (onChange)="onDHCPChange($event, i)"
+                              appendTo="body" filter="true"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </td>
+              </tr>
+              <tr *ngIf="deviceTypeMappingsModel?.ForeignTypes.length == 0">
+                <td colspan="3"
+                    class="text-center">
+                  {{'langNoData' | _translate }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="row mt-4">
+          <div class="col-12 text-right">
+            <button (click)="updateSettings()"
+                    class="btn btn-primary btn-fab">
+              {{'langUpdate' | _translate }} {{'langSettings' | _translate }}
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

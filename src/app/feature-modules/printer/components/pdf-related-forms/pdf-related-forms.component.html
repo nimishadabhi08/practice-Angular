@@ -1,0 +1,22 @@
+<div *ngIf="relatedForms?.length > 0" class="headerMargin">
+    <h3 class="underline">Related Forms</h3>
+    <table class="table customTableBorderMain">
+        <thead>
+            <tr  class="customTableBorder">
+                <th  class="customTableBorder" *ngFor="let header of headers">{{ header }}</th>
+            </tr>
+        </thead>
+        <tbody>
+          <tr  class="customTableBorder" *ngFor="let item of relatedForms">
+            <td class="customTableBorder">{{ item.FormName }}</td>
+            <td class="customTableBorder">{{ item.InstanceName }}</td>
+            <td class="customTableBorder">{{ item.SubmitByName }}</td>
+            <td class="customTableBorder">
+              {{ moment(item.SubmitDate).format(dateFormatForMoment) }}
+            </td>
+            <td class="customTableBorder">{{ item.SubmitTime | date: "HH:mm:ss a" }}</td>
+            <td class="customTableBorder">{{ item.Notes }}</td>
+          </tr>
+        </tbody>
+    </table>
+</div>

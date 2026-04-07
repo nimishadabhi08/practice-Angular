@@ -1,0 +1,42 @@
+<div *ngIf="typeListModel" class="widget" widget>
+  <div class="widget-body">
+
+    <div class="row mx-3">
+      <header class="col-12 mb-3 overflowDropdown">
+        <div class="widget-controls head_btn_group">
+          <portal-details-options *ngIf="options.length" [options]="options"
+             (accessList)="onOptionClick($event)" class="float-right">
+          </portal-details-options>
+        </div>
+        <h2>
+          <span class="fw-semi-bold">
+            <i class="{{ 'fi ' + icon  }}"></i> {{'langForm' | _translate }} {{'langTypes' | _translate }}
+          </span>
+        </h2>
+      </header>
+    </div>
+
+    <div class="tabbable tabs-right">
+      <ul id="tabs33" class="nav nav-tabs">
+        <li class="nav-item">
+          <a (click)="getTypes()" class="nav-link active" href="#tab-types" data-toggle="tab">{{'langTypes' | _translate }}</a>
+        </li>
+      </ul>
+
+      <div class="tab-content space-mobile-remove">
+
+        <div class="tab-pane btn-eye active show" id="tab-types">
+          <type-list [headers]="typeHeaders" [types]="types" [icon]="icon" (editType)="editType($event)"
+            (deleteType)="deleteType($event)"></type-list>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<add-edit-type #addEditTypeModal (submit)="onAddEditType($event)"></add-edit-type>
+<app-confirmation [Show]="isConfirmation" [Id]="confirmationId" [Message]="confirmationMessage"
+  [MessageHeader]="confirmationMessageHeader" (confirm)="confirmationEvent($event)" (cancel)="closeConfirmation()">
+</app-confirmation>
+<type-to-move #typeToMoveModal (submit)="onSelectedTypeToMove($event)"></type-to-move>

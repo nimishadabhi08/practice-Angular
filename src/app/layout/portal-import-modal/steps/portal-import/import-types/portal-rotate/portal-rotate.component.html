@@ -1,0 +1,96 @@
+<div class="widget">
+
+  <div class="tabbable tabs-right">
+    <ul id="tabs33" class="nav nav-tabs px-3">
+      <li class="nav-item">
+        <a class="nav-link active" href="#tab-activeDirectory" (click)="clearTabData()" data-toggle="tab">{{'langPortalRotate' | _translate }}</a>
+      </li>
+    </ul>
+  </div>
+
+  <div class="tab-content space-mobile-remove">
+
+    <div class="tab-pane btn-eye active show" id="tab-activeDirectory">
+      <h3>{{'langCreateADPasswordRotationAgent' | _translate }}</h3>
+
+      <p [innerHTML]="'langImportADPasswordRotationAgentUsersNote1' | _translate"></p>
+
+      <p>&nbsp;</p>
+      <legend class="font-weight-bold">{{'langBasicSettings' | _translate }}</legend>
+      <div class="form-group row">
+        <div class="col-md-6">
+          <label class="form-control-label" for="number">
+            a. {{'langNametheagent' | _translate }} <span class="danger">*</span>
+          </label>
+          <div>
+            <input type="text" name="number" class="form-control" placeholder="{{'langName' | _translate }}" [(ngModel)]="agentName">
+          </div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-control-label" for="number">
+            b. {{'langAssigntheagenttoacompany' | _translate }} <span class="danger">*</span>
+          </label>
+          <div>
+            <app-select-company (selected)="company = $event; getSites($event.id)"></app-select-company>
+
+            <ng-select *ngIf="sites.length" title="Name" [data]="sites" (valueChanged)="selectedSiteID = $event.value" [width]="'100%'"></ng-select>
+          </div>
+        </div>
+      </div>
+      <legend class="font-weight-bold" style="margin-bottom:0px">{{'langRotateImportSettings' | _translate }}</legend>
+      <div class="form-group row">
+        <div class="col-md-6 mt-3">
+          <label class="form-control-label">
+            c. {{'langSetdefaultaccountcontacttype' | _translate }} <span class="danger">*</span>
+          </label>
+          <div>
+            <ng-select *ngIf="contactsAccounts && contactsAccounts.length" title="contactsAccounts"
+                       [data]="contactsAccounts" (valueChanged)="contactsAccountsID = $event.value"
+                       [width]="'100%'"></ng-select>
+          </div>
+        </div>
+        <div class="col-md-6 mt-3">
+          <label class="form-control-label">
+            d. {{'langDomainOU' | _translate }}
+          </label>
+          <div>
+            <input type="text" class="form-control"
+                   placeholder="{{'langRotateServiceAccountOrganizationalUnitPlaceHolder' | _translate }}"
+                   [(ngModel)]="serviceAccountDistinguishedName">
+          </div>
+        </div>
+        <div class="col-md-6 mt-3">
+          <label class="form-control-label">
+            e. {{'langExcludeUserNames' | _translate }}
+          </label>
+          <div>
+            <input type="text" class="form-control" placeholder="{{'langExcludeUserNamesPlaceHolder' | _translate }}" [(ngModel)]="excludeUserNames">
+          </div>
+        </div>
+        <div class="col-md-6 mt-3">
+          <label class="form-control-label">
+            f. {{'langExcludeEmails' | _translate }}
+          </label>
+          <div>
+            <input type="text" class="form-control" placeholder="{{'langExcludeEmailsPlaceHolder' | _translate }}" [(ngModel)]="excludeEmails">
+          </div>
+        </div>
+        <div class="col-md-6 mt-3">
+          <label class="form-control-label">
+            g. {{'langPasswordPolicy' | _translate }}
+          </label>
+          <div>
+            <ng-select *ngIf="PasswordPolicys.length" title="PasswordPolicy" [data]="PasswordPolicys" (valueChanged)="PasswordPolicy = $event.value" [width]="'100%'"></ng-select>
+          </div>
+        </div>
+      </div>
+
+      <div class="row card-header">
+        <button type="button" class="btn btn-success mr-3 text-white" [disabled]="checkDownloadValidation()" (click)="downloadAgent('1')">{{'langDownloadtheagent' | _translate }}(TXT)</button>
+        <button type="button" class="btn btn-success mr-3 text-white" [disabled]="checkDownloadValidation()" (click)="downloadAgent('0')">{{'langDownloadtheagent' | _translate }}</button>
+
+      </div>
+    </div>
+  </div>
+</div>
+<app-loader [Show]="isLoading"></app-loader>

@@ -1,0 +1,27 @@
+<div 
+    *ngIf="relatedContacts?.length > 0" 
+    class="headerMargin">
+    <h3 class="underline">Contacts</h3>
+    <table class="table customTableBorderMain">
+    <thead>
+        <tr class="customTableBorder">
+        <th class="customTableBorder">Contact Type</th>
+        <th class="customTableBorder">Name</th>
+        <th class="customTableBorder">Description</th>
+        <th class="customTableBorder">Email</th>
+        <th class="customTableBorder">Phone</th>
+        <th class="customTableBorder">Mobile</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr class="customTableBorder" *ngFor="let item of relatedContacts">
+        <td class="customTableBorder">{{ item.itemType }}</td>
+        <td class="customTableBorder">{{ item.item }}</td>
+        <td class="customTableBorder">{{ item.Description }}</td>
+        <td class="customTableBorder">{{ item.email }}</td>
+        <td class="customTableBorder">{{ item.Telephone | phone }}</td>
+        <td class="customTableBorder">{{ item.techtel | phone }}</td>
+        </tr>
+    </tbody>
+    </table>
+</div>

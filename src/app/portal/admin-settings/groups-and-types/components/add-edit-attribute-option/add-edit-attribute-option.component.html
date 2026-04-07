@@ -1,0 +1,55 @@
+<div bsModal #addEditTypeModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+  aria-labelledby="mySmallModalLabel" aria-hidden="true" id="EditModal">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <form [formGroup]="typeGroup" name="form" (ngSubmit)="onSubmit(false)">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content" style="min-height: 300px;">
+          <div class="modal-header">
+            <h4 id="dialog-events-name"
+              class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span *ngIf="isEdit">{{'langManage' | _translate }} {{ typeModel.TypeName }}</span>
+              <span *ngIf="!isEdit && containerType === 'DeviceProtocols'">{{'langAdd' | _translate }} {{'langDevice' | _translate }} {{'langProtocol' | _translate }}</span>
+              <span *ngIf="!isEdit && containerType === 'ServerServices'">{{'langAddService' | _translate }}</span>
+              <span *ngIf="!isEdit && containerType === 'SkillTypes'">{{'langAddSkillType' | _translate }}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="row">
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label *ngIf="containerType === 'DeviceProtocols'" class="label">{{'langDevice' | _translate }} {{'langProtocol' | _translate }}</label>
+                  <label *ngIf="containerType === 'ServerServices'" class="label">{{'langServices' | _translate }}</label>
+                  <label *ngIf="containerType === 'SkillTypes'" class="label">{{'langSkillType' | _translate }}</label>
+                  <input formControlName="typeName" type="text" name="typeName" id="typeName" class="form-control"
+                         required>
+                  <div class="form-control-feedback" *ngIf="typeName.errors && (typeName.dirty || typeName.touched)">
+                    <small *ngIf="typeName.errors.required" class="text-danger"> *{{'langProvideName' | _translate }}</small>
+                    <small *ngIf="typeName.errors.maxlength" class="text-danger"> *{{'langMaximumlenghtis256' | _translate }}</small>
+                  </div>
+                </div>
+              </div>
+
+              <div *ngIf="containerType === 'ServerServices'"  class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langDescription' | _translate }}</label>
+                  <textarea formControlName="description" type="text" name="description" id="description" class="form-control"></textarea>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" (click)="close()">{{'langBack' | _translate }}</button>
+            <button *ngIf="this.isEdit" [disabled]="!typeGroup.valid" class="btn btn-success btn-fab" type="button" (click)="save(false)">{{'langSave' | _translate }}</button>
+            <button [disabled]="!typeGroup.valid" class="btn btn-danger btn-fab" type="button" (click)="save(true)">{{'langSaveClose' | _translate }}</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

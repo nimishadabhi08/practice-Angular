@@ -1,0 +1,72 @@
+<div class="widget" widget>
+  <header class="overflowDropdown">
+    <h2 class="semi-bold mb-3"><i class="icon-form"></i>{{'langAdd' | _translate }} {{'langFormInstance' | _translate }}</h2>
+    <p>
+    </p>
+  </header>
+  <div class="widget-body" *ngIf="formResponse && formResponse.RedirectEdit === false">
+    <div class="row">
+      <div class="col-12 mb-2">
+        <div class="row mt-3">
+          <div class="col-12">
+            <div class="form-group">
+              <label class="label">{{'langFormInstance' | _translate }} {{'langDescription' | _translate }}</label>
+              <input #formDesc type="text" class="form-control" name="desc" #desc="ngModel"
+                     [(ngModel)]="formResponse.Name.Text" placeholder="{{'langFormInstanceDescription' | _translate }}">
+              <div *ngIf="nameError">
+                <div class="text-danger">
+                  {{'langFieldIsRequired' | _translate }}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="form-group">
+              <label class="label">{{'langYourName' | _translate }}</label>
+              <input #formDesc type="text" class="form-control" name="userName" #desc="ngModel"
+                     [(ngModel)]="formResponse.UserName.Text">
+              <div *ngIf="userNameError">
+                <div class="text-danger">
+                  {{'langFieldIsRequired' | _translate }}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="form-group">
+              <label class="label">{{'langYourEmail' | _translate }}</label>
+              <input #formDesc type="text" class="form-control" name="userEmail" #desc="ngModel"
+                     [(ngModel)]="formResponse.UserEmail.Text">
+              <div *ngIf="userEmailError">
+                <div class="text-danger">
+                  {{'langFieldIsRequired' | _translate }}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="form-group">
+              <label class="label">{{'langFormType' | _translate }}</label>
+              <input #formDesc type="text" class="form-control" name="formType" #desc="ngModel"
+                     [(ngModel)]="formResponse.FormType.Text">
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="form-group">
+              <label class="label">{{'langForm' | _translate }}</label>
+              <input #formDesc type="text" class="form-control" name="formName" #desc="ngModel"
+                     [(ngModel)]="formResponse.FormName.Text">
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-12 text-right">
+            <button type="button" (click)="onSubmit()" class="btn btn-primary btn-fab">{{'langSubmit' | _translate }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<app-loader [Show]="loading"></app-loader>
+

@@ -1,0 +1,367 @@
+<div class="widget" widget>
+  <div *ngIf="passportalMSPModel" class="widget-body">
+
+    <widget-header icon="fa-cabinet" title="{{ passportalMSPModel?.Title }}"
+                   backLink="/app/admin-settings/site-settings/integrations" backText="{{'langBacktoIntegrations' | _translate }}">
+    </widget-header>
+
+    <div class="tabbable tabs-right">
+      <ul class="nav nav-tabs">
+        <li class="nav-item">
+          <a (click)="getSetting()" class="nav-link active" href="#tab-setting" data-toggle="tab">{{'langSettings' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getPassportalMSPImportCustomerSettings()" class="nav-link" [ngClass]="{'disabled': !configurationFilled}" href="#tab-import-companies" data-toggle="tab">{{'langImportPassportalCompanies' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [ngClass]="{'disabled': !configurationFilled}" href="#tab-sync-credentials" data-toggle="tab">{{'langResyncPassportal' | _translate }}</a>
+        </li>
+      </ul>
+
+      <div class="tab-content space-mobile-remove">
+
+        <div class="tab-pane btn-eye active show" id="tab-setting">
+          <div *ngIf="!this.configurationFilled" class="row mb-3">
+            <div class="col-12">
+              <p-message severity="info" text="{{'langPleasesavethistabtocontinue' | _translate }}"></p-message>
+            </div>
+          </div>
+          <form name="form" (ngSubmit)="onSubmit(false)" [formGroup]="passportalMSPForm">
+            <div class="row mt-4">
+              <div class="col-12 d-flex justify-content-end align-items-center all-tabs-show">
+                {{'langEnablePassportal' | _translate }}
+                <div class="d-inline-flex align-items-center checkbox-ios ml-3">
+                  <label class="switch m-0 mr-2" for="checkbox-ios-ppEnable">
+                    <input formControlName="ppEnable" class="ios" type="checkbox" [checked]="passportalMSPModel.ppEnable.Value"
+                           id="checkbox-ios-ppEnable"><i></i>
+                  </label>
+                </div>
+              </div>
+
+              <div class="col-12 d-flex justify-content-end align-items-center all-tabs-show">
+                {{'langPassportalUseAPIV2' | _translate }}
+                <div class="d-inline-flex align-items-center checkbox-ios ml-3">
+                  <label class="switch m-0 mr-2" for="checkbox-ios-ppEnableV2">
+                    <input formControlName="ppEnableV2" class="ios" type="checkbox" [checked]="passportalMSPModel.ppEnableV2.Value"
+                           id="checkbox-ios-ppEnableV2"><i></i>
+                  </label>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ passportalMSPModel.ppUrl.Title }}</label>
+                  <input formControlName="ppUrl" type="text" class="form-control" name="ppUrl" placeholder="{{ passportalMSPModel.ppUrl.Placeholder }}">
+                  <div *ngIf="ppUrl.invalid && (ppUrl.dirty || ppUrl.touched)">
+                    <div class="text-danger" *ngIf="ppUrl.errors.maxlength">
+                      {{'langPleaseprovideaurl' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ passportalMSPModel.ppEmail.Title }}</label>
+                  <input formControlName="ppEmail" type="text" class="form-control" name="ppEmail" placeholder="{{ passportalMSPModel.ppEmail.Placeholder }}">
+                  <div *ngIf="ppEmail.invalid && (ppEmail.dirty || ppEmail.touched)">
+                    <div class="text-danger" *ngIf="ppEmail.errors.maxlength">
+                      {{'langProvideEmail' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ passportalMSPModel.ppPass.Title }}</label>
+                  <input formControlName="ppPass" type="password" class="form-control" name="ppPass" placeholder="{{ passportalMSPModel.ppPass.Placeholder }}">
+                  <div *ngIf="ppPass.invalid && (ppPass.dirty || ppPass.touched)">
+                    <div class="text-danger" *ngIf="ppPass.errors.maxlength">
+                      {{'langProvidePassword' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ passportalMSPModel.ppPassphrase.Title }}</label>
+                  <input maxlength="256" formControlName="ppPassphrase" type="password" class="form-control" name="ppPassphrase" placeholder="{{ passportalMSPModel.ppPassphrase.Placeholder }}">
+                  <div *ngIf="ppPassphrase.invalid && (ppPassphrase.dirty || ppPassphrase.touched)">
+                    <div class="text-danger" *ngIf="ppPassphrase.errors.maxlength">
+                      {{'langProvideOrgKey' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label for="user" class="label">{{ passportalMSPModel.ppDeleteMSPAccounts.Title }}</label>
+                  <p-dropdown formControlName="ppDeleteMSPAccounts"
+                              [options]="ppDeleteMSPAccountsOption" filter="true"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+
+                </div>
+              </div>
+
+              <div class="col-12" *ngIf="testPassportalMSPModel">
+                <div class="form-group mb-0">
+                  <label for="user" class="label">{{ testPassportalMSPModel.TwoFACode.Title }}</label>
+                  <div class="form-inline">
+                    <div class="form-group mb-1">
+                      <input type="text"
+                             class="form-control"
+                             [(ngModel)]="testPassportalMSPModel.TwoFACode.Text"
+                             [ngModelOptions]="{standalone: true}"
+                             placeholder="2FA {{ testPassportalMSPModel.TwoFAMethod }}">
+                    </div>
+                    <button *ngIf="isTestPP" type="button" class="btn btn-primary btn-fab ml-2 mb-2" (click)="verifyPush(true)">{{testPassportalMSPModel.VerfyText}}</button>
+                    <button *ngIf="isTestPP" type="button" class="btn btn-primary btn-fab mb-2 ml-1" (click)="verifyPush(false)">{{testPassportalMSPModel.PushText}}</button>
+                  </div>
+
+                </div>
+                <div class="form-group">
+                  <span class="text-danger">{{'langEnterTwoFactorAuthCode' | _translate }}</span>
+                </div>
+              </div>
+            </div>
+
+
+
+
+            <div class="row mt-4">
+              <div class="col-12 text-right">
+
+                <button class="btn btn-primary btn-fab ml-2" type="button" (click)="onSubmit(true)"
+                        [disabled]="ppUrl.invalid || ppEmail.invalid || ppPass.invalid || ppPassphrase.invalid">
+                  {{'langTestPassportalCredentials' | _translate }}
+                </button>
+                <button class="btn btn-primary btn-fab ml-2" type="submit" [disabled]="!passportalMSPForm.valid">{{'langUpdate' | _translate }} {{'langSettings' | _translate }}</button>
+              </div>
+            </div>
+
+          </form>
+        </div>
+        <div class="tab-pane btn-eye" id="tab-import-companies">
+          <div *ngIf="passportalMSPImportCustomerSettingsModel">
+            <div class="row mt-4">
+              <div class="col-12 ml-0">
+                <button class="btn btn-primary btn-fab" type="button" (click)="checkAll()">{{'langCheckAll' | _translate }}</button>
+                <button class="btn btn-primary btn-fab ml-2" type="button" (click)="unCheckAll()">{{'langUncheckAll' | _translate }}</button>
+                <button class="btn btn-danger btn-fab ml-2" type="button" (click)="importCustomers()">{{'langImportPassportalCompanies' | _translate }}</button>
+              </div>
+            </div>
+            <div class="row mt-4">
+              <div class="col-12 ml-0">
+                <i><b>{{'langThisprocesswillimportCustomerscontactsaddresses' | _translate }}</b></i>
+              </div>
+            </div>
+            <div class="row mt-4" *ngIf="passportalMSPImportCustomerSettingsModel">
+              <div class="form-row col-12">
+                <div class="form-group col-md-5">
+                  <label>{{passportalMSPImportCustomerSettingsModel.CustomerDisplayType.Title}}</label>
+                  <select (change)="displayCustomer($event,false)" [(ngModel)]="passportalMSPImportCustomerSettingsModel.CustomerDisplayType.Value" class="form-control">
+                    <option *ngFor="let d of passportalMSPImportCustomerSettingsModel.CustomerDisplayType.Options[0].RadioOptions"
+                            [value]="d.Value">
+                      {{d.text}}
+                    </option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="row" *ngIf="passportalMSPImportCustomerSettingsModel">
+              <div class="col-12 ml-0">
+                <table style="width:100%">
+                  <tr *ngFor="let list of customerList;let i=index">
+                    <td *ngFor="let item of list;let y=index" style="padding-bottom:8px;" valign="top">
+                      <div class="form-check" *ngIf="!item.Exists">
+                        <input *ngIf="item.ProcessStatus == ''"
+                               (change)="onCompanyCheck($event,item)"
+                               [checked]="item.Selected"
+                               class="form-check-input"
+                               id="{{item.ID}}"
+                               [ngClass]="{'disabled': item.ProcessStatus == 'COMPLETED'}"
+                               type="checkbox"
+                               value="{{item.ForeignClientID}}">
+
+
+                          
+                        <i *ngIf="item.ProcessStatus == 'COMPLETED' && item.Error == ''" class="fa fa-check form-check-input success">&nbsp;</i>
+                        <i *ngIf="item.ProcessStatus == 'COMPLETED' && item.Error != ''" class="fas fa-times form-check-input danger" style="margin-bottom:0px !important">&nbsp;</i>
+
+                        <div *ngIf="item.ProcessStatus == 'STARTED'" class="spinner-border spinner-border-sm" style="top:4px !important;left:0px !important" role="status">
+                          <span class="sr-only">{{'langLoading' | _translate }}...</span>
+                        </div>
+
+                        <label class="form-check-label" for="{{item.ID}}">
+                          {{item.ForeignClientName}}
+                        </label>
+                      </div>
+                      <div *ngIf="item.Exists">
+                        <img src="assets/icon/favicon-32x32.png" width="12" height="12" border="0">
+                        <a target="_blank" routerLink="/app/companies/{{item.ClientID}}">
+                          {{item.ForeignClientName}}
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                </table>
+
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tab-pane btn-eye" id="tab-sync-credentials">
+          <div class="col-12 d-flex align-items-center all-tabs-show">
+            {{passportalMSPModel?.ppImportUP?.Text}}
+            <div class="d-inline-flex align-items-center checkbox-ios ml-3">
+              <label class="switch m-0 mr-2" for="checkbox-ios-resyncpassword">
+                <input (click)="changeSyncPasswordValue($event)" class="ios" type="checkbox" [checked]="reSyncPassword"
+                       id="checkbox-ios-resyncpassword"><i></i>
+              </label>
+            </div>
+          </div>
+          <div class="col-12 ml-0 pl-0 pt-2 m-0 mr-2">
+            <button class="btn btn-primary btn-fab ml-2" type="button" (click)="syncCredentials()" [disabled]="!configurationFilled">{{'langResyncPassportal' | _translate }}</button>
+          </div>
+
+
+          <div class="col-12 m-0 mt-3">
+            <table *ngIf="selectedCustomerSyncCredentialList != null && selectedCustomerSyncCredentialList.length > 0" class="table table-bordered table-striped">
+              <thead>
+                <tr>
+                  <th>
+                    {{'langCompanyName' | _translate }}
+                  </th>
+                  <th style="width:100px">
+
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of selectedCustomerSyncCredentialList">
+                  <td>
+                    <a target="_blank" [routerLink]="['/app', 'companies', item.ClientID]">
+                      {{ item.ClientName }}
+                    </a>
+                  </td>
+                  <td *ngIf="item.CredentialSynced">
+                    <span class="text-success">{{'langSuccess' | _translate }}</span>
+                  </td>
+                  <td style="width:100px;text-align:center" *ngIf="!item.CredentialSynced">
+                    <span class="spinner"><i class="fa fa-spinner fa-spin" *ngIf="item.Message == ''"></i></span>
+                    <span class="text-danger" *ngIf="item.Message != ''">{{item.Message}}</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div bsModal #PPCredentialModal="bs-modal"
+     class="modal fade" tabindex="-1"
+     role="dialog" aria-labelledby="mySmallModalLabel"
+     aria-hidden="true" id="PPCredentialModal">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog modal-xl" *ngIf="PPTokenPromptModel">
+      <form name="form" (ngSubmit)="onSubmitUserToken(true)" [formGroup]="passportalMSPFormUser">
+        <div class="modal-content" style="min-height: 500px;">
+          <div class="modal-header">
+            <h4 class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span>{{'langPassportalSetting' | _translate }}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="closePPSettingModel()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+
+            <div class="row mt-4">
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ PPTokenPromptModel.ppEmail.Title }}</label>
+                  <input formControlName="ppEmail" type="text" class="form-control" name="ppEmail" placeholder="{{ PPTokenPromptModel.ppEmail.Placeholder }}">
+                  <div *ngIf="ppEmail.invalid && (ppEmail.dirty || ppEmail.touched)">
+                    <div class="text-danger" *ngIf="ppEmail.errors.maxlength">
+                      {{'langProvideEmail' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ PPTokenPromptModel.ppPass.Title }}</label>
+                  <input formControlName="ppPass" type="password" class="form-control" name="ppPass" placeholder="{{ PPTokenPromptModel.ppPass.Placeholder }}">
+                  <div *ngIf="ppPass.invalid && (ppPass.dirty || ppPass.touched)">
+                    <div class="text-danger" *ngIf="ppPass.errors.maxlength">
+                      {{'langProvidePassword' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ PPTokenPromptModel.ppPassphrase.Title }}</label>
+                  <input maxlength="256" formControlName="ppPassphrase" type="password" class="form-control" name="ppPassphrase" placeholder="{{ PPTokenPromptModel.ppPassphrase.Placeholder }}">
+                  <div *ngIf="ppPassphrase.invalid && (ppPassphrase.dirty || ppPassphrase.touched)">
+                    <div class="text-danger" *ngIf="ppPassphrase.errors.maxlength">
+                      {{'langProvideOrgKey' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+
+              <div class="col-12" *ngIf="testPassportalMSPUserModel">
+                <div class="form-group mb-0">
+                  <label for="user" class="label">{{ testPassportalMSPUserModel.TwoFACode.Title }}</label>
+                  <div class="form-inline">
+                    <div class="form-group mb-1">
+                      <input type="text"
+                             class="form-control"
+                             [(ngModel)]="testPassportalMSPUserModel.TwoFACode.Text"
+                             [ngModelOptions]="{standalone: true}"
+                             placeholder="2FA {{ testPassportalMSPUserModel.TwoFAMethod }}">
+                    </div>
+                    <button *ngIf="isTestPP" type="button" class="btn btn-primary btn-fab ml-2 mb-2" (click)="verifyPush(true)">{{testPassportalMSPUserModel.VerfyText}}</button>
+                    <button *ngIf="isTestPP" type="button" class="btn btn-primary btn-fab mb-2 ml-1" (click)="verifyPush(false)">{{testPassportalMSPUserModel.PushText}}</button>
+                  </div>
+
+                </div>
+                <div class="form-group">
+                  <span class="text-danger">{{'langEnterTwoFactorAuthCode' | _translate }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <div class="row mt-4">
+              <div class="col-12 text-right">
+                <button class="btn btn-primary btn-fab ml-2" type="button" (click)="onSubmitUserToken(false)"
+                        [disabled]="ppEmail.invalid || ppPass.invalid || ppPassphrase.invalid">
+                  {{PPTokenPromptModel.TestCredentialButtonText}}
+                </button>
+                <button class="btn btn-primary btn-fab ml-2" type="submit"
+                        [disabled]="!passportalMSPFormUser.valid">
+                  {{PPTokenPromptModel.SaveButtonText}}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

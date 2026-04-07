@@ -1,0 +1,274 @@
+<app-navbar id='navbar'
+            (toggleSidebarEvent)="toggleSidebarListener()"
+            (onSideBarOpenClose)="onSideBarOpenClose($event)"
+            (onOpenAIModal)="openAIModal()"
+            (onCloseAIModal)="closeOpenAPIModal()"
+            (onOpenPasswordGenerateModal)="openPasswordGenerateModal()"
+            (refreshMenu)="refreshMenu()"
+            (toggleDisplaySettingsEvent)="toggleDisplaySettings()"
+            class="navbar navbar-dashboard"
+            [class.page-controls]="navigationType === 'sidebar'"
+            [ngClass]="layoutOptions?.sidebarSize"
+            [class.nav-collapsed]="layoutOptions.compactMenu"
+            [navigationType]="navigationType"
+            (searchResultEvent)="searchResultEvent($event)" (mouseover)="topbarDropdownHide()" >
+</app-navbar>
+<app-sidebar id="sidebar" role="navigation" class="sidebar" [class.topbar]="navigationType === 'topbar'" (modalEmit)="search($event)" [type]="navigationType" [searchResultData]="searchResultData"
+             [ngStyle]="{'width': layoutOptions.compactMenu ?  '50px' : 'inherit' }" [zoomed]="layoutOptions.zoom" [topbarAlign]="layoutOptions.topbarAlign"></app-sidebar>
+
+<div [class.content-wrap]="navigationType === 'sidebar'"
+     id="content-wrap"
+     [ngClass]="layoutOptions?.sidebarSize"
+     [class.nav-collapsed]="layoutOptions.compactMenu"
+     [class.menu-collapsed]="layoutOptions.compactMenu"
+     [class.zoomed-in]="layoutOptions.zoom=='sm'"
+     [class.zoomed-md]="layoutOptions.zoom=='md'"
+     [class.zoomed-lg]="layoutOptions.zoom=='lg'"
+     [ngStyle]="{'padding-left': layoutOptions.compactMenu ?  '15px' : '' }"
+     [class.safari]="isSafari()"
+     (click)="mainContent()" (mouseover)="topbarDropdownHide()" class="parent-container">
+  <ngx-loading-bar></ngx-loading-bar>
+  <main id="content" class="content" [class.safari]="isSafari()" role="main" [class.content-topbar]="navigationType === 'topbar'">
+    <div *ngIf="displayLockAdminMessage">
+      <p class="text-danger font-weight-bold">{{ lockAdminMessage }}</p>
+    </div>
+
+    <div class="loading-overlay" #spinnerElement>
+      <div class="sk-fading-circle">
+        <div class="sk-circle1 sk-circle"></div>
+        <div class="sk-circle2 sk-circle"></div>
+        <div class="sk-circle3 sk-circle"></div>
+        <div class="sk-circle4 sk-circle"></div>
+        <div class="sk-circle5 sk-circle"></div>
+        <div class="sk-circle6 sk-circle"></div>
+        <div class="sk-circle7 sk-circle"></div>
+        <div class="sk-circle8 sk-circle"></div>
+        <div class="sk-circle9 sk-circle"></div>
+        <div class="sk-circle10 sk-circle"></div>
+        <div class="sk-circle11 sk-circle"></div>
+        <div class="sk-circle12 sk-circle"></div>
+      </div>
+      <div class="mt-2">{{ 'langDownloadUIUpdate' | _translate }}</div>
+    </div>
+    <div *ngIf="shouldDisplayWidgetSetting()" class="d-flex flex-row align-items-center justify-content-between float-right">
+      <div>
+        <span *ngIf="user && user.Inventory" class="stting-icn cursor-pointer" data-widgster="load" title="Widgets Setting"><i class="fal fa-cog fa-lg" (click)="widgetsSetting()"></i></span>
+      </div>
+      <app-help-link href="https://kb.siportal.com/?U=jyKOQeBL" tooltipContent="{{ 'langHelpWidgets' | _translate }}" tooltipContentPosition="left"></app-help-link>
+      <div [ngClass]="{'ml-1': hideAppLink}">
+        <span class="stting-icn cursor-pointer" data-widgster="load" title="{{'langAskMeAnything' | _translate}}"><i class="fa-solid fa-message-bot fa-lg" (click)="openAISearch(true)"></i></span>
+      </div>
+    </div>
+    <div class="router-component" #routerComponent>
+      <router-outlet (activate)="onActivate($event)"></router-outlet>
+    </div>
+
+    <div class="row" *ngIf="shouldDisplayQRCode()">
+      <div class="col text-right">
+        <a target="_blank" href="{{QRCode}}"><img align=right src="{{QRCode}}" height="120"></a>
+      </div>
+    </div>
+    <footer class="content-footer">
+      <div class="content-footer-wrapper">
+        <div>
+          v4. {{user?.VersionMinor}} (build {{ buildNumber }}) - {{'langLicensedto' | _translate }} {{user?.HostName}}
+        </div>
+        <div>
+          {{'langLastLogin' | _translate }} <i class="far fa-clock mx-1"></i>
+          {{ moment(user?.LastLoginDate).format(dateFormatForMoment) }} -
+          {{ user?.LastLoginTime | date: "HH:mm:ss a" }} -
+          {{ user?.LastLoginIP }}
+        </div>
+      </div>
+    </footer>
+  </main>
+</div>
+<widget-setting #widgetSettingModal></widget-setting>
+<app-customizer (logFeedEvent)="logFeedEvent()"></app-customizer>
+<app-size-detector></app-size-detector>
+<app-maps #mapModel></app-maps>
+<app-logs-feed class="log" #logFeedModal [Feeds]="Feeds" [zoom]="layoutOptions.zoom" [isLogFeed]="isLogFeedShow" [logsFeed]="logsFeed" [filterFeeds]="Feeds" [dateFormatForMoment]="dateFormatForMoment"></app-logs-feed>
+<ngx-guided-tour></ngx-guided-tour>
+
+
+<div bsModal #openAIChatModal="bs-modal" class="modal modal-fullscreen fade child-overlay"
+     tabindex="-1"
+     role="dialog"
+     [config]="{backdrop: false}"
+     aria-labelledby="mySmallModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog animated zoomInLeft">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button"
+                class="close pull-right"
+                aria-label="Close"
+                (click)="closeOpenAPIModal()">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body AIPage p-0">
+
+
+
+        <div class="  card col-12  pb-5 ">
+          <div class="row col-12 d-flex justify-content-center">
+            <div class="row col-12 justify-content-center py-5">
+              <img style="max-height: 45px; width: 192px" id="aiLogo" class="full-view cursor-pointer">
+              <i class="fa-duotone fa-microchip-ai" style="font-size: 94px;"></i>
+            </div>
+            <div class=" row pb-3 col-12  justify-content-center">
+              <h2 class="text-center fw-bold">Welcome to The New IT Portal AI</h2>
+            </div>
+
+            <div class="row justify-content-center d-flex px-5 ">
+              <div class="row justify-content-end d-flex col-11 px-4 ">
+                <div class="justify-content-end d-flex">
+                  <button class="btn pb-3 bg-dark-bue fw-bold p-3 rounded-pill">How we find Low Competitive Keywords</button>
+                </div>
+              </div>
+
+              <div class="row justify-content-start d-flex col-12 px-5 pt-5">
+                    <div class="row col-12  pt-5">
+                      <div class="row col-7 border-radius-17 border-light-gray ml-5 bg-white">
+                        <p class=" p-2 card-p-info">
+                          Searching of the Knowledge Base and Documents have been enabled.Use the chat box below to query your IT Portal.
+                        </p>
+                      </div>
+                      <div class="col-5"></div>
+                    </div>
+                    <ng-container *ngFor="let item of openAISearchModel">
+                      <div *ngIf="item.Type == 'Question'" class="row col-12  pt-5">
+                        <div class="row col-7 border-radius-17 border-light-gray ml-5 bg-white">
+                          <p class=" p-2 card-p-info">
+                            {{item.Message}}
+                          </p>
+                        </div>
+                        <div class="col-5"></div>
+                      </div>
+                      <ng-container *ngIf="item.Type == 'Processing'">
+                        <div class="mt-2">
+                          <div class="row pl-2">
+                            <span>
+                              <i class="fa fa-check check-icon-color" style="font-size: 23px;" aria-hidden="true"></i> <span class="ml-3 scanning-data-font">Scanning the data...  </span>
+                            </span>
+                          </div>
+                          <div class="row pt-3 pl-2">
+                            <span>
+                              <i class="fa-solid fa-sparkles sparkle-icon-color" style="font-size: 23px;"></i>
+                              <span class="ml-3 scanning-data-font">Generating answers for you...  </span>
+                            </span>
+
+                          </div>
+                        </div>
+                      </ng-container>
+                      <div *ngIf="item.Type == 'Answer'" class="row col-12 ms-2 pt-5">
+                        <div class="col-5"></div>
+                        <div class="d-flex justify-content-left col-7 border-radius-17 border-light-gray bg-white">
+                          <p [innerHTML]="item.Message" class=" p-2 card-p-info">
+
+                          </p>
+                        </div>
+                      </div>
+                    </ng-container>
+
+                  
+              
+
+                <div class="row justify-content-end d-flex" id="button-info">
+
+
+                </div>
+                <div class="row col-12 pt-5">
+                  <div class="col-1 "></div>
+                  <div class="col-10 ">
+                    <div class="row pl-5">
+                      <div class="col-2 pt-2 text-end px-0">
+                        <button (click)="newChat()" class="btn bg-dark-bue font-17 p-0 px-3 rounded-pill py-2" type="button">
+
+                          <span class="font-14 pr-2">New Chat</span>
+                          <span><i class=" fa fa-plus-circle font-18"></i></span>
+                        </button>
+                      </div>
+                      <div class="col-10 pl-0 ">
+
+
+                        <div class="card p-1  border-radius-12">
+                          <div class="card-body row">
+                            <div class="row col-12">
+                              <input (keyup.enter)="searchOpenAI()" [(ngModel)]="openAISearchKeyword" type="text" class=" border-0 col-12 custom" placeholder="Ask me anything">
+                            </div>
+
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-1 mt-2 align-self-center">
+                    <button (click)="searchOpenAI()" type="button" class=" btn bg-dark-bue right-arrow"><i class="fa fa-long-arrow-right"></i></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+
+
+          </div>
+
+        </div>
+
+
+
+
+
+      </div>
+
+    </div>
+    <!-- /.modal-content -->
+  </div>
+</div>
+
+<div bsModal #passwordGenerateModal="bs-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel"
+     aria-hidden="true">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="pt-1 mb-0">{{'langGeneratePassword' | _translate }}</h2>
+          <button type="button"
+                  class="close pull-right"
+                  aria-label="Close"
+                  (click)="closeOpenPasswordGenerateModal()">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <generate-password [copyPassword]="true"></generate-password>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div bsModal #aiSearchModal="bs-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel"
+     aria-hidden="true">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="pt-1 mb-0">{{'langAskMeAnything' | _translate }}</h2>
+          <button type="button"
+                  class="close pull-right"
+                  aria-label="Close"
+                  (click)="openAISearch(false)">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <app-ai-search-support></app-ai-search-support>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

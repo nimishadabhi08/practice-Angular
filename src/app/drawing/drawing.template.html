@@ -1,0 +1,22 @@
+<app-drawing #drawing *ngIf="selectedDrawing && type=='Object'"
+           [item]="selectedDrawing"
+           [type]="selectedDrawing.ItemType"
+           submitType="Object"
+           [isRevision]="isRevision"
+           [Id]="selectedDrawing.DrawingId"
+           (_emitter)="onDrawingChange($event)"
+           (onSave)="updateDrawing($event)"
+           [displayType]="displayType">
+</app-drawing>
+
+<app-drawing #drawing *ngIf="type=='Template'"
+           [field]="field"
+           [type]="itemType"
+           submitType="Template"
+           [Id]="itemId"
+           isTemplate="true"
+           [isRevision]="isRevision"
+           (onSave)="updateDrawing($event)"
+           [displayType]="displayType"
+           [templateId]="templateId">
+</app-drawing>

@@ -1,0 +1,14 @@
+@media print {
+  .column {
+    float: left;
+    width: 33.33%;
+    margin-top: 10px;
+  }
+
+  /* Clear floats after the columns */
+  .rows:after {
+    content: "";
+    display: table;
+    clear: both;
+  }
+  }

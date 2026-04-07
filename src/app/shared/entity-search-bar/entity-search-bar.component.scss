@@ -1,0 +1,21 @@
+.typeahead-dropdown-wrapper {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    
+    ng-select {
+      width: 100%;
+      
+      &.ng-invalid.ng-dirty {
+        .ng-select-container {
+          border-color: #dc3545;
+        }
+      }
+    }
+    
+    .error-message {
+      margin-top: 0.25rem;
+      font-size: 0.875rem;
+      color: #dc3545;
+    }
+  }

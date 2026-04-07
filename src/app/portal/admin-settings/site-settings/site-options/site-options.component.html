@@ -1,0 +1,801 @@
+<div class="widget" widget>           
+  <div *ngIf="siteOptionsModel" class="widget-body">
+
+    <div class="row mx-3">
+      <header class="col-12 mb-3 overflowDropdown d-flex flex-row align-items-center justify-content-between">
+        <h2>
+          <span class="fw-semi-bold">
+            <i class="fa fa-configobject main-credential-icon"></i> {{ siteOptionsModel?.Title }}
+          </span>
+        </h2>
+        <app-help-link href="https://kb.siportal.com/?U=uDB10T5a"
+                       tooltipContent="{{ 'langHelpSiteSettings' | _translate }}"></app-help-link>
+      </header>
+    </div>
+
+    <div class="widget-body px-3">
+      <form name="form" (ngSubmit)="onSubmit()" #form="ngForm" novalidate>
+        <div class="tabbable tabs-right">
+          <ul class="nav nav-tabs">
+            <li class="nav-item">
+              <a class="nav-link active" href="#tab-maintenance-mode" data-toggle="tab">
+                {{siteOptionsModel?.Tabs[0]?.Title}}
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#tab-global-access" data-toggle="tab">{{ 'langGlobalAccess' | _translate }}</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#tab-options" data-toggle="tab">{{ 'langOptions' | _translate }}</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#tab-publishing" data-toggle="tab">{{ 'langPublishing' | _translate }}</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#tab-others" data-toggle="tab" (click)="onTabChange()">{{ 'langOthers' | _translate }}</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#tab-maincontacts" data-toggle="tab">Main Contacts</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#tab-fileindex" data-toggle="tab">{{ 'langFileIndex' | _translate }}</a>
+            </li>
+           </ul>
+          <div class="tab-content space-mobile-remove">
+            <div class="tab-pane btn-eye active" id="tab-maintenance-mode">
+              <!-- Portal Version -->
+              <div class="row mt-4">
+                <!--<div class="col-12 col-md-6">
+                  <div class="form-group">
+                    <label class="label">{{'langPortal' | _translate }} {{'langVersion' | _translate }}</label>
+                    <div class="form-inline">
+
+                      <div *ngFor="let item of siteOptionsModel?.Tabs[0].UIVersion?.Options[0].RadioOptions; let i = index"
+                           class="form-check abc-radio mr-3">
+                        <input class="form-check-input" type="radio" name="portalVersion" id="{{'portalVersion' + i}}"
+                               value="{{ item.Value }}" [checked]="item.Selected ? true : false"
+                               (click)="switchUIVersion(item.Value)">
+                        <label class="form-check-label" for="{{'portalVersion' + i}}">{{ item.Text }}</label>
+                      </div> &nbsp; &nbsp;
+
+                    </div>
+                  </div>
+                </div>-->
+                <div class="col-12 col-md-6">
+                  <div class="form-group">
+                    <label class="label">{{'langPortal3AdminMenu' | _translate }}</label>
+                    <div class="form-inline">
+
+                      <div *ngFor="let item of siteOptionsModel?.Tabs[0].ForceUIVersion?.Options[0].RadioOptions; let i = index"
+                           class="form-check abc-radio mr-3">
+                        <input class="form-check-input" type="radio" name="forcePortalVersion"
+                               id="{{'forcePortalVersion' + i}}" value="{{ item.Value }}"
+                               [checked]="item.Selected ? true : false" (click)="switchForceUIVersion(item.Value)">
+                        <label class="form-check-label" for="{{'forcePortalVersion' + i}}">{{ item.Text }}</label>
+                      </div> &nbsp; &nbsp;
+
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Configure testing site -->
+              <div class="row">
+                <div class="col-12 col-md-6">
+                  <div class="form-group">
+                    <label class="label">{{ siteOptionsModel?.TestingEnabled?.Title }}</label>
+                    <div class="row">
+                      <div class="col-12 col-md-6">
+                        <div class="mr-4">
+                          <label class="checkbox" for="{{ siteOptionsModel?.TestingEnabled?.Name }}">
+                            <input type="checkbox" name="{{ siteOptionsModel?.TestingEnabled?.Name }}" class="mr-1"
+                                   [ngModelOptions]="{standalone: true}"
+                                   [(ngModel)]="siteOptionsModel.TestingEnabled.Value">
+                            <i></i>{{ siteOptionsModel?.TestingEnabled?.Text }}
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-md-6"
+                     *ngIf="siteOptionsModel?.TestingEnabled?.Value === true || siteOptionsModel?.TestingEnabled?.Value === 1">
+                  <div class="form-group input-group flex-column">
+                    <label class="label">{{ siteOptionsModel?.TestingEndDate?.Title }}</label>
+                    <div class="form-inline">
+                      <datetime id="datetimepicker3i" name="{{ siteOptionsModel?.TestingEndDate?.Name }}"
+                                [datepicker]="{ icon: 'fa fa-calendar', autoclose:true, placeholder:siteOptionsModel?.TestingEndDate?.Placeholder , clearBtn: true, autocomplete:false, format: dateFormatForNg2Datetime}"
+                                [timepicker]="false" [ngModelOptions]="{standalone: true}" [(ngModel)]="siteOptionsModel.TestingEndDate.Text">
+                      </datetime>
+                      <!--<div class="input-group-addon">
+                        <span class="fa fa-calendar" aria-hidden="true"></span>
+                      </div>-->
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="row"
+                   *ngIf="siteOptionsModel?.TestingEnabled?.Value === true && siteOptionsModel?.TestingEnabled?.Value === 1 && currentUser.CloudVersion">
+                <div class="col-12 col-md-6 offset-md-6">
+                  <div *ngIf="siteOptionsModel" class="form-group">
+                    <label class="label">{{ 'langTestingUrl' | _translate }}</label>
+                    <input type="text" name="{{ siteOptionsModel.TestingURL.Name }}" [readonly]="true" [disabled]="true"
+                           [ngModel]="siteOptionsModel.TestingURL.Text"
+                           placeholder="{{ siteOptionsModel.TestingURL.Placeholder }}" class="form-control" maxlength="256">
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tab-pane btn-eye" id="tab-global-access">
+              <!-- Globally disable access -->
+              <div class="row mt-4">
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{ siteOptionsModel?.Tabs[1].GlobalDisableAccessSettings?.Title }}</label>
+                    <div class="row">
+                      <div *ngFor="let item of siteOptionsModel?.Tabs[1].GlobalDisableAccessSettings?.Options"
+                           class="col-12 col-md-6">
+                        <div class="mr-4">
+                          <label class="checkbox" for="{{ item.Name }}">
+                            <input type="checkbox" name="{{ item.Name }}" class="mr-1" [ngModelOptions]="{standalone: true}" [(ngModel)]="item.Value">
+                            <i></i>{{ item.Text }}
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tab-pane btn-eye" id="tab-options">
+              <!-- Additional options to disable -->
+              <div class="row mt-4">
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{ siteOptionsModel?.Tabs[2].AdditionalOptionsToDisable?.Title }}</label>
+                    <div class="row">
+                      <div *ngFor="let item of siteOptionsModel?.Tabs[2].AdditionalOptionsToDisable?.Options"
+                           class="col-12 col-md-6">
+                        <div class="mr-4">
+                          <label class="checkbox" for="{{ item.Name }}">
+                            <input tabindex="6" type="checkbox" name="{{ item.Name }}" class="mr-1" [ngModelOptions]="{standalone: true}"
+                                   [(ngModel)]="item.Value">
+                            <i></i><span *ngIf="item.Text">{{ item.Text }}</span>
+                            <span *ngIf="item.Text==''">{{ item.Name }}</span>
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Options to Enable -->
+              <div class="row mt-4">
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{ siteOptionsModel?.Tabs[2].OptionsToEnable?.Title }}</label>
+                    <div class="row">
+                      <ng-container *ngFor="let item of siteOptionsModel?.Tabs[2].OptionsToEnable?.Options">
+                        <div class="col-12 col-md-6" *ngIf="!(item.Name=='StaticLeftMenu' || item.Name=='SynopsisOption')">
+                          <div class="mr-4">
+                            <label class="checkbox" for="{{ item.Name }}">
+                              <input tabindex="6" type="checkbox" name="{{ item.Name }}" class="mr-1" [ngModelOptions]="{standalone: true}"
+                                     [(ngModel)]="item.Value">
+                              <i></i>{{ item.Text }}
+                            </label>
+                          </div>
+                        </div>
+                      </ng-container>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tab-pane btn-eye" id="tab-publishing">
+              <!-- Allows the publishing of public objects -->
+              <div class="row mt-4">
+                <div class="col-12">
+                  <div class="form-group">
+                    <label class="label">{{ siteOptionsModel?.Tabs[3].AllowPublicObjects?.Title }}</label>
+                    <div class="row">
+
+                      <div *ngFor="let item of siteOptionsModel?.Tabs[3].AllowPublicObjects?.Options" class="col-12">
+                        <div class="mr-4">
+                          <label class="checkbox" for="{{ item.Name }}">
+                            <input tabindex="6" type="checkbox" name="{{ item.Name }}" class="mr-1" [ngModelOptions]="{standalone: true}"
+                                   [(ngModel)]="item.Value">
+                            <i></i>{{ item.Text }}
+                          </label>
+                        </div>
+                      </div>
+
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tab-pane btn-eye" id="tab-others">
+
+              <div class="row mt-4">
+                <!-- Request Time Out -->
+                <div class="col-12 col-md-6">
+                  <div *ngIf="siteOptionsModel && siteOptionsModel.Tabs[4].RequestTimeOut" class="form-group">
+                    <label class="label">{{ siteOptionsModel.Tabs[4].RequestTimeOut?.Title }}</label>
+                    <input #RequestTimeOut [ngModelOptions]="{standalone: true}" type="text"
+                           name="{{ siteOptionsModel?.RequestTimeOut?.Name }}"
+                           [(ngModel)]="siteOptionsModel.Tabs[4].RequestTimeOut.Text"
+                           (input)="checkDisableForRequestOrDefaultTimeout()"
+                           (keyup)="onRequestTimeoutChange($event)"
+                           placeholder="{{'langMinimum15minutes' | _translate}}" class="form-control"
+                           maxlength="4">
+                    <div class="form-control-feedback"
+                         *ngIf="requestTimeOut480MaximumError === true ||requestTimeOut1440MaximumError === true ||requestTimeOutMinimumError === true || requestTimeOutRequiredError === true || requestTimeOutMaxLengthError === true || requestTimeOutNumericError === true">
+                      <small *ngIf="requestTimeOutMaxLengthError === true" class="text-danger">
+                        *{{
+                        'langMaxLengthIs10Digits' | _translate
+                        }}
+                      </small>
+                      <small *ngIf="requestTimeOutNumericError === true" class="text-danger">
+                        *{{
+                        'langEnterNumericValue' | _translate
+                        }}
+                      </small>
+                      <small *ngIf="requestTimeOutNumericError === true" class="text-danger">
+                        *{{
+                        'langEnterNumericValue' | _translate
+                        }}
+                      </small>
+                      <small *ngIf="requestTimeOutMinimumError === true" class="text-danger">
+                        *{{
+                        'langMinimum15minutesRequired' | _translate
+                        }}
+                      </small>
+                      <small *ngIf="requestTimeOut480MaximumError === true" class="text-danger">
+                        *{{
+                        'langMaximum480ValueRequired' | _translate
+                        }}
+                      </small>
+                      <small *ngIf="requestTimeOut1440MaximumError === true" class="text-danger">
+                        *{{
+                        'langMaximum1440ValueRequired' | _translate
+                        }}
+                      </small>
+                    </div>
+                    <div class="form-control-feedback" *ngIf="NotAllowRequestTimeoutSet==true">
+                      <small *ngIf="NotAllowRequestTimeoutSet === true" class="text-danger">
+                        *{{
+                        'langDefaultTimeoutForceTimeout' | _translate
+                        }}
+                      </small>
+                    </div>
+                    <div class="form-control-feedback" *ngIf="requestTimeOutwarning==true">
+                      <small class="text-warning">
+                        {{
+                        'langKBSessionTimeout' | _translate
+                        }} <a href="https://kb.itportal.com/?U=aVIkYfyW" target="_blank">KB - Session Timeout</a>
+                      </small>
+                    </div>
+                    <div class="form-control-feedback" *ngIf="RequestTimeOut?.disabled">
+                      <small class="text-warning">
+                        {{
+                        'langChooseEitherForceOrDefaultTimeOut' | _translate
+                        }}
+                      </small>
+                    </div>
+                  </div>
+                  </div>
+                <div class="col-12 col-md-6">
+                  <div *ngIf="siteOptionsModel && siteOptionsModel.Tabs[4].DefaultTimeOut" class="form-group">
+                    <label class="label">{{ siteOptionsModel.Tabs[4].DefaultTimeOut?.Title }}</label>
+                    <input #DefaultTimeOut [ngModelOptions]="{standalone: true}" type="text"
+                           name="{{ siteOptionsModel?.DefaultTimeOut?.Name }}"
+                           [(ngModel)]="siteOptionsModel.Tabs[4].DefaultTimeOut.Text"
+                           (input)="checkDisableForRequestOrDefaultTimeout()"
+                           (keyup)="onDefaultTimeOutChange($event)"
+                           placeholder="{{'langMinimum15minutes' | _translate}}" class="form-control"
+                           maxlength="4">
+                    <div class="form-control-feedback"
+                         *ngIf="requestDefaultTimeOut1440MaximumError === true ||requestDefaultTimeOut480MaximumError === true || defaultTimeOutMinimumError === true || defaultTimeOutRequiredError === true || defaultTimeOutMaxLengthError === true || defaultTimeOutNumericError === true ">
+                      <small *ngIf="defaultTimeOutMaxLengthError === true" class="text-danger">
+                        *{{
+                        'langMaxLengthIs10Digits' | _translate
+                        }}
+                      </small>
+                      <small *ngIf="defaultTimeOutNumericError === true" class="text-danger">
+                        *{{
+                        'langEnterNumericValue' | _translate
+                        }}
+                      </small>
+                      <small *ngIf="defaultTimeOutNumericError === true" class="text-danger">
+                        *{{
+                        'langEnterNumericValue' | _translate
+                        }}
+                      </small>
+                      <small *ngIf="defaultTimeOutMinimumError === true" class="text-danger">
+                        *{{
+                        'langMinimum15minutesRequired' | _translate
+                        }}
+                      </small>
+                      <small *ngIf="requestDefaultTimeOut480MaximumError === true" class="text-danger">
+                        *{{
+                        'langMaximum480ValueRequired' | _translate
+                        }}
+                      </small>
+                      <small *ngIf="requestDefaultTimeOut1440MaximumError === true" class="text-danger">
+                        *{{
+                        'langMaximum1440ValueRequired' | _translate
+                        }}
+                      </small>
+                    </div>
+                    <div *ngIf="requestDefaultTimeOutwarning==true">
+                      <small class="text-warning" >
+                        {{
+                        'langKBSessionTimeout' | _translate
+                        }} <a href="https://kb.itportal.com/?U=aVIkYfyW" target="_blank">KB - Session Timeout</a>
+                      </small>
+                    </div>
+                    <div class="form-control-feedback" *ngIf="NotAllowDefalutTimeoutSet==true">
+                      <small *ngIf="NotAllowDefalutTimeoutSet === true" class="text-danger">
+                        *{{
+                        'langDefaultTimeoutForceTimeout' | _translate
+                        }}
+                      </small>
+                    </div>
+                    <div class="form-control-feedback" *ngIf="DefaultTimeOut?.disabled">
+                      <small class="text-warning">
+                        {{
+                        'langChooseEitherForceOrDefaultTimeOut' | _translate
+                        }}
+                      </small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Google Maps API Key -->
+              <div class="row mt-4">
+
+                <div class="col-12 col-md-6">
+                  <div *ngIf="siteOptionsModel && siteOptionsModel.Tabs[4].GoogleKey" class="form-group">
+                    <label class="label">{{ siteOptionsModel?.Tabs[4].GoogleKey?.Title }}</label>
+                    <input type="text" name="{{ siteOptionsModel?.Tabs[4].GoogleKey?.Name }}"
+                           [(ngModel)]="siteOptionsModel.Tabs[4].GoogleKey.Text" [ngModelOptions]="{standalone: true}"
+                           placeholder="{{ siteOptionsModel?.Tabs[4].GoogleKey?.Placeholder }}" class="form-control"
+                           maxlength="256">
+                  </div>
+                </div>
+
+                <!-- External Updating Key -->
+                <div class="col-12 col-md-6">
+                  <div *ngIf="siteOptionsModel && siteOptionsModel.Tabs[4].ExternalUpdatingKey" class="form-group">
+                    <label class="label">{{ siteOptionsModel?.Tabs[4].ExternalUpdatingKey?.Title }}</label>
+                    <input type="text" name="{{ siteOptionsModel?.Tabs[4].ExternalUpdatingKey?.Name }}"
+                           [(ngModel)]="siteOptionsModel.Tabs[4].ExternalUpdatingKey.Text" [ngModelOptions]="{standalone: true}"
+                           placeholder="{{ siteOptionsModel?.Tabs[4].ExternalUpdatingKey?.Placeholder }}"
+                           class="form-control" maxlength="256">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Server Type for Import -->
+              <!--<div class="row mt-4">
+                <div class="col-12 col-md-6">
+                  <div *ngIf="siteOptionsModel && siteOptionsModel.Tabs[4].ImportTypeServer" class="form-group">
+                    <label class="label">{{ siteOptionsModel?.Tabs[4].ImportTypeServer?.Title }}</label>
+                    <input type="text" name="{{ siteOptionsModel?.Tabs[4].ImportTypeServer?.Name }}"
+                           [(ngModel)]="siteOptionsModel.Tabs[4].ImportTypeServer.Text" [ngModelOptions]="{standalone: true}"
+                           placeholder="{{ siteOptionsModel?.Tabs[4].ImportTypeServer?.Placeholder }}" class="form-control"
+                           maxlength="256">
+                  </div>
+                </div>-->
+              <!-- PC Type for Import -->
+              <!--<div class="col-12 col-md-6">
+                  <div *ngIf="siteOptionsModel && siteOptionsModel.Tabs[4].ImportTypePC" class="form-group">
+                    <label class="label">{{ siteOptionsModel?.Tabs[4].ImportTypePC?.Title }}</label>
+                    <input type="text" name="{{ siteOptionsModel?.Tabs[4].ImportTypePC?.Name }}"
+                           [(ngModel)]="siteOptionsModel.Tabs[4].ImportTypePC.Text" [ngModelOptions]="{standalone: true}"
+                           placeholder="{{ siteOptionsModel?.Tabs[4].ImportTypePC?.Placeholder }}" class="form-control"
+                           maxlength="256">
+                  </div>
+                </div>
+              </div>-->
+
+              <div class="row t-4">
+                <!-- Time Zone -->
+                <div class="col-12 col-md-6">
+                  <div *ngIf="selectedTimeZone" class="form-group">
+                    <label class="label">{{'langTimeZone' | _translate }}</label>
+                    <p-dropdown [options]="timeZoneOptions" [(ngModel)]="selectedTimeZone.value" name="timeZone"
+                                [ngModelOptions]="{standalone: true}" filter="true" class="form-control-select select-type">
+                    </p-dropdown>
+                  </div>
+                </div>
+
+                <!-- Global Password -->
+                <div class="col-12 col-md-6">
+                  <div *ngIf="selectedTimeZone && siteOptionsModel && siteOptionsModel.Tabs[4].PublicGlobalPassword"
+                       class="form-group">
+                    <label class="label">{{ siteOptionsModel.Tabs[4].PublicGlobalPassword.Title }}</label>
+                    <input type="password" name="publicGlobalPassword"
+                           [(ngModel)]="siteOptionsModel.Tabs[4].PublicGlobalPassword.Text" [ngModelOptions]="{standalone: true}"
+                           placeholder="{{'langPassword' | _translate }}" class="form-control"
+                           [maxlength]="siteOptionsModel.Tabs[4].PublicGlobalPassword.Maxlength">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Date Format -->
+              <div class="row mt-4">
+                <div class="col-12 col-md-6">
+                  <div *ngIf="selectedDateFormat && siteOptionsModel && siteOptionsModel.Tabs[4].SiteDateFormatDescription"
+                       class="form-group">
+                    <label class="label">{{'langdateformat' | _translate }}</label>
+                    <p-dropdown [options]="dateFormatOptions" [(ngModel)]="selectedDateFormat.value" name="dateFormat"
+                                [ngModelOptions]="{standalone: true}" filter="true" class="form-control-select select-type">
+                    </p-dropdown>
+                  </div>
+                </div>
+                <div class="col-12 col-md-6 pt-4">
+                  <p class="font-weight-light info-text"
+                     [innerHTML]="siteOptionsModel?.Tabs[4].SiteDateFormatDescription"></p>
+                </div>
+              </div>
+
+              <!-- Phone Format -->
+              <div class="row mt-4">
+                <div class="col-12 col-md-6">
+                  <div *ngIf="selectedPhoneFormat" class="form-group">
+                    <label class="label">{{'langPhoneFormat' | _translate }}</label>
+                    <p-dropdown [options]="phoneFormatOptions" [(ngModel)]="selectedPhoneFormat.value" [ngModelOptions]="{standalone: true}"
+                                name="phoneFormat" filter="true" class="form-control-select select-type">
+                    </p-dropdown>
+                  </div>
+                </div>
+                <!-- Sharing languages -->
+                <div class="col-12 col-md-6">
+                  <div *ngIf="siteOptionsModel && siteOptionsModel?.Tabs[4].Dropdowns && siteOptionsModel?.Tabs[4].Dropdowns[3].ShareEmailLanguages"
+                       class="form-group">
+                    <label class="label">{{'langShareEmailLanguages' | _translate }}</label>
+                    <p-dropdown name="shareEmailLanguages" [options]="shareEmailLanguageOptions" [ngModelOptions]="{standalone: true}"
+                                [(ngModel)]="selectedShareEmailLanguage" class="form-control-select select-type"
+                                filter="true">
+                    </p-dropdown>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mt-4">
+                <!-- Companies -->
+                <!--<div class="col-12 col-md-6">
+                  <div *ngIf="siteOptionsModel && siteOptionsModel.Tabs[4].Companies" class="form-group">
+                    <label class="label">{{ siteOptionsModel?.Tabs[4].Companies?.Title }}</label>
+                    <input type="text" name="companies" [(ngModel)]="siteOptionsModel.Tabs[4].Companies.Text" [ngModelOptions]="{standalone: true}"
+                           placeholder="{{ siteOptionsModel?.Tabs[4].Companies?.Placeholder }}" class="form-control"
+                           maxlength="256">
+                  </div>
+                </div>-->
+
+
+              </div>
+
+              <!-- Froala Editor Options -->
+              <div class="row mt-4">
+                <div class="col-12 col-md-6">
+                  <div *ngIf="siteOptionsModel && siteOptionsModel.Tabs[4].FroalaOptions" class="form-group">
+                    <label class="label d-block" [innerHTML]="'langFroalaEditorOptions' | _translate"></label>
+                    <textarea class="form-control" name="froalaEditorOptions" rows="3"
+                              [ngModelOptions]="{standalone: true}" [(ngModel)]="siteOptionsModel.Tabs[4].FroalaOptions.Text"></textarea>
+                  </div>
+                </div>
+                <div class="col-12 col-md-6 pt-3">
+                  <p class="font-weight-light info-text">
+                    <span (click)="navigateToFroalaOptions()" class="link">
+                      {{ 'langFroalaOptionsOverView' | _translate | unescape }}
+                    </span>
+                  </p>
+                  <p class="font-weight-light info-text">
+                    {{ 'langExamplebelowshowseachoptionseparatedbycommas' | _translate | unescape }}
+                  </p>
+                  <code>
+                    toolbarInline: true,
+                    <br>
+                    imageDefaultWidth: 200
+                  </code>
+                </div>
+              </div>
+            </div>
+            <div class="tab-pane btn-eye" id="tab-maincontacts">
+              <div class="col-12 text-right p-0">
+				<button (click)="openMainContactReport()" 
+						class="btn btn-fab btn-primary btn-sm text-right mr-1">
+				  {{'langReport' | _translate }}
+				</button>
+				<button (click)="addClientContactType()" type="button"
+					  class="btn btn-fab btn-primary btn-sm text-right ml-1">
+				  {{'langAdd' | _translate }}
+				</button>
+			  </div>
+              <table *ngIf="siteOptionsModel" class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>{{'langOrder' | _translate }}</th>
+                    <th>
+                      {{'langTitle' | _translate }}
+                    </th>
+                    <th>
+                      {{'langType' | _translate }}
+                    </th>
+                    <th class="text-center">
+                      {{'langIcon' | _translate }}
+                    </th>
+                    <th class="text-center">
+                      {{'langDefaultContact' | _translate }}
+                    </th>
+                    <th class="text-center">
+                      {{'langDefaultManager' | _translate }}
+                    </th>
+                    <th class="text-center">
+                      {{'langDefaultEngineer' | _translate }}
+                    </th>
+                    <th class="text-center">
+                      {{'langCompanyAccess' | _translate }}
+                    </th>
+                    <th class="text-center">
+                      {{'langSendEmail' | _translate }}
+                    </th>
+                    <th class="width-option">
+                      {{'langOptions' | _translate }}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let row of siteOptionsModel?.Tabs[5].CompanyContactTypes;let i = index">
+                    <td>
+                      <p>
+                        <span style="position: relative; top: 0.7rem">
+                          {{row.DisplayOrder}}
+                        </span>
+                        <span (click)="movePosition(row, this.directionEnum.Previous)"
+                              class="float-right clear-right pointer">
+                          <i class="fas fa-sort-up"></i>
+                        </span>
+                        <span (click)="movePosition(row, this.directionEnum.Next)"
+                              class="float-right clear-right pointer">
+                          <i class="fas fa-sort-down"></i>
+                        </span>
+                      </p>
+                    </td>
+                    <td>{{ row.Name }}</td>
+                    <td class="width-option actions text-left">
+                      <span *ngIf="row.ShowUsersOnly">User</span>
+                      <span *ngIf="row.IsItGroup">Group</span>
+                      <span *ngIf="!row.ShowUsersOnly && !row.IsItGroup">Contact</span>
+                    </td>
+                    <td class="text-center">
+                      <i class="{{row.Icon}}" aria-hidden="true"></i>
+                    </td>
+                    <td class="text-center">
+                      <input (click)="setMainContactValue(row,'IsDefaultContact',$event)"
+                             *ngIf="!row.ShowUsersOnly && !row.IsItGroup" type="radio" value="{{row.IsDefaultContact}}"
+                             name="DefaultContact" [checked]="row.IsDefaultContact" />
+
+                    </td>
+                    <td class="text-center">
+                      <input (click)="setMainContactValue(row,'IsDefaultManager',$event)" *ngIf="row.ShowUsersOnly"
+                             type="radio" value="{{row.IsDefaultManager}}" name="DefaultManager"
+                             [checked]="row.IsDefaultManager" />
+
+                    </td>
+                    <td class="text-center">
+                      <input (click)="setMainContactValue(row,'IsDefaultEngineer',$event)" *ngIf="row.ShowUsersOnly"
+                             type="radio" value="{{row.IsDefaultEngineer}}" name="IsDefaultEngineer"
+                             [checked]="row.IsDefaultEngineer" />
+
+                    </td>
+                    <td class="text-center">
+                      <input (click)="setMainContactValue(row,'FullSecurityAccess',$event)" *ngIf="row.ShowUsersOnly"
+                             type="checkbox" value="{{row.FullSecurityAccess}}" name="CompanyAccess_{{row_ID}}"
+                             [checked]="row.FullSecurityAccess" />
+
+                    </td>
+                    <td class="text-center">
+                      <input (click)="setMainContactValue(row,'SendEmail',$event)"
+                             *ngIf="row.ShowUsersOnly || row.IsItGroup" type="checkbox" name="SendEmail_{{row_ID}}"
+                             value="{{row.SendEmail}}" [checked]="row.SendEmail" />
+                    </td>
+
+                    <!--<td class="text-center" width="15%">
+                      <input (click)="setMainContactValue(row,'HideContactType',$event)" 
+                             type="checkbox" value="{{row.HideContactType}}" name="CompanyAccess_{{row_ID}}" *ngIf="!row.HideContactType"
+                             [checked]="row.HideContactType" />
+
+                      <div class="input-group mb-0" *ngIf="row.HideContactType">
+                        <input (click)="setMainContactValue(row,'HideContactType',$event)" class="input-group-text mb-3 mr-2"
+                               type="checkbox" value="{{row.HideContactType}}" name="CompanyAccess_{{row_ID}}"
+                               [checked]="row.HideContactType" />
+                        <div *ngIf="row.HideContactType" class="form-group">
+                          <p-dropdown  appendTo="body" [options]="hideShowOptions" [(ngModel)]="row.ContactTypeAccessUsers" name="hideShowValue" (onChange)="changehideShow(row)"
+                                      [ngModelOptions]="{standalone: true}" filter="true" class="form-control-select select-type">
+                          </p-dropdown>
+                        </div>
+                      </div>
+
+                    </td>-->
+                    <td class="width-option actions">
+                      <span class="d-flex justify-content-center align-items-center">
+                        <a href="javascript:void(0)" (click)="doEditMainContact(row)" class="m-1 text-dark" tooltip="{{'langEdit' | _translate }}">
+                          <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="javascript:void(0)" class="m-1 text-danger" (click)="deleteMainContact(row)" tooltip="{{'langDelete' | _translate }}">
+                          <i class="fas fa-trash-alt"></i>
+                        </a>
+                        <a href="javascript:void(0)" class="m-1  text-dark" *ngIf="row.HideContactType" tooltip="{{hideLabel(row)}}" (click)="changehideShow(row,false,i)">
+                          <i class="fas fa-eye-slash"></i>
+                        </a>
+                        <a href="javascript:void(0)" class="m-1  text-dark" *ngIf="!row.HideContactType"  tooltip="{{'langHideContactType' | _translate }}" (click)="changehideShow(row,true,i)">
+                          <i class="fas fa-eye"></i>
+                        </a>
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <div *ngIf="unsavedChanges" class="alert alert-warning" role="alert">
+                {{'langUnsavedChangesWarningMessage' | translate}}
+              </div>
+            </div>
+            <div class="tab-pane btn-eye" id="tab-fileindex">
+              <ng-container *ngIf="siteOptionsModel">
+                <div class="col-12 text-center p-0"><h3>{{siteOptionsModel.UnIndexFileCount}} {{'langFileIndexMessage' | _translate }}</h3></div>
+
+                <div class="col-12 text-center p-0 pt-2" *ngIf="siteOptionsModel.UnIndexFileCount > 0">
+                  <button (click)="startFileIndex()" type="button"
+                          class="btn btn-fab btn-primary btn-sm text-center">
+                    {{'langStartIndex' | _translate }}
+                  </button>
+                </div>
+                <div class="col-12 text-center p-0 pt-2">
+                  <p [innerHTML]="fileIndexResponse"></p>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="row mt-4 ml-2">
+          <div class="col-12">
+            <button class="btn btn-primary btn-fab" type="submit">{{'langUpdateSettings' | _translate }}</button>
+          </div>
+        </div>
+
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<div bsModal #addCompanyContactTypeModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true" id="EditModal">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog">
+      <form name="form" (ngSubmit)="onSubmitCompanyContactType()" [formGroup]="companyContactTypeForm">
+        <div class="modal-content" style="min-height: 500px;">
+          <div class="modal-header">
+            <h4 class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span *ngIf="!isEditMainContact">{{'langAddMainContact' | _translate }}</span>
+              <span *ngIf="isEditMainContact">{{'langEditMainContact' | _translate }}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="closeCompanyContactTypeModal()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+
+            <div class="row mt-4">
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langCompanyContactTitle' | _translate | unescape }}</label>
+                  <input type="text" formControlName="companyContactType" class="form-control" />
+                  <div *ngIf="companyContactType.invalid && (companyContactType.dirty || companyContactType.touched)">
+                    <div class="text-danger" *ngIf="companyContactType.errors.maxlength">
+                      {{'langPleaseprovidecompanycontacttitle' | _translate | unescape }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langIcon' | _translate }}</label>
+                  <input formControlName="icon" type="text" name="icon" id="icon" class="form-control"
+                         tooltip="For example: fa-account">
+                  <div class="form-control-feedback" *ngIf="icon.errors && (icon.dirty || icon.touched)">
+                    <small *ngIf="icon.errors.maxlength" class="text-danger">
+                      *{{
+'langMaximumlenghtis256' | _translate
+                      }}
+                    </small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <p>
+                  <a href="https://fontawesome.com/icons?d=gallery&s=solid" target="_blank">
+                    {{
+'langSearchiconlibrary' |
+                    _translate
+                    }}
+                  </a>
+                  |
+                  <a href="https://www.loom.com/share/fbca2539266942c6ac2d65d1bb1da7cd"
+                     target="_blank">{{'langInstructionsonhowtosearch' | _translate }}</a>
+                </p>
+
+              </div>
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langType' | _translate }}</label>
+                  <p-dropdown [disabled]="isEditMainContact ? 'disabled' : null" formControlName="type"
+                              [options]="types" filter="true" class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-primary btn-fab ml-2" type="submit" [disabled]="!companyContactTypeForm.valid">
+              {{'langSubmit' | _translate }}
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+  <app-confirmation [Show]="isConfirmation" [Id]="confirmationId" [Message]="confirmationMessage"
+                    [MessageHeader]="confirmationMessageHeader" (confirm)="confirmationEvent($event)" (cancel)="closeConfirmation()">
+  </app-confirmation>
+  <app-modal-progress [max]="maxObjects"
+                      [progress]="currentCount"
+                      title="{{ 'langIndexingFiles' | _translate }}"
+                      [description]="currentFile"
+                      (cancel)="cancelFileIndexing()"
+                      cancelTitle="{{ 'langWarning' | _translate }}"
+                      cancelText="{{ 'langCancelFileRequestSubmit' | _translate }}"
+                      cancelButton="{{ 'langCancel' | _translate }}">
+  </app-modal-progress>
+  <div bsModal #mainContactPullDownModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+       aria-labelledby="mySmallModalLabel" aria-hidden="true" id="EditModal">
+    <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+      <div class="modal-dialog">
+        <div class="modal-content" style="min-height: 500px;">
+          <div class="modal-header">
+            <h4 class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span>{{'langOptiontoHideMaincontact' | _translate }} {{mainContactHideTittle}}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="closeMainContactModal()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <p-dropdown appendTo="body" [options]="hideShowOptions" [(ngModel)]="mainContactOption" name="hideShowValue"
+                        [ngModelOptions]="{standalone: true}" filter="true" class="form-control-select select-type" (onChange)="updateMainContactHideOption($event)">
+            </p-dropdown>
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-primary btn-fab ml-2" (click)="saveMainContactHideOption()">
+              {{'langSave' | _translate }}
+            </button>
+            <button class="btn btn-primary btn-fab ml-2"  (click)="closeMainContactModal()">
+              {{'langClose' | _translate }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>

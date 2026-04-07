@@ -1,0 +1,138 @@
+<div *ngIf="typeListModel" class="widget" widget>
+  <div class="widget-body">
+
+    <div class="row mx-3">
+      <header class="col-12 mb-3 overflowDropdown">
+        <div class="widget-controls head_btn_group d-flex align-items-center justify-content-end">
+          <portal-details-options *ngIf="options.length" [options]="options"
+             (accessList)="onOptionClick($event)">
+          </portal-details-options>
+          <app-help-link href="https://kb.siportal.com/?U=15690106494041" tooltipContent="{{ 'langHelpObjectType' | _translate }}"></app-help-link>
+        </div>
+        <h2>
+          <span class="fw-semi-bold d-flex flex-row align-items-center">
+            <i class="{{ 'fa ' + icon  }} mr-1"></i> {{'langDeviceTypes' | _translate }}
+          </span>
+        </h2>
+      </header>
+    </div>
+
+    <div class="tabbable tabs-right">
+      <ul id="tabs33" class="nav nav-tabs">
+        <li class="nav-item">
+          <a (click)="getTypes()" class="nav-link active" href="#tab-types" data-toggle="tab">{{'langTypes' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getClass()" class="nav-link" href="#tab-class" data-toggle="tab">{{'langClass' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getTabs()" class="nav-link" href="#tab-tabs" data-toggle="tab">{{'langTabs' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getFieldAttributes()" class="nav-link" href="#tab-field-attrs" data-toggle="tab">{{'langFieldOptions' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="device_management_protocols.getTypes()" id="tab-management-ptotocols-detail" class="nav-link" href="#tab-management-protocols" data-toggle="tab">{{'langManagementProtocols' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="isMakeTab = true" class="nav-link" href="#tab-manufacturers" data-toggle="tab">{{'langMakes' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="isModelTab = true" class="nav-link" href="#tab-models" data-toggle="tab">{{'langModels' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="isOSTab = true" class="nav-link" href="#tab-os" data-toggle="tab">{{'langOperatingSystems' | _translate }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="isDomainTab = true" class="nav-link" href="#tab-domains" data-toggle="tab">{{'langDomains' | _translate }}</a>
+        </li>
+        <!--<li class="nav-item">
+          <a (click)="getServiceTypes()" class="nav-link" href="#tab-services" data-toggle="tab">{{'langServices' | _translate }}</a>
+        </li>-->
+        <li class="nav-item">
+          <a (click)="credentialTypesSection.getCredentials()" id="tab-credential_type-detail" class="nav-link" href="#tab-credential-types" data-toggle="tab">{{ 'langCredentialTypes' | _translate }}</a>
+        </li>
+      </ul>
+
+      <div class="tab-content space-mobile-remove">
+
+        <div class="tab-pane btn-eye active show" id="tab-types">
+          <div class="col-5">
+            <div class="d-inline-flex align-items-center all-tabs-show">
+              <label class="switch m-2">
+                <input class="ios"
+                       type="checkbox"
+                       [checked]="typeListModel.ListAllInLeftMenuByDefault_Device"
+                       (change)="changeLeftMenuByDefault($event)">
+                <i></i>
+              </label>
+              <label class="ml-2">{{'langListAllInLeftMenuByDefault' | _translate }}</label>
+            </div>
+          </div>
+          <type-list [headers]="typeHeaders" [types]="types" [icon]="icon" (editType)="editType($event)"
+                     (deleteType)="deleteType($event, DeviceOptionActions.DELETE_DEVICE_TYPE, ContainerTypes.DEVICE_TYPE)"></type-list>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-class">
+          <class-list *ngIf="classListModel" [headers]="classHeaders" [classList]="classListModel.DeviceTypeClasses"
+                      [icon]="icon" (edit)="addEditClass($event)" (delete)="deleteClass($event)"></class-list>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-tabs">
+          <tab-list *ngIf="tabListModel" [headers]="tabHeaders" [types]="tabListModel.DeviceTypes" (submit)="switchTab($event)"></tab-list>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-field-attrs">
+          <field-options *ngIf="fieldAttributes" [attributes]="fieldAttributes" (editFields)="onEditFields($event)"></field-options>
+        </div>
+        <div class="tab-pane btn-eye" id="tab-management-protocols">
+          <app-device-management-protocols #device_management_protocols></app-device-management-protocols>
+        </div>
+        <div *ngIf="isMakeTab" class="tab-pane btn-eye" id="tab-manufacturers">
+          <div class="col-12 text-danger mb-2">
+            {{'langAddDeviceMakeError' | _translate }}
+          </div>
+          <app-object-field-values [itemType]="'Device'" [gridTypeHeader]="'Makes'" [fieldType]="'Make'" [fieldTypeLabel]="'Make'"></app-object-field-values>
+        </div>
+        <div *ngIf="isModelTab" class="tab-pane btn-eye" id="tab-models">
+          <div class="col-12 text-danger mb-2">
+            {{'langAddDeviceModelError' | _translate }}
+          </div>
+          <app-object-field-values [itemType]="'Device'" [gridTypeHeader]="'Models'" [fieldType]="'Model'" [fieldTypeLabel]="'Model'"></app-object-field-values>
+        </div>
+        <div *ngIf="isOSTab" class="tab-pane btn-eye" id="tab-os">
+          <div class="col-12 text-danger mb-2">
+            {{'langAddDeviceOSError' | _translate }}
+          </div>
+          <app-object-field-values [itemType]="'Device'" [gridTypeHeader]="'Operating Systems'" [fieldType]="'OS'" [fieldTypeLabel]="'Operating System'"></app-object-field-values>
+        </div>
+        <div *ngIf="isDomainTab" class="tab-pane btn-eye" id="tab-domains">
+          <div class="col-12 text-danger mb-2">
+            {{'langAddDeviceDomainError' | _translate }}
+          </div>
+          <app-object-field-values [itemType]="'Device'" [gridTypeHeader]="'Domains'" [fieldType]="'Domain'" [fieldTypeLabel]="'Domain'"></app-object-field-values>
+        </div>
+        <!--<div  class="tab-pane btn-eye" id="tab-services">
+          <type-list [headers]="['Server Services','Options']"
+                     [types]="serviceTypes"
+                     [icon]="serviceIcon"
+                     (editType)="editServiceType($event)"
+                     (deleteType)="deleteType($event, DeviceOptionActions.DELETE_SERVICE_TYPE, ContainerTypes.SERVER_SERVICE)">
+          </type-list>
+        </div>-->
+        <div class="tab-pane btn-eye" id="tab-credential-types" >
+          <app-credential-types-section #credentialTypesSection itemType="Device"></app-credential-types-section>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<add-edit-type #addEditTypeModal (submit)="onAddEditType($event)"></add-edit-type>
+<add-edit-class #addEditClassModal (submit)="onAddEditClass($event)"></add-edit-class>
+<app-confirmation [Show]="isConfirmation" [Id]="confirmationId" [Message]="confirmationMessage"
+  [MessageHeader]="confirmationMessageHeader" (confirm)="confirmationEvent($event)" (cancel)="closeConfirmation()">
+</app-confirmation>
+<type-to-move #typeToMoveModal (submit)="onSelectedTypeToMove($event)"></type-to-move>
+<app-edit-field-attrs-modal #editFieldAttrs (fieldChange)="onFieldChange($event)"></app-edit-field-attrs-modal>
+<add-edit-attribute-option #addEditAttributeOptionModal (submit)="onAddEditServiceType($event)"></add-edit-attribute-option>

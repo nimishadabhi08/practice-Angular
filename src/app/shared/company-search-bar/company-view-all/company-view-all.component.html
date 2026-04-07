@@ -1,0 +1,57 @@
+<div bsModal #viewAllCompanyModal="bs-modal" class="modal fade child-overlay" tabindex="-1" role="dialog"
+    aria-labelledby="viewAllCompanyModal" aria-hidden="true" id="viewAllCompanyModal" [config]="{backdrop: 'static',  keyboard: false}">
+    <div class="model fade in show child-popup" role="dialog" aria-labelledby="viewAllCompanyModal">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4>{{header || ''}}</h4>
+                    <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body add-scroll">
+                    <div class="col-12">
+                        <h5 style="text-align: end;">{{'langSelected' | translate}}: {{count}}</h5>
+                        <div class="form-group">
+                            <input class="form-control input-no-border" [(ngModel)]="searchText" (input)="filterList()" type="text" placeholder="{{'langSearch' | _translate }}">
+                        </div>
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>{{'langSelectMass' | _translate }}</th>
+                                    <th>{{'langCompanyType' | _translate }}</th>
+                                    <th width="12%">{{'langCompany' | _translate }}</th>
+                                    <th>{{'langAddress' | _translate}}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <ng-container *ngFor="let company of companyList;let i= index" >
+                                <tr *ngIf="company?.visible"> 
+                                    <td>
+                                        <input type="checkbox" [name]="'company'+i" [id]="i" class="mr-1"  [(ngModel)]="company.checked"
+                                            (click)="onCompanySelect(company)">
+                                    </td>
+                                    <td>{{ company.ClientType }}</td>
+                                    <td>{{ company.clientname }}</td>
+                                    <td>{{ company.address }}</td>
+                                </tr>
+                                </ng-container>
+                                <tr *ngIf="companyList?.length == 0">
+                                    <td colspan="4" class="text-center">{{'langNoData' | _translate }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" (click)="close()">
+                        {{'langCancel' | _translate }}
+                    </button>
+                    <button class="btn btn-success btn-fab" (click)="save()" [disabled]="!disabled">
+                        {{'langSave' | _translate }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

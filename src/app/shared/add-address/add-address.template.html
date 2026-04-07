@@ -1,0 +1,231 @@
+<!-- Add Address -->
+<div bsModal #addEditAddressModal="bs-modal"
+     class="modal fade child-overlay"
+     tabindex="-1"
+     role="dialog"
+     aria-labelledby="mySmallModalLabel"
+     aria-hidden="true">
+  <div class="model fade in show child-popup"
+       role="dialog"
+       aria-labelledby="dialog-auto-name">
+    <form name="form"
+          (ngSubmit)="f.form.valid && onSubmit()"
+          #f="ngForm">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+          <div class="modal-header">
+
+            <h4 *ngIf="edit"> {{'langEdit' | _translate }} {{'langAddress' | _translate }}</h4>
+            <h4 *ngIf="!edit"> {{'langAdd' | _translate }} {{'langAddress' | _translate }}</h4>
+
+            <button type="button"
+                    class="close pull-right"
+                    aria-label="Close"
+                    (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="row">
+
+              <div *ngIf="!typeSearchHasBeenCalled"
+                   class="col-12 mb-2">
+                <p>
+                  <a *ngIf="!typePlaceHasBeenCalled"
+                     (click)="googleLookup(lookup.Place)"
+                     href="javascript:void(0)"
+                     class="ml-1 cursor-pointer"
+                     tooltip="{{'langGoogleLookupForCompanyToAutofill' | _translate }}">
+                    ({{'langGoogleLookup' | _translate }})
+                  </a>
+                  <a *ngIf="typePlaceHasBeenCalled"
+                     (click)="googleLookup(lookup.Search)"
+                     href="javascript:void(0)"
+                     class="ml-1 cursor-pointer"
+                     tooltip="{{'langGoogleLookupForExtendedSearch' | _translate }}">
+                    ({{'langAdvancedGoogleLookup' | _translate }})
+                  </a>
+                </p>
+              </div>
+
+              <ng-container *ngIf="paginatedLookupResult.length > 0">
+                <div class="col-12">
+                  <h4 id="lookupResult"
+                      class="">
+                    {{'langSelectCompanyToAutofillAddress' | _translate }}
+                  </h4>
+                  <p-table #dataTable
+                           selectionMode="multiple"
+                           [value]="paginatedLookupResult"
+                           [scrollable]="true"
+                           ScrollWidth="100%"
+                           [responsive]="true">
+                    <ng-template pTemplate="header">
+                      <tr>
+                        <th>{{'langName' | _translate }}</th>
+                        <th>{{'langAddress' | _translate }} 1</th>
+                        <th>{{'langCity' | _translate }}</th>
+                        <th>{{'langZipCode' | _translate }}</th>
+                        <th>{{'langState' | _translate }}</th>
+                        <th>{{'langCountry' | _translate }}</th>
+                        <th>{{'langTelephone' | _translate }}</th>
+                      </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body"
+                                 let-record="$implicit"
+                                 let-rowIndex="rowIndex">
+                      <tr (click)="autofill(record)">
+                        <td>{{ record.Name }}</td>
+                        <td>{{ record.Address }}</td>
+                        <td>{{ record.City }}</td>
+                        <td>{{ record.PostalCode }}</td>
+                        <td>{{ record.State }}</td>
+                        <td>{{ record.Country }}</td>
+                        <td>{{ record.Telephone }}</td>
+                      </tr>
+                    </ng-template>
+                  </p-table>
+                  <div class="primeng-paging-container">
+                    <p-paginator #paginator
+                                 [rows]="itemsPerPage"
+                                 [totalRecords]="lookupResult?.length"
+                                 (onPageChange)="changePage($event)">
+                    </p-paginator>
+                  </div>
+
+                </div>
+              </ng-container>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langAddress' | _translate }} 1</label>
+                  <input type="text"
+                         name="firstAddress"
+                         class="form-control"
+                         [(ngModel)]="addressInfo.Address1"
+                         required
+                         #firstAddress="ngModel"
+                         [ngClass]="{'ng-invalid ng-touched' : firstAddress.invalid && f.submitted && firstAddress.errors.required}">
+                  <div *ngIf="firstAddress.invalid && (firstAddress.dirty || firstAddress.touched || f.submitted)">
+                    <div *ngIf="firstAddress.errors.required"
+                         class="text-danger">
+                      {{'langPleaseEnterAddress' | _translate }} 1.
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langPleaseEnterAddress' | _translate }} 2</label>
+                  <input type="text"
+                         name="secondaddress"
+                         class="form-control"
+                         [(ngModel)]="addressInfo.Address2">
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="form-group">
+                  <label class="label">{{'langCity' | _translate }}</label>
+                  <input type="text"
+                         name="city"
+                         class="form-control"
+                         [(ngModel)]="addressInfo.City">
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="form-group">
+                  <label class="label">{{'langState' | _translate }}</label>
+                  <input type="text"
+                         name="state"
+                         class="form-control"
+                         [(ngModel)]="addressInfo.State">
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="form-group mb-1">
+
+                  <label class="label">{{'langZipCode' | _translate }}</label>
+
+                  <input type="text"
+                         name="zip" (input)="checkValidation(addressInfo.Zip,'Zip')"
+                         class="form-control" 
+                         [(ngModel)]="addressInfo.Zip">
+                </div>
+                <div class="form-control-feedback mt-0" *ngIf="isZipError">
+                  <small class="text-danger">*{{'langZipCodeValidError' | _translate }}</small>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="form-group edit-form-label">
+                  <label class="label">{{'langCountry' | _translate }}</label>
+                  <p-dropdown [options]="country"
+                              name="country"
+                              filter="true" 
+                              class="form-control-select"
+                              [(ngModel)]="addressInfo.CountryID"
+                              (onChange)="onChange($event)">
+                  </p-dropdown>
+                </div>
+
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="form-group mb-1">
+                  <label class="label">{{'langTelephone' | _translate }}</label>
+                  <input type="text"
+                         name="telepone"
+                         class="form-control"  (input)="checkValidation(addressInfo.telephone,'telephone')"
+                         [(ngModel)]="addressInfo.telephone"
+                         (ngModelChange)="onPhoneChange();">
+                </div>
+                <div class="form-control-feedback mt-0" *ngIf="isTechTelError">
+                  <small class="text-danger">*{{'langPhoneNumberValidation' | _translate }}</small>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="form-group">
+                  <label class="label">{{'langFax' | _translate }}</label>
+                  <input type="text"
+                         name="fax"
+                         class="form-control"
+                         [(ngModel)]="addressInfo.fax">
+                </div>
+              </div>
+            </div>
+
+          </div>
+          <div class="modal-footer">
+            <button type="button"
+                    class="btn btn-secondary"
+                    (click)="close()">
+              {{'langTrimCancel' | _translate }}
+            </button>
+            <button type="submit"
+                    class="btn btn-success btn-fab"
+                    *ngIf="edit">
+              {{'langUpdate' | _translate }} {{'langAddress' | _translate }}
+            </button>
+            <button type="submit"
+                    class="btn btn-success btn-fab"
+                    *ngIf="!edit">
+              {{'langSave' | _translate }} {{'langAddress' | _translate }}
+            </button>
+            <button (click)="deleteAddress()"
+                    type="button"
+                    class="btn btn-danger btn-fab"
+                    *ngIf="current_user.delpermissions && edit">
+              {{'langDelete' | _translate }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<app-loader [Show]="loading"></app-loader>
+<app-confirmation [Show]="isConfirmation"
+                  [Id]="confirmationId"
+                  [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader"
+                  (confirm)="confirmationEvent($event)"
+                  (cancel)="closeConfirmation()">
+</app-confirmation>

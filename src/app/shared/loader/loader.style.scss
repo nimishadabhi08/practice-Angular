@@ -1,0 +1,60 @@
+
+.loading-container {
+  width: 100%;
+  position: fixed;
+  top: 0px;
+  left: 0px;
+  background: transparent;
+  height: 100%;
+  margin-top: 0px;
+  z-index: 99999;
+}
+
+.loading {
+  text-align: center;
+  font-size: 5rem;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+}
+
+.loading-html {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+}
+
+.loading img {
+  width: 48px;
+  height: 48px;
+}
+p.dlt-msg {
+  font-size: 18px;
+  margin-bottom: 0px;
+}
+.delete-popup .modal-footer {
+  padding: 12px;
+  margin-top: 0px;
+}
+.delete-popup .modal-header {
+background-color: rgba(0, 0, 0, 0.03);
+}
+.delete-popup h4 {
+  font-weight: 400;
+}
+
+@media (min-width: 1200px)
+{
+.modal-xl {
+    max-width: 1140px;
+    min-width: 400px !important;
+}
+  .view_textbox {
+    max-width: 1140px;
+  }
+}
+.margin-right{
+margin-right: 120px !important;
+}

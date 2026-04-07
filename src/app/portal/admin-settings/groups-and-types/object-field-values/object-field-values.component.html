@@ -1,0 +1,75 @@
+<div class="col-12 table-responsive">
+  <table class="table table-bordered table-striped">
+    <thead>
+      <tr>
+        <th>{{ gridTypeHeader }}</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let item of fieldValues">
+        <td width="95%">
+          <span>
+            {{ item.Value }}
+          </span>
+        </td>
+        <td class="text-center" width="5%">
+          <a (click)="editFieldValue(item)" href="javascript:void(0)" class="m-1 text-dark" tooltip="{{'langEdit' | _translate }}">
+            <span class="fas fa-edit"></span>
+          </a>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div bsModal #editFieldValueModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true" id="EditModal">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <form [formGroup]="fieldGroup" name="form">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content" style="min-height: 300px;">
+          <div class="modal-header">
+            <h4 id="dialog-events-name"
+                class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span>{{'langManage' | _translate }} {{ fieldValue?.Value }}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="row">
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{fieldTypeLabel}}</label>
+                  <input formControlName="fieldName" type="text" name="fieldName" id="fieldName" class="form-control"
+                         required>
+                  <div class="form-control-feedback" *ngIf="fieldName.errors && (fieldName.dirty || fieldName.touched)">
+                    <small *ngIf="fieldName.errors.required" class="text-danger"> *{{'langProvideName' | _translate }}</small>
+                    <small *ngIf="fieldName.errors.maxlength" class="text-danger"> *{{'langMaximumlenghtis256' | _translate }}</small>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" (click)="close()">{{'langBack' | _translate }}</button>
+            <button [disabled]="!fieldGroup.valid" class="btn btn-success btn-fab" type="button" (click)="save(false)">{{'langSave' | _translate }}</button>
+            <button [disabled]="!fieldGroup.valid" class="btn btn-danger btn-fab" type="button" (click)="save(true)">{{'langSaveClose' | _translate }}</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+
+<app-loader [Show]="loading"></app-loader>
+<!--<app-confirmation [Show]="isConfirmation" [Id]="confirmationId" [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader" (confirm)="confirmationEvent($event)" (cancel)="closeConfirmation()">
+</app-confirmation>-->

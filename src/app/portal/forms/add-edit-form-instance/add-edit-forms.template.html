@@ -1,0 +1,347 @@
+<div bsModal #addEditFormModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+  aria-labelledby="mySmallModalLabel" aria-hidden="true" (onHide)="onHide()">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <form name="form" (ngSubmit)="onSubmit()" #f="ngForm" novalidate>
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content" style="min-height: 500px;">
+          <div class="modal-header">
+            <div class="d-flex w-100 flex-row flex-wrap">
+              <button class="btn btn-danger btn-fab mb-0 mr-1 mt-1 white-space-nowrap" type="button" (click)="saveAndClose()">{{'langSaveClose' | _translate}} </button>
+              <app-add-tags
+                *ngIf="forms"
+                itemType="FormInstance"
+                [itemId]="forms?.FormInstanceID"
+                [(tags)]="forms.ObjectTagInstances"
+                [readonly]="false">
+              </app-add-tags>
+              <h4 id="dialog-events-name" 
+              class="modal-title mt-0 d-flex align-items-center justify-content-between">
+                <span class="word-break-unset w-unset">{{'langEdit' | _translate}} {{forms?.Name}}</span>  
+                <!-- <div class="d-flex justify-content-end align-items-center all-tabs-show">
+                  <small>{{'langDisplayAllTabs' | _translate }}</small>
+                  <div class="d-inline-flex align-items-center checkbox-ios ml-3">
+                    <label class="switch m-0 mr-2" for="checkbox-ios-account">
+                      <input class="ios" type="checkbox" (click)="saveTab()" [checked]="isTab" id="checkbox-ios-account"><i></i>
+                    </label>
+                  </div>
+                </div> -->
+              </h4>
+            </div>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">              
+            <div class="row">
+              <div class="col-12">
+                <div class="tabbable tabs-right">
+
+                  <mobile-tab-selector
+                    [tabs]="forms?.Tabs"
+                    [templateTabs]="templateTabs">
+                  </mobile-tab-selector>
+
+                  <ul id="tabs3" class="nav nav-tabs d-none d-lg-flex">
+                    <ng-container *ngFor="let template of forms?.Tabs">
+                      <ng-container *ngIf="(template.TabName!='Relationships' && template.TabName!='Folders' && template.TabName!='Interaction')">
+                        <li class="nav-item"
+                            *ngIf="template.TabType!='CustomFields' && template.TabName!='Notes - Editor'">
+                          <a (click)="templateTab(template.TabID);" class="nav-link" [id]="utilities.getTabNameIdentifier(template)"
+                             [ngClass]="{'active': template.TabName=='General'}" [href]="'#' + utilities.getTabContentIdentifier(template)"
+                             data-toggle="tab">{{template.TabName}} <span *ngIf="template.Count > 1">({{ template.Count }})</span></a>
+                        </li>
+                        <li (click)="onNotesClick()" class="nav-item" *ngIf="template.TabName=='Notes - Editor'">
+                          <a class="nav-link" [id]="utilities.getTabNameIdentifier(template)" [href]="'#' + utilities.getTabContentIdentifier(template)" data-toggle="tab">{{template.TabName}} <span *ngIf="template.Count > 1">({{ template.Count }})</span></a>
+                        </li>
+                      </ng-container>
+                      <ng-container *ngIf="(template.TabName=='Folders' || template.TabName=='Interaction')">
+                        <li class="nav-item" (click)="onTabClick(template)">
+                          <a class="nav-link" [id]="utilities.getTabNameIdentifier(template)" [ngClass]="{'active': template.TabName=='General'}"
+                             [href]="'#' + utilities.getTabContentIdentifier(template)" data-toggle="tab">{{ template.TabName | tabName }} <span *ngIf="template.Count > 1">({{ template.Count }})</span></a>
+                        </li>
+                      </ng-container>
+                      <ng-container *ngIf="template.TabName=='Relationships'">
+                        <li class="nav-item" (click)="onTabClick(template)">
+                          <a class="nav-link" [id]="utilities.getTabNameIdentifier(template)" [ngClass]="{'active': template.TabName=='General'}"
+                             [href]="'#' + utilities.getTabContentIdentifier(template)" data-toggle="tab">{{ 'langRelationships' | _translate | tabName }}<span *ngIf="template.Count > 1">({{ template.Count }})</span></a>
+                        </li>
+                      </ng-container>
+                    </ng-container>
+                    <li *ngFor="let template of templateTabs" class="nav-item"
+                      (click)="templateTab(template.TabID)">
+                      <a class="nav-link" [id]="utilities.getTabNameIdentifier(template)" href="#tab-CustomTemplate-{{ template.TabID }}-edit"
+                        data-toggle="tab">{{template.TabName}} <span *ngIf="template.Count > 1">({{ template.Count }})</span></a>
+                    </li>
+                  </ul>
+                  <div id="tabs3c" class="tab-content scroll-popupbody">
+                    <div class="tab-pane" id="tab-General-edit">
+                      <div class="row">
+                        <div class="col-12">
+                          <div class="form-group">
+                            <label class="label">{{'langFormInstance' | _translate }} {{'langDescription' | _translate }}</label>
+                            <input type="text" name="AccountName" [(ngModel)]="forms.Name" class="form-control"
+                                   #name="ngModel" [ngClass]="{ 'is-invalid': name.invalid && (name.dirty || name.touched) || nameLength }" required maxlength="100" (ngModelChange)="change()">
+                            <div class="form-control-feedback" *ngIf="nameLength">
+                              <small class="text-danger"> *{{'lang100CharAllowed' | _translate }}</small>
+                            </div>
+                            <div class="form-control-feedback" *ngIf="name.errors && (name.dirty || name.touched)">
+                              <small *ngIf="name.errors.required" class="text-danger">
+                                *{{'langProvideFormInstanceDescription' | _translate }}
+                              </small>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-12">
+                          <div class="form-group">
+                            <label class="label">{{'langCompany' | _translate }}</label>
+                            <company-search-bar
+                              name="searchCompanyBar"
+                              [selectedCompany]="forms.ClientName"
+                              (selectedCompanyChange)="$event ? selectcompany($event, 1) : clearCompany()">
+                            </company-search-bar>
+                          </div>
+                        </div>
+                      </div>
+                      <div *ngIf="isTemplateTab">
+                        <custom-template [templates]="templates"
+                                         [templateId]="templateTabId"
+                                         [type]="'FormInstance'"
+                                         [Id]="formsValue.formID"
+                                         [clientId]="formsValue.clientID"
+                                         [companyName]="forms.company"
+                                         [activeTabId]="templateTabId"
+                                         [formID]="formID"
+                                         (templateFieldsUpdate)="onTemplateFieldsUpdate($event)" (toogleClickEvent)="onToogleClickEvent($event)">
+                        </custom-template>
+                      </div>
+                    </div>
+
+                    <div class="tab-pane" id="tab-Notes-edit">
+                      <edit-note 
+                        [draftExists]="draftExists"
+                        [discardDraftText]="discardDraftText"
+                        [objectId]="forms.FormID"
+                        [options]="options()"
+                        [(notes)]="notes"
+                        [noteBit]="forms.NoteBit"
+                        [draftTimeString]="draftTimeString"
+                        (discardDraftEvent)="discardDraft()"
+                        (noteBitEvent)="notebit($event)"
+                        (saveNoteDraftEvent)="saveNoteDraft()">
+                      </edit-note>
+                    </div>
+                    
+                    <div class="tab-pane" id="tab-Interaction-edit">
+                      <interaction-edit
+                        [dateFormatForMoment]="dateFormatForMoment"
+                        [dateFormatForNg2Datetime]="dateFormatForNg2Datetime"
+                        [currentUser]="current_user"
+                        [interactions]="interactions"
+                        [userList]="usersList"
+                        [(followUpBy)]="forms.FollowUpBy"
+                        [(followUpDate)]="forms.FollowUpDate"
+                        [(note)]="note"
+                        (deleteInteractionEvent)="deleteInteraction($event)"
+                        (followUpDateChange)="followUpDateChange($event)"
+                        [hiddenFields]="forms.HiddenFields">
+                      </interaction-edit>
+                    </div>
+
+                    <div class="tab-pane" id="tab-Notifications-edit">
+                      <div class="row">
+                        <div class="col-12 col-md-6">
+                          <div class="form-group">
+                            <label class="label">{{ 'langSendNotificationOnModify' | _translate }}</label>
+                            <p-inputSwitch #sendNotificationSwitch class="d-block" [checked]="forms.NotifyComplete" (onChange)="onChangeSendNotification($event)"></p-inputSwitch>
+                          </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                          <div class="form-group">
+                            <label class="label">{{ 'langEmailSubject' | _translate }}</label>
+                            <p-dropdown
+                              [ngModelOptions]="{standalone: true}"
+                              [options]="formEmailSubjectOptions"
+                              [filter]="true"
+                              class="form-control-select select-type"
+                              [(ngModel)]="selectedEmailSubject">
+                            </p-dropdown>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="col-12">
+                          <div class="form-group">
+                            <label class="label">{{ 'langContact' | _translate }}</label>
+                            <p-dropdown [options]="contactsList"
+                              filter="true"
+                               #contactListDropdown
+                              class="form-control-select select-type"
+                              (onChange)="selectContact($event)">
+                            </p-dropdown>
+                          </div>
+                          <button (click)="addNotificationsContact()" 
+                            type="button"
+                            [disabled]="!selectedContact || selectedContact === '0' || selectedContact === ''"
+                            class="btn btn-primary btn-fab">
+                            {{ 'langAddContact' | _translate }}
+                          </button>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="col-12 table-responsive">
+                          <table class="table table-bordered table-striped">
+                            <thead>
+                              <tr>
+                                <th>{{'langContact' | _translate }}</th>
+                                <th>{{'langOptions' | _translate }}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr *ngFor="let item of notificationsModel?.NotifyList">
+                                <td>{{ item.NotifyName }}</td>
+                                <td class="text-center">
+                                  <a href="javascript:void(0);" class="m-1 text-danger" tooltip="{{'langDelete' | _translate }}"
+                                     (click)="removeNotificationContact(item.FormInstanceNotificationID)"><i class="fas fa-trash-alt"></i></a>
+                                </td>
+                              </tr>
+                              <tr *ngIf="notificationsModel?.NotifyList.length == 0">
+                                <td colspan="2" class="text-center">{{'langNoData' | _translate }}</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+
+                      </div>
+                    </div>
+
+                    <div class="tab-pane" id="tab-Relationships-edit">
+                      <div class="row">
+                        <div class="col-12">
+                          <div class="card col-12 border">
+                            <div class="card-header row">
+                              <div class="col-12">
+                                <div class="row justify-content-between m-0 ">
+                                  <h2 class="m-0">{{'langRelationships' | _translate }}</h2>
+                                  <div class="d-flex flex-row align-items-center">
+                                    <button type="button" class="btn btn-default justify-content-end align-items-center mb-0"
+                                      (click)="isAddRelationShip=true" tooltip="{{'langAdd' | _translate }}"
+                                      *ngIf="current_user.addpermissions && !isAddRelationShip"><i
+                                        class="fa fa-plus"></i></button>
+                                    <button type="button" class="btn btn-default justify-content-end align-items-center mb-0"
+                                      (click)="isAddRelationShip=false" tooltip="{{'langDelete' | _translate }}" *ngIf="isAddRelationShip "><i
+                                        class="fa fa-times"></i></button>
+                                    <app-help-link href="https://kb.siportal.com/?U=15692597884821" tooltipContent="{{ 'langHelpRelationships' | _translate }}"></app-help-link>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            <add-relationship 
+                              [isAddRelationShip]="isAddRelationShip"
+                              [(relationshipAdd)]="relationshipAdd"
+                              [(relationshipType)]="relationshipAdd.relationshiptype"
+                              [(relationshipNote)]="relationshipAdd.relationshipNote"
+                              (delayRelationshipTypeChange)="delayAction($event.allObjects, searchAllObjects, $event.event)"
+                              (relationshipsearchCompanyChange)="delayAction($event.relation, search, $event.event)"
+                              [(isRelationshipSearch)]="isRelationshipSearch"
+                              [(isSearchCompany)]="isSearchCompany"                              
+                              [(searchResult)]="searchResult"
+                              [(companySearchResult)]="companySearchResult"
+                              (selectCompany)="selectCompanyFromSearchList($event.result)"
+                              (selectRelation)="selectcompany($event.result, $event.val)"
+                              (addRelation)="addRelation($event)"
+                              [(objectCompany)]="selectedRelationshipCompany"
+                              [(searchValue)]="searchValue"
+                              [select2Options]="select2Options"
+                              (selectObjectsChanged)="selectObjectsChanged($event)"
+                              [select2Data]="getselectAllObjectsList()"
+                              [emptyRelationships]="emptyRelationships"
+                              [objectList]="objectList"
+                              [typeSite]="typeSite"
+                              [typeCompany]="typeCompany"
+                              [typeDocument]="typeDocument"
+                              [(objectCompanyName)]="selectedRelationshipCompanyName"
+                              [(isCompanySearchAll)]="isCompanySearchAll"
+                              (searchAllCompanyClicked) ="searchAllCompanyClicked($event)"
+                              (changeState)="changeState($event)">
+                            </add-relationship>
+                            
+                          </div>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="col-12">
+                          <table class="table table-bordered">
+                            <thead>
+                              <tr>
+                                <th>{{'langRelationship' | _translate}}</th>
+                                <th>{{'langNotes' | _translate }}</th>
+                                <th>{{'langOptions' | _translate }}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr *ngFor="let relation of relationshipInfo; let i = index">
+                                <td>
+                                  <span><i class="fa {{relation?.icon}} mr-1"></i></span>
+                                  <span>{{relation?.ItemType}} {{relation.name? relation.name :"NA"}}</span>                                   
+                                </td>
+                                <td>
+                                  {{relation?.Notes}}
+                                </td>
+                                <td>
+                                  <a href="javascript:void(0)" *ngIf="current_user.editpermissions"
+                                    (click)="editRelation(relation)" tooltip="{{'langEdit' | _translate }}" class="m-1 text-dark"><i
+                                      class="fas fa-edit"></i></a>
+
+                                  <a href="javascript:void(0)" *ngIf="current_user.delpermissions"
+                                    (click)="deleteRelation(relation,i)" tooltip="{{'langDelete' | _translate }}" class="m-1 text-danger"><i
+                                      class="fas fa-trash-alt"></i></a>
+
+                                </td>
+                              </tr>
+                              <tr *ngIf="relationshipInfo?.length == 0">
+                                <td colspan="3" class="text-center">{{'langNoData' | _translate }}</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="tab-pane" id="tab-Folders-edit">
+                      <folder-tab *ngIf="editModal === true"
+                        [id]="formsValue.formID"
+                        [clientId]="formsValue.clientID || 0"
+                        type="FormInstance"
+                        [isActive]="true"
+                        (update)="onFolderTabUpdate()">
+                      </folder-tab>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" (click)="close()">{{'langBack' | _translate }}</button>
+            <button class="btn btn-success btn-fab">{{'langSave' | _translate }}</button>
+            <button class="btn btn-danger btn-fab" type="button" (click)="saveAndClose()">{{'langSaveClose' | _translate }}</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<app-loader [Show]="loading || saving"></app-loader>
+<app-confirmation 
+  [Show]="isConfirmation" 
+  [Id]="confirmationId" 
+  [Message]="confirmationMessage"
+  [MessageHeader]="confirmationMessageHeader" 
+  (confirm)="confirmationEvent($event)"
+  (cancel)="closeConfirmation()">
+</app-confirmation>
+<edit-forms-relationship #editRelationshipModal (modalSave)="editRelationConfirm($event)"> </edit-forms-relationship>
+
+<access-denied #accessDeniedModal [accessDeniedResponse]="accessDeniedResponse"
+               [isModal]="true"></access-denied>
+

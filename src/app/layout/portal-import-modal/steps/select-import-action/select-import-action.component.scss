@@ -1,0 +1,9 @@
+.help-link {
+    color: rgba(0, 204, 255, 0.747);
+    transition: color ease-in-out .3s;
+    font-weight: bold; 
+
+    &:hover {
+        color: rgba(0, 225, 255, 0.61);
+    }
+}

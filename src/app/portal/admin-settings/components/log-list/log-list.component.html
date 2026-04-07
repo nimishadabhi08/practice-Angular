@@ -1,0 +1,206 @@
+<div bsModal #modal="bs-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel" [config]="{backdrop: 'static',  keyboard: false, ignoreBackdropClick: true}"
+  aria-hidden="true" id="EditModal">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <form name="form">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content" style="min-height: 500px;">
+          <div class="modal-header">
+            <h4 id="dialog-events-name"
+              class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span>{{'langLogs' | _translate }}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+
+            <!-- User Access -->
+            <div *ngFor="let table of userAccessLogs" class="col-12 table-responsive">
+              <div class="row align-items-center">
+                <div class="col">
+                  <h4>{{ table.Items[0].GroupName }}</h4>
+                </div>
+                <div class="col-auto">
+                  <button class="btn btn-primary btn-fab" (click)="exportToCsv(table.Items, 'user-access-logs', 'userAccessLogs')">{{'langSaveCSV' | _translate}}</button>
+                </div>
+              </div>
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th width="15%">{{'langDate' | _translate }}</th>
+                    <th width="15%">{{'langTime' | _translate }}</th>
+                    <th width="15%">{{'langIP' | _translate }}</th>
+                    <th width="55%">{{'langTitle' | _translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let row of table.Items">
+                    <td>{{ row.Date }}</td>
+                    <td>{{ row.Time }}</td>
+                    <td>{{ row.IP }}</td>
+                    <td>
+                      <a 
+                        href="javascript:void(0)"
+                        (click)="navigateToURL(row.TitleURL)">
+                        {{ row.Title }}
+                      </a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Admin Access -->
+            <div *ngFor="let table of adminAccessLogs" class="col-12 table-responsive">
+              <div class="row align-items-center">
+                <div class="col">
+                  <h4>{{ table.Items[0].GroupName }}</h4>
+                </div>
+                <div class="col-auto">
+                  <button class="btn btn-primary btn-fab" (click)="exportToCsv(table.Items, 'admin-access-logs', 'adminAccessLogs')">{{'langSaveCSV' | _translate}}</button>
+                </div>
+              </div>
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th width="15%">{{'langDate' | _translate }}</th>
+                    <th width="15%">{{'langTime' | _translate }}</th>
+                    <th width="15%">{{'langIP' | _translate }}</th>
+                    <th width="55%">{{'langTitle' | _translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let row of table.Items">
+                    <td>{{ row.Date }}</td>
+                    <td>{{ row.Time }}</td>
+                    <td>{{ row.IP }}</td>
+                    <td>
+                      <a 
+                        href="javascript:void(0)"
+                        (click)="navigateToURL(row.TitleURL)">
+                        {{ row.Title }}
+                      </a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Login Logout -->
+            <div *ngFor="let table of loginLogoutLogs" class="col-12 table-responsive">
+              <div class="row align-items-center">
+                <div class="col">
+                  <h4>{{ table.Items[0].GroupName }}</h4>
+                </div>
+                <div class="col-auto">
+                  <button class="btn btn-primary btn-fab" (click)="exportToCsv(table.Items, 'login-logout-logs', 'loginLogoutLogs')">{{'langSaveCSV' | _translate}}</button>
+                </div>
+              </div>
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th width="15%">{{'langDate' | _translate }}</th>
+                    <th width="15%">{{'langTime' | _translate }}</th>
+                    <th width="40%">{{'langIP' | _translate }}</th>
+                    <th width="15%">{{'langUsername' | _translate }}</th>
+                    <th width="15%">{{'langLogType' | _translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let row of table.Items">
+                    <td>{{ row.Date }}</td>
+                    <td>{{ row.Time }}</td>
+                    <td>{{ row.IP }}</td>
+                    <td>{{ row.UserName }}</td>
+                    <td>{{ row.LogType }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Password Access -->
+            <div *ngFor="let table of passwordAccessLogs" class="col-12 table-responsive">
+              <div class="row align-items-center">
+                <div class="col">
+                  <h4>{{ table.Items[0].GroupName }}</h4>
+                </div>
+                <div class="col-auto">
+                  <button class="btn btn-primary btn-fab" (click)="exportToCsv(table.Items, 'password-access-logs', 'passwordAccessLogs')">{{'langSaveCSV' | _translate}}</button>
+                </div>
+              </div>
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th width="15%">{{'langDate' | _translate }}</th>
+                    <th width="15%">{{'langTime' | _translate }}</th>
+                    <th width="15%">{{'langLog' | _translate }}</th>
+                    <th width="15%">{{'langCompany' | _translate }}</th>
+                    <th width="25%">{{'langName' | _translate }}</th>
+                    <th width="15%">{{'langReason' | _translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let row of table.Items">
+                    <td>{{ row.Date }}</td>
+                    <td>{{ row.Time }}</td>
+                    <td>{{ row.LogType }}</td>
+                    <td>{{ row.ClientNName }}</td>
+                    <td>{{ row.ObjectName }}</td>
+                    <td>{{ row.Reason }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Password Changes -->
+            <div *ngIf="passwordChangesLogs && passwordChangesLogs.length > 0" class="col-12 table-responsive">
+              <div class="row align-items-center">
+                <div class="col">
+                  
+                </div>
+                <div class="col-auto">
+                  <button class="btn btn-primary btn-fab" (click)="exportToCsv(passwordChangesLogs, 'password-changes-logs', 'passwordChangesLogs')">{{'langSaveCSV' | _translate}}</button>
+                </div>
+              </div>
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th width="11%">{{'langDate' | _translate }}</th>
+                    <th width="11%">{{'langTime' | _translate }}</th>
+                    <th width="11%">{{'langLog' | _translate }}</th>
+                    <th width="11%">{{'langCompany' | _translate }}</th>
+                    <th width="11%">{{'langDeviceAccountname' | _translate }}</th>
+                    <th width="11%">{{'langOldUsername' | _translate }}</th>
+                    <th width="11%">{{'langNewUsername' | _translate }}</th>
+                    <th width="11%">{{'langOldPassword' | _translate }}</th>
+                    <th width="11%">{{'langNewPassword' | _translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let row of passwordChangesLogs">
+                    <td>{{ row.Date }}</td>
+                    <td>{{ row.Time }}</td>
+                    <td>{{ row.LogType }}</td>
+                    <td>{{ row.ClientNName }}</td>
+                    <td>{{ row.ObjectName }}</td>
+                    <td>{{ row.OldUsername }}</td>
+                    <td>{{ row.NewUsername }}</td>
+                    <td>{{ row.OldPassword }}</td>
+                    <td>{{ row.NewPassword }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" (click)="close()">{{'langBack' | _translate }}</button>
+          </div>
+
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

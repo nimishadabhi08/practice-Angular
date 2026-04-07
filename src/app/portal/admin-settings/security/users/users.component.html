@@ -1,0 +1,335 @@
+<div class="widget" widget>
+  <header class="d-flex flex-row align-items-center justify-content-between">
+    <h2>
+      <span class="fw-semi-bold d-flex flex-row align-items-center">
+        <i class="fa fa-contact mr-1"></i> {{ usersResponse?.name }} {{reportName}}
+      </span>
+    </h2>
+    <app-help-link class="mt-2" href="https://kb.siportal.com/?U=91CkU3EQ" tooltipContent="{{ 'langHelpAddUsers' | _translate }}"></app-help-link>
+  </header>
+  <div class="widget-body">
+    <div style="display: inline-flex;">
+      <a class="hide-description" *ngIf="!hideDescription" href="javascript:void(0)" (click)="hideHelp()">
+        &times;
+      </a>
+      <p *ngIf="!hideDescription" [innerHtml]="usersResponse?.description" class="d-block"></p>
+    </div>
+    <p>
+      {{totalMinusDeletedUsers}} {{'langUsersbelow' | _translate }} | {{usersResponse?.LicensedUsers}} {{'langLicensedUsers' | _translate }} |
+      {{usersResponse?.ReadOnlyCompanyUsers}} {{'langReadOnlyCompanyUsers' | _translate }}
+    </p>
+    <ng-container>
+      <div class="input-group mb-2 grid-gilter-option">
+        <div class="input-group-prepend">
+          <div class="input-group-text"><i class="fa-fw fa fa-search"></i></div>
+        </div>
+        <input #filterUser *ngIf="config.filtering" [ngTableFiltering]="config.filtering" (tableChanged)="changeFilter(config)"
+               class="form-control input-no-border bg-gray-lighter filter-grid" placeholder="{{'langFilter' | _translate }}" type="text" />
+        <div>
+        </div>&nbsp;
+        <a *ngIf="current_user.addpermissions" class="btn btn-fab btn-success text-dark mr-1 addBtn" href="javascript:void(0)" (click)="addUser()">
+          <i class="fas fa-user-plus"></i>&nbsp;
+          {{ 'langAdd' | _translate }}
+        </a>
+        <div class="btn-group" dropdown>
+          <button id="button-basic" dropdownToggle type="button"
+                  class="btn btn-sm btn-default dropdown-toggle option-btn actions" aria-controls="dropdown-basic">
+            {{'langOptions' | _translate }} <i class="fa-fw fa fa-caret-down"></i>
+          </button>
+          <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
+            <li role="menuitem">
+              <a class="dropdown-item" href="javascript:void(0)" (click)="printList()">{{'langPrint' | _translate }} {{'langList' | _translate }}</a>
+            </li>
+            <li role="menuitem">
+              <a class="dropdown-item" href="javascript:void(0)" (click)="exportTableToCSV()">
+                {{'langSave' | _translate }}
+                (csv)
+              </a>
+            </li>
+          </ul>
+        </div>&nbsp;
+        <p-multiSelect [options]="cols" [(ngModel)]="selectedColumns" optionLabel="header" (onPanelHide)="closed()"
+                       selectedItemsLabel="{0}
+		  {{'langColumns' | _translate | lowercase }}
+		  {{'langSelected' | _translate | lowercase }}" [style]="{minWidth: '200px'}" defaultLabel="{{'langChoose' | _translate }} {{'langColumns' | _translate }}"
+                       class="space-moible-type">
+        </p-multiSelect>
+      </div>
+      <div class="primeng-datatable-container mobile-scroll-class">
+
+        <p-table #dataTable
+                 [tableStyle]="{'table-layout':'auto'}"
+                 (onLazyLoad)="getObjects()"
+                 [columns]="selectedColumns"
+                 [value]="paginatedObjectList"
+                 [paginator]="false"
+                 [lazy]="true"
+                 [responsive]="true"
+                 [scrollable]="false"
+                 rows="itemsPerPage"
+                 [reorderableColumns]="true"
+                 [resizableColumns]="true"
+                 [(selection)]="selectedObjects"
+                 [autoLayout]="true"
+                 columnResizeMode="fit"
+                 (onColReorder)="onColumnReorder($event)">
+          <!--<p-table #dataTable selectionMode="multiple" (onLazyLoad)="getObjects()" [value]="paginatedObjectList"
+                   [paginator]="false" [lazy]="true" [responsive]="true" [scrollable]="true" ScrollWidth="100%"
+                   rows="itemsPerPage" [(selection)]="selectedObjects">-->
+          <ng-template pTemplate="header" let-columns>
+            <tr>
+              <th *ngFor="let c of columns"
+                  [pSortableColumn]="c.field"
+                  (click)="changeSort($event)"
+                  pReorderableColumn
+                  pResizableColumn>
+                {{ c.langKey | _translate }}
+              </th>
+              <th pSortableColumn="inventory"
+                  (click)="changeSort($event)" class="text-center">
+                {{'langPortalDocumentation' | _translate }}
+              </th>
+              <th class="width-option">
+                {{ 'langOptions' | _translate }}
+              </th>
+            </tr>
+          </ng-template>
+          <!--<ng-template pTemplate="header">
+            <tr>
+              <th *ngIf="visibility('FirstName')" pSortableColumn="FirstName" (click)="changeSort($event)">
+                {{'langFirstname' | _translate }}
+                <p-sortIcon field="FirstName"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('MiddleInitial')" pSortableColumn="MiddleInitial" (click)="changeSort($event)">
+                {{'langMiddleInitial' | _translate }}
+                <p-sortIcon field="MiddleInitial"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('LastName')" pSortableColumn="LastName" (click)="changeSort($event)">
+                {{'langLastname' | _translate }}
+                <p-sortIcon field="LastName"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('FullName')" pSortableColumn="FullName" (click)="changeSort($event)">
+                {{'langName' | _translate }}
+                <p-sortIcon field="FullName"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('username')" pSortableColumn="username" (click)="changeSort($event)" class="text-center">
+                {{'langUsername' | _translate }}
+                <p-sortIcon class="d-flex" field="username"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('Access')" pSortableColumn="Access" (click)="changeSort($event)" class="text-center">
+                {{'langAccess' | _translate }}
+                <p-sortIcon class="d-flex" field="Access"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('Disabled')" pSortableColumn="Disabled" (click)="changeSort($event)" class="text-center">
+                {{'langEnabled' | _translate }}
+                <p-sortIcon class="d-flex" field="Disabled"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('AddPermissions')" pSortableColumn="AddPermissions" (click)="changeSort($event)" class="text-center">
+                {{'langAdd' | _translate }}
+                <p-sortIcon class="d-flex" field="AddPermissions"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('EditPermissions')" pSortableColumn="EditPermissions" (click)="changeSort($event)" class="text-center">
+                {{'langEdit' | _translate }}
+                <p-sortIcon class="d-flex" field="EditPermissions"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('DelPermissions')" pSortableColumn="DelPermissions" (click)="changeSort($event)" class="text-center">
+                {{'langDelete' | _translate }}
+                <p-sortIcon class="d-flex" field="DelPermissions"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('PasswordAccess')" pSortableColumn="PasswordAccess" (click)="changeSort($event)" class="text-center">
+                {{'langAllPWD' | _translate }}
+                <p-sortIcon class="d-flex" field="PasswordAccess"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('PasswordAdmin')" pSortableColumn="PasswordAdmin" (click)="changeSort($event)" class="text-center">
+                {{'langPWDAdmin' | _translate }}
+                <p-sortIcon class="d-flex" field="PasswordAdmin"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('currentlogindate')" pSortableColumn="currentlogindate"
+                  (click)="changeSort($event)" class="text-center">
+                {{'langLastLogin' | _translate }}
+                <p-sortIcon class="d-flex" field="currentlogindate"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('currentlogindate')" pSortableColumn="inventory"
+                  (click)="changeSort($event)" class="text-center">
+                {{'langPortalDocumentation' | _translate }}
+                <p-sortIcon class="d-flex" field="inventory"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('options')" class="width-option">
+                {{'langOptions' | _translate }}
+              </th>
+            </tr>
+          </ng-template>-->
+          <!--<ng-template pTemplate="body" let-record="$implicit" let-rowIndex="rowIndex">
+            <tr>
+              <td (click)="editObject(record)" *ngIf="visibility('FirstName')">
+                {{record.FirstName}}
+              </td>
+              <td (click)="editObject(record)" *ngIf="visibility('MiddleInitial')">
+                {{record.MiddleInitial}}
+              </td>
+              <td (click)="editObject(record)" *ngIf="visibility('LastName')">
+                {{record.LastName}}
+              </td>
+              <td (click)="editObject(record)" *ngIf="visibility('FullName')">
+                {{record.FullName}}
+              </td>
+              <td (click)="editObject(record)" *ngIf="visibility('username')" class="text-center">
+                {{record.username}}
+              </td>
+              <td *ngIf="visibility('Access')" class="text-center">
+                {{record.Access}}
+              </td>
+              <td *ngIf="visibility('Disabled')" class="text-center" class="text-center">
+                <span *ngIf="!record.Disabled; else disabled" title="Disable" (click)="switchDisabled(record)">
+                  <i class="fas fa-check text-success"></i>
+                </span>
+                <ng-template #disabled>
+                  <span title="Enable" (click)="switchDisabled(record)">
+                    <i class="fas fa-times text-danger"></i>
+                  </span>
+                </ng-template>
+              </td>
+              <td *ngIf="visibility('AddPermissions')" class="text-center" class="text-center">
+                <input type="checkbox" name="AddPermissions" [(ngModel)]="record.AddPermissions" disabled>
+              </td>
+              <td *ngIf="visibility('EditPermissions')" class="text-center" class="text-center">
+                <input type="checkbox" name="EditPermissions" [(ngModel)]="record.EditPermissions" disabled>
+              </td>
+              <td *ngIf="visibility('DelPermissions')" class="text-center" class="text-center">
+                <input type="checkbox" name="DelPermissions" [(ngModel)]="record.DelPermissions" disabled>
+              </td>
+              <td *ngIf="visibility('PasswordAccess')" class="text-center" class="text-center">
+                <input type="checkbox" name="PasswordAccess" [(ngModel)]="record.PasswordAccess" disabled>
+              </td>
+              <td *ngIf="visibility('PasswordAdmin')" class="text-center" class="text-center">
+                <input type="checkbox" name="PasswordAdmin" [(ngModel)]="record.PasswordAdmin" disabled>
+              </td>
+              <td *ngIf="visibility('currentlogindate')" class="text-center">
+                {{ record?.currentlogindate ? moment(record?.currentlogindate).format(dateFormatForMoment) : '' }}
+              </td>
+              <td>
+                <span *ngIf="record?.inventory==null || record?.inventory==false">No</span>
+                <span *ngIf="record?.inventory==true">Yes</span>
+              </td>
+              <td *ngIf="visibility('options')" class="width-option actions">
+                <span class="d-flex justify-content-center align-items-center">
+                  <a *ngIf="current_user.editpermissions || current_user.AccessLevel === 100" (click)="editObject(record)" href="javascript:void(0)"
+                     class="m-1 text-dark" title="Edit">
+                    <span class="fas fa-edit"></span>
+                  </a>
+                  <a *ngIf="current_user.delpermissions || current_user.AccessLevel === 100" (click)="deleteObject(record)" href="javascript:void(0)"
+                     class="m-1 text-danger" title="Delete">
+                    <i class="fas fa-trash-alt"></i>
+                  </a>
+                </span>
+              </td>
+            </tr>
+          </ng-template>-->
+
+          <ng-template pTemplate="body" let-record="$implicit" let-rowIndex="rowIndex" let-columns="columns">
+            <tr>
+
+              <ng-container *ngFor="let c of columns" [ngSwitch]="c.field">
+                <td *ngSwitchCase="'Disabled'">
+                  <span *ngIf="!record.Disabled; else disabled" title="Disable" (click)="switchDisabled(record)">
+                    <i class="fas fa-check text-success"></i>
+                  </span>
+                  <ng-template #disabled>
+                    <span title="Enable" (click)="switchDisabled(record)">
+                      <i class="fas fa-times text-danger"></i>
+                    </span>
+                  </ng-template>
+                  <span class="show_print" *ngIf="record.Disabled">No</span>
+                  <span class="show_print" *ngIf="!record.Disabled">Yes</span>
+                </td>
+
+                <td *ngSwitchCase="'currentlogindate'" class="text-center">
+                  {{ record?.currentlogindate ? moment(record?.currentlogindate).format(dateFormatForMoment) : '' }}
+                </td>
+
+                <td *ngSwitchCase="'ExpireDate'" class="text-center">
+                  {{ record?.ExpireDate ? moment(record?.ExpireDate).format(dateFormatForMoment) : '' }}
+                </td>
+
+                <td *ngSwitchCase="'AddPermissions'" class="text-center">
+                  <input type="checkbox" name="AddPermissions" [(ngModel)]="record.AddPermissions" disabled>
+                  <span class="show_print" *ngIf="record.AddPermissions">Yes</span>
+                  <span class="show_print" *ngIf="!record.AddPermissions">No</span>
+                </td>
+                <td *ngSwitchCase="'EditPermissions'" class="text-center">
+                  <input type="checkbox" name="EditPermissions" [(ngModel)]="record.EditPermissions" disabled>
+                  <span class="show_print" *ngIf="record.EditPermissions">Yes</span>
+                  <span class="show_print" *ngIf="!record.EditPermissions">No</span>
+                </td>
+                <td *ngSwitchCase="'DelPermissions'" class="text-center">
+                  <input type="checkbox" name="DelPermissions" [(ngModel)]="record.DelPermissions" disabled>
+                  <span class="show_print" *ngIf="record.DelPermissions">Yes</span>
+                  <span class="show_print" *ngIf="!record.DelPermissions">No</span>
+                </td>
+                <td *ngSwitchCase="'PasswordAccess'" class="text-center">
+                  <input type="checkbox" name="PasswordAccess" [(ngModel)]="record.PasswordAccess" disabled>
+                  <span class="show_print" *ngIf="record.PasswordAccess">Yes</span>
+                  <span class="show_print" *ngIf="!record.PasswordAccess">No</span>
+                </td>
+                <td *ngSwitchCase="'PasswordAdmin'" class="text-center">
+                  <input type="checkbox" name="PasswordAdmin" [(ngModel)]="record.PasswordAdmin" disabled>
+                  <span class="show_print" *ngIf="record.PasswordAdmin">Yes</span>
+                  <span class="show_print" *ngIf="!record.PasswordAdmin">No</span>
+                </td>
+
+                <td (click)="detail(record, $event)" *ngSwitchDefault>
+                  {{ record[c.field] }}
+                </td>
+
+
+              </ng-container>
+              <td>
+                <span *ngIf="record?.inventory==null || record?.inventory==false">No</span>
+                <span *ngIf="record?.inventory==true">Yes</span>
+              </td>
+              <td class="width-option actions">
+                <span class="d-flex justify-content-center align-items-center">
+                  <a *ngIf="current_user.editpermissions || current_user.AccessLevel === 100" (click)="editObject(record)" href="javascript:void(0)" tooltip="{{'langEdit' | _translate }}" 
+                     class="m-1 text-dark" title="Edit">
+                    <span class="fas fa-edit"></span>
+                  </a>
+                  <a *ngIf="current_user.delpermissions || current_user.AccessLevel === 100" (click)="deleteObject(record)" href="javascript:void(0)" tooltip="{{'langDelete' | _translate }}" 
+                     class="m-1 text-danger" title="Delete">
+                    <i class="fas fa-trash-alt"></i>
+                  </a>
+                </span>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+        <div class="primeng-no-data" *ngIf="paginatedObjectList?.length==0">
+          {{'langNoData' | _translate }}
+        </div>
+        <div class="primeng-paging-container">
+          <p-paginator #paginator [rows]="itemsPerPage" [totalRecords]="filteredObjectList?.length"
+                       (onPageChange)="changePage($event)"></p-paginator>
+          <p class="card card-block card-header flex-direction-none align-items-center d-flex justify-content-between">
+            <span *ngIf="config.paging">{{'langPage' | _translate }}: {{page}} / {{numPages}}</span>
+            <span>
+              {{'langPer' | _translate }} {{'langPage' | _translate }}:
+              <select (change)="onPageLengthChange($event)" [value]="itemsPerPageSelection">
+                <option *ngFor="let x of perPageList" [ngValue]="x.toString()">{{x}}</option>
+                <option [value]="'All'">{{'langAll' | _translate }}</option>
+              </select>
+            </span>
+            <span>
+              {{'langTotalRecords' | _translate }}: {{ objectList?.length }}
+            </span>
+          </p>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>
+
+<app-confirmation [Show]="isConfirmation" [Id]="confirmationId" [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader" (confirm)="confirmationEvent($event)" (cancel)="closeConfirmation()">
+</app-confirmation>
+<add-edit-user #addEditUserModal (_emitter)="getObjects()" (_emitterForPagination)="changePaginationPage($event)"></add-edit-user>
+<iframe name="print_frame" width="0" height="0" frameborder="0" src="about:blank"></iframe>
+<delete-object #deleteObjectModalComponent></delete-object>

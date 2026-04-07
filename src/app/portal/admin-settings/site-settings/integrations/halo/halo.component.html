@@ -1,0 +1,325 @@
+<div class="widget" widget>
+  <div *ngIf="haloModel" class="widget-body">
+
+    <header class="col-12 mb-3 overflowDropdown">
+      <div class="widget-controls head_btn_group d-flex flex-row align-items-center">
+        <button [routerLink]="['/app/admin-settings/site-settings/integrations']" class="btn btn-default float-right" type="button">
+          <span>{{'langBacktoIntegrations' | _translate }}</span>
+        </button>
+        <app-help-link class="float-right" href="https://kb.siportal.com/?U=L1WrxBCb" tooltipContent="{{ 'langHelpHaloIntegration' | _translate }}"></app-help-link>
+      </div>
+      <h2>
+        <span class="fw-semi-bold">
+          <i class="fa fa-cabinet main-credential-icon"></i> {{ haloModel?.Title }}
+        </span>
+      </h2>
+    </header>
+
+    <div class="tabbable tabs-right">
+      <ul class="nav nav-tabs">
+        <li class="nav-item">
+          <a (click)="getSetting()" class="nav-link active" href="#tab-setting" data-toggle="tab">{{ haloModel.Tabs[0].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getSiteMappings()" [ngClass]="{'disabled': !configurationFilled}"   class="nav-link" href="#tab-site-mappings" data-toggle="tab">{{ haloModel.Tabs[1].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getDeviceTypeMappings()" [ngClass]="{'disabled': !configurationFilled}" class="nav-link" href="#tab-device-type-mappings" data-toggle="tab">{{ haloModel.Tabs[2].Title }}</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" [ngClass]="{'disabled': !configurationFilled}" href="#tab-imoprt-contacts" data-toggle="tab">{{ haloModel.Tabs[3].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [ngClass]="{'disabled': !configurationFilled}" href="#tab-imoprt-contracts" data-toggle="tab">{{ haloModel.Tabs[4].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getImportDeviceSetting()" [ngClass]="{'disabled': !configurationFilled}" class="nav-link" href="#tab-imoprt-devices" data-toggle="tab">{{ haloModel.Tabs[5].Title }}</a>
+        </li>
+      </ul>
+
+      <div class="tab-content space-mobile-remove">
+
+        <div class="tab-pane btn-eye active show" id="tab-setting">
+          <div *ngIf="!this.configurationFilled" class="row mb-3">
+            <div class="col-12">
+              <p-message severity="info" text="{{'langPleasesavethistabtocontinue' | _translate }}"></p-message>
+            </div>
+          </div>
+          <form name="form" (ngSubmit)="onSubmit()" [formGroup]="haloForm">
+            <div class="row mt-4">
+              <div class="col-8">
+                <div class="row">
+                  <div class="col">
+                    <p-inputSwitch formControlName="haloEnable"></p-inputSwitch>
+                    <label class="label ml-4" style="position: relative; bottom: 6px;">{{ haloModel.HaloEnable.Title }}</label>
+                  </div>
+
+                </div>
+                <div class="row">
+                  <div class="col">
+                    <p-inputSwitch formControlName="haloContactSync"></p-inputSwitch>
+                    <label class="label ml-4" style="position: relative; bottom: 6px;">{{ haloModel.HaloContactSync.Title }}</label>
+                  </div>
+                  <div class="col">
+                    <p-inputSwitch formControlName="haloContractSync"></p-inputSwitch>
+                    <label class="label ml-4" style="position: relative; bottom: 6px;">{{ haloModel.HaloContractSync.Title }}</label>
+                  </div>
+
+                </div>
+                <div class="row">
+                  <div class="col">
+                    <p-inputSwitch formControlName="haloDeviceSync"></p-inputSwitch>
+                    <label class="label ml-4" style="position: relative; bottom: 6px;">{{ haloModel.HaloDeviceSync.Title }}</label>
+                  </div>
+                  <div class="col">
+                    <p-inputSwitch formControlName="haloClientCreate"></p-inputSwitch>
+                    <label class="label ml-4" style="position: relative; bottom: 6px;">{{ haloModel.HaloClientCreate.Title }}</label>
+                  </div>
+
+                </div>
+              </div>
+
+
+
+              <div class="col-6 mt-2">
+                <div class="form-group">
+                  <label class="label">{{ haloModel.HaloURL.Title }}</label>
+                  <input formControlName="haloURL" type="text" class="form-control" name="haloURL" placeholder="{{ haloModel.HaloURL.Placeholder }}">
+                  <div *ngIf="haloURL.invalid && (haloURL.dirty || haloURL.touched)">
+                    <div class="text-danger" *ngIf="haloURL.errors.required">
+                      Please provide url.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-6 mt-2">
+                <div class="form-group">
+                  <label class="label">{{ haloModel.HaloAuthURL.Title }}</label>
+                  <input formControlName="haloAuthURL" type="text" class="form-control" name="haloAuthURL" placeholder="{{ haloModel.HaloAuthURL.Placeholder }}">
+                  <div *ngIf="haloAuthURL.invalid && (haloAuthURL.dirty || haloAuthURL.touched)">
+                    <div class="text-danger" *ngIf="haloAuthURL.errors.required">
+                      Please provide auth url
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 mt-2">
+                <div class="form-group">
+                  <label class="label">{{ haloModel.HaloTenant.Title }}</label>
+                  <input formControlName="haloTenant" type="text" class="form-control" name="haloClientID" placeholder="{{ haloModel.HaloTenant.Placeholder }}">
+                </div>
+              </div>
+
+              <div class="col-6 mt-2">
+                <div class="form-group">
+                  <label class="label">{{ haloModel.HaloClientID.Title }}</label>
+                  <input formControlName="haloClientID" type="text" class="form-control" name="haloClientID" placeholder="{{ haloModel.HaloClientID.Placeholder }}">
+                  <div *ngIf="haloClientID.invalid && (haloClientID.dirty || haloClientID.touched)">
+                    <div class="text-danger" *ngIf="haloClientID.errors.required">
+                      Please provide clientid
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-6 mt-2">
+                <div class="form-group">
+                  <label class="label">{{ haloModel.HaloClientSecret.Title }}</label>
+                  <input formControlName="haloClientSecret" type="text" class="form-control" name="haloClientSecret" placeholder="{{ haloModel.HaloClientSecret.Placeholder }}">
+                  <div *ngIf="haloClientSecret.invalid && (haloClientSecret.dirty || haloClientSecret.touched)">
+                    <div class="text-danger" *ngIf="haloClientSecret.errors.required">
+                      Please provide clientsecret
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ haloModel.HaloDefaultContactType.Title }}</label>
+                  <div class="form-group">
+                    <p-dropdown formControlName="haloDefaultContactType"
+                                [options]="defaultContactTypeOptions" filter="true"
+                                class="form-control-select select-type">
+                    </p-dropdown>
+                  </div>
+                  <div *ngIf="haloDefaultContactType.invalid && (haloDefaultContactType.dirty || haloDefaultContactType.touched)">
+                    <div class="text-danger" *ngIf="haloDefaultContactType.errors.required">
+                      {{'langPleaseselectadefaultcontacttype' | _translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="row mt-4">
+              <div class="col-12 text-right">
+                <button class="btn btn-primary btn-fab ml-2" type="button" (click)="testSetting()" [disabled]="haloClientID.invalid || haloClientSecret.invalid || haloAuthURL.invalid || haloURL.invalid">Test Halo</button>
+                <button class="btn btn-primary btn-fab ml-2" type="submit" [disabled]="!haloForm.valid">{{'langUpdateSettings' | _translate }}</button>
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-site-mappings">
+          <div class="input-group mb-2 grid-gilter-option" >
+            <div class="input-group-prepend">
+              <div class="input-group-text"><i class="fa-fw fa fa-search"></i></div>
+            </div>
+            <input #filter *ngIf="config.filtering" [ngTableFiltering]="config.filtering"
+                   (tableChanged)="changeFilter(config)" class="form-control input-no-border bg-gray-lighter filter-grid"
+                   placeholder="{{'langFilter' | _translate }}" type="text" />
+          </div>
+          <table *ngIf="siteMappingsModel" class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>
+                  Halo {{'langSite' | _translate }}
+                </th>
+                <th>
+                  Halo {{'langCompany' | _translate }}
+                </th>
+                <th>
+                  {{'langPortal' | _translate }} {{'langCompany' | _translate }}
+                </th>
+                <th>
+                  {{'langPortal' | _translate }} {{'langSite' | _translate }}
+                </th>
+              </tr>
+            </thead>
+            <tbody [formGroup]="siteMappingGroup" class="siteMapping">
+              <tr *ngFor="let row of paginatedSiteMappings" formGroupName="{{ row.ForeignSiteID }}">
+                <td>{{ row.ForeignSiteName }}</td>
+                <td>{{ row.ForeignClientName }}</td>
+                <td style="display: contents;">
+                  <div class="m-2">
+                    <company-search-bar
+                                        name="company"
+                                        [selectedCompany]="row.MappedClientName"
+                                        (selectedCompanyChange)="onCompanyChange($event, row.ForeignSiteID)">
+                    </company-search-bar>
+                  </div>
+                </td>
+                <td>
+                  <p-dropdown [options]="getSiteOptionsByForeignSiteID(row.ForeignSiteID)"
+                              formControlName="site"
+                              (onChange)="updateSiteMapping(row.ForeignSiteID)"
+                              filter="true" appendTo="body"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="primeng-paging-container">
+            <p-paginator #paginator [rows]="itemsPerPage" [totalRecords]="filteredSiteMappingsList?.length"
+                         (onPageChange)="changePage($event)">
+            </p-paginator>
+
+            <p class="card card-block card-header flex-direction-none d-flex justify-content-between align-items-center">
+              <span *ngIf="config.paging">{{'langPage' | _translate }}: {{page}} / {{numPages}}</span>
+              <span>
+                {{'langPer' | _translate }} {{'langPage' | _translate }}:
+                <select (change)="onPageLengthChange($event)" [value]="itemsPerPageSelection">
+                  <option *ngFor="let x of perPageList" [ngValue]="x.toString()">{{x}}</option>
+                </select>
+              </span>
+              <span>
+                {{'langTotalRecords' | _translate }}: {{ this.siteMappingsModel?.ForeignSites?.length }}
+              </span>
+            </p>
+
+          </div>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-device-type-mappings">
+          <table *ngIf="haloDeviceTypeMappingModel" class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>
+                  Halo Type
+                </th>
+                <th>
+                  {{'langPortal' | _translate }} {{'langDeviceType' | _translate }}
+                </th>
+                <th>
+                  {{'langDHCP' | _translate }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of haloDeviceTypeMappingModel.ForeignTypes">
+                <td>{{ item.ForeignType }}</td>
+                <td>
+                  <select (change)="deviceTypeMappingChange($event,item,false)" class="form-control" [(ngModel)]="item.DeviceTypeID" [name]="item.ForeignTypeID">
+                    <option *ngFor="let d of deviceTypeOptions" [value]="d.value">{{d.label}}</option>
+                  </select>
+
+                </td>
+                <td>
+                  <select (change)="deviceTypeMappingChange($event,item,true)" class="form-control" name="dhcp_{{item.ForeignTypeID}}" [(ngModel)]="item.DHCP">
+                    <option *ngFor="let d of dhcpOptions" [value]="d.value">{{d.label}}</option>
+                  </select>
+
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-imoprt-contracts">
+          <div *ngIf="haloModel && haloModel?.HaloClientID.Text != ''
+               && haloModel && haloModel?.HaloClientSecret.Text != ''
+               && haloModel && haloModel?.HaloAuthURL.Text != ''
+               && haloModel && haloModel?.HaloURL.Text != ''">
+            <div class="col-12" style="margin-left:-43px">
+              <button class="btn btn-primary btn-fab" type="button" (click)="importContracts()">{{'langImportContracts' | _translate }}</button>
+            </div>
+            <div [innerHTML]="importContractResponse" class="col-12" style="margin-left:-43px">
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-imoprt-contacts">
+          <div *ngIf="haloModel && haloModel?.HaloClientID.Text != ''
+               && haloModel && haloModel?.HaloClientSecret.Text != ''
+               && haloModel && haloModel?.HaloAuthURL.Text != ''
+               && haloModel && haloModel?.HaloURL.Text != ''">
+            <div class="col-12" style="margin-left:-43px">
+              <button class="btn btn-primary btn-fab" type="button" (click)="importContacts()">{{'langImportContacts' | _translate }}</button>
+            </div>
+            <div [innerHTML]="importContactResponse" class="col-12" style="margin-left:-43px">
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane btn-eye" id="tab-imoprt-devices">
+          <div *ngIf="haloImportDeviceModel">
+            <div class="col-12">
+              <p-inputSwitch (onChange)="onToggleIntegrationSyncDeviceDeletion()" [(ngModel)]="haloImportDeviceModel.HaloDeviceSyncDeletion.Value"></p-inputSwitch>
+              <label class="label ml-4" style="position: relative; bottom: 6px;">{{ haloImportDeviceModel.HaloDeviceSyncDeletion.Title }}</label>
+            </div>
+
+            <div class="col-12">
+              <p-inputSwitch (onChange)="onToggleIntegrationSyncSite()" [(ngModel)]="haloImportDeviceModel.HaloDisableSiteSync.Value"></p-inputSwitch>
+              <label class="label ml-4" style="position: relative; bottom: 6px;">{{ haloImportDeviceModel.HaloDisableSiteSync.Title }}</label>
+            </div>
+
+            <div class="col-12 mt-2">
+              <button class="btn btn-primary btn-fab" type="button" (click)="importDevices()">{{'langImport' | _translate }} {{'langObjectDevices' | _translate }}</button>
+            </div>
+            <div [innerHTML]="importDeviceResponse" class="col-12">
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>

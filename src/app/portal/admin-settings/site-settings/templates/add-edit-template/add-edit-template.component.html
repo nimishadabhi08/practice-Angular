@@ -1,0 +1,458 @@
+<div bsModal #addEditTemplateModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+  aria-labelledby="mySmallModalLabel" aria-hidden="true" id="EditModal" [config]="{backdrop: 'static',  keyboard: false}">
+  <div *ngIf="this.templateModel && this.saveTemplateModel" class="model fade in show" role="dialog"
+    aria-labelledby="dialog-auto-name">
+    <form name="form" #f="ngForm" novalidate>
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content" style="min-height: 500px;">
+          <div class="modal-header">
+            <h4 id="dialog-events-name"
+              class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span>{{ this.templateModel.Title }}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+
+            <div class="row">
+              <div class="col-12">
+                <div class="tabbable tabs-right">
+                  <ul id="tabs3" class="nav nav-tabs">
+                    <li class="nav-item">
+                      <a class="nav-link active" id="tabName-General" href="#tab-General" data-toggle="tab"
+                      >{{'langGeneral' | _translate }}</a>
+                    </li>
+                    <li class="nav-item">
+                      <a class="nav-link" id="tabName-Sections" href="#tab-Sections" data-toggle="tab"
+                        (click)="getSections()" [ngClass]="{'disabled': !templateId}">{{'langSections' | _translate }}</a>
+                    </li>
+                    <li class="nav-item">
+                      <a class="nav-link" id="tabName-Fields" href="#tab-Fields" data-toggle="tab"
+                        (click)="getFields()" [ngClass]="{'disabled': !templateId}">{{'langFields' | _translate }}</a>
+                    </li>
+                    <li class="nav-item">
+                      <a class="nav-link" id="tabName-AppliesTo" href="#tab-AppliesTo" data-toggle="tab"
+                        (click)="getAppliesTo()" [ngClass]="{'disabled': !templateId}">{{'langAppliesTo' | _translate }}</a>
+                    </li>
+                  </ul>
+
+                  <div id="tabs3c" class="tab-content scroll-popupbody" style="max-height: 600px;">
+
+                    <div *ngIf="templateModel" class="tab-pane show active" id="tab-General">
+                      <div *ngIf="!this.templateId" class="row mb-3">
+                        <div class="col-12">
+                          <p-message severity="info" text="{{'langPleasesavethistabtocontinue' | _translate }}"></p-message>
+                        </div>
+                      </div>
+
+                      <div class="row">
+                        <div class="col-12">
+                          <div class="form-group">
+                            <label class="label">{{ this.templateModel.Tabs[0].TemplateName.Title }}</label>
+                            <input type="text" name="{{ this.templateModel.Tabs[0].TemplateName.Name }}"
+                                   [(ngModel)]="this.templateModel.Tabs[0].TemplateName.Text" class="form-control"
+                                   #name="ngModel"
+                                   [ngClass]="{ 'is-invalid': name.invalid && (name.dirty || name.touched) }"
+                                   required maxlength="100">
+                            <div class="form-control-feedback" *ngIf="name.errors && (name.dirty || name.touched)">
+                              <small *ngIf="name.errors.required" class="text-danger">
+                                *{{'langPleaseprovidetemplatename' | _translate }}
+                              </small>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="col-12 col-sm-12">
+                          <div class="form-group">
+                            <label>{{ this.templateModel.Tabs[0].TemplateDescription.Title }}</label>
+                            <textarea class="form-control"
+                                      name="{{ this.templateModel.Tabs[0].TemplateDescription.Name }}" row="5"
+                                      [(ngModel)]="this.templateModel.Tabs[0].TemplateDescription.Text"
+                                      maxlength="{{ this.templateModel.Tabs[0].TemplateDescription.Maxlength }}" #desc="ngModel"
+                                      [ngClass]="{ 'is-invalid': descriptionLengthError }" (ngModelChange)="changeDesc()"></textarea>
+                            <div class="form-control-feedback" *ngIf="descriptionLengthError">
+                              <small class="text-danger">
+                                *Only
+                                {{ this.templateModel.Tabs[0].TemplateDescription.Maxlength }} characters are allowed
+                              </small>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="col-12 col-md-4">
+                          <div class="form-group">
+                            <label class="label"></label>
+                            <div class="form-inline">
+                              <label class="checkbox" for="{{ this.templateModel.Tabs[0].HideEmptyFields.Name }}">
+                                <input tabindex="6" type="checkbox"
+                                       name="{{ this.templateModel.Tabs[0].HideEmptyFields.Name }}" class="mr-1"
+                                       [(ngModel)]="this.templateModel.Tabs[0].HideEmptyFields.Value">
+                                <i></i>{{ this.templateModel.Tabs[0].HideEmptyFields.Text }}
+                              </label>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                          <div class="form-group">
+                            <label class="label"></label>
+                            <div class="form-inline">
+                              <label class="checkbox" for="{{ this.templateModel.Tabs[0].LockClients.Name }}">
+                                <input tabindex="6" type="checkbox" name="{{ this.templateModel.Tabs[0].LockClients }}"
+                                       class="mr-1" [(ngModel)]="this.templateModel.Tabs[0].LockClients.Value">
+                                <i></i>{{ this.templateModel.Tabs[0].LockClients.Text }}
+                              </label>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                          <div class="form-group">
+                            <label class="label"></label>
+                            <div class="form-inline">
+                              <label class="checkbox" for="{{ this.templateModel.Tabs[0].HideInPublicArea?.Name }}">
+                                <input tabindex="6" type="checkbox"
+                                       [checked]="this.templateModel.Tabs[0].HideInPublicArea?.Value"
+                                       name="{{ this.templateModel.Tabs[0].HideInPublicArea }}" class="mr-1"
+                                       (click)="updateCheckbox($event,'HideInPublicArea')">
+                                <i></i>{{ this.templateModel.Tabs[0].HideInPublicArea?.Text }}
+                              </label>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="col-12 col-md-4">
+                          <div class="form-group">
+                            <label class="label"></label>
+                            <div class="form-inline">
+                              <label class="checkbox" for="{{ this.templateModel.Tabs[0].ShowInGeneralTab?.Name }}">
+                                <input tabindex="6" type="checkbox"
+                                       name="{{ this.templateModel.Tabs[0].ShowInGeneralTab }}" class="mr-1"
+                                       [checked]="this.templateModel.Tabs[0].ShowInGeneralTab?.Value"
+                                       (click)="updateCheckbox($event,'ShowInGeneralTab')">
+                                <i></i>{{ this.templateModel.Tabs[0].ShowInGeneralTab?.Text }}
+                              </label>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                          <div class="form-group">
+                            <label class="label"></label>
+                            <div class="form-inline">
+                              <label class="checkbox" for="{{ this.templateModel.Tabs[0].ShowInSeperateTab?.Name }}">
+                                <input tabindex="6" type="checkbox"
+                                       [checked]="this.templateModel.Tabs[0].ShowInSeperateTab?.Value"
+                                       name="{{ this.templateModel.Tabs[0].ShowInSeperateTab }}" class="mr-1"
+                                       (click)="updateCheckbox($event,'ShowInSeperateTab')">
+                                <i></i>{{ this.templateModel.Tabs[0].ShowInSeperateTab?.Text }}
+                              </label>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="tab-pane" id="tab-Sections">
+
+                      <div class="row">
+                        <div class="col-12">
+                          <div class="card col-12 border">
+                            <div class="card-header row">
+                              <div class="col-12">
+                                <div class="row justify-content-between m-0 ">
+                                  <h2 class="m-0 interaction-icon"><i class="fa fa-template"></i>
+                                    {{ templateModel.Tabs[1].Title }}
+                                  </h2>
+                                  <button type="button" class="btn btn-default justify-content-end align-items-center"
+                                    (click)="switchAddSection()"
+                                    *ngIf="current_user.addpermissions && !isAddSectionOpen"><i class="fa fa-plus"
+                                      tooltip="{{'langAdd' | _translate }}"></i></button>
+                                  <button type="button" class="btn btn-default justify-content-end align-items-center"
+                                    (click)="switchAddSection()" *ngIf="isAddSectionOpen "><i class="fa fa-times"
+                                      tooltip="{{'langClose' | _translate }}"></i></button>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div class="card-body row" *ngIf="isAddSectionOpen">
+                              <div class="col-12 col-sm-6">
+                                <div class="form-group adjst-input-width">
+                                  <label>{{ sectionsModel.SectionName.Title }}</label>
+                                  <input type="text" name="{{ sectionsModel.SectionName.Name }}"
+                                    [(ngModel)]="saveTemplateModel.SectionName" class="form-control"
+                                    #sectionName="ngModel" required maxlength="256">
+                                  <div *ngIf="sectionName.invalid && (sectionName.dirty || sectionName.touched)">
+                                    <div class="text-danger" *ngIf="sectionName?.errors?.required">
+                                      {{'langPleaseprovidesectionname' | _translate }}
+                                    </div>
+                                  </div>
+                                </div>
+
+                              </div>
+                              <div class="col-12 col-sm-6">
+                                <div class="form-group">
+                                  <label>{{ sectionsModel.Description.Title }}</label>
+                                  <input type="text" name="{{ sectionsModel.Description.Name }}"
+                                    [(ngModel)]="saveTemplateModel.SectionDescription" class="form-control"
+                                    #sectionDescription="ngModel" maxlength="256">
+                                </div>
+                              </div>
+
+                              <div class="col-12">
+                                <button class="btn btn-primary btn-fab m-1" type="button"
+                                  (click)="addSection(sectionName)" [disabled]="!saveTemplateModel.SectionName">{{'langAdd' | _translate }}</button>
+                              </div>
+
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="col-12">
+                          <table class="table table-bordered">
+                            <thead>
+                              <tr>
+                                <th>{{'langOrder' | _translate }}</th>
+                                <th width="12%">{{'langSectionName' | _translate }}</th>
+                                <th>{{'langDescription' | _translate}}</th>
+                                <th>{{'langOptions' | _translate }}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr *ngFor="let section of sectionsModel?.Sections let i= index">
+                                <td>
+                                  <p>
+                                    <span style="position: relative; top: 0.7rem">
+                                      {{section.OrderNumber}}
+                                    </span>
+                                    <span (click)="movePosition(section, this.directionEnum.Previous)"
+                                      class="float-right clear-right pointer">
+                                      <i class="fas fa-sort-up"></i>
+                                    </span>
+                                    <span (click)="movePosition(section, this.directionEnum.Next)"
+                                      class="float-right clear-right pointer">
+                                      <i class="fas fa-sort-down"></i>
+                                    </span>
+                                  </p>
+                                </td>
+                                <td>{{ section.SectionName }}</td>
+                                <td>{{ section.Description }}</td>
+                                <td>
+                                  <a href="javascript:void(0)" tooltip="{{'langEdit' | _translate }}" class="m-1 text-dark"
+                                    *ngIf="current_user.editpermissions"><i class="fas fa-edit"
+                                      (click)="editSection(section)"></i></a>
+                                  <span 
+                                    *ngIf="current_user.editpermissions"
+                                    (click)="moveSection(section)"
+                                    class="fas fa-random m-1 text-dark cursor-pointer"
+                                    tooltip="{{ 'langMove' | _translate }}">
+                                  </span>
+                                  <a href="javascript:void(0)" *ngIf="current_user.delpermissions" tooltip="{{'langDelete' | _translate }}"
+                                    class="m-1 text-danger"><i class="fas fa-trash-alt"
+                                      (click)="deleteSection(section)"></i></a>
+                                </td>
+                              </tr>
+                              <tr *ngIf="sectionsModel?.Sections?.length == 0">
+                                <td colspan="4" class="text-center">{{'langNoData' | _translate }}</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+
+                      </div>
+                    </div>
+
+                    <div class="tab-pane" id="tab-Fields">
+                      <div *ngIf="fieldsModel?.Count === 0" class="col-12">
+                        <h4>{{ fieldsModel?.Note }}</h4>
+                      </div>
+                      <div *ngFor="let section of fieldsModel?.Sections" class="row mt-2">
+
+                        <div class="col-12">
+                          <div class="card col-12 border">
+                            <div class="card-header row">
+                              <div class="col-12">
+                                <div class="row justify-content-between m-0 ">
+                                  <h2>{{ section.SectionName }}</h2>
+                                  <button 
+                                    *ngIf="fieldsModel?.Count !== 0"
+                                    (click)="addField(section.SectionID)" 
+                                    type="button" 
+                                    class="btn btn-secondary btn-fab">
+                                    {{'langAdd' | _translate }} {{'langField' | _translate }}
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="col-12">
+                          <table class="table table-bordered">
+                            <thead>
+                              <tr>
+                                <th>{{'langOrder' | _translate }}</th>
+                                <th>{{'langField' | _translate }}</th>
+                                <th>{{'langDescription' | _translate }}</th>
+                                <th>{{'langField' | _translate }} {{'langType' | _translate }}</th>
+                                <th>{{'langRequired' | _translate }}</th>
+                                <th>{{'langOptions' | _translate }}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr *ngFor="let field of section.Fields let i= index">
+                                <td>
+                                  <p>
+                                    <span style="position: relative; top: 0.7rem">
+                                      {{field.OrderNumber}}
+                                    </span>
+                                    <span (click)="moveFieldPosition(section, field.FieldID, this.directionEnum.Previous)"
+                                      class="float-right clear-right pointer">
+                                      <i class="fas fa-sort-up"></i>
+                                    </span>
+                                    <span (click)="moveFieldPosition(section, field.FieldID, this.directionEnum.Next)"
+                                      class="float-right clear-right pointer">
+                                      <i class="fas fa-sort-down"></i>
+                                    </span>
+                                  </p>
+                                </td>
+                                <td>
+                                  <p (click)="editField(section.SectionID, field)" class="field-icon pt-2">
+                                    <span *ngIf="field.FieldIcon">
+                                      <i class="{{ 'fas ' + field.FieldIcon }} mr-1"></i>
+                                    </span>
+                                    <span>{{ field.FieldName }}</span>
+                                  </p>
+                                </td>
+                                <td>{{ field.Description }}</td>
+                                <td>
+                                  {{field.FieldType}}
+                                </td>
+                                <td>{{field.Required}}</td>
+                                <td>
+                                  <a href="javascript:void(0)" tooltip="{{'langEdit' | _translate }}" class="m-1 text-dark"
+                                    *ngIf="current_user.editpermissions"><i class="fas fa-edit"
+                                      (click)="editField(section.SectionID, field)"></i></a>
+                                  <a href="javascript:void(0)" *ngIf="current_user.delpermissions" tooltip="{{'langDelete' | _translate }}"
+                                    class="m-1 text-danger"><i class="fas fa-trash-alt"
+                                      (click)="deleteField(field)"></i></a>
+                                </td>
+                              </tr>
+                              <tr *ngIf="section.Fields.length == 0">
+                                <td colspan="6" class="text-center">{{'langNoData' | _translate }}</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="tab-pane" id="tab-AppliesTo">
+                      <div class="row">
+                        <div *ngIf="selectedAppliesTo" class="col-12 col-md-6">
+                          <div class="form-group">
+                            <label class="label">{{ this.appliesToModel?.AppliesTo.Title }}</label>
+                            <p-dropdown name="accountType" [options]="appliesToOptions" filter="true"
+                              class="form-control-select" [(ngModel)]="selectedAppliesTo.Value" (onChange)="onSelectedAppliesToChange();setHeader(true)"></p-dropdown>
+                          </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                          <div class="form-group" *ngIf="displayAppliesToThirdDropdown && selectedAppliesToThirdDropdown" >
+                            <label class="label">&nbsp;</label>
+                            <p-dropdown #appliesToThirdDropdownOptionsDropdown name="appliesToCompany" [options]="appliesToThirdDropdownOptions" filter="true"
+                              class="form-control-select" [(ngModel)]="selectedAppliesToThirdDropdown.value" (onChange)="setHeader(true)"></p-dropdown>
+                          </div>
+                        </div>
+                        <div *ngIf="displayAppliesToCompanyDropdown" class="col-12 col-md-6">
+                          <div class="form-group">
+                            <label class="label">&nbsp;</label>
+                            <company-search-bar
+                              name="appliesToCompany"
+                              [(selectedCompany)]="selectedAppliesToCompany.clientName"
+                              (selectedCompanyChange)="onCompanyChange($event)"
+                              (selectedCompanyList)="onSelectedCompanyList($event)"
+                              (viewAllClick)="setHeader(true)"
+                              (closeModal)="setHeader(false)"
+                              [showViewAll]="true"
+                              [header]="header">
+                            </company-search-bar>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div *ngIf="selectedAppliesTo" class="row">
+                        <div class="col-12">
+                          <button type="button" (click)="apply()" class="btn btn-primary btn-fab" [disabled]="!selectedAppliesTo.Value">{{'langApply' | _translate }}</button>
+                        </div>
+                      </div>
+
+                      <div class="row mt-4">
+                        <div class="col-12">
+                          <table class="table table-bordered">
+                            <thead>
+                              <tr>
+                                <th>{{'langAppliesTo' | _translate }}</th>
+                                <th>{{'langOptions' | _translate }}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr *ngFor="let item of appliesToModel?.TemplateAppliesToList | slice:1">
+                                <td>{{item.AppliesTo}}</td>
+                                <td>
+                                  <a href="javascript:void(0)" *ngIf="current_user.delpermissions" tooltip="{{'langDelete' | _translate }}"
+                                    class="m-1 text-danger"><i class="fas fa-trash-alt"
+                                      (click)="deleteAppliesTo(item)"></i></a>
+                                </td>
+                              </tr>
+                              <tr *ngIf="appliesToModel?.TemplateAppliesToList?.length == 1">
+                                <td colspan="2" class="text-center">{{'langNoData' | _translate }}</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+
+                    </div>
+
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" (click)="close()">{{'langBack' | _translate }}</button>
+            <button class="btn btn-success btn-fab" (click)="onSubmit()">{{'langSave' | _translate }}</button>
+            <button class="btn btn-danger btn-fab" type="button" (click)="saveAndClose()">{{'langSaveClose' | _translate }}
+             </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<app-confirmation 
+  [Show]="isConfirmation" 
+  [Id]="confirmationId" 
+  [Message]="confirmationMessage"
+  [MessageHeader]="confirmationMessageHeader" 
+  [MessageIsHTML]="messageIsHTML"
+  (confirm)="confirmationEvent($event)" 
+  (cancel)="closeConfirmation()">
+</app-confirmation>
+<edit-section 
+  #editSectionModal 
+  (modalSave)="editSectionConfirm($event)">
+</edit-section>
+<add-edit-field 
+  #addEditFieldModal 
+  (modalSave)="editFieldConfirm($event)" 
+  (deleteFieldOption)="onDeleteFieldOption($event)"
+  (editFieldOptionEvent)="onEditFieldOption($event)"
+   [pullDown]="pullDown">
+</add-edit-field>
+<move-section (moveEvent)="onMove($event)"></move-section>

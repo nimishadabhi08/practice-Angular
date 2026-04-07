@@ -1,0 +1,177 @@
+<div 
+    bsModal 
+    #modal="bs-modal" 
+    class="modal fade" 
+    tabindex="-1" 
+    role="dialog" 
+    aria-labelledby="synopsisSelector"
+    aria-hidden="true">
+    <div 
+        class="model fade in show" 
+        role="dialog" 
+        aria-labelledby="dialog-auto-name">
+        <form [formGroup]="form">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header">
+
+                      <header class="mb-3">
+                          <h2> <i class="fa-solid fa-warehouse-full mr-2"></i>{{'langSynopsis' | _translate }}</h2>
+                      </header>
+
+                    </div>
+
+                    <div class="modal-body">
+                        <h4>{{'langGeneral' | _translate }}</h4>
+                        <div class="row border-bottom">
+                            <div class="col-12 col-md-3">
+                                <div class="form-group">
+                                    <p-inputSwitch formControlName="gCompanies"></p-inputSwitch>
+                                    <label class="label input-switch-label">{{'langCompanies' | _translate }}</label>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <div class="form-group">
+                                    <p-inputSwitch formControlName="gAccounts"></p-inputSwitch>
+                                    <label class="label input-switch-label">{{'langObjectAccounts' | _translate }}</label>
+                                </div>
+                            </div>                           
+                            <div class="col-12 col-md-3">
+                                <div class="form-group">
+                                    <p-inputSwitch formControlName="gAgreements"></p-inputSwitch>
+                                    <label class="label input-switch-label">{{'langObjectAgreements' | _translate }}</label>
+                                </div>
+                            </div>                           
+                            <div class="col-12 col-md-3">
+                                <div class="form-group">
+                                    <p-inputSwitch formControlName="gContacts"></p-inputSwitch>
+                                    <label class="label input-switch-label">{{'langObjectContacts' | _translate }}</label>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <div class="form-group">
+                                    <p-inputSwitch formControlName="gDevices"></p-inputSwitch>
+                                    <label class="label input-switch-label">{{'langObjectDevices' | _translate }}</label>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <div class="form-group">
+                                    <p-inputSwitch formControlName="gDocuments"></p-inputSwitch>
+                                    <label class="label input-switch-label">{{'langObjectDocuments' | _translate }}</label>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <div class="form-group">
+                                    <p-inputSwitch formControlName="gConfigurations"></p-inputSwitch>
+                                    <label class="label input-switch-label">{{'langObjectConfigurations' | _translate }}</label>
+                                </div>
+                            </div>                           
+                            <div class="col-12 col-md-3">
+                                <div class="form-group">
+                                    <p-inputSwitch formControlName="gSites"></p-inputSwitch>
+                                    <label class="label input-switch-label">{{'langObjectSites' | _translate }}</label>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <div class="form-group">
+                                    <p-inputSwitch formControlName="gFacilities"></p-inputSwitch>
+                                    <label class="label input-switch-label">{{'langFacilities' | _translate }}</label>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <div class="form-group">
+                                    <p-inputSwitch formControlName="gIpnetworks"></p-inputSwitch>
+                                    <label class="label input-switch-label">{{'langIPNetworks' | _translate }}</label>
+                                </div>
+                            </div>    
+                            <div class="col-12 col-md-3">
+                                <div class="form-group">
+                                    <p-inputSwitch formControlName="gEstimatedUsers"></p-inputSwitch>
+                                    <label class="label input-switch-label">{{'langEstimatedUsers' | _translate }}</label>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <div class="form-group">
+                                    <p-inputSwitch formControlName="gCabinets"></p-inputSwitch>
+                                    <label class="label input-switch-label">{{'langCabinets' | _translate }}</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h4 class="mt-3">{{'langObjects' | _translate }}</h4>
+                        <div class="row">
+                            <div class="col-12 col-md-3">
+                                <div class="form-group">
+                                    <p-inputSwitch formControlName="accounts"></p-inputSwitch>
+                                    <label class="label input-switch-label">{{'langObjectAccounts' | _translate }}</label>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <div class="form-group">
+                                    <p-inputSwitch formControlName="agreements"></p-inputSwitch>
+                                    <label class="label input-switch-label">{{'langObjectAgreements' | _translate }}</label>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <div class="form-group">
+                                    <p-inputSwitch formControlName="contacts"></p-inputSwitch>
+                                    <label class="label input-switch-label">{{'langObjectContacts' | _translate }}</label>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <div class="form-group">
+                                    <p-inputSwitch formControlName="devices"></p-inputSwitch>
+                                    <label class="label input-switch-label">{{'langObjectDevices' | _translate }}</label>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <div class="form-group">
+                                    <p-inputSwitch formControlName="services"></p-inputSwitch>
+                                    <label class="label input-switch-label">{{'langServices' | _translate }}</label>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <div class="form-group">
+                                    <p-inputSwitch formControlName="documents"></p-inputSwitch>
+                                    <label class="label input-switch-label">{{'langObjectDocuments' | _translate }}</label>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <div class="form-group">
+                                    <p-inputSwitch formControlName="configurations"></p-inputSwitch>
+                                    <label class="label input-switch-label">{{'langConfigItems' | _translate }}</label>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <div class="form-group">
+                                    <p-inputSwitch formControlName="kbs"></p-inputSwitch>
+                                    <label class="label input-switch-label">{{'langKBs' | _translate }}</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <p-inputSwitch formControlName="displayCounts"></p-inputSwitch>
+                                    <label class="label input-switch-label">{{'langDisplayitemtypeswith0count' | _translate }}</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button 
+                            class="btn btn-secondary" 
+                            type="button" 
+                            (click)="close()">
+                            {{'langBack' | _translate }}
+                        </button>
+                        <button 
+                            (click)="save()" 
+                            class="btn btn-success btn-fab">
+                            {{'langSave' | _translate }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

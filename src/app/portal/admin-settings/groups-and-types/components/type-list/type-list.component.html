@@ -1,0 +1,37 @@
+<div class="col-12 table-responsive">
+    <table class="table table-bordered table-striped">
+      <thead>
+        <tr>
+          <th *ngFor="let item of headers" [innerHTML]="item"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of types">
+          <td width="40%">
+            <i *ngIf="item.Icon && !item.Icon?.includes('.png')" class="{{ 'fa-1_5x mr-3 d-inline-block ' + (item.Icon?.includes('fas ') ? '' : (item.Icon?.includes('fa-solid ') ? 'fas ' : 'fa ')) + item.Icon }}"></i>
+            <!--<i [ngClass]="getIcon(item.Icon)" *ngIf="item.Icon && !item.Icon?.includes('.png')" class="fa-1_5x mr-1 d-inline-block"></i>-->
+            <i *ngIf="item.Icon && item.Icon?.includes('.png')" class="{{ 'fas fa-1_5x mr-1 d-inline-block ' + icon }}"></i>
+            <span>
+              {{ item.TypeName }}
+            </span>
+          </td>
+          <td *ngIf="item.Description !== undefined">{{ item.Description }}</td>
+          <td *ngIf="item.DeviceTypeSingular !== undefined">{{ item.DeviceTypeSingular }}</td>
+          <td *ngIf="item.Icon !== undefined">
+            {{item.Icon}}&nbsp;
+            <i class="{{ 'd-inline-block ' + (item.Icon?.includes('fas ') ? '' : (item.Icon?.includes('fa-solid ') ? 'fas ' : 'fa ')) + item.Icon }}" *ngIf="item.Icon != '' && item.Icon != null">
+            </i>
+          </td>
+          <td *ngIf="item.ClassName !== undefined">{{ item.ClassName }}</td>
+          <td class="text-center" width="5%">
+            <a (click)="this.editType.emit(item)" href="javascript:void(0)" class="m-1 text-dark"  tooltip="{{'langEdit' | _translate }}" >
+              <span class="fas fa-edit"></span>
+            </a>
+            <a *ngIf="allowDeleting" (click)="this.deleteType.emit(item)" href="javascript:void(0)" class="m-1 text-danger" tooltip="{{'langDelete' | _translate }}">
+              <i class="fas fa-trash-alt"></i>
+            </a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>

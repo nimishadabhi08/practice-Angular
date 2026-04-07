@@ -1,0 +1,115 @@
+<div class="widget" widget>
+    <header class="overflowDropdown">
+        <h2 class="semi-bold mb-3"><i class="far fa-file-alt"></i> {{'langReportWizard' | _translate }}</h2>
+        <div style="display: inline-flex" *ngIf="!hideDescription">
+            <a class="hide-description" href="javascript:void(0)" (click)="hideHelp()">
+                &times;
+            </a>
+            <p class="d-block" [innerHTML]="'Do we need description here?'"></p>
+        </div>
+    </header>
+    <div class="widget-body">
+        <form [formGroup]="addReportGroup">
+            <div class="row mt-5">
+                <div class="col-12">
+                    <div class="form-group">
+                      <label class="label">{{'langReportName' | _translate }}</label>
+                      <input 
+                        formControlName="reportName" 
+                        type="text" 
+                        name="reportName" 
+                        class="form-control" 
+                        [readonly]="!saveReport.value">
+                      <div *ngIf="reportName.invalid && (reportName.dirty || reportName.touched)">
+                        <div 
+                            class="text-danger" 
+                            *ngIf="reportName.errors.required">
+                            {{'langReportNameRequiredError' | _translate }}
+                        </div>
+                        <div 
+                            class="text-danger" 
+                            *ngIf="reportName.errors.maxlength">
+                            {{'langReportNameMaxLengthError' | _translate }}
+                        </div>
+                      </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="form-group">
+                      <label class="label">{{'langReportDescription' | _translate }}</label>
+                      <input 
+                        formControlName="reportDescription" 
+                        type="text" 
+                        name="reportDescription" 
+                        class="form-control"
+                        [readonly]="!saveReport.value">
+                      <div *ngIf="reportDescription.invalid && (reportDescription.dirty || reportDescription.touched)">
+                        <div 
+                            class="text-danger" 
+                            *ngIf="reportDescription.errors.maxlength">
+                            {{'langReportDescriptionMaxLengthError' | _translate }}
+                        </div>
+                      </div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="form-group">
+                        <label class="label">{{ reportInfo?.ReportCategory.Title }}</label>
+                        <p-dropdown 
+                            formControlName="reportCategory" 
+                            (onChange)="getReportClassOptions(addReportGroup.get('reportCategory').value)"
+                            [options]="reportCategoryOptions"
+                            name="reportCategory" 
+                            id="reportCategory"   filter="true"
+                            class="form-control-select select-type">
+                        </p-dropdown>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="form-group">
+                        <label class="label">{{ reportInfo?.ReportClass.Title }}</label>
+                        <p-dropdown 
+                            formControlName="reportClass" 
+                            [options]="reportClassOptions"
+                            filter="true"
+                            name="reportClass" 
+                            id="reportClass" 
+                            class="form-control-select select-type">
+                        </p-dropdown>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="form-group">
+                        <p-inputSwitch (onChange)="onSaveReportChange()" formControlName="saveReport"></p-inputSwitch>
+                        <label class="label ml-2" style="position: relative; bottom: 7px;">{{'langSaveReport' | _translate }}</label>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="form-group">
+                        <p-inputSwitch formControlName="displayOutOfService"></p-inputSwitch>
+                        <label class="label ml-2" style="position: relative; bottom: 7px;">{{ reportInfo?.DisplayOutOfService.Title }}</label>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="form-group">
+                        <p-inputSwitch formControlName="showInViewPoints"></p-inputSwitch>
+                        <label class="label ml-2" style="position: relative; bottom: 7px;">{{ reportInfo?.ShowInViewPoints.Title }}</label>
+                    </div>
+                </div>
+                <div class="col-12 mb-2">
+                    <div class="row">
+                        <div class="col-12 text-right">
+                            <button type="button" (click)="onSubmit()"
+                                class="btn btn-primary btn-fab">{{'langGoToStep2' | _translate }}</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<edit-report (displayInteractions)="onDisplayInteractions($event)"
+    (displayPW)="onDisplayPW($event)"></edit-report>
+<app-pw #PWModal></app-pw>
+<interactions #interactionsModal></interactions>

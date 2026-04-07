@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>IT Portal</title>
+  <base href="/">
+  <meta name="description" content="IT Portal Inc.">
+  <meta name="keywords" content="IT Portal">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="IT Portal V4">
+
+  <link rel="apple-touch-icon" sizes="57x57" href="./assets/icon/apple-icon-57x57.png">
+  <link rel="apple-touch-icon" sizes="60x60" href="./assets/icon/apple-icon-60x60.png">
+  <link rel="apple-touch-icon" sizes="72x72" href="./assets/icon/apple-icon-72x72.png">
+  <link rel="apple-touch-icon" sizes="76x76" href="./assets/icon/apple-icon-76x76.png">
+  <link rel="apple-touch-icon" sizes="114x114" href="./assets/icon/apple-icon-114x114.png">
+  <link rel="apple-touch-icon" sizes="120x120" href="./assets/icon/apple-icon-120x120.png">
+  <link rel="apple-touch-icon" sizes="144x144" href="./assets/icon/apple-icon-144x144.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="./assets/icon/apple-icon-152x152.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icon/apple-icon-180x180.png">
+  <link id="faviconIcon" rel="icon" type="image/x-icon" href="./assets/icon/favicon.ico">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon/android-icon-192x192.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/icon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="./assets/icon/favicon-96x96.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/icon/favicon-16x16.png">
+  <!--<link rel="manifest" href="./assets/icon/manifest.json">-->
+  <meta name="msapplication-TileColor" content="#ffffff">
+  <meta name="msapplication-TileImage" content="./assets/icon/ms-icon-144x144.png">
+  <meta name="theme-color" content="#ffffff">
+  <link href="https://fonts.googleapis.com/css?family=Montserrat:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i"
+        rel="stylesheet">
+
+  <script src="https://kit.fontawesome.com/9ef83d400c.js"></script>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.3.1/styles/base16/one-light.min.css" integrity="sha512-zloxdxUQX4K4/brncD3nSsn/tELiwB0LjK/n8KeKO+2TYUC7jlunFNrBnDt/ORN3qcrt4ki5lJEel0E/zMSrFQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.3.1/highlight.min.js" integrity="sha512-Pbb8o120v5/hN/a6LjF4N4Lxou+xYZ0QcVF8J6TWhBbHmctQWd8O6xTDmHpE/91OjPzCk4JRoiJsexHYg4SotQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script>hljs.highlightAll();</script>
+  <script type="text/javascript" src="https://raw.githack.com/eKoopmans/html2pdf/master/dist/html2pdf.bundle.js"></script>
+  <!-- <script async defer src="https://maps.googleapis.com/maps/api/js" > </script> -->
+  <!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.7.0/animate.min.css"> -->
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+  <!-- <script async src="https://www.googletagmanager.com/gtag/js?id=UA-36759672-9"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'UA-36759672-9');
+  </script> -->
+  <!-- Yandex.Metrika counter -->
+  <!-- <script type="text/javascript" > (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)}; m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)}) (window, document, "script", "https://cdn.jsdelivr.net/npm/yandex-metrica-watch/tag.js", "ym"); ym(48020168, "init", { id:48020168, clickmap:true, trackLinks:true, accurateTrackBounce:true, webvisor:true, trackHash:true, ecommerce:"dataLayer" }); </script> /Yandex.Metrika counter -->
+  <style>
+    .bool .switch i:before {
+      display: block;
+      content: '';
+      width: 15px;
+      height: 15px;
+      padding: 1px;
+      border-radius: 15px;
+      background: white;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    .switch i:before {
+      display: block;
+      content: '';
+      width: 18px !important;
+      height: 18px !important;
+      padding: 1px;
+      border-radius: 15px;
+      background: white;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    .cdk-overlay-container {
+      z-index: 1052 !important;
+    }
+
+    div#cdk-overlay-0 .mat-select-panel {
+      min-width: calc(100% + 33px) !important;
+      margin-top: 30px;
+    }
+
+    div#cdk-overlay-0.cdk-overlay-pane {
+      transform: translateX(-16px) !important;
+    }
+
+    body .ui-inputswitch.ui-inputswitch-checked .ui-inputswitch-slider {
+      background-color: #64bd63 !important;
+    }
+
+    .toast-message span:hover {
+      text-decoration: underline !important;
+    }
+  </style>
+</head>
+
+<body>
+  <app-root>
+    <style>
+      /*
+       * Inline css to add simple styles for loader.
+       * Is going to be replaced by angular after bootstrap.
+       */
+      app-root {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        padding-top: 35vh;
+        text-align: center;
+        background-color: #fafbff;
+        font: 14px sans-serif;
+      }
+
+      .loading {
+        background-color: transparent;
+        background-image: url('v4/assets/icon/loading.gif');
+        background-repeat: no-repeat;
+        background-position: center;
+        z-index: 100000000;
+        width: 10%;
+        height: 145px;
+        display: block;
+        margin: 0 auto;
+        background-size: 86%;
+      }
+    </style>
+    <div class="loading"></div>
+
+  </app-root>
+<!--
+  <script>
+    function getNewBuildNumber(callback) {
+      var oReq = new XMLHttpRequest();
+
+      oReq.onload = function(e) {
+        let newBuildNumber = 0;
+        try {
+          const jsonResponse = oReq.response;
+          const version = jsonResponse && jsonResponse.version ? jsonResponse.version : '0';
+          newBuildNumber = parseInt(version);
+        }
+        catch(err) {
+          console.error(err);
+        }
+        callback(newBuildNumber);
+      }
+
+      oReq.onerror = function(e) {
+        callback(null);
+      }
+
+      oReq.ontimeout = function(e) {
+        callback(null);
+      }
+
+      oReq.responseType = 'json';
+      oReq.open('GET', '/api/portal4/login/?rID=Version&JSON=1');
+      oReq.send();
+    }
+
+    const BUILD_NUMBER = 'BUILD_NUMBER';
+
+    getNewBuildNumber(function(newBuildNumber) {
+      if (!newBuildNumber) {
+        console.warn('Cannot obtain build number from endpoint.');
+        return;
+      }
+      
+      // This script will reload if build number is different from localStorage.
+      const buildNumber = localStorage.getItem(BUILD_NUMBER);
+      if (buildNumber && buildNumber.length > 0) {
+        const intBuildNumber = parseInt(buildNumber);
+        
+        if (intBuildNumber > 0 && intBuildNumber < newBuildNumber) {
+          // New build detected. Refreshing...
+          localStorage.setItem(BUILD_NUMBER, newBuildNumber);
+          location.reload();
+        }
+      }
+      else {
+        // Build number was not saved. Save into localStorage and do nothing.
+        
+        localStorage.setItem(BUILD_NUMBER, newBuildNumber);
+      }
+    });
+  </script>
+  -->
+</body>
+
+</html>

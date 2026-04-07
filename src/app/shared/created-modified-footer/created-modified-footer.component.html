@@ -1,0 +1,19 @@
+<div class="justify-content-between mt-3 d-none d-lg-flex">
+  <div class="col-4 font-weight-light font-italic">
+    <p *ngIf="creationDateTime">Created: {{ moment(creationDateTime).format(dateFormatForMoment) }} {{ creationDateTime | date: "HH:mm:ss a" }}</p>
+    <p *ngIf="creatorName">{{ creatorName }}</p>
+  </div>
+  <div class="col-push-4 mr-3 font-weight-light font-italic">
+    <p *ngIf="modificationDateTime">Last Modified: {{ moment(modificationDateTime).format(dateFormatForMoment) }} {{ modificationDateTime | date: "HH:mm:ss a" }}</p>
+    <p *ngIf="modifierName">{{ modifierName }}</p>
+  </div>
+</div>
+
+<div class="justify-content-between mt-3 d-lg-none d-sm-flex">
+  <div class="font-weight-light font-italic">
+    <div class="row" *ngIf="creationDateTime">Created: {{ moment(creationDateTime).format(dateFormatForMoment) }} {{ creationDateTime | date: "HH:mm:ss a" }}</div>
+    <div class="row">{{ creatorName }}</div>
+    <div class="row" *ngIf="modificationDateTime">Last Modified: {{ moment(modificationDateTime).format(dateFormatForMoment) }} {{ modificationDateTime | date: "HH:mm:ss a" }}</div>
+    <div class="row">{{ modifierName }}</div><br>
+  </div>
+</div>

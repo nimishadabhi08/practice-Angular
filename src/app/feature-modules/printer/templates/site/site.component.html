@@ -1,0 +1,601 @@
+<div #content
+     class="content d-none">
+  <ng-container *ngIf="object?.AccessDenied==true||object?.AccessDenied=='true'">
+
+    <!-- Wrap content to contain header/footer on every page -->
+    <table class="paging no-borders page-break" cellspacing="0" cellpadding="0">
+      <thead><tr><td>&nbsp;</td></tr></thead>
+      <tbody>
+        <tr>
+          <td>
+            <div class="content-body">
+              <pdf-header [itemType]="'Sites'"
+                          [title]="getTitle(object?.AccessErrorAdminNotes)"
+                          [description]="">
+              </pdf-header>
+              <h4 *ngIf="object?.Message" ss
+                  [innerHTML]="object?.Message">
+              </h4>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+      <tfoot *ngIf="displayFooter"><tr><td>&nbsp;</td></tr></tfoot>
+    </table>
+
+  </ng-container>
+  <ng-container *ngIf="object?.AccessDenied!=true||object?.AccessDenied!='true'">
+
+    <!-- Wrap content to contain header/footer on every page -->
+    <table class="paging no-borders" cellspacing="0" cellpadding="0"
+           [ngClass]="LinebreakSite == false ? '' : 'page-break' ">
+      <thead><tr><td>&nbsp;</td></tr></thead>
+      <tbody>
+        <tr>
+          <td>
+            <div [ngClass]="LinebreakSite == false ? '' : 'content-body' ">
+              <pdf-header [itemType]="'Sites'"
+                          [title]="object?.HTMLTitle"
+                          [description]="object?.Description">
+              </pdf-header>
+
+              <div class="mt-1">
+                <div *ngIf="checkGeneralValueExist()">
+                  <pdf-general-item [item]="generalItems">
+                  </pdf-general-item>
+                </div>
+                <h3 *ngIf="object && object.Notes" class="underline">Notes</h3>
+                <div *ngIf="object?.Notes" class="greyText"
+                      [innerHTML]="renderMarkdownToHtml(object?.Notes) |  safeHtml ">
+                </div>
+              </div>
+              <!-- Synopsis Section -->
+              <div class="row">
+                <div class="col-lg-12 col-12" *ngIf="object.Synopsis">
+                  <section widget class="widget">
+                    <h3 class="underline">  <i class="fa-solid fa-warehouse-full mr-2"></i> &nbsp;{{'langSynopsis' | translate }}</h3>
+                    <div class="widget-body synopsis">
+                      <div class="row">
+                        <div class="col-12">
+                          <h3>{{object.Synopsis.General.Caption}}</h3>
+                        </div>
+
+                        <div class="col-12 table-responsive">
+                          <table class="table customTableBorderMain table-hover">
+                            <tbody>
+                              <tr *ngFor="let item of object.Synopsis.General.newItems" class="customTableBorder">
+                                <td *ngFor="let elem of item" class="customTableBorder">
+                                  <ng-container *ngIf="elem">
+                                    <i class="icon bg-dark iconMargin" [ngClass]="elem.Icon"></i>
+                                    <a *ngIf="elem.Caption == 'Companies'; else synopsisLink">
+                                      {{elem.Caption}} ({{elem.Count}})
+                                    </a>
+
+                                    <ng-template #synopsisLink>
+                                      {{elem.Caption}} ({{elem.Count}})
+                                    </ng-template>
+                                  </ng-container>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                      <ng-container *ngFor="let key of object.Synopsis | keyvalue">
+                        <div *ngIf="key.value.SearchType == 'Account-Class' && key.value.Show" style="margin-top:35px"
+                             class="row">
+                          <div class="col-12">
+                            <h3>
+                              <i class="icon bg-dark iconMargin" [ngClass]="key.value.Icon"></i>
+                              {{key.value.Count}}
+                              {{key.value.Caption}}
+
+                            </h3>
+                          </div>
+                          <div class="col-12 table-responsive">
+                            <table class="table customTableBorderMain table-hover">
+                              <tbody>
+                                <tr *ngFor="let item of key.value.newItems" class="customTableBorder">
+                                  <td *ngFor="let elem of item" width="25%" class="customTableBorder">
+                                    <ng-container *ngIf="elem">
+                                      <i class="icon bg-dark iconMargin" [ngClass]="elem.Icon"></i>
+                                      {{elem.Name}} ({{elem.Count}})
+                                    </ng-container>
+                                  </td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </ng-container>
+                      <div class="row" *ngIf="object.Synopsis?.Accounts?.Show">
+                        <div class="col-12">
+                          <h3>
+                            <i class="icon bg-dark iconMargin" [ngClass]="object.Synopsis.Accounts.Icon"></i>
+                            {{object.Synopsis.Accounts?.Count}}
+                            {{object.Synopsis.Accounts?.Caption}}
+                          </h3>
+                        </div>
+                        <div class="col-12 table-responsive">
+                          <table class="table customTableBorderMain table-hover">
+                            <tbody>
+                              <tr *ngFor="let item of object.Synopsis.Accounts.newItems" class="customTableBorder">
+                                <td width="25%" *ngFor="let elem of item" class="customTableBorder"
+                                    (click)="copyToClipboard($event)">
+                                  <ng-container *ngIf="elem">
+                                    <i class="icon bg-dark iconMargin" [ngClass]="elem.Icon"></i>
+                                    {{elem.Name}} ({{elem.Count}})
+                                  </ng-container>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                      <div class="row" *ngIf="object.Synopsis?.AccountClass?.Show">
+                        <div class="col-12">
+                          <h3>
+                            <i class="icon bg-dark iconMargin" [ngClass]="object.Synopsis.AccountClass.Icon"></i>
+                            {{object.Synopsis.AccountClass?.Count}}
+                            {{object.Synopsis.AccountClass?.Caption}}
+                          </h3>
+                        </div>
+                        <div class="col-12 table-responsive">
+                          <table class="table customTableBorderMain table-hover">
+                            <tbody>
+                              <tr *ngFor="let item of object.Synopsis.AccountClass.newItems" class="customTableBorder">
+                                <td width="25%" *ngFor="let elem of item" class="customTableBorder">
+                                  <ng-container *ngIf="elem">
+                                    <i class="icon bg-dark iconMargin" [ngClass]="elem.Icon"></i>
+                                    {{elem.Name}} ({{elem.Count}})
+                                  </ng-container>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                      <ng-container *ngFor="let key of object.Synopsis | keyvalue">
+                        <div *ngIf="key.value.SearchType == 'Agreement-Class' && key.value.Show" style="margin-top:35px"
+                             class="row">
+                          <div class="col-12">
+                            <h3>
+                              <i class="icon bg-dark iconMargin" [ngClass]="key.value.Icon"></i>
+                              {{key.value.Count}}
+                              {{key.value.Caption}}
+                            </h3>
+                          </div>
+                          <div class="col-12 table-responsive">
+                            <table class="table customTableBorderMain table-hover">
+                              <tbody>
+                                <tr *ngFor="let item of key.value.newItems" class="customTableBorder">
+                                  <td *ngFor="let elem of item" width="25%" class="customTableBorder">
+                                    <ng-container *ngIf="elem">
+                                      <i class="icon bg-dark iconMargin" [ngClass]="elem.Icon"></i>
+                                      {{elem.Name}} ({{elem.Count}})
+                                    </ng-container>
+                                  </td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </ng-container>
+                      <div class="row" *ngIf="object.Synopsis?.Agreements?.Show">
+                        <div class="col-12">
+                          <h3>
+                            <i class="icon bg-dark iconMargin" [ngClass]="object.Synopsis.Agreements.Icon"></i>
+                            {{object.Synopsis.Agreements?.Count}}
+                            {{object.Synopsis.Agreements?.Caption}}
+                          </h3>
+                        </div>
+                        <div class="col-12 table-responsive">
+                          <table class="table customTableBorderMain table-hover">
+                            <tbody>
+                              <tr *ngFor="let item of object.Synopsis.Agreements.newItems" class="customTableBorder">
+                                <td width="25%" *ngFor="let elem of item" class="customTableBorder">
+                                  <ng-container *ngIf="elem">
+                                    <i class="icon bg-dark iconMargin" [ngClass]="elem.Icon"></i>
+                                    {{elem.Name}} ({{elem.Count}})
+                                  </ng-container>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                      <div class="row" *ngIf="object.Synopsis?.AgreementClass?.Show">
+                        <div class="col-12">
+                          <h3>
+                            <i class="icon bg-dark iconMargin" [ngClass]="object.Synopsis.AgreementClass.Icon"></i>
+                            {{object.Synopsis.AgreementClass?.Count}}
+                            {{object.Synopsis.AgreementClass?.Caption}}
+                          </h3>
+                        </div>
+                        <div class="col-12 table-responsive">
+                          <table class="table customTableBorderMain table-hover">
+                            <tbody>
+                              <tr *ngFor="let item of object.Synopsis.AgreementClass.newItems" class="customTableBorder">
+                                <td width="25%" *ngFor="let elem of item" class="customTableBorder">
+                                  <ng-container *ngIf="elem">
+                                    <i class="icon bg-dark iconMargin" [ngClass]="elem.Icon"></i>
+                                    {{elem.Name}} ({{elem.Count}})
+                                  </ng-container>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                      <ng-container *ngFor="let key of object.Synopsis | keyvalue">
+                        <div *ngIf="key.value.SearchType == 'Contact-Class' && key.value.Show" style="margin-top:35px"
+                             class="row">
+                          <div class="col-12">
+                            <h3>
+                              <i class="icon bg-dark iconMargin" [ngClass]="key.value.Icon"></i>
+                              {{key.value.Count}}
+                              {{key.value.Caption}}
+                            </h3>
+                          </div>
+                          <div class="col-12 table-responsive">
+                            <table class="table customTableBorderMain table-hover">
+                              <tbody>
+                                <tr *ngFor="let item of key.value.newItems" class="customTableBorder">
+                                  <td *ngFor="let elem of item" width="25%" class="customTableBorder">
+                                    <ng-container *ngIf="elem">
+                                      <i class="icon bg-dark iconMargin" [ngClass]="elem.Icon"></i>
+                                      {{elem.Name}} ({{elem.Count}})
+                                    </ng-container>
+                                  </td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </ng-container>
+                      <div class="row" style="margin-top:35px" *ngIf="object.Synopsis?.Contacts?.Show">
+                        <div class="col-12">
+                          <h3>
+                            <i class="icon bg-dark iconMargin" [ngClass]="object.Synopsis.Contacts.Icon"></i>
+                            {{object.Synopsis.Contacts?.Count}}
+                            {{object.Synopsis.Contacts?.Caption}}
+                          </h3>
+                        </div>
+                        <div class="col-12 table-responsive">
+                          <table class="table customTableBorderMain table-hover">
+                            <tbody>
+                              <tr *ngFor="let item of object.Synopsis.Contacts.newItems" class="customTableBorder">
+                                <td width="25%" *ngFor="let elem of item" class="customTableBorder">
+                                  <ng-container *ngIf="elem">
+                                    <i class="icon bg-dark iconMargin" [ngClass]="elem.Icon"></i>
+                                    {{elem.Name}} ({{elem.Count}})
+                                  </ng-container>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                      <ng-container *ngFor="let key of object.Synopsis | keyvalue">
+                        <div *ngIf="key.value.SearchType == 'Device-Class' && key.value.Show" style="margin-top:35px"
+                             class="row">
+                          <div class="col-12">
+                            <h3>
+                              <i class="icon bg-dark iconMargin" [ngClass]="key.value.Icon"></i>
+                              {{key.value.Count}}
+                              {{key.value.Caption}}
+                            </h3>
+                          </div>
+                          <div class="col-12 table-responsive">
+                            <table class="table customTableBorderMain table-hover">
+                              <tbody>
+                                <tr *ngFor="let item of key.value.newItems" class="customTableBorder">
+                                  <td *ngFor="let elem of item" width="25%" class="customTableBorder">
+                                    <ng-container *ngIf="elem">
+                                      <i class="icon bg-dark iconMargin" [ngClass]="elem.Icon"></i>
+                                      {{elem.Name}} ({{elem.Count}})
+                                    </ng-container>
+                                  </td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </ng-container>
+                      <div class="row" style="margin-top:35px" *ngIf="object.Synopsis?.Devices?.Show">
+                        <div class="col-12">
+                          <h3>
+                            <i class="icon bg-dark iconMargin" [ngClass]="object.Synopsis.Devices.Icon"></i>
+                            {{object.Synopsis.Devices?.Count}}
+                            {{object.Synopsis.Devices?.Caption}}
+                          </h3>
+                        </div>
+                        <div class="col-12 table-responsive">
+                          <table class="table customTableBorderMain table-hover">
+                            <tbody>
+                              <tr *ngFor="let item of object.Synopsis.Devices.newItems" class="customTableBorder">
+                                <td width="25%" *ngFor="let elem of item" class="customTableBorder">
+                                  <ng-container *ngIf="elem">
+                                    <i class="icon bg-dark iconMargin" [ngClass]="elem.Icon"></i>
+                                    {{elem.Name}} ({{elem.Count}})
+                                  </ng-container>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                      <div class="row" style="margin-top:35px" *ngIf="object.Synopsis?.Services?.Show">
+                        <div class="col-12">
+                          <h3>
+                            <i class="icon bg-dark iconMargin" [ngClass]="object.Synopsis.Services.Icon"></i>{{object.Synopsis.Services.Count}}
+                            {{object.Synopsis.Services.Caption}}
+                          </h3>
+                        </div>
+                        <div class="col-12 table-responsive">
+                          <table class="table customTableBorderMain table-hover">
+                            <tbody>
+                              <tr *ngFor="let item of object.Synopsis.Services.newItems" class="customTableBorder">
+                                <td width="25%" *ngFor="let elem of item" class="customTableBorder">
+                                  <ng-container *ngIf="elem">
+                                    <i class="icon bg-dark iconMargin" [ngClass]="elem.Icon"></i>
+                                    {{elem.Name}} ({{elem.Count}})
+                                  </ng-container>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                      <ng-container *ngFor="let key of object.Synopsis | keyvalue">
+                        <div *ngIf="key.value.SearchType == 'Document-Class' && key.value.Show" style="margin-top:35px"
+                             class="row">
+                          <div class="col-12">
+                            <h3>
+                              <i class="icon bg-dark iconMargin" [ngClass]="key.value.Icon"></i>
+                              {{key.value.Count}}
+                              {{key.value.Caption}}
+                            </h3>
+                          </div>
+                          <div class="col-12 table-responsive">
+                            <table class="table customTableBorderMain table-hover">
+                              <tbody>
+                                <tr *ngFor="let item of key.value.newItems" class="customTableBorder">
+                                  <td *ngFor="let elem of item" width="25%" class="customTableBorder">
+                                    <ng-container *ngIf="elem">
+                                      <i class="icon bg-dark iconMargin" [ngClass]="elem.Icon"></i>
+                                      {{elem.Name}} ({{elem.Count}})
+                                    </ng-container>
+                                  </td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </ng-container>
+                      <div class="row" style="margin-top:35px" *ngIf="object.Synopsis?.Documents?.Show">
+                        <div class="col-12">
+                          <h3>
+                            <i class="icon bg-dark iconMargin" [ngClass]="object.Synopsis.Documents.Icon"></i>
+                            {{object.Synopsis.Documents.Count}}
+                            {{object.Synopsis.Documents.Caption}}
+                          </h3>
+                        </div>
+                        <div class="col-12 table-responsive">
+                          <table class="table customTableBorderMain table-hover">
+                            <tbody>
+                              <tr *ngFor="let item of object.Synopsis.Documents.newItems" class="customTableBorder">
+                                <td width="25%" *ngFor="let elem of item" class="customTableBorder">
+                                  <ng-container *ngIf="elem">
+                                    <i class="icon bg-dark iconMargin" [ngClass]="elem.Icon"></i>
+                                    {{elem.Name}} ({{elem.Count}})
+                                  </ng-container>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                      <ng-container *ngFor="let key of object.Synopsis | keyvalue">
+                        <div *ngIf="key.value.SearchType == 'ConfigObject-Class' && key.value.Show" style="margin-top:35px"
+                             class="row">
+                          <div class="col-12">
+                            <h3>
+                              <i class="icon bg-dark iconMargin" [ngClass]="key.value.Icon"></i>
+                              {{key.value.Count}}
+                              {{key.value.Caption}}
+                            </h3>
+                          </div>
+                          <div class="col-12 table-responsive">
+                            <table class="table customTableBorderMain table-hover">
+                              <tbody>
+                                <tr *ngFor="let item of key.value.newItems" class="customTableBorder">
+                                  <td *ngFor="let elem of item" width="25%" class="customTableBorder">
+                                    <ng-container *ngIf="elem">
+                                      <i class="icon bg-dark iconMargin" [ngClass]="elem.Icon"></i>
+                                      {{elem.Name}} ({{elem.Count}})
+                                    </ng-container>
+                                  </td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </ng-container>
+                      <div class="row" style="margin-top:35px" *ngIf="object.Synopsis?.Configs?.Show">
+                        <div class="col-12">
+                          <h3>
+                            <i class="icon bg-dark iconMargin" [ngClass]="object.Synopsis.Configs.Icon"></i>
+                            {{object.Synopsis.Configs?.Count}}
+                            {{object.Synopsis.Configs?.Caption}}
+                          </h3>
+                        </div>
+                        <div class="col-12 table-responsive">
+                          <table class="table customTableBorderMain table-hover">
+                            <tbody>
+                              <tr *ngFor="let item of object.Synopsis.Configs.newItems" class="customTableBorder">
+                                <td width="25%" *ngFor="let elem of item" class="customTableBorder">
+                                  <ng-container *ngIf="elem">
+                                    <i class="icon bg-dark iconMargin" [ngClass]="elem.Icon"></i>
+                                    {{elem.Name}} ({{elem.Count}})
+                                  </ng-container>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                      <div class="row" style="margin-top:35px" *ngIf="object.Synopsis?.ConfigClass?.Show">
+                        <div class="col-12">
+                          <h3>
+                            <i class="icon bg-dark iconMargin" [ngClass]="object.Synopsis.ConfigClass.Icon"></i>
+                            {{object.Synopsis.ConfigClass?.Count}}
+                            {{object.Synopsis.ConfigClass?.Caption}}
+                          </h3>
+                        </div>
+                        <div class="col-12 table-responsive">
+                          <table class="table customTableBorderMain table-hover">
+                            <tbody>
+                              <tr *ngFor="let item of object.Synopsis.ConfigClass.newItems" class="customTableBorder">
+                                <td width="25%" *ngFor="let elem of item" class="customTableBorder">
+                                  <ng-container *ngIf="elem">
+                                    <i class="icon bg-dark iconMargin" [ngClass]="elem.Icon"></i>
+                                    {{elem.Name}} ({{elem.Count}})
+                                  </ng-container>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                      <ng-container *ngFor="let key of object.Synopsis | keyvalue">
+                        <div *ngIf="key.value.SearchType == 'KB-Class' && key.value.Show" style="margin-top:35px" class="row">
+                          <div class="col-12">
+                            <h3>
+                              <i class="icon bg-dark iconMargin" [ngClass]="key.value.Icon"></i>
+                              {{key.value.Count}}
+                              {{key.value.Caption}}
+                            </h3>
+                          </div>
+                          <div class="col-12 table-responsive">
+                            <table class="table customTableBorderMain table-hover">
+                              <tbody>
+                                <tr *ngFor="let item of key.value.newItems" class="customTableBorder">
+                                  <td *ngFor="let elem of item" width="25%" class="customTableBorder">
+                                    <ng-container *ngIf="elem">
+                                      <i class="icon bg-dark iconMargin" [ngClass]="elem.Icon"></i>
+                                      {{elem.Name}} ({{elem.Count}})
+                                    </ng-container>
+                                  </td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </ng-container>
+                      <div class="row" style="margin-top:35px" *ngIf="object.Synopsis?.KBs?.Show">
+                        <div class="col-12">
+                          <h3>
+                            <i class="icon bg-dark iconMargin" [ngClass]="object.Synopsis.KBs.Icon"></i>
+                            {{object.Synopsis.KBs?.Count}}
+                            {{object.Synopsis.KBs?.Caption}}
+                          </h3>
+                        </div>
+                        <div class="col-12 table-responsive">
+                          <table class="table customTableBorderMain table-hover">
+                            <tbody>
+                              <tr *ngFor="let item of object.Synopsis.KBs.newItems" class="customTableBorder">
+                                <td width="25%" *ngFor="let elem of item" class="customTableBorder">
+                                  <ng-container *ngIf="elem">
+                                    <i class="fa {{ elem.Icon }}"></i>
+                                    {{elem.Name}} ({{elem.Count}})
+                                  </ng-container>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+              <pdf-related-accounts [relatedAccounts]="relatedAccounts" *ngIf="AccountListingInSite"></pdf-related-accounts>
+              <pdf-related-contacts [relatedContacts]="relatedContacts" *ngIf="ContactListingInSite"></pdf-related-contacts>
+              <pdf-related-agreements [relatedAgreements]="relatedAgreements" *ngIf="AgreementListingInSite"></pdf-related-agreements>
+              <pdf-related-devices [relatedDevices]="relatedDevices" *ngIf="DeviceListingInSite"></pdf-related-devices>
+              <pdf-related-facilities [relatedFacilities]="relatedFacilities" [type]="Facilities" *ngIf="FacilityListingInSite"></pdf-related-facilities>
+              <pdf-related-cabinets [relatedCabinets]="relatedCabinets" *ngIf="CabinetListingInSite"></pdf-related-cabinets>
+              <pdf-related-ip-networks [relatedIPNetworks]="relatedIPNetworks" *ngIf="IPNetworkListingInSite"></pdf-related-ip-networks>
+
+              <div *ngIf="relatedConfiguration"
+                   class="headerMargin">
+                <h3 class="underline">
+                  Configuration
+                </h3>
+                <table class="table customTableBorderMain">
+                  <tbody>
+                    <tr>
+                      <th class="customTableBorder">{{'langType' | _translate }}</th>
+                      <th class="customTableBorder">{{'langConfiguration' | _translate }}</th>
+                      <th class="customTableBorder">{{'langDescription' | _translate }}</th>
+                      <th class="customTableBorder">{{'langDevice' | _translate }}</th>
+                    </tr>
+                    <tr class="customTableBorder" *ngFor="let record of relatedConfiguration; let i = index">
+                      <td class="customTableBorder">
+                        {{record.itemType}}
+                      </td>
+                      <td class="customTableBorder">
+                        {{record.item}}
+                      </td>
+                      <td class="customTableBorder">
+                        {{ record?.ciDescription }}
+                      </td>
+                      <td class="customTableBorder">
+                        {{ record?.hostname }}
+                      </td>
+                    </tr>
+
+                  </tbody>
+                </table>
+
+              </div>
+
+
+              <pdf-relationships [relationships]="relationships"></pdf-relationships>
+
+              <pdf-folders [folders]="folders"
+                           [dateFormatForMoment]="dateFormatForMoment">
+              </pdf-folders>
+
+              <pdf-interactions [interactions]="interactions"
+                                [dateFormatForMoment]="dateFormatForMoment">
+              </pdf-interactions>
+
+              <pdf-credentials [credentials]="credentials"></pdf-credentials>
+
+              <div class="mt-1"></div>
+
+              <!-- Custom templates -->
+              <ng-container *ngFor="let customTemplate of this.customTemplates">
+                <div class="headerMargin" *ngIf="chekedValueExits(customTemplate)">
+                  <h3 class="underline"><b>{{ customTemplate.title }}</b></h3>
+
+                  <printer-custom-template [dateFormatForMoment]="this.dateFormatForMoment"
+                                           [sections]="customTemplate.sections">
+                  </printer-custom-template>
+                </div>
+              </ng-container>
+
+            </div>
+          </td>
+        </tr>
+      </tbody>
+      <tfoot *ngIf="displayFooter"><tr><td>&nbsp;</td></tr></tfoot>
+    </table>
+
+  </ng-container>
+    <footer class="footer" *ngIf="displayFooter">
+      <img [src]="footerImg" class="logo" alt="logo" />
+    </footer>
+</div>

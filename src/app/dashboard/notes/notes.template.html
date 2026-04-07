@@ -1,0 +1,74 @@
+<div class="row">
+  <div class="col-lg-12 col-12">
+    <section widget class="widget">
+      <header>
+        <h4 class="note">
+          <i class="fas fa-solid fa-notes mr-1" aria-hidden="true"></i>
+          {{'langNotes' | _translate | uppercase }}
+        </h4>
+        <div class="widget-controls">
+
+          <app-help-link href="https://kb.siportal.com/?U=ogIFiE14" tooltipContent="{{ 'langHelpNotesGlobal' | _translate }}"></app-help-link>
+          <a href="javascript:void(0)" (click)="addNotes()" *ngIf="user.addpermissions && (user.DashboardAdmin || this.user.AccessLevel === 100)"><i class="fa fa-plus"></i></a>
+          <a data-widgster="expand" title="Expand" href="javascript:void(0)" *ngIf="!showAllNotes">
+            <i class="fas fa-chevron-down" (click)="showHideAllNotes(true)"></i>
+          </a>
+          <a data-widgster="collapse" title="Collapse" href="javascript:void(0)" *ngIf="showAllNotes">
+            <i class="fas fa-chevron-up" (click)="showHideAllNotes(false)"></i>
+          </a>
+          <span (click)="showHideAllNotes(true)" *ngIf="!showAllNotes && this.user.AccessLevel === 100" style="cursor:pointer">
+            {{'langShowAllNotes' | _translate }}
+          </span>
+          <span (click)="showHideAllNotes(false)" *ngIf="showAllNotes && this.user.AccessLevel === 100" style="cursor:pointer">
+            {{'langHideAllNotes' | _translate }}
+          </span>
+          <!-- <a data-widgster="close" title="Close" href="javascript:void(0)"><i class="fas fa-times"></i></a> -->
+        </div>
+      </header>
+      <div class="widget-body editor-container"  *ngIf="showAllNotes">
+        <div class="row">
+          <div class="col-lg-4" *ngFor="let note of notes;let i=index">
+            <section widget class="widget collapsed" *ngIf="i<notesCount">
+              <header>
+                <h5 class="mr-5"><b>{{note?.Title || 'No title'}}</b></h5>
+                <ng-container *ngFor="let contact of note.contact">
+                  <strong class="f-12 b-6">{{'langBy' | _translate }}:</strong> <span class="d-inline-block mr-2">{{contact?.FullName}}</span>
+                </ng-container>
+                <span class="f-12 update-date-label">{{'langUpdated' | _translate }}:</span>
+                <span class="d-inline-block update-date ml-1">
+                  {{ moment(note?.mod_date).format(dateFormatForMoment) }} {{ note?.mod_date | date: "HH:mm:ss a" }}
+                </span>
+                <div class="widget-controls collapsed">
+                  <a style="color:green" href="javascript:void(0)" *ngIf="user.editpermissions &&  (user.DashboardAdmin || this.user.AccessLevel === 100)"
+                     (click)="editNotes(note)"><i class="fas fa-edit"></i></a>
+                  <a style="color:red" href="javascript:void(0)" *ngIf="user.delpermissions &&  (user.DashboardAdmin || this.user.AccessLevel === 100)"
+                     (click)="deleteNotes(note)"><i class="fas fa-trash-alt"></i></a>
+                  <a data-widgster="collapse" title="Collapse" href="javascript:void(0)">
+                    <i class="fas fa-chevron-up"></i>
+                  </a>
+                  <a data-widgster="expand" title="Expand" href="javascript:void(0)">
+                    <i class="fas fa-chevron-down"></i>
+                  </a>
+                </div>
+              </header>
+              <div class="widget-body">
+                <div [innerHTML]="note?.Notes"></div>
+              </div>
+            </section>
+          </div>
+        </div>
+        <button *ngIf="notes?.length > minimumValue && notesCount <= minimumValue" (click)="seeAll(true)"
+                class="bg-white w-100 text-center text-muted btn btn-transparent">
+          {{'langSeeAll' | _translate }}
+          <i class="fas fa-chevron-down"></i>
+        </button>
+        <button *ngIf="notesCount >minimumValue" (click)="seeAll(false)"
+                class="bg-white w-100 text-center text-muted btn btn-transparent">
+          {{'langSeeLess' | _translate }}
+          <i class="fas fa-chevron-up"></i>
+        </button>
+      </div>
+    </section>
+  </div>
+</div>
+<add-edit-notes #addEditNotesModal (UpdateNotes)="getNotes($event)"></add-edit-notes>

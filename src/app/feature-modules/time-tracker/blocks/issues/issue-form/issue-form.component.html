@@ -1,0 +1,53 @@
+<div class="form-holder expandable-form" [ngClass]="{'expanded': formActive}">
+    <form [formGroup]="issueForm">
+        <div class="d-flex flex-wrap">
+            <div class="custom-col-2">
+                <app-select-company (selected)="issueForm.controls.ClientID.setValue($event.id)"></app-select-company>
+            </div>
+
+            <div class="custom-col-2">
+                <div class="form-group">
+                    <input class="form-control" formControlName="General" placeholder="{{'langDescription' | _translate }}" name="description"
+                        type="text" value="">
+                </div>
+            </div>
+
+            <div class="custom-col-2">
+                <div class="form-group">
+                    <ng-select id="grouped-select" (valueChanged)="changeValue($event.value)"
+                        [data]="engineers$ | async" [options]="select2Options" [width]="'100%'" [value]="getDefaultValue(engineers$)"></ng-select>
+                </div>
+            </div>
+
+            <div class="custom-col-2">
+                <div class="form-group">
+                    <ng-select id="grouped-select" (valueChanged)="issueForm.controls.StatusID.setValue($event.value)"
+                        [data]="statuses$ | async" [options]="select2Options" [width]="'100%'"></ng-select>
+                </div>
+            </div>
+
+            <div class="custom-col-4">
+                <div class="form-group d-flex">
+
+                    <timepicker class="no-default" formControlName="EndDate" [showSpinners]="false" class="hide-time-picker"></timepicker>
+
+                    <button [disabled]="issueForm.invalid" class="btn btn-success btn-fab mr-1 ml-1"
+                        (click)="submitIssue()">{{'langCreateIssue' | _translate }}</button>
+
+                    <button class="btn btn-default ml-2" (click)="formActive = false">{{'langTrimCancel' | _translate }}</button>
+                    <div class="display-inline-block checkbox-ios ml-2">
+                        <label class="form-check-label" for="start-tracking-checkbox" class="switch">
+                            {{'langTrack' | _translate }}
+                            <input class="form-check-input" type="checkbox" formControlName="TrackTime" class="ios"
+                                checked id="start-tracking-checkbox"><i></i>
+                        </label>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+</div>

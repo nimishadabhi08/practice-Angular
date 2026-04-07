@@ -1,0 +1,18 @@
+@import "../../../scss/helpers";
+
+/***********************************/
+/**           DOCUMENTS            **/
+/***********************************/
+.table th{
+    white-space: nowrap
+}
+.table td{
+   max-width: 20%;
+   word-break: break-all
+}
+.flex-direction-none{
+    flex-direction: unset;
+}
+.line-height-0{
+    line-height: 0px;
+}

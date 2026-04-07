@@ -1,0 +1,127 @@
+<div bsModal #accessDeniendModal="bs-modal" class="modal fade child-overlay" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true">
+  <div class="model fade in show  child-popup" role="dialog" aria-labelledby="dialog-auto-name">
+    <form>
+      <div class="modal-dialog modal-xl" style="width:750px !important">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4>{{'langAccess' | _translate }} {{'langDenied' | _translate }}</h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body scroll-popupbody">
+            <ng-container [ngTemplateOutlet]="requestAccessTemplate"></ng-container>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div *ngIf="!isModal">
+  <ng-container [ngTemplateOutlet]="requestAccessTemplate"></ng-container>
+</div>
+
+<ng-template #requestAccessTemplate>
+  <div class="row accessDeniedBody" style="border:none;" *ngIf="accessDeniedResponse">
+    <div class="col-xs-6 m-2">
+      <img src="{{baseURL}}/img/stop.gif" width="128" height="128">
+    </div>
+    <div class="col-xs-6" style="padding-left: 25px; padding-right: 25px" *ngIf="checkKBUrl()==false">
+      <h2 class="text-danger" [innerHTML]="accessDeniedResponse.Message"></h2>
+      <span class="mt-3 mb-2" *ngIf="accessDeniedResponse.Message == 'Company Access'">
+        {{'langAccessDeniedCompany' | _translate }}
+      </span>
+      <ng-container class="mt-2 mb-2" *ngIf="accessDeniedResponse.DisplayRequestAccess==false">
+        <span>{{'langAccessDeniesDisplayRequestAccess' | _translate }}</span>
+      </ng-container>
+
+      <ng-container *ngIf="accessDeniedResponse.DisplayRequestAccess">
+        <div class="row" *ngIf="accessDeniedResponse.ItemType != 'KB'">
+          <div class="col-12 mt-2 accessDeniedColor">
+            <b>{{'langRequestAccess' | _translate }}</b>
+          </div>
+          <div class="col-12 mt-2 accessDeniedColor" *ngIf="accessDeniedResponse.Message != 'Company Access'">
+            {{'langSpecifywhyyouneedaccess' | _translate }}<br />
+            <a *ngIf="accessDeniedResponse.EngrEmail != ''"
+               href="mailto:{{accessDeniedResponse.EngrEmail}}">
+              {{accessDeniedResponse.EngrName}}
+            </a>
+            <span *ngIf="accessDeniedResponse.MgrEmail != ''
+              && accessDeniedResponse.MgrEmail != accessDeniedResponse.EngrEmail">
+              or <a href="mailto:{{accessDeniedResponse.MgrEmail}}">
+                {{accessDeniedResponse.MgrName}}
+              </a>
+            </span>
+            {{'langWillgrantaccess' | _translate }}
+          </div>
+          <div class="col-12 mt-2" *ngIf="accessDeniedResponse.Message == 'Company Access'">
+            {{'langContact' | _translate }}
+            <div *ngIf="accessDeniedResponse.Managers">
+              <div *ngFor="let Manager of accessDeniedResponse.Managers; let i = index">
+                <a *ngIf="Manager.Email != ''" href="mailto:{{Manager.Email}}">{{Manager.FullName}}</a>
+              </div>
+            </div>
+            <a *ngIf="accessDeniedResponse.EngrEmail != ''"
+               href="mailto:{{accessDeniedResponse.EngrEmail}}">
+              {{accessDeniedResponse.EngrName}}
+            </a>
+            <span *ngIf="accessDeniedResponse.MgrEmail != ''
+              && accessDeniedResponse.MgrEmail != accessDeniedResponse.EngrEmail">
+              or <a href="mailto:{{accessDeniedResponse.MgrEmail}}">
+                {{accessDeniedResponse.MgrName}}
+              </a>
+            </span>
+          </div>
+          <div class="col-12 mt-2" *ngIf="accessDeniedResponse.Message != 'Company Access'">
+            <div class="form-group">
+              <input (ngModelChange)="requestAccessReason = $event" type="text" class="form-control" style=" background: white !important; color: black !important;"
+                     [(ngModel)]="requestAccessReason" maxlength="100">
+            </div>
+          </div>
+        </div>
+        <div class="row" *ngIf="accessDeniedResponse.ItemType != 'KB'
+         && accessDeniedResponse.Message != 'Company Access'">
+          <div class="col-12">
+            <button type="button" class="btn btn-success btn-fab"
+                    (click)="requestAccess()">
+              {{'langRequestAccess' | _translate }}
+            </button>
+          </div>
+        </div>
+      </ng-container>
+
+
+      <div class="row" *ngIf="accessDeniedResponse.ItemType != 'KB' && accessDeniedResponse.Message != 'Company Access'">
+        <div class="col-12 mt-2">
+          <div class="alert alert-danger" role="alert">
+            <b>{{'langHaveyouradminreviewpermission' | _translate }}</b><br />
+            <i>{{accessDeniedResponse.AccessErrorAdminNotes}}</i>
+          </div>
+        </div>
+      </div>
+      <div class="row" *ngIf="accessDeniedResponse.ItemType == 'KB'">
+        <div class="col-12 mt-2">
+          <div class="alert alert-warning" role="alert">
+            <b>{{'langContactsupportforaccesstothiskb' | _translate }}</b>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="col-xs-6" style="padding-left:25px" *ngIf="checkKBUrl()">
+      <div class="mb-4 mt-2">
+        <h2 class="text-danger" [innerHTML]="accessDeniedResponse.Message"></h2>
+      </div>
+      <div class="alert alert-warning alert-dismissible fade show mt-2" role="alert">
+        <b><i class="fa-solid fa-triangle-exclamation"></i> {{'langContactSupportToAcessKB' | _translate }}</b>
+        <button type="button" class="close warning-close" data-dismiss="alert" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+</ng-template>
+

@@ -1,0 +1,159 @@
+<div class="widget" widget>
+  <header>
+    <div class="row m-auto">
+      <header class="col-12 mb-0 mb-md-3 overflowDropdown">
+        <h2>
+          <div class="fw-semi-bold">
+            <div class="head-lockicn">
+              <i class='fa fa-edit'></i>
+            </div>
+            {{manageCompanyObject?.Title}}
+          </div>
+        </h2>
+        <h3>
+          {{manageCompanyObject?.Description}}
+        </h3>
+      </header>
+    </div>
+  </header>
+  <div class="widget-body mt-0 mt-md-1" >
+    <div class="tabbable tabs-right">
+      <ul id="tabs33" class="nav nav-tabs d-none d-lg-flex">
+        <li class="nav-item">
+          <a class="nav-link active" id="tab-General-detail" href="#tab-General" data-toggle="tab">{{'langGeneral' | _translate }}</a>
+        </li>
+      </ul>
+      <div id="tabs34c" class="tab-content space-mobile-remove" >
+        <div class="tab-pane btn-eye active show" id="tab-General">
+          <div class="row">
+            <div class="col-12 table-responsive" *ngIf="configurations && configurations.length>0">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th width="25%">{{'langConfiguration' | _translate}}</th>
+                    <th width="75%">{{'langServices' | _translate}}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let configuration of configurations;let i = index">
+                    <td width="25%" class="objectName">{{configuration.ObjectName}}</td>
+                    <td width="75%">
+                      <span class="spinner"><i class="fa fa-spinner fa-spin" *ngIf="configuration.updateServicesLoad && !configuration.objectServices"></i></span>
+                      <button type="button" *ngIf="!configuration.objectServices && !configuration.updateServicesLoad"
+                              (click)="getUpdateServices(configuration,i,'configuration')" class="btn btn-primary btn-fab">
+                        {{'langUpdateServices' | _translate}}
+                      </button>
+
+                      <table class="table table-bordered" *ngIf="configuration.objectServices && configuration.objectServices.Services.length>0">
+                        <thead>
+                          <tr>
+                            <th width="25%">{{'langServices' | _translate}}</th>
+                            <th width="75%">{{'langDescription' | _translate}}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr *ngFor="let configurationObject of configuration.objectServices.Services;let i = index">
+                            <td width="35%">
+                              <label class="d-flex">
+                                <input type="checkbox" [(ngModel)]="configurationObject.Selected" (change)="updateServiceQuickChange(configuration,'Configuration',configurationObject)" class="mr-1 checkboxObject" name="{{configurationObject.ServiceName}}">
+                                <span>{{configurationObject.ServiceName}}</span>
+                              </label>
+                            </td>
+                            <td width="65%">
+                              <input type="text" [(ngModel)]="configurationObject.ServiceDescription" (change)="updateServiceDescriptionQuickChange(configuration,'Configuration',configurationObject)" class="textboxObject" name="{{configurationObject.ServiceName}}">
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="col-12 table-responsive" *ngIf="configurations && configurations?.length<=0">
+              <table class="table table-bordered">
+                <thead>
+                  <tr>
+                    <th width="25%">{{'langConfiguration' | _translate}}</th>
+                    <th width="75%">{{'langServices' | _translate}}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td colspan="2">
+                      {{'langNoDataFound' | _translate}}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="col-12 table-responsive" *ngIf="devices && devices?.length>0">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th width="25%">{{'langDevice' | _translate}}</th>
+                    <th width="75%">{{'langServices' | _translate}}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let device of devices;let i = index">
+                    <td width="25%" class="objectName">{{device.ObjectName}}</td>
+                    <td width="75%">
+                      <span class="spinner"><i class="fa fa-spinner fa-spin" *ngIf="device.updateServicesLoad && !device.objectServices"></i></span>
+                      <button type="button" *ngIf="!device.objectServices && !device.updateServicesLoad"
+                              (click)="getUpdateServices(device,i,'device')" class="btn btn-primary btn-fab">
+                        {{'langUpdateServices' | _translate}}
+                      </button>
+                      <table class="table table-bordered " *ngIf="device.objectServices && device.objectServices.Services.length>0">
+                        <thead>
+                          <tr>
+                            <th width="25%">{{'langServices' | _translate}}</th>
+                            <th width="75%">{{'langDescription' | _translate}}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr *ngFor="let deviceObject of device.objectServices.Services;let i = index">
+                            <td width="35%">
+                              <label class="d-flex">
+                                <input type="checkbox" [(ngModel)]="deviceObject.Selected" (change)="updateServiceQuickChange(device,'Device',deviceObject)" class="mr-1 checkboxObject" name="{{deviceObject.ServiceName}}">
+                                <span>{{deviceObject.ServiceName}}</span>
+                              </label>
+                            </td>
+                            <td width="65%">
+                              <input type="text" class="textboxObject" [(ngModel)]="deviceObject.ServiceDescription" (change)="updateServiceDescriptionQuickChange(device,'Device',deviceObject)" name="{{deviceObject.ServiceName}}">
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="col-12 table-responsive" *ngIf="devices && devices?.length<=0">
+              <table class="table table-bordered">
+                <thead>
+                  <tr>
+                    <th width="25%">{{'langDevice' | _translate}}</th>
+                    <th width="75%">{{'langServices' | _translate}}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td colspan="2">
+                      {{'langNoDataFound' | _translate}}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+</div>
+
+

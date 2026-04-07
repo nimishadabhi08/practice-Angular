@@ -1,0 +1,299 @@
+<div class="widget" widget>
+  <div *ngIf="syncroMSPModel" class="widget-body">
+
+    <header class="col-12 mb-3 overflowDropdown">
+      <div class="widget-controls head_btn_group d-flex flex-row align-items-center">
+        <button class="btn btn-default float-right ml-2 mr-2" type="button" (click)="showLog()" *ngIf="current_user?.CloudVersion">
+          <span>{{'langSyncLogs' | _translate }}</span>
+        </button>
+        <button [routerLink]="['/app/admin-settings/site-settings/integrations']" class="btn btn-default float-right" type="button">
+          <span>{{'langBacktoIntegrations' | _translate }}</span>
+        </button>
+        <app-help-link class="float-right" href="https://kb.siportal.com/?U=15690853347831" tooltipContent="{{ 'langHelpSyncroMspIntegration' | _translate }}"></app-help-link>
+      </div>
+      <h2>
+        <span class="fw-semi-bold">
+          <i class="fa fa-cabinet main-credential-icon"></i> {{ syncroMSPModel?.Title }}
+        </span>
+      </h2>
+    </header>
+
+    <div class="tabbable tabs-right mx-3">
+      <ul class="nav nav-tabs">
+        <li class="nav-item">
+          <a (click)="getSetting()" class="nav-link active" href="#tab-setting" data-toggle="tab">{{ syncroMSPModel.Tabs[0].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getImportCustomerSetting()" [ngClass]="{'disabled': !configurationFilled}" class="nav-link" href="#tab-import-customers" data-toggle="tab">{{ syncroMSPModel.Tabs[1].Title }}</a>
+        </li>
+
+        <li class="nav-item">
+          <a (click)="getDeviceTypeMappings()" [ngClass]="{'disabled': !configurationFilled}" class="nav-link" href="#tab-device-type-mappings" data-toggle="tab">{{ syncroMSPModel.Tabs[2].Title }}</a>
+        </li>
+        <li class="nav-item">
+          <a (click)="getImportDevicesSettings()" [ngClass]="{'disabled': !configurationFilled}" class="nav-link" href="#tab-imoprt-devices" data-toggle="tab">{{ syncroMSPModel.Tabs[3].Title }}</a>
+        </li>
+      </ul>
+
+      <div class="tab-content space-mobile-remove">
+
+        <div class="tab-pane btn-eye active show" id="tab-setting">
+          <div *ngIf="!this.configurationFilled" class="row mb-3">
+            <div class="col-12">
+              <p-message severity="info" text="{{'langPleasesavethistabtocontinue' | _translate }}"></p-message>
+            </div>
+          </div>
+
+          <form name="form" (ngSubmit)="onSubmit()" [formGroup]="syncroMSPForm">
+            <div class="row mt-4">
+              <div class="col-8">
+                <div class="row">
+                  <div class="col">
+                    <p-inputSwitch formControlName="syncroMSPEnable"></p-inputSwitch>
+                    <label class="label ml-3" style="position: relative; bottom: 6px;">{{ syncroMSPModel.SyncroMSPEnable.Title }}</label>
+                  </div>
+                  <div class="col">
+                    <p-inputSwitch formControlName="syncroMSPClientCreate"></p-inputSwitch>
+                    <label class="label ml-3" style="position: relative; bottom: 6px;">{{ syncroMSPModel.SyncroMSPClientCreate.Title }}</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ syncroMSPModel.SyncroMSPServer.Title }}</label>
+                  <input formControlName="syncroMSPServer" type="text" class="form-control" name="syncroMSPServer" placeholder="{{ syncroMSPModel.SyncroMSPServer.Placeholder }}">
+                  <div *ngIf="syncroMSPServer.invalid && (syncroMSPServer.dirty || syncroMSPServer.touched)">
+                    <div class="text-danger" *ngIf="syncroMSPServer.errors.maxlength">
+                      {{'langPleaseprovideserver' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ syncroMSPModel.SyncroMSPAPIKey.Title }}</label>
+                  <input formControlName="syncroMSPAPIKey" type="text" class="form-control" name="syncroMSPAPIKey" placeholder="{{ syncroMSPModel.SyncroMSPAPIKey.Placeholder }}">
+                  <div *ngIf="syncroMSPAPIKey.invalid && (syncroMSPAPIKey.dirty || syncroMSPAPIKey.touched)">
+                    <div class="text-danger" *ngIf="syncroMSPAPIKey.errors.maxlength">
+                      {{'langPleaseprovideapikey' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label for="user" class="label">{{ syncroMSPModel.SyncroMSPDefaultContactType.Title }}</label>
+                  <div class="form-group">
+                    <p-dropdown formControlName="syncroMSPDefaultContactType"
+                                [options]="defaultContactTypeOptions" filter="true"
+                                class="form-control-select select-type">
+                    </p-dropdown>
+                  </div>
+                  <div *ngIf="syncroMSPDefaultContactType.invalid && (syncroMSPDefaultContactType.dirty || syncroMSPDefaultContactType.touched)">
+                    <div class="text-danger" *ngIf="syncroMSPDefaultContactType.errors.maxlength">
+                      {{'langPleaseprovidedefaultcontacttype' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <p-inputSwitch formControlName="syncroMSPUpdateCompanyName"></p-inputSwitch>
+                  <label class="label ml-3" style="position: relative; bottom: 6px;">{{ syncroMSPModel.SyncroMSPUpdateCompanyName.Title }}</label>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="form-group">
+                  <p-inputSwitch formControlName="syncroMSPUpdateCompanySites"></p-inputSwitch>
+                  <label class="label ml-3" style="position: relative; bottom: 6px;">{{ syncroMSPModel.SyncroMSPUpdateCompanySites.Title }}</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="row mt-4">
+              <div class="col-12 text-right">
+                <button class="btn btn-primary btn-fab ml-2" type="button" (click)="testSetting()" [disabled]="syncroMSPAPIKey.invalid || syncroMSPServer.invalid">{{'langtest' | _translate }} {{'langSyncroMSP' | _translate }}</button>
+                <button class="btn btn-primary btn-fab ml-2" type="submit" [disabled]="!syncroMSPForm.valid">{{'langUpdateSettings' | _translate }}</button>
+              </div>
+            </div>
+
+          </form>
+        </div>
+        <div class="tab-pane btn-eye" id="tab-import-customers">
+          <div *ngIf="syncroMSPImportCustomerModel">
+            <div class="row mt-4">
+              <div class="col-12">
+                <button class="btn btn-primary btn-fab" type="button" (click)="loadCustomerList()">{{'langLoadSyncroMSPCustomerList' | _translate }}</button>
+                <button class="btn btn-primary btn-fab ml-2" type="button" (click)="checkAll()">{{'langCheckAll' | _translate }}</button>
+                <button class="btn btn-primary btn-fab ml-2" type="button" (click)="unCheckAll()">{{'langUncheckAll' | _translate }}</button>
+                <button class="btn btn-danger btn-fab ml-2" type="button" (click)="importCustomers()">{{'langImportCustomers' | _translate }}</button>
+                <div class="col-12 ml-0" style="padding-left:0px">
+                  <b [innerHTML]="loadCustomerListResponseNote"></b><br />
+                  <i [innerHTML]="loadCustomerListResponse"></i>
+                </div>
+
+              </div>
+            </div>
+            <div class="row mt-4">
+              <div class="col-12 ml-0">
+                <i><b>{{'langThisprocesswillimportCustomerscontactsaddresses' | _translate }}</b></i>
+              </div>
+            </div>
+            <div class="row mt-4" *ngIf="syncroMSPImportCustomerModel">
+              <div class="form-row col-12">
+                <div class="form-group col-md-5">
+                  <label>{{syncroMSPImportCustomerModel.CustomerDisplayType.Title}}</label>
+                  <select (change)="displayCustomer($event,false)" [(ngModel)]="syncroMSPImportCustomerModel.CustomerDisplayType.Value" class="form-control">
+                    <option *ngFor="let d of syncroMSPImportCustomerModel.CustomerDisplayType.Options[0].RadioOptions"
+                            [value]="d.Value">
+                      {{d.text}}
+                    </option>
+                  </select>
+                </div>
+                <div class="form-group col-md-3">
+                  <label>{{syncroMSPImportCustomerModel.CustomerFilterType.Title}}</label>
+                  <select (change)="displayCustomer($event,true)"
+                          [(ngModel)]="syncroMSPImportCustomerModel.CustomerFilterType.Value" class="form-control">
+                    <option *ngFor="let d of syncroMSPImportCustomerModel.CustomerFilterType.Options[0].RadioOptions"
+                            [value]="d.Value">
+                      {{d.text}}
+                    </option>
+                  </select>
+                </div>
+                <div class="form-group col-md-4">
+                  <label>{{syncroMSPImportCustomerModel.CustomerFilterValue.Title}}</label>
+                  <input (keyup)="filerCustomers()"
+                         [(ngModel)]="syncroMSPImportCustomerModel.CustomerFilterValue.Text" type="text" class="form-control"
+                         placeholder="{{'langEnter' | _translate }} {{'langCompanyName' | _translate }}">
+                </div>
+              </div>
+            </div>
+            <div class="row" *ngIf="syncroMSPImportCustomerModel">
+              <div class="col-12 ml-0">
+                <table style="width:100%">
+                  <tr *ngFor="let list of customerList;let i=index">
+                    <td *ngFor="let item of list;let y=index" style="padding-bottom:8px" valign="top">
+                      <div class="form-check" *ngIf="!item.Exists">
+                        <input *ngIf="item.ProcessStatus == ''"
+                               (change)="onCompanyCheck($event,item)"
+                               [checked]="item.Selected"
+                               class="form-check-input"
+                               id="{{item.ID}}"
+                               [ngClass]="{'disabled': item.ProcessStatus == 'COMPLETED'}"
+                               type="checkbox"
+                               value="{{item.ForeignClientID}}">
+
+
+
+                        <i *ngIf="item.ProcessStatus == 'COMPLETED' && item.Error == ''" class="fa fa-check form-check-input success">&nbsp;</i>
+                        <i *ngIf="item.ProcessStatus == 'COMPLETED' && item.Error != ''" class="fas fa-times form-check-input danger" style="margin-bottom:0px !important">&nbsp;</i>
+
+                        <div *ngIf="item.ProcessStatus == 'STARTED'" class="spinner-border spinner-border-sm" style="top:4px !important;left:0px !important" role="status">
+                          <span class="sr-only">{{'langLoading' | _translate }}...</span>
+                        </div>
+
+                        <label class="form-check-label" for="{{item.ID}}">
+                          {{item.ForeignClientName}}
+                        </label>
+                      </div>
+                      <div *ngIf="item.Exists">
+                        <img src="assets/icon/favicon-32x32.png" width="12" height="12" border="0">
+                        <a target="_blank" routerLink="/app/companies/{{item.ClientID}}">
+                          {{item.ForeignClientName}}
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                </table>
+
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="tab-pane btn-eye" id="tab-device-type-mappings">
+          <table *ngIf="syncroMSPDeviceTypeMappingModel" class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>
+                  {{'langSyncroMSP' | _translate }} {{'langType' | _translate }}
+                </th>
+                <th>
+                  {{'langPortal' | _translate }} {{'langDevice' | _translate }} {{'langType' | _translate }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of syncroMSPDeviceTypeMappingModel.ForeignTypes">
+                <td>{{ item.ForeignType }}</td>
+                <td>
+                  <select (change)="deviceTypeMappingChange($event,item)" class="form-control" [(ngModel)]="item.DeviceTypeID" [name]="item.ForeignTypeID">
+                    <option *ngFor="let d of deviceTypeOptions" [value]="d.value">{{d.label}}</option>
+                  </select>
+
+                </td>
+              </tr>
+              <tr *ngIf="syncroMSPDeviceTypeMappingModel.ForeignTypes.length == 0">
+                <td colspan="2" class="text-center"> No Data</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tab-pane btn-eye" id="tab-imoprt-devices">
+          <div *ngIf="syncroMSPImportDevicesSettingsModel">
+            <div class="row">
+              <div class="col-12">
+                <div class="form-group">
+                  <p-inputSwitch  [(ngModel)]="deletePortalDevicesNoLongerInsyncroMSP"
+                                 (onChange)="onDeletePortalDevicesNoLongerInsyncroMspChange($event)">
+                  </p-inputSwitch>
+                  <label class="label ml-3" style="position: relative; bottom: 6px;">
+                    {{'langDeletePortalDevicesnolongerinsyncroMSP' | _translate }}
+                  </label>
+                </div>
+              </div>
+              </div>
+              <div class="col-12">
+                <button [disabled]="selectedDeviceImporCount > 0" class="btn btn-primary btn-fab" type="button" (click)="getMappedCompanies()">{{'langImport' | _translate }} {{'langObjectDevices' | _translate }}</button>
+              </div>
+              <div class="col-12">
+                <a target="_blank" href="{{syncroMSPImportDevicesSettingsModel.KBURL}}">{{syncroMSPImportDevicesSettingsModel.KBTitle}}</a>
+              </div>
+              <div class="col-12 mt-3">
+                <table *ngIf="syncroMSPMappedCompaniesModel != null" class="table table-bordered table-striped">
+                  <thead>
+                    <tr>
+                      <th>
+                        {{syncroMSPMappedCompaniesModel.Title}}
+                      </th>
+                      <th style="width:100px">
+
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let item of selectedDeviceImportList">
+                      <td>{{ item.ClientName }}</td>
+                      <td *ngIf="item.DevicesImported">
+                        <span class="text-success">{{'langSuccess' | _translate }}</span>
+                      </td>
+                      <td style="width:100px;text-align:center" *ngIf="!item.DevicesImported">
+                        <span class="spinner"><i class="fa fa-spinner fa-spin" *ngIf="item.Message == ''"></i></span>
+                        <span class="text-danger" *ngIf="item.Message != ''">{{item.Message}}</span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<iframe-modal #iframeModal></iframe-modal>

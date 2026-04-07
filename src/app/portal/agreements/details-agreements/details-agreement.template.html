@@ -1,0 +1,617 @@
+<div class="row">
+  <div class="col-12">
+    <breadcrumb *ngIf="agreement" [breadcrumb]="agreement?.Breadcrumb"
+                [objects]="objectsToBreadcrumb"
+                [selectedObject]="AggrementID"
+                (changeObjectEvent)="sharedService.onChangeObject('agreements', this.ClientID, $event)">
+    </breadcrumb>
+  </div>
+  <div class="col-2">
+    <span *ngIf="agreement?.ForeignType == 'CW' && current_user?.CW == 'on' && agreement?.cw_url" class="float-right stting-icn" style="margin-top:-7px">
+      <a target="_blank" href="{{agreement?.cw_url}}">{{'langConnectWiseManage' | _translate }}</a>
+    </span>
+  </div>
+</div>
+
+<div class="widget" widget>
+  <header class="mb-3 overflowDropdown" *ngIf="isError && accessDeniedResponse == null">
+    <h2 class="text-danger" [innerHTML]="errorMessage"></h2>
+  </header>
+  <div class="widget-body" *ngIf="isError && accessDeniedResponse != null">
+    <access-denied [accessDeniedResponse]="accessDeniedResponse"></access-denied>
+  </div>
+  <div class="widget-body" *ngIf="!isError">
+    <div class="row" *ngIf="agreement && agreement.AlertActive">
+      <div class="col-12">
+        <div class="alert alert-danger bg-red text-white h6" [innerHTML]="agreement?.AlertActive"></div>
+      </div>
+    </div>
+    <div class="row m-auto">
+      <header class="col-12 mb-3 overflowDropdown">
+        <div class="widget-controls head_btn_group">
+          <button class="btn btn-secondary hide-mb" *ngIf="agreement?.EditPermissions" (click)="editModal()">
+            <i class="fa fa-edit"></i>
+            {{'langEdit' | _translate }}
+          </button> &nbsp;
+          <button class="btn btn-danger btn-fab hide-mb" *ngIf="agreement?.DelPermissions"
+                  (click)="deleteAgreement(agreement)">
+            <i class="far fa-trash"></i>
+            {{'langDelete' | _translate }}
+          </button> &nbsp;
+
+          <portal-details-options [permissions]="current_user" [options]="options" [CloneObjectID]="AggrementID" [CloneName]="agreement?.Name"
+                                  [CloneObjectType]="'Agreement'" [CloneTypeID]="agreement?.AgreementTypeID" [isReview]="true" (review)="onReview(AggrementID,ClientID,'Agreement',null,agreement?.FollowUpBy,agreement?.FollowUpDate)"
+                                  (edit)="editModal()" (delete)="deleteAgreement(agreement)" (accessList)="accessList(agreement, $event)">
+          </portal-details-options>
+
+        </div>
+        <h2>
+          <div class="fw-semi-bold">
+            <div class="head-lockicn">
+              <i class='fas fa-file-certificate ng-star-inserted'></i>
+            </div>
+            <span class="">&nbsp;{{agreement?.Title}}</span>
+            <h4 class="sub-heading">
+              {{agreement?.Description | usescapeHTML }}
+            </h4>
+          </div>
+        </h2>
+        <app-add-tags *ngIf="agreement"
+                      itemType="agreement"
+                      [itemId]="agreement?.AgreementID"
+                      [(tags)]="agreement.ObjectTagInstances">
+        </app-add-tags>
+      </header>
+    </div>
+
+    <div class="tabbable tabs-right">
+      <ng-container *ngIf="agreement && agreement.Tabs && templateTabs">
+
+        <mobile-tab-selector [tabs]="agreement.Tabs"
+                             [isDetailTab]="true"
+                             [templateTabs]="templateTabs">
+        </mobile-tab-selector>
+      </ng-container>
+      <ul id="tabs33" class="nav nav-tabs d-none d-lg-flex">
+        <li class="nav-item">
+          <a class="nav-link active" id="tab-General-detail" href="#tab-General" data-toggle="tab">{{'langGeneral' | _translate }}</a>
+        </li>
+        <ng-container *ngFor="let template of templateTabs">
+          <li *ngIf="template.ShowInSeperateTab" class="nav-item" (click)="templateTab(template);">
+            <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-CustomTemplate-{{ template.TabID }}" data-toggle="tab">{{template.TabName}} <span *ngIf="template.Count > 1">({{ template.Count }})</span></a>
+          </li>
+        </ng-container>
+        <ng-container *ngFor="let template of agreement?.Tabs">
+          <li class="nav-item" *ngIf="template.TabType!='Templates' && template.TabName !='Drawings' && template.TabName!='Template Relationships' && template.TabName !='Detailed Notes' && template.TabName !='Sheets' && template.TabType!='CustomFields' && template.TabName != 'Forms' && template.TabName != 'Relationships'"
+              (click)="onTabClick(template)">
+            <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-{{template.TabName}}" data-toggle="tab">{{ template.TabName | tabName }} <span *ngIf="template.Count > 0">({{ template.Count }})</span></a>
+          </li>
+          <ng-container *ngIf="template.TabName=='Relationships'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-{{template.TabName}}" data-toggle="tab">{{ 'langRelationships' | _translate | tabName }}<span *ngIf="template.Count > 0">({{ template.Count }})</span></a>
+            </li>
+          </ng-container>
+          <ng-container *ngIf="template.TabName=='Forms'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-{{template.TabName}}" data-toggle="tab">{{template.TabName}} <span>({{ template.Count }})</span></a>
+            </li>
+          </ng-container>
+          <ng-container *ngIf="template.TabName=='Sheets' || template.TabName=='Drawings'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-{{template.TabName}}" data-toggle="tab">{{template.TabName}}<span *ngIf="template.Count > 0">({{ template.Count }})</span></a>
+
+            </li>
+          </ng-container>
+          <ng-container *ngIf="template.TabName=='Detailed Notes'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a [id]="utilities.getTabNameIdentifier(template,true)" class="nav-link" href="#tab-detailed-notes" data-toggle="tab">{{template.TabName}} <span>({{ template.Count }})</span></a>
+            </li>
+          </ng-container>
+          <ng-container *ngIf="template.TabName=='Template Relationships'">
+            <li class="nav-item" (click)="onTabClick(template)">
+              <a class="nav-link" href="#tab-template-relationships" data-toggle="tab">{{template.TabName}} <span>({{ template.Count }})</span></a>
+            </li>
+          </ng-container>
+        </ng-container>
+      </ul>
+      <div id="tabs34c" class="tab-content">
+        <div class="tab-pane active show" id="tab-General">
+          <div class="row">
+            <div class="col-lg-4 col-md-4 col-sm-12">
+              <div class="row">
+                <ul class="news-list stretchable">
+                  <li *ngIf="agreement?.Vendor">
+                    <span class="icon bg-dark text-white">
+                      <i class="fa fa-contact">
+                      </i>
+                    </span>
+                    <div class="news-item-info">
+                      <h6 class="name m-0 mb-1">{{'langlangVendor' | _translate }}</h6>
+                      <p class="fs-mini mb-0" *ngIf="agreement?.Vendor"> {{agreement?.Vendor}}</p>
+                    </div>
+                  </li>
+                  <li *ngIf="agreement?.ContactName">
+                    <span class="icon bg-dark text-white">
+                      <i class="fa fa-pencil"></i>
+                    </span>
+                    <div class="news-item-info">
+                      <h6 class="name m-0 mb-1">{{'langAssignedContact' | _translate }}</h6>
+                      <p class="fs-mini mb-0" *ngIf="agreement?.ContactName">
+                        <a href="javascript:void(0)" (click)="getContact(agreement?.ContactID)">
+                          {{agreement?.ContactName}}
+                        </a>
+                      </p>
+                    </div>
+                  </li>
+                  <li *ngIf="agreement?.serialNumber">
+                    <span class="icon bg-dark text-white">
+                      <i class="fas fa-file-certificate">
+                      </i>
+                    </span>
+                    <div class="news-item-info">
+                      <h6 class="name m-0 mb-1">{{'langSerial' | _translate }}</h6>
+                      <p class="fs-mini mb-0" *ngIf="agreement?.serialNumber"> {{agreement?.serialNumber}}</p>
+                    </div>
+                  </li>
+                  <file-list-item *ngIf="!agreement?.FileDeleted && agreement?.FileName"
+                                  [object]="agreement"
+                                  [documentOpenLink]="documentOpenLink"
+                                  (downloadFileEvent)="downloadFile($event)"
+                                  (navigateToO365Event)="navigateToO365Event($event)">
+                  </file-list-item>
+                </ul>
+              </div>
+            </div>
+
+            <div class="col-lg-4 col-md-4 col-sm-12">
+              <div class="row">
+                <ul class="news-list stretchable">
+                  <li *ngIf="agreement?.IssueDate">
+                    <span class="icon bg-dark text-white">
+                      <i class="fa fa-calendar">
+                      </i>
+                    </span>
+                    <div class="news-item-info">
+                      <h6 class="name m-0 mb-1">{{'langDateIssued' | _translate }}</h6>
+                      <p class="fs-mini mb-0" *ngIf="agreement?.IssueDate">
+                        {{ moment(agreement?.IssueDate).format(dateFormatForMoment) }}
+                      </p>
+                    </div>
+                  </li>
+                  <li *ngIf="agreement?.ExpireDate">
+                    <span class="icon bg-dark text-white">
+                      <i class="fa fa-warning">
+                      </i>
+                    </span>
+                    <div class="news-item-info">
+                      <h6 class="name m-0 mb-1">{{'langExpires' | _translate }}</h6>
+                      <p *ngIf="agreement?.ExpireDate" [ngClass]="this.sharedService.isExpiringFrequency(this.agreement.ExpireDate,this.agreement.ExpiringFrequency,'Agreement') ? 'fs-mini mb-0 text-danger' : 'fs-mini mb-0'">
+                        {{ moment(agreement?.ExpireDate).format(dateFormatForMoment) }}
+                      </p>
+                    </div>
+                  </li>
+                  <li *ngIf="agreement?.InstallDate">
+                    <span class="icon bg-dark text-white">
+                      <i class="fa fa-calendar">
+                      </i>
+                    </span>
+                    <div class="news-item-info">
+                      <h6 class="name m-0 mb-1">{{'langInstallDate' | _translate }}</h6>
+                      <p class="fs-mini mb-0" *ngIf="agreement?.InstallDate">
+                        {{ moment(agreement?.InstallDate).format(dateFormatForMoment) }}
+                      </p>
+                    </div>
+                  </li>
+
+                  <li *ngIf="showFileRevisions">
+                    <a href="javascript: void(0)" (click)="getImgRevisions()">
+                      <span class="icon bg-dark text-white">
+                        <i class="fa fa-rotate-left">
+                        </i>
+                      </span>
+                      <div class="news-item-info">
+                        <h6 class="name m-0 mb-1 mt-2">({{'langRevisions' | _translate }})</h6>
+                      </div>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="col-lg-4 col-md-4 col-sm-12">
+              <div class="row">
+                <ul class="news-list stretchable">
+                  <li *ngIf="agreement?.Number">
+                    <span class="icon bg-dark text-white">
+                      <i class="fa fa-pencil">
+                      </i>
+                    </span>
+                    <div class="news-item-info">
+                      <h6 class="name m-0 mb-1">{{'langLicenseCount' | _translate }}</h6>
+                      <p class="fs-mini mb-0" *ngIf="agreement?.Number"> {{agreement?.Number}}</p>
+                    </div>
+                  </li>
+                  <li *ngIf="agreement?.Consumed != null && agreement?.Consumed != ''">
+                    <span class="icon bg-dark text-white">
+                      <i class="fa fa-pencil">
+                      </i>
+                    </span>
+                    <div class="news-item-info">
+                      <h6 class="name m-0 mb-1">{{'langConsumedLicenses' | _translate }}</h6>
+                      <p class="fs-mini mb-0" *ngIf="agreement?.Consumed != null && agreement?.Consumed != ''"> {{agreement?.Consumed}}</p>
+                    </div>
+                  </li>
+                  <li *ngIf="agreement?.UnUsed != null && agreement?.UnUsed != ''">
+                    <span class="icon bg-dark text-white">
+                      <i class="fa fa-pencil">
+                      </i>
+                    </span>
+                    <div class="news-item-info">
+                      <h6 class="name m-0 mb-1">{{'langUnusedLicenses' | _translate }}</h6>
+                      <p class="fs-mini mb-0" *ngIf="agreement?.UnUsed != null && agreement?.UnUsed != ''"> {{agreement?.UnUsed}}</p>
+                    </div>
+                  </li>
+
+                  <li *ngIf="agreement?.Cost">
+                    <span class="icon bg-dark text-white">
+                      <i class="fa fa-money">
+                      </i>
+                    </span>
+                    <div class="news-item-info">
+                      <h6 class="name m-0 mb-1">{{'langCostPerLicense' | _translate }}</h6>
+                      <p class="fs-mini mb-0" *ngIf="agreement?.Cost"> {{agreement?.Cost}}</p>
+                    </div>
+                  </li>
+                  <li *ngIf="agreement?.PurchasePrice">
+                    <span class="icon bg-dark text-white">
+                      <i class="fa fa-money">
+                      </i>
+                    </span>
+                    <div class="news-item-info">
+                      <h6 class="name m-0 mb-1">{{'langPurchasePrice' | _translate }}</h6>
+                      <p class="fs-mini mb-0" *ngIf="agreement?.PurchasePrice"> {{agreement?.PurchasePrice}}</p>
+                    </div>
+                  </li>
+                  <li *ngIf="agreement?.SalePrice">
+                    <span class="icon bg-dark text-white">
+                      <i class="fa fa-money">
+                      </i>
+                    </span>
+                    <div class="news-item-info">
+                      <h6 class="name m-0 mb-1">{{'langSalePrice' | _translate }}</h6>
+                      <p class="fs-mini mb-0" *ngIf="agreement?.SalePrice"> {{agreement?.SalePrice}}</p>
+                    </div>
+                  </li>
+
+                </ul>
+              </div>
+            </div>
+            <div *ngIf="displayFileRevisions" style="margin-top: 15px;" class="news-list stretchable col-12">
+              <table style="width:100%">
+                <tbody>
+                  <tr *ngFor="let file of FileRevisions ">
+                    <td>
+                      <span (click)="confirmRestoreFile(file)" style="cursor:pointer" class="icon bg-dark text-white">
+                        <i title="Restore" class="fa fa-undo"></i>
+                      </span>
+                      <span class="icon bg-dark text-white ml-2">
+                        <i class="fa fa-download"></i>
+                      </span>
+                      <a *ngIf="file.o365editorCoreLink"
+                         href="javascript:void(0)"
+                         class="o365-link"
+                         (click)="openSelectionModal(file)">
+                        <img src="/portal3/img/o365.ico"
+                             class="file-image mx-1">
+                      </a>
+                      <a (click)="openSelectionModal(file)" href="javascript:void(0)">
+                        <img src="{{file?.FileIcon}}">
+                        {{file.FileName}}
+                      </a>
+                    </td>
+                    <td>{{ file?.SubmitBy }}</td>
+                    <td>{{ file?.SubmitDate }}</td>
+                    <td>{{ file?.SubmitTime }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="col-12 mt-2">
+              <ng-container *ngIf="utilities.shouldDisplayRelationships(current_user)">
+                <relationship-table [title]="'Related Accounts'" [relations]="accountRelations"></relationship-table>
+                <relationship-table [title]="'Related Agreements'" [relations]="agreementRelations"></relationship-table>
+                <relationship-table [title]="'Related Companies'" [relations]="companyRelations"></relationship-table>
+                <relationship-table [title]="'Related Contacts'" [relations]="contactRelation"></relationship-table>
+                <relationship-table [title]="'Related Configurations'" [relations]="configObjectRelations"></relationship-table>
+                <relationship-table [title]="'Related Documents'" [relations]="documentRelation"></relationship-table>
+                <relationship-table [title]="'Related KBs'" [relations]="kbRelation"></relationship-table>
+                <relationship-table [title]="'Related Facilities'" [relations]="facilityRelation"></relationship-table>
+                <relationship-table [title]="'Related Networks'" [relations]="ipNetworkRelation"></relationship-table>
+                <relationship-table [title]="'Related Devices'" [relations]="deviceRelation"></relationship-table>
+                <relationship-table [title]="'Related Sites'" [relations]="siteRelation"></relationship-table>
+                <relationship-table [title]="'Related Cabinets'" [relations]="cabinetRelation"></relationship-table>
+              </ng-container>
+            </div>
+
+            <div class="col-lg-12 mt-5 fr-view" *ngIf="agreement?.Notes">
+              <h3>
+                <i>
+                  {{'langNotes' | _translate }}
+                </i>
+              </h3>
+
+              <div class="mt-3" [innerHTML]="renderMarkdownToHtml(agreement?.Notes) | links:'newTab' | safeHtml | codeCopy | fullscreenImages | linksTitle"></div>
+              <div class="notes-revision" *ngIf="showRevision">
+                <!--<hr>
+      <select name="notes" (change)="onChange($event.target.value)">
+        <option value="">Select a revision</option>
+        <option *ngFor="let revision of notes?.NotesRevisions; let i = index" [value]="revision.RevisionText">
+          {{ revision.SubmitDate }} - {{ revision.SubmitTime }} - {{ revision.Name }} -
+          {{ revision.RevisionType }}
+        </option>
+      </select>
+      <div *ngIf="showRevisedText" class="mt-3" [innerHTML]="revisedText"></div>-->
+                <note-revisions (_emitter)="refreshRestoredNote($event)" [notes]="notes"
+                                [dateFormatForMoment]="dateFormatForMoment"
+                                [itemId]="agreement.AggrementID"
+                                [itemType]="'Agreement'" #noteRevisions></note-revisions>
+              </div>
+            </div>
+            <div class="col-md-12 mt-4" *ngIf="current_user?.DisplayAdditionalCredentialsInGeneralTab==true && (credentialValue && credentialValue.LocalCredentials && credentialValue.LocalCredentials.length>0) || (credentialValue && credentialValue.grouped && credentialValue.grouped.length>0 )">
+              <credentials-view-tab #credentialViewTab
+                                    [objResponse]="agreement"
+                                    [credentials]="credentialValue"
+                                    [currentUser]="current_user"
+                                    itemType="Agreement"
+                                    [itemId]="agreement?.AgreementID"
+                                    [clientId]="agreement?.ClientID">
+              </credentials-view-tab>
+            </div>
+            <div class="col-md-12" style="text-align:right">
+              <a *ngIf="agreement?.NotesRevisionCount > 0" (click)="getRevisions()" href="javascript:void(0)">
+                <i class="fa fa-lg fa-fw fa-history" aria-hidden="true"></i>
+                <i>{{'langRevisions' | _translate }}</i>
+              </a>
+            </div>
+
+          </div>
+
+            <ng-container *ngFor="let template of templateTabs">
+              <div *ngIf="template.ShowInGeneralTab">
+                <custom-template ShowInGeneralTab="true"
+                                 [templateId]="template.TabID"
+                                 [type]="'Agreement'"
+                                 [Id]="AggrementID"
+                                 [clientId]="agreement?.ClientID"
+                                 [displayType]="'view'"
+                                 (navigateToO365Event)="navigateToO365Event($event)"
+                                 (toogleClickEvent)="toogleClickEvent(template)"
+                                 [activeTabName]="template.TabName"
+                                 [activeTabId]="template.TabID">
+                </custom-template>
+              </div>
+            </ng-container>
+            
+          </div>
+        <div class="tab-pane" id="tab-Relationships">
+          <div *ngIf="relationshipInfo.length > 0" class="col-12 pl-0 mb-3">
+            <button class="btn btn-primary btn-fab"
+                    (click)="showDiagram()">
+              {{'langViewDiagram' | _translate }}
+            </button>
+          </div>
+          <div class="row text-center" *ngIf="relationshipInfo.length == 0">
+            {{'langNoData' | _translate }}
+          </div>
+          <relationship-table [title]="'Related Accounts'" [relations]="accountRelations"></relationship-table>
+          <relationship-table [title]="'Related Agreements'" [relations]="agreementRelations"></relationship-table>
+          <relationship-table [title]="'Related Companies'" [relations]="companyRelations"></relationship-table>
+          <relationship-table [title]="'Related Contacts'" [relations]="contactRelation"></relationship-table>
+          <relationship-table [title]="'Related Configurations'" [relations]="configObjectRelations"></relationship-table>
+          <relationship-table [title]="'Related Documents'" [relations]="documentRelation"></relationship-table>
+          <relationship-table [title]="'Related KBs'" [relations]="kbRelation"></relationship-table>
+          <relationship-table [title]="'Related Facilities'" [relations]="facilityRelation"></relationship-table>
+          <relationship-table [title]="'Related Networks'" [relations]="ipNetworkRelation"></relationship-table>
+          <relationship-table [title]="'Related Devices'" [relations]="deviceRelation"></relationship-table>
+          <relationship-table [title]="'Related Sites'" [relations]="siteRelation"></relationship-table>
+          <relationship-table [title]="'Related Cabinets'" [relations]="cabinetRelation"></relationship-table>
+        </div>
+        <div class="tab-pane" id="tab-Folders">
+          <div class="row">
+            <div class="col-12">
+              <p class="text-right"><a (click)="expandAll()">({{showDiv ? 'Hide' : 'Expand'}} {{'langAll' | _translate }} {{'langFolders' | _translate }})</a></p>
+              <div class="card col-12 border" *ngFor="let folder of folderValue?.Folders; let i = index">
+                <div class="card-header row">
+                  <div class="col-12">
+                    <div class="row justify-content-between m-0 ">
+                      <h3 class="d-inline-block pr-3 col-12">
+                        <a href="javascript:void(0)" (click)="setFolderTab('list')" class="mr-2">
+                          <i class="fa fa-list"></i>
+                        </a>
+                        <a class="mr-2"
+                           href="{{baseURL}}/portal3/ajax-updates/?rID=DownloadFolderObject&ClientID={{ClientID}}&ItemID={{AggrementID}}&ItemType=Agreement&FolderID={{folder.FolderID}}"
+                           target="_blank">
+                          <i class="fa fa-download"></i>
+                        </a>
+                        <a href="javascript:void(0)" (click)="setFolderTab('gallery');fetchFolderGallery(folder)"
+                           class="mr-2" *ngIf="folder.FileCountImage">
+                          <i class="fa fa-picture-o"></i>
+                        </a>
+                        {{folder.Name}}
+                        &nbsp;
+                        <small>
+                          <a [id]="i" (click)="expandSingle(i)">({{folder.Files.length}}) {{'langFiles' | _translate }} </a>
+                        </small>
+                        <span class="pull-right word-break">{{folder.Description}}</span>
+                      </h3>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div [id]="'name_'+i" class="col-12 folder-list justify-content-between p-3"
+                       [style.display]="(showDiv == true) ? 'block' : 'none'">
+                    <ng-container *ngIf="activeFolderTab === 'list'">
+                      <files-table [folder]="folder"
+                                   [dateFormatForMoment]="dateFormatForMoment"
+                                   (navigateToO365Event)="navigateToO365Event($event)">
+                      </files-table>
+                    </ng-container>
+                    <ng-container *ngIf="activeFolderTab === 'gallery'">
+                      <div class="gallery" *ngIf="folder.gallery">
+                        <app-gallery [gallery]="folder.gallery"></app-gallery>
+                      </div>
+                    </ng-container>
+                    <div class="text-center" *ngIf="folder?.Files?.length==0">{{'langNoData' | _translate }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tab-pane" id="tab-Interaction">
+          <interaction-view [interactions]="interactions"
+                            [dateFormatForMoment]="dateFormatForMoment"
+                            [followupByName]="agreement?.FollowupByName"
+                            [followupByDate]="agreement?.FollowUpDate">
+          </interaction-view>
+        </div>
+        <div *ngIf="canShowCredentialTab(agreement?.Tabs)" class="tab-pane" id="tab-Credentials">
+          <credentials-view-tab #credentialViewTab
+                                [objResponse]="agreement"
+                                [credentials]="credentialValue"
+                                [currentUser]="current_user"
+                                itemType="Agreement"
+                                [itemId]="agreement?.AgreementID"
+                                [clientId]="agreement?.ClientID">
+          </credentials-view-tab>
+        </div>
+        <div class="tab-pane" id="tab-Logs">
+          <div class="row">
+            <div class="col-12">
+              <div class="row justify-content-between m-0 mb-3">
+                <h2><i class="fa fa-reorder"></i>{{'langLogs' | _translate }}</h2>
+              </div>
+            </div>
+            <div class="col-12 table-responsive">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>{{'langDateTime' | _translate }}</th>
+                    <th>{{'langChangedBy' | _translate }}</th>
+                    <th>{{'langStatus' | _translate }}</th>
+                    <th>{{'langNotes' | _translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let log of logs?.Logs">
+                    <td>{{ moment(log.InUseDateTime).format(dateFormatForMoment) }} {{ log.InUseDateTime | date: "HH:mm:ss a" }}</td>
+                    <td>{{log.InoutUser}}</td>
+                    <td>{{log.Inout}}</td>
+                    <td>{{log.Notes}}</td>
+                  </tr>
+                  <tr *ngIf="logs?.Logs.length == 0">
+                    <td colspan="4" class="text-center">{{'langNoData' | _translate }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="tab-Changes">
+          <changes [changeInfo]="changeInfo"></changes>
+        </div>
+
+        <div class="tab-pane"
+             id="tab-ConnectWise">
+          <connectwise-view [connectWiseInfo]="agreement?.JSON_INFO_ConnectWise"
+                            [dateFormatForMoment]="dateFormatForMoment">
+          </connectwise-view>
+        </div>
+
+        <ng-container *ngFor="let template of templateTabs">
+          <div class="tab-pane" id="tab-CustomTemplate-{{ template.TabID }}">
+            <custom-template [templateId]="template.TabID"
+                             [type]="'Agreement'"
+                             [Id]="agreement?.AgreementID"
+                             [clientId]="agreement?.ClientID"
+                             [displayType]="'view'"
+                             (navigateToO365Event)="navigateToO365Event($event)"
+                             [activeTabId]="activeTabId"
+                              (toogleClickEvent)="toogleClickEvent(template)"
+                             [activeTabName]="activeTabName">
+            </custom-template>
+          </div>
+        </ng-container>
+        <div class="tab-pane" id="tab-Forms">
+          <div *ngIf="relatedForms && relatedForms?.Forms.length > 0">
+            <related-forms-table [dateFormatForMoment]="dateFormatForMoment"
+                                 [this.ClientID]="this.ClientID"
+                                 [relatedForms]="relatedForms.Forms"></related-forms-table>
+          </div>
+
+        </div>
+        <div class="tab-pane" id="tab-Sheets">
+          <app-object-sheets *ngIf="isSheetTab"
+                             [item]="agreement"
+                             [itemId]="agreement.AgreementID"
+                             [dateFormatForMoment]="dateFormatForMoment"
+                             itemType="Agreement"
+                             submitType="Object"
+                             displayType="view">
+
+          </app-object-sheets>
+        </div>
+        <div class="tab-pane" id="tab-Drawings">
+          <app-object-drawings *ngIf="isDrawTab" [item]="agreement"
+                                    [itemId]="agreement.AgreementID"
+                                    [dateFormatForMoment]="dateFormatForMoment"
+                                    itemType="Agreement"
+                                    submitType="Object"
+                                    displayType="view">
+          </app-object-drawings>
+        </div>
+        <div class="tab-pane" id="tab-detailed-notes">
+          <detailed-notes #detailedNotes></detailed-notes>
+        </div>
+        <div class="tab-pane" id="tab-template-relationships">
+          <template-relationship-table *ngIf="isTemplateRelationshipTab"
+                                       [itemId]="agreement.AgreementID"
+                                       itemType="Agreement">
+          </template-relationship-table>
+        </div>
+      </div>
+    </div>
+
+    <created-modified-footer [dateFormatForMoment]="dateFormatForMoment"
+                             [creatorName]="agreement?.SubmittedBy"
+                             [creationDateTime]="agreement?.UserTimezoneCreatedDateTime"
+                             [modifierName]="agreement?.ChangedBy"
+                             [modificationDateTime]="agreement?.UserTimezoneModifiedDateTime">
+    </created-modified-footer>
+
+  </div>
+</div>
+<add-edit-agreement #addEditAgreementModal (_emitter)="getAgreement(true)"></add-edit-agreement>
+<app-confirmation [Show]="isConfirmation"
+                  [Id]="confirmationId"
+                  [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader"
+                  [WithoutCancel]="this.confirmationWithoutCancel"
+                  [MessageIsHTML]="this.confirmationMessageIsHTML"
+                  [NoteCreator]="noteCreator"
+                  [ShowUpOnceADay]="showUpOnceADay"
+                  [NoteDate]="noteDate"
+                  (confirm)="confirmationEvent($event)"
+                  (cancel)="closeConfirmation()"></app-confirmation>
+<pwd-access-list #pwdAccessListModalComponent></pwd-access-list>
+<access-list #accessListModalComponent></access-list>
+<file-open-selection (downloadFileEvent)="downloadRevisionFile($event)"
+                     (navigateToO365Event)="navigateToO365Event($event)"
+                     #fileOpenSelection></file-open-selection>
+<display-passwords-unmasked (startPrintingEvent)="printPDF($event)"></display-passwords-unmasked>
+<printer></printer>
+<relationship-diagram #relationShipDiagram></relationship-diagram>
+<confim-status #confirmStatusModal (modalSave)="updateStatus($event)"></confim-status>
+<pwd-change-list #pwdChangeListModalComponent></pwd-change-list>
+<app-review-interaction #reviewInteraction (_emitter)="getAgreement(true)"></app-review-interaction>

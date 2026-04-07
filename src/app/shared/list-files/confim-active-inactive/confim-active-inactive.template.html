@@ -1,0 +1,33 @@
+<!-- Add Address -->
+<div bsModal #confirmActiveModal="bs-modal" class="modal fade sub-child-overlay" tabindex="-1" role="dialog"
+    aria-labelledby="mySmallModalLabel" aria-hidden="true">
+    <div class="model fade in show sub-child-popup" role="dialog" aria-labelledby="dialog-auto-name">
+        <form>
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4>{{'langChangeStatus' | _translate }}</h4>
+                        <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <label class="label">{{'langPleasespecifywhythisitemisbeing' | _translate }}</label>
+                                    <textarea type="text" name="FileDescription" placeholder="{{'langReason' | _translate }}" [(ngModel)]="file.InOutNotes" class="form-control"></textarea>
+                                </div>
+                            </div>                                                    
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" (click)="close()">{{'langBack' | _translate }}</button>
+                        <button class="btn btn-success btn-fab" (click)="updateReason(file)">{{'langSavechanges' | _translate }}</button>                     
+                    </div>
+                </div>
+            </div>
+        </form>       
+    </div>
+</div>
+

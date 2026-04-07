@@ -1,0 +1,47 @@
+<li style="list-style:none">
+  <span *ngIf="showFileTitle == true" class="icon bg-dark text-white">
+    <i class="fa fa-download">
+    </i>
+  </span>
+  <div class="news-item-info">
+    <h6 *ngIf="showFileTitle == true" class="name m-0 mb-1">{{'langFile' | _translate }}</h6>
+    <p class="fs-mini mb-0" *ngIf="(object?.FileName && !documentOpenLink ) || choice!='download'"
+       [ngStyle]="{'visibility': choice!='download' ? 'visible' : 'hidden'}">
+      <a [ngStyle]="{'font-weight': objectType == 'kb' ? 'bold' : 'unset' }"
+         *ngIf="object.o365editorCoreLink"
+         href="javascript:void(0)"
+         (click)="openSelectionModal(object)">
+        <img class="mt-1 mr-1"
+             style="width:16px;height: 16px"
+             src="/portal3/img/o365.ico">
+      </a>
+      <a [ngStyle]="{'font-weight': objectType == 'kb' ? 'bold' : 'unset' }"
+         href="javascript:void(0)"
+         (click)="openSelectionModal(object)">
+        {{object?.FileName}}
+        <span *ngIf="objectType == 'kb'">{{getSizeText(object.filesize)}}</span>
+      </a>
+    </p>
+    <p class="fs-mini mb-0" *ngIf="object?.FileName && documentOpenLink && choice=='download' "
+       [ngStyle]="{'visibility': choice=='download' ? 'visible' : 'hidden'}">
+      <a [ngStyle]="{'font-weight': objectType == 'kb' ? 'bold' : 'unset' }"
+         *ngIf="object.o365editorCoreLink"
+         href="{{documentOpenLink}}" target="_blank" 
+         (click)="openSelectionModal(object,$event)">
+        <img class="mt-1 mr-1"
+             style="width:16px;height: 16px"
+             src="/portal3/img/o365.ico">
+      </a>
+      <a [ngStyle]="{'font-weight': objectType == 'kb' ? 'bold' : 'unset' }"
+         href="{{documentOpenLink}}" target="_blank"
+         (click)="openSelectionModal(object,$event)">
+        {{object?.FileName}}
+        <span *ngIf="objectType == 'kb'">{{getSizeText(object.filesize)}}</span>
+      </a>
+    </p>
+  </div>
+</li>
+
+<file-open-selection (downloadFileEvent)="downloadFile($event)"
+                     (navigateToO365Event)="navigateToO365($event)"
+                     #fileOpenSelection></file-open-selection>

@@ -1,0 +1,137 @@
+<div class="widget" widget>
+  <header class="overflowDropdown d-flex flex-row align-items-center justify-content-between">
+    <div class="flex-1">
+      <h2 class="semi-bold mb-3 d-flex flex-row text-nowrap">
+        <i class="fa fa-document"></i>
+        <span class="ml-1">{{'langAddDocument' | _translate }}</span>
+      </h2>
+      <div style="display: inline-flex" *ngIf="!hideDescription">
+        <a class="hide-description" href="javascript:void(0)" (click)="hideHelp()">
+          &times;
+        </a>
+        <p class="d-none d-sm-block" [innerHTML]="'langdocumentdescription' | translate">
+        </p>
+      </div>
+    </div>
+    <app-help-link href="https://kb.siportal.com/?U=1uz2gCWT" tooltipContent="{{ 'langHelpAddDocument' | _translate }}"></app-help-link>
+  </header>
+  <div class="widget-body">
+    <div class="row">
+      <div class="col-12 mb-2">
+        <div class="row mt-3">
+          <div class="col-6">
+            <div class="form-group">
+              <label class="label">{{'langDocumentName' | _translate }}<span class="required-icon">*</span></label>
+              <input #documentNameRef type="text" class="form-control" name="documentname" 
+                     [ngClass]="{'has-error': (((documentname.invalid || checkFieldValid(documentName)) && (documentname.dirty || documentname.touched || nameError)) || documentNameLength)}"
+                     #documentname="ngModel" [(ngModel)]="documentName" required maxlength="500" (ngModelChange)="checkLength('documentName',documentName)">
+              <div class="form-control-feedback" *ngIf="documentNameLength">
+                <small class="text-danger">*{{'lang500CharAllowed' | _translate }}</small>
+              </div>
+              <div *ngIf="((documentname.invalid || checkFieldValid(documentName)) && (documentname.dirty || documentname.touched || nameError))">
+                <div class="text-danger">
+                  {{'langPleaseprovideandocumentname' | _translate }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6">
+            <label class="label">{{'langType' | _translate }}<span class="required-icon">*</span></label>
+
+            <div class="input-group mb-0" *ngIf="!isAddDeviceType">
+              <p-dropdown [options]="documentTypes" name="documentTypes" filter="true"
+                          (click)="onDocumentTypeChange()"
+                          [ngClass]="{'has-error-dropdown': (documentTypeId == 0 || documentTypeId == null) && typeError}"
+                          class="form-control-select select-type" [(ngModel)]="documentTypeId">
+              </p-dropdown>
+              <div class="input-group-append">
+                <button type="button" class="btn btn-primary btn-fab"
+                        *ngIf="(current_user.AccessLevel==100 && current_user.addpermissions) || allowAddingTypes()"
+                        (click)="isAddDeviceType=true">
+                  <i class="fa fa-plus" tooltip="{{'langAdd' | _translate }}"></i>
+                </button>
+              </div>
+            </div>
+
+            <div *ngIf="((documentTypeId == 0||documentTypeId == null) && typeError) && !isAddDeviceType">
+              <div class="text-danger">
+                {{'langPleaseselectadocumenttype' | _translate }}
+              </div>
+            </div>
+
+            <div class="input-group mb-0" *ngIf="isAddDeviceType">
+              <input type="text" name="newDeviceType" class="form-control" [(ngModel)]="newType"
+                     required [ngClass]="{'has-error': (newType == ''|| checkFieldValid(newType))}">
+
+              <div class="input-group-append">
+                <button type="button" class="btn btn-primary btn-fab" (click)="isAddDeviceType = false; onDocumentTypeChange()">
+                  <i class="fa fa-list" tooltip="Add"></i>
+                </button>
+              </div>
+            </div>
+
+            <div *ngIf="((newType == ''|| checkFieldValid(newType)) && isAddDeviceType)">
+              <div class="text-danger">
+                {{'langPleasesProvidedocumenttype' | _translate }}
+              </div>
+            </div>
+
+          </div>
+          <div class="col-6" *ngIf="clientID == null">
+            <div class="form-group">
+              <label class="label">{{'langCompany' | _translate }}<span class="required-icon">*</span></label>
+              <company-search-bar name="company"
+                                  (click)="isRelationshipSearch = false" [companyError]="companyError"
+                                  [isValidationRequired]="true"
+                                  [selectedCompany]="relationshipAdd.relationshiptype"
+                                  (selectedCompanyChange)="$event ? selectcompany($event) : clearCompany()">
+              </company-search-bar>
+              <div class="mtn-14" *ngIf="companyError">
+                <div class="text-danger">
+                  {{'langPleasechoosethecompany' | _translate }}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="form-group">
+              <label class="label" for="datetimepicker2i">
+                {{'langExpireDate' | _translate }}
+              </label>
+              <datetime name="expireDate" id="datetimepicker2i" [(ngModel)]="expireDate"
+                        [datepicker]="{ icon: 'fa fa-calendar', autoclose:true, placeholder:'Select Expiry Date', clearBtn: true, autocomplete:false, format: dateFormatForNg2Datetime, todayHighlight: !expireDate}"
+                        [timepicker]="false">
+              </datetime>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="form-group">
+              <label class="label">{{'langDescription' | _translate }}</label>
+              <textarea name="documentDescription" class="form-control"
+                        [(ngModel)]="Description" maxlength="3000" (ngModelChange)="descriptionChange()"></textarea>
+              <div class="form-control-feedback" *ngIf="descriptionLength">
+                <small class="text-danger">*{{'lang3000CharAllowed' | _translate }}</small>
+              </div>
+            </div>
+          </div>
+
+
+          <div class="col-12">
+            <div class="form-group">
+              <input type="checkbox" [(ngModel)]="docEditor" name="check"> &nbsp;{{'langTakeMeToEditor' | _translate }}
+            </div>
+          </div>
+
+        </div>
+        <div class="row">
+          <div class="col-12 text-right">
+			<button type="button" (click)="onSubmit(true)" [disabled]="submitting || loader.loading"   class="btn btn-primary btn-fab mr-1">{{'langSaveAndAddMore' | _translate }}</button>
+			<button type="button" (click)="onSubmit(false)"  [disabled]="submitting || loader.loading"   class="btn btn-primary btn-fab">{{'langSaveAndContinue' | _translate }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+    <add-edit-document #addEditDocumentModal (_close)="addEditCloseEvent()"> </add-edit-document>

@@ -1,0 +1,80 @@
+<table class="table table-bordered table-striped" *ngIf="folder?.Files?.length > 0">
+  <tbody>
+    <tr *ngFor="let item of folder?.Files;let i=index">
+      <ng-container *ngIf="!isPublic">
+        <td>
+          <div class="d-flex flex-row align-items-center justify-content-center">
+            <img *ngIf="item.thumbNail" class="file-thumbnail"
+                 [src]="item.thumbNail" alt="Thumbnail">
+          </div>
+        </td>
+        <td>
+          <a *ngIf="item.o365editorCoreLink" href="javascript:void(0)" (click)="openSelectionModal(item)">
+            {{ item.FileName }} ({{ parseFileSize(item.FileSize) }})
+          </a>
+
+          <i class="fa fa-eye" *ngIf="!downloadfile && (!item.o365editorCoreLink && (isImagePDF(item.FileContentType)))" (click)="view(item)"></i>
+          <a *ngIf="!item.o365editorCoreLink && !downloadfile" href="{{baseURL}}//portal3/ajax-updates/?rID=FolderFileObject&FolderFileID={{item.FolderFileID}}&Type=Download">
+            {{ item.FileName }} ({{ parseFileSize(item.FileSize) }})
+          </a>
+
+          <i class="fa fa-download" *ngIf="downloadfile && (!item.o365editorCoreLink && (isImagePDF(item.FileContentType)))" (click)="download(item)"></i>
+          <a *ngIf="!item.o365editorCoreLink && downloadfile" target="_blank" href="{{baseURL}}//portal3/ajax-updates/?rID=FolderFileObject&FolderFileID={{item.FolderFileID}}&Type=View">
+            {{ item.FileName }} ({{ parseFileSize(item.FileSize) }})
+          </a>
+
+          <br />
+          <ng-container *ngIf="item.InOut=='False'">
+            <span class="text-danger">
+              <b> {{'langThisItemisInactive' | _translate }} : </b>  Set to Inactive by {{item.InOutUser}} on {{ moment(item?.InOutDatetime).format(dateFormatForMoment) }} {{ item?.InOutDatetime | date: "HH:mm:ss a" }}
+            </span>
+            <br />
+            <span class="text-danger">
+              <b>{{'langRemarks' | _translate }}:</b>  {{ item.InOutNotes }}
+            </span>
+          </ng-container>
+        </td>
+      </ng-container>
+      <ng-container *ngIf="isPublic">
+        <td>
+          <div class="d-flex flex-row align-items-center justify-content-center">
+            <img *ngIf="item.thumbNail" class="file-thumbnail"
+                 [src]="getPublicThumbnail(item.thumbNail)" alt="Thumbnail">
+          </div>
+        </td>
+        <td>
+          <a href="javascript:void(0)" (click)="downloadPublicFile(item)">
+            {{ item.FileName }} ({{ parseFileSize(item.FileSize) }})
+          </a>
+          <br />
+          <ng-container *ngIf="item.InOut=='False'">
+            <span class="text-danger">
+              <b> {{'langThisItemisInactive' | _translate }} : </b>  Set to Inactive by {{item.InOutUser}} on {{ moment(item?.InOutDatetime).format(dateFormatForMoment) }}  {{ item?.InOutDatetime | date: "HH:mm:ss a" }}
+            </span>
+            <br />
+            <span class="text-danger">
+              <b>{{'langRemarks' | _translate }}:</b>  {{ item.InOutNotes }}
+            </span>
+          </ng-container>
+        </td>
+      </ng-container>
+      <td>
+        {{ item.Description }}
+      </td>
+      <td>
+        {{ item.SubmitBy }}
+      </td>
+      <td>
+        <span *ngIf="item?.UserTimezoneModifiedDateTime">
+          {{ moment(item?.UserTimezoneModifiedDateTime).format(dateFormatForMoment) }}
+          {{ item?.UserTimezoneModifiedDateTime | date: 'HH:mm:ss a' }}
+        </span>
+      </td>
+
+    </tr>
+  </tbody>
+</table>
+
+<file-open-selection (downloadFileEvent)="downloadFile($event)"
+                     (navigateToO365Event)="navigateToO365($event)"
+                     #fileOpenSelection></file-open-selection>

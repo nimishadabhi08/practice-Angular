@@ -1,0 +1,96 @@
+<div bsModal #modal="bs-modal" class="modal fade" role="dialog" aria-labelledby="mySmallModalLabel" aria-hidden="true"
+  id="EditModal">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <form name="form" (ngSubmit)="onSubmit()">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content" style="min-height: 500px;">
+
+          <div class="modal-header">
+            <h4 id="dialog-events-name"
+              class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span>{{'langNewIPRange' | _translate }}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+
+          <div class="modal-body px-3">
+
+            <div class="row" [formGroup]="addIpRangeForm">
+
+              <div class="col-12 col-sm-6">
+                <div class="form-group">
+                  <label class="label">{{'langStartingIP' | _translate }}</label>
+                  <input formControlName="startingIp" id="startingIp" name="startingIp" type="text" class="form-control" 
+                    required>
+                  <div *ngIf="startingIpErrorAfterSubmit || (startingIp.invalid && (startingIp.dirty || startingIp.touched))">
+                    <div class="text-danger" *ngIf="startingIp.errors.required">
+                      {{'langPleaseProvideStartingIP' | _translate }}.
+                    </div>
+                    <div class="text-danger" *ngIf="startingIp.errors.maxlength">
+                      {{'langMaximumlenghtis256' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 col-sm-6">
+                <div class="form-group">
+                  <label class="label">{{'langEndingIP' | _translate }}</label>
+                  <input formControlName="endingIp" id="endingIp" name="endingIp" type="text" class="form-control"
+                    required>
+                  <div *ngIf="endingIpErrorAfterSubmit || (endingIp.invalid && (endingIp.dirty || endingIp.touched))">
+                    <div class="text-danger" *ngIf="endingIp.errors.required">
+                      {{'langPleaseProvideEndingIP' | _translate }}.
+                    </div>
+                    <div class="text-danger" *ngIf="endingIp.errors.maxlength">
+                      {{'langMaximumlenghtis256' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langApproval' | _translate }}</label>
+                  <p-dropdown formControlName="selectedApproval" [options]="approvalOptions" 
+                    class="form-control-select select-type"></p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langDuration' | _translate }}</label>
+                  <p-dropdown formControlName="selectedDuration" [options]="durationOptions"  filter="true"
+                    class="form-control-select select-type"></p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langNotes' | _translate }}</label>
+                  <textarea formControlName="notes" id="notes" name="notes" row="3" class="form-control"
+                    ></textarea>
+                  <div *ngIf="notes.invalid && (notes.dirty || notes.touched)">
+                    <div class="text-danger" *ngIf="notes.errors.maxlength">
+                      {{'lang500CharAllowed' | _translate }}.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" (click)="close()">{{'langBack' | _translate }}</button>
+            <button class="btn btn-danger btn-fab" type="submit">{{'langSaveClose' | _translate }}
+             </button>
+          </div>
+
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,147 @@
+<div class="widget" widget>
+  <header class="d-flex flex-row align-items-center justify-content-between">
+    <h2>
+      <span class="fw-semi-bold d-flex flex-row align-items-center">
+        {{'langPublicKBs' | _translate }}
+      </span>
+    </h2>
+  </header>
+  <div class="widget-body">
+    <ng-container *ngIf="isPublicPasswordRequired">
+      <app-public-login (onSubmit)="getPortalObjectList()"
+                        [response]="portalObjectListResponse.GlobalPublicPassword">
+
+      </app-public-login>
+    </ng-container>
+    <ng-container *ngIf="!isPublicPasswordRequired">
+      <div class="input-group mb-2 grid-gilter-option">
+        <div class="input-group-prepend">
+          <div class="input-group-text"><i class="fa-fw fa fa-search"></i></div>
+        </div>
+        <input #filter *ngIf="config.filtering" [ngTableFiltering]="config.filtering" (tableChanged)="changeFilter(config)"
+               class="form-control input-no-border bg-gray-lighter filter-grid" placeholder="{{'langFilter' | _translate }}" type="text" />&nbsp;
+
+        <p-multiSelect [options]="cols" [(ngModel)]="selectedColumns" optionLabel="header"
+                       selectedItemsLabel="{0}
+					   {{'langColumns' | _translate | lowercase }}
+                       {{'langSelected' | _translate | lowercase }}"
+                       [style]="{minWidth: '200px'}" defaultLabel="{{'langChoose' | _translate }} {{'langColumns' | _translate }}">
+        </p-multiSelect>
+      </div>
+
+      <div class="primeng-datatable-container mobile-scroll-class">
+        <p-table #dataTable
+                 [lazy]="false"
+                 [value]="paginatedKBList" [paginator]="false"
+                 [responsive]="true" [scrollable]="true"
+                 ScrollWidth="100%" rows="itemsPerPage">
+          <ng-template pTemplate="header">
+            <tr>
+              <th pSortableColumn="KBCategoryName" (click)="changeSort($event)" *ngIf="visibility('KBCategoryName')">
+                {{'langCategory' | _translate }}
+                <p-sortIcon field="KBCategoryName"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('KBSubcategoryName')" pSortableColumn="KBSubcategoryName"
+                  (click)="changeSort($event)">
+                {{'langSubcategory' | _translate }}
+                <p-sortIcon field="KBSubcategoryName"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('kbname')" pSortableColumn="kbname" (click)="changeSort($event)">
+                {{'langKnowledgeBaseArticle' | _translate }}
+                <p-sortIcon field="kbname"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('clientname')" pSortableColumn="clientname" (click)="changeSort($event)">
+                {{'langCompany' | _translate }}
+                <p-sortIcon field="clientname"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('description')" class="description-td" pSortableColumn="description"
+                  (click)="changeSort($event)">
+                {{'langDescription' | _translate }}
+                <p-sortIcon field="description"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('ModifiedBy')" pSortableColumn="ModifiedBy" (click)="changeSort($event)">
+                {{'langModifiedBy' | _translate }}
+                <p-sortIcon field="ModifiedBy"></p-sortIcon>
+              </th>
+              <th *ngIf="visibility('modifieddate')" pSortableColumn="modifieddate" (click)="changeSort($event)">
+                {{'langModifiedDate' | _translate }}
+                <p-sortIcon field="modifieddate"></p-sortIcon>
+              </th>
+
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-record="$implicit" let-rowIndex="rowIndex">
+            <tr [ngClass]="record.inout ? '' : 'inout' ">
+              <td (click)="detail($event, record)" *ngIf="visibility('KBCategoryName')">
+                <span class="d-flex align-items-center">
+                  <i class="fa fa-1_5x fa-kb"></i> <span class="ml-3 d-inline-block">
+                    {{record.KBCategoryName}}
+                  </span>
+                </span>
+              </td>
+              <td (click)="detail($event, record)" *ngIf="visibility('KBSubcategoryName')">
+                {{record.KBSubcategoryName}}
+              </td>
+              <td *ngIf="visibility('kbname')" (click)="copyToClipboard($event)">
+                <p class="d-flex flex-column">
+                  {{record.clientname}}
+                  <a [routerLink]="getDetailLink(record)" [queryParams]="getQueryStrings(record)"
+                     (click)="stopPropagation($event);">
+                    {{record.kbname}}
+                  </a>
+
+                  <span>
+                    <file-list-item *ngIf="!record.filedeleted && record.Filename"
+                                    showFileTitle="false"
+                                    objectType="kb"
+                                    [isPublic]="true"
+                                    [object]="record"
+                                    (downloadFileEvent)="downloadFile($event)"
+                                    (navigateToO365Event)="navigateToO365Event($event)">
+                    </file-list-item>
+                  </span>
+                </p>
+              </td>
+              <td (click)="detail($event, record)" *ngIf="visibility('clientname')">
+                {{record.clientname}}
+              </td>
+              <td (click)="detail($event, record)" *ngIf="visibility('description')" class="description-td">
+                {{record.description}}
+              </td>
+              <td (click)="detail($event, record)" *ngIf="visibility('ModifiedBy')">
+                {{record.ModifiedBy}}
+              </td>
+              <td (click)="detail($event, record)" *ngIf="visibility('modifieddate')">
+                {{ record?.modifieddate ? moment(record?.modifieddate).format(dateFormatForMoment) : '' }}
+              </td>
+
+            </tr>
+          </ng-template>
+        </p-table>
+        <div class="primeng-no-data" *ngIf="paginatedKBList?.length==0">
+          {{'langNoData' | _translate }}
+        </div>
+               
+
+        <div class="primeng-paging-container">
+          <p-paginator #paginator [rows]="itemsPerPage" [totalRecords]="filteredKBList?.length"
+                       (onPageChange)="changePage($event,config)"></p-paginator>
+          <p class="card card-block card-header flex-direction-none align-items-center d-flex justify-content-between">
+            <span *ngIf="config.paging">{{'langPage' | _translate }}: {{page}} / {{numPages}}</span>
+            <span>
+              {{'langPer' | _translate }} {{'langPage' | _translate }}:
+              <select (change)="onPageLengthChange($event)" [value]="this.itemsPerPage">
+                <option *ngFor="let x of perPageList" [ngValue]="x.toString()">{{x}}</option>
+                <option [value]="'All'">{{'langAll' | _translate }}</option>
+              </select>
+            </span>
+            <span>
+              {{'langTotalRecords' | _translate }}: {{ kbList?.length }}
+            </span>
+          </p>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>
+<app-loader [Show]="loading"></app-loader>

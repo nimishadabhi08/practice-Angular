@@ -1,0 +1,163 @@
+<div bsModal #addEditScoreboardItemModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+  aria-labelledby="mySmallModalLabel" aria-hidden="true" id="EditModal">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <form [formGroup]="scoreboardItemGroup">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content" style="min-height: 500px;">
+          <div class="modal-header">
+            <h4 id="dialog-events-name"
+              class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span *ngIf="scoreboardItem">{{'langManage' | _translate }} {{'langScoreboardItem' | _translate }}: {{ scoreboardItem.queryName }}</span>
+              <span *ngIf="!scoreboardItem">{{'langAddNewScoreboardItem' | _translate }}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+
+          <div class="modal-body mx-3">
+
+            <h4>{{'langScoreboardItemDetails' | _translate }}</h4>
+
+            <div class="row">
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langName' | _translate }}</label>
+                  <input formControlName="name" type="text" class="form-control" required>
+                  <div class="form-control-feedback" *ngIf="name.errors && (name.dirty || name.touched)">
+                    <small *ngIf="name.errors.required" class="text-danger"> *{{'langPleaseprovideQueryName' | _translate }}</small>
+                    <small *ngIf="name.errors.maxlength" class="text-danger"> *{{'lang250CharAllowed' | _translate }}
+                     </small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langDescription' | _translate }}</label>
+                  <input formControlName="description" type="text" class="form-control">
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langPointValue' | _translate }}</label>
+                  <input formControlName="pointValue" type="number" class="form-control" required min="1"
+                    max="2147483647">
+                  <div class="form-control-feedback"
+                    *ngIf="pointValue.errors && (pointValue.dirty || pointValue.touched)">
+                    <small *ngIf="pointValue.errors.required" class="text-danger"> *{{'langPleaseprovidePointValue' | _translate }}</small>
+                    <small *ngIf="pointValue.errors.min" class="text-danger"> *{{'langTheminimumvalueis1' | _translate }}</small>
+                    <small *ngIf="pointValue.errors.max" class="text-danger"> *{{'langMaximumPointValue' | _translate }}
+                     </small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langCompanyType' | _translate }}/{{'langGroup' | _translate }}</label>
+                  <p-dropdown formControlName="companyTypeGroup"
+                              [options]="companyTypGroupOptions" name="companyTypGroupOptions"
+                              id="companyTypGroupOptions" filter="true"
+                              class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+              </div>
+            </div>
+
+            <h4>{{'langScoreboardFilter' | _translate }}</h4>
+
+            <div class="row">
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langObject' | _translate }}</label>
+                  <p-dropdown formControlName="object" [options]="objectOptions" name="object" id="object" filter="true"
+                    class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langFilterBy' | _translate }}</label>
+                  <p-dropdown formControlName="filterBy" [options]="filterByOptions" name="filterBy" id="filterBy"
+                    filter="true" class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12" [style.display]="filterBy.value !== 'All' ? 'block' : 'none'">
+                <div class="form-group">
+                  <label class="label">{{'langCompare' | _translate }}</label>
+                  <p-dropdown formControlName="compare" [options]="compareOptions" name="compare" id="compare"
+                    filter="true" class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12" [style.display]="filterBy.value !== 'All' ? 'block' : 'none'">
+                <div class="form-group">
+                  <input formControlName="compareValue" type="text" class="form-control" required>
+                  <div class="form-control-feedback"
+                    *ngIf="compareValue.errors && (compareValue.dirty || compareValue.touched)">
+                    <small *ngIf="compareValue.errors.required" class="text-danger"> *{{'langPleaseprovideaFilterValue' | _translate }}
+                      </small>
+                    <small *ngIf="compareValue.errors.maxlength" class="text-danger"> *{{'lang100CharAllowed' | _translate }}
+                      characters</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <h4>
+              <p-inputSwitch formControlName="secondaryFilter" class="mr-2"
+                [style]="{'position': 'relative', 'top': '5px'}"></p-inputSwitch>{{'langSecondaryFilter' | _translate }}
+            </h4>
+
+            <div *ngIf="secondaryFilter.value" class="row">
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langFilterBy' | _translate }}</label>
+                  <p-dropdown formControlName="secondaryFilterBy" [options]="secondaryFilterByOptions" name="secondaryFilterBy" id="secondaryFilterBy"
+                    filter="true" class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langCompare' | _translate }}</label>
+                  <p-dropdown formControlName="secondaryCompare" [options]="compareOptions" name="secondaryCompare" id="secondaryCompare"
+                    filter="true" class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <input formControlName="secondaryCompareValue" type="text" class="form-control">
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langFilterLogic' | _translate }}</label>
+                  <p-dropdown formControlName="filterLogic" [options]="filterLogicOptions" name="filterLogic" id="filterLogic"
+                    filter="true" class="form-control-select select-type">
+                  </p-dropdown>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" (click)="close()">{{'langBack' | _translate }}</button>
+            <button class="btn btn-success btn-fab" type="button" (click)="onSubmit()">{{'langSaveClose' | _translate }}</button>
+          </div>
+
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

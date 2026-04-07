@@ -1,0 +1,127 @@
+<div class="widget" widget>
+	<header class="overflowDropdown">
+		<h2 class="semi-bold mb-3"><i class="fa fa-facility"></i> {{'langAddFacility' | _translate }}</h2>
+		<div style="display: inline-flex" *ngIf="!hideDescription">
+			<a class="hide-description" href="javascript:void(0)" (click)="hideHelp()">
+				&times;
+			</a>
+			<p class="d-block" [innerHTML]="'langFacilityDescription' | translate"></p>
+		</div>
+	</header>
+	<div class="widget-body">
+		<div class="row">
+			<div class="col-12 mb-2">
+				<div class="row mt-3">
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">{{'langFacility' | _translate }} {{'langName' | _translate }}<span class="required-icon">*</span></label>
+							<input type="text" class="form-control" name="facilityName"
+										 #facilityName="ngModel" [(ngModel)]="name" required maxlength="100" (ngModelChange)="checkNameLength()"
+										 [ngClass]="{'has-error': (((facilityName.invalid || checkFieldValid(name)) && (facilityName.dirty || facilityName.touched || nameError)) || nameLength)}">
+							<div class="form-control-feedback" *ngIf="nameLength">
+								<small class="text-danger">*{{'lang100CharAllowed' | _translate }}</small>
+							</div>
+							<div *ngIf="((facilityName.invalid || checkFieldValid(name)) && (facilityName.dirty || facilityName.touched || nameError))">
+								<div class="text-danger">
+									{{'langProvideFacilityName' | _translate }}
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">{{'langType' | _translate }}<span class="required-icon">*</span></label>
+
+							<div class="input-group mb-0" *ngIf="!isAddFacilityType">
+								<p-dropdown [options]="facilityTypes" name="facilityTypes" filter="true"
+														class="form-control-select select-type" [(ngModel)]="facilityTypeId"
+														[ngClass]="{'has-error-dropdown': (facilityTypeId == 0 || facilityTypeId == null) && facilityError}" (click)="onFacilityTypeChange()">
+								</p-dropdown>
+								<div class="input-group-append">
+									<button type="button" class="btn btn-primary btn-fab"
+													*ngIf="(current_user.AccessLevel==100 && current_user.addpermissions) || allowAddingTypes()"
+													(click)="isAddFacilityType=true">
+										<i class="fa fa-plus" tooltip="{{'langAdd' | _translate }}"></i>
+									</button>
+								</div>
+							</div>
+
+							<div class="input-group mb-0" *ngIf="isAddFacilityType">
+								<input type="text" name="newFacilityType" class="form-control" [(ngModel)]="newType"
+											 required [ngClass]="{'has-error':(newType == ''|| checkFieldValid(newType)) || newType == undefined}">
+
+								<div class="input-group-append">
+									<button type="button" class="btn btn-primary btn-fab" (click)="isAddFacilityType = false; onFacilityTypeChange()">
+										<i class="fa fa-list" tooltip="Add"></i>
+									</button>
+								</div>
+							</div>
+
+							<div *ngIf="((facilityTypeId == 0||facilityTypeId == null) && facilityError) && !isAddFacilityType">
+								<div class="text-danger">
+									{{'langChooseType' | _translate }}
+								</div>
+							</div>
+
+							<div *ngIf="((newType == ''|| checkFieldValid(newType)) || newType == undefined) && isAddFacilityType">
+								<div class="text-danger">
+									{{'langProvideType' | _translate }}
+								</div>
+							</div>
+
+						</div>
+					</div>
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">{{'langCompany' | _translate }}<span class="required-icon">*</span></label>
+							<company-search-bar name="company" [companyError]="companyError"   [isValidationRequired]="true"
+																	(click)="isRelationshipSearch = false"
+																	[selectedCompany]="relationshipAdd.relationshiptype"
+																	(selectedCompanyChange)="$event ? selectcompany($event,'') : clearCompany()">
+							</company-search-bar>
+							<div class="mtn-14" *ngIf="companyError">
+								<div class="text-danger">
+									{{'langPleasechoosethecompany' | _translate }}
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-6">
+						<div class="form-group">
+							<label class="label">{{'langSite' | _translate }}<span class="required-icon">*</span></label>
+							<app-entity-search-bar #siteEntitySearch
+                                        [selectedEntity]="SiteName"
+                                        searchType="site"
+                                        [clientId]="selectedRelation?.clientId || null"
+										[error]="siteError"
+										[noMargin]="true"
+                                        placeholder="{{ 'langPleaseenterasitename' | _translate }}"
+                                        (selectedEntityChange)="onSiteChange($event)">
+                            </app-entity-search-bar> 
+							<div *ngIf="siteError" class="text-danger">
+									{{'langPleasechooseasite' | _translate }}
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12">
+						<div class="form-group">
+							<label class="label">{{'langDescription' | _translate }}</label>
+							<textarea class="form-control" name="Description" row="5" [(ngModel)]="Description" maxlength="250" (ngModelChange)="changeDescription()"></textarea>
+							<div class="form-control-feedback" *ngIf="descriptionLength">
+								<small class="text-danger">*{{'lang250CharAllowed' | _translate }}</small>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-12 text-right">						
+						<button type="button" (click)="onSubmit(true)" [disabled]="submitting || loader.loading"   class="btn btn-primary btn-fab mr-1">{{'langSaveAndAddMore' | _translate }}</button>
+						<button type="button" (click)="onSubmit(false)" [disabled]="submitting || loader.loading"   class="btn btn-primary btn-fab">{{'langSaveAndContinue' | _translate }}</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<add-edit-facility #addEditFacilityModal (_close)="addEditCloseEvent()"></add-edit-facility>

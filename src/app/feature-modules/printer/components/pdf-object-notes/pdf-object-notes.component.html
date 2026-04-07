@@ -1,0 +1,29 @@
+<div 
+  *ngIf="objectNotes?.length > 0" 
+  class="headerMargin">
+  <h3 class="underline">Notes</h3>
+  <table class="table customTableBorderMain">
+      <tbody>
+        <ng-container *ngFor="let notes of objectNotes">
+          <tr class="customTableBorder">
+            <td class="customTableBorder">
+              <span>
+                <i class="fa fa-user"></i>
+                <span class="ml-1">{{notes?.Name}}</span>
+              </span>
+            </td>
+            <td class="customTableBorder">
+              <span>
+                <i class="fa fa-calendar"></i>
+                <span class="ml-1">{{ moment(notes.SubmitDate).format(dateFormatForMoment) }}</span>
+              </span>
+            </td>
+            <td>{{notes?.Description}}</td>
+          </tr>
+          <tr class="customTableBorder">
+            <td class="customTableBorder" colspan="3" [innerHTML]="notes.Notes"></td>
+          </tr>
+        </ng-container>
+      </tbody>
+  </table>
+</div>

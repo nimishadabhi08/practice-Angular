@@ -1,0 +1,135 @@
+<div class="widget">
+
+    <div class="tabbable tabs-right">
+        <ul id="tabs33" class="nav nav-tabs px-3">
+            <li class="nav-item">
+                <a class="nav-link active" href="#tab-fileImport" data-toggle="tab">{{'langFileImport' | _translate }}</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#tab-confluenceImport" (click)="$event.preventDefault(); goToV3()">{{'langConfluenceImport' | _translate }}</a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="tab-content space-mobile-remove">
+        <div class="tab-pane btn-eye active show" id="tab-fileImport">
+            <ng-container [ngSwitch]="importStep">
+
+                <ng-container *ngSwitchCase="'upload'">
+                    <h3>1. {{'langAccountImportNote1' | _translate }}</h3>
+
+                    <p>{{'langImportKBsNote1' | _translate }}</p>
+
+                    <a *ngIf="(uploadData$ | async)?.importFile" [href]="(uploadData$ | async)?.importFile" download>
+                        <img src="assets//img/xls.gif"> {{ (uploadData$ | async)?.importFile.split('/').pop() }}
+                    </a>
+
+                    <p class="mt-2">
+                        <b class="text-danger">{{'langNote' | _translate }} 1.</b>: {{'langAccountImportNote3' | _translate }}
+                        <br>
+                        <b class="text-danger">{{'langNote' | _translate }} 2.</b>: {{'langOnlyoneimportshouldrunatatime' | _translate }}
+                    </p>
+
+                    <h3>2. {{'langAccountImportNote4' | _translate }}</h3>
+
+                    <app-file-drop (dropped)="fileAdded($event)" accept=".csv,.xls"></app-file-drop>
+
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" (click)="goBack()">
+                            < {{'langBack' | _translate }}</button>
+                                <button class="btn btn-success btn-fab" (click)="startUploading()"
+                                    [disabled]="!importRequest.file">{{'langUpload' | _translate }}</button>
+                    </div>
+                </ng-container>
+
+                <ng-container *ngSwitchCase="'upload-errors'">
+                    <div *ngFor="let error of confirmDataErrors$ | async; let i = index">
+                        <h5 class="text-danger">{{ i + 1 }}. <b>{{ error[0] }}</b>: {{ error[1] }}</h5>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" (click)="importStep = 'upload'; clearData()">
+                            < {{'langBack' | _translate }}</button>
+                    </div>
+
+                </ng-container>
+
+                <ng-container *ngSwitchCase="'ask-admin-errors'">
+                    <div>
+                        <h5 class="text-danger" [innerHTML]="importError$ | async"></h5>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" (click)="goBack(); clearData()">
+                            < {{'langBack' | _translate }}</button>
+                    </div>
+
+                </ng-container>
+
+                <ng-container *ngSwitchCase="'upload-header-errors'">
+                    <div *ngFor="let error of confirmDataHeaderErrors$ | async; let i = index">
+                        <h5 class="text-danger">{{ i + 1 }}. <b>{{ error[0] }}</b>: {{ error[1] }}</h5>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" (click)="importStep = 'upload'; clearData()">
+                            < {{'langBack' | _translate }}</button>
+                    </div>
+
+                </ng-container>
+
+                <ng-container *ngSwitchCase="'files-needed'">
+
+                    <p>{{'langUploadthefileslistedbelowandclick' | _translate }}</p>
+
+                    <app-file-drop allowMultiple="true" (dropped)="fileAddedToList($event)"></app-file-drop>
+
+                    <p class="danger"><span>{{'langUpload' | _translate }}: </span>{{ (filesNeeded$ | async).join(', ') }}</p>
+
+                    <ul class="uploaded-files-list">
+                        <li class="filed-upload-done" *ngFor="let fileName of uploadedFiles">
+                            <p>
+                                <span>{{ fileName }}</span><span class="fas fa-check-circle" aria-hidden="true"></span>
+                            </p>
+                        </li>
+                    </ul>
+                </ng-container>
+
+                <ng-container *ngSwitchCase="'confirm'">
+                    <div class="row">
+                        <div class="col-12 d-flex align-items-center justify-content-end">
+                            <button class="btn btn-secondary" (click)="goBack()">{{'langTrimCancel' | _translate }}</button>
+                            <button class="btn btn-success btn-fab" (click)="confirmImport()">{{'langImport' | _translate }}</button>
+                        </div>
+                    </div>
+                    <p-table #dataTable selectionMode="multiple" [value]="(confirmData$ | async)" [scrollable]="true"
+                        ScrollWidth="100%">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th *ngFor="let col of columns | keyvalue" [attr.width]="col.value.width">
+                                    {{ col.value.title }}
+                                </th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-record="$implicit" let-rowIndex="rowIndex">
+                            <tr>
+                                <td *ngFor="let col of columns | keyvalue" [attr.width]="col.value.width">
+                                    {{ record[col.key] }}
+                                </td>
+                            </tr>
+
+                        </ng-template>
+                    </p-table>
+                </ng-container>
+
+            </ng-container>
+
+            <app-loader [Show]="isLoading"></app-loader>
+        </div>
+
+        <div class="tab-pane btn-eye active show" id="tab-confluenceImport">
+        </div>
+
+    </div>
+
+</div>

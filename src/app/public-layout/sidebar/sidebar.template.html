@@ -1,0 +1,222 @@
+<section id="sidebar" appSidebar #wrapper data-active-color="white" class="app-sidebar"
+  [ngClass]="options.sidebarSize || ''" [class.nav-collapsed]="options.compactMenu"
+  [class.menu-collapsed]="options.compactMenu" [class.nav-show]="showSidebar" [attr.data-background-color]="bgColor"
+  [attr.data-image]="bgImage">
+  <header class="sidebar-header logo d-none d-lg-block"
+    [ngStyle]="{'padding-bottom': options.compactMenu ? '20px' : '0px'}">
+    <a [routerLink]="['/login']">
+      <img *ngIf="showSidebar" [src]="this.logoPath" style="display:initial">
+      <img *ngIf="!showSidebar" [src]="this.iconPath" class="mobile-logo">
+    </a>
+  </header>
+  <header class="sidebar-header logo d-lg-none" [ngStyle]="{'padding-bottom': !showSidebar ? '20px' : '0px'}">
+    <a [routerLink]="['/login']">
+      <img *ngIf="showSidebar" [src]="this.logoPath" class="full-view">
+      <img *ngIf="!showSidebar" [src]="this.iconPath" class="mobile-logo">
+    </a>
+  </header>
+  <span class="fas fa-chevron-left sidebar-close" (click)="hideSidebar($event)"></span>
+
+  <div class="sidebar-content slim-scrollbar"
+    [ngClass]="this.loading ? 'sidebar-content inactive' : 'sidebar-content'">
+    <div class="nav-container">
+      <ul class="navigation" id="sidebar-navigation">
+        <li *ngIf="user?.AccessLevel > 0" [routerLinkActive]="'active'" [routerLinkActiveOptions]="{exact: true}">
+          <a (click)="redirectDashboard()" [routerLink]="['/app/dashboard']">
+            <i class="fi flaticon-home"></i>
+            <span class="caption">{{dashboard}}</span>
+          </a>
+        </li>
+
+        <li *ngFor="let menu of companyList" [routerLinkActive]="menu.subItems ? '' : 'active'"
+          [routerLinkActiveOptions]="{exact: true}" [class.has-sub]="menu.subItems">
+          <a *ngIf="!menu.subItems" class="{{menu.caption | lowercase}}" [routerLink]="[menu.link]">
+            <i class="{{menu.icon}}"></i>
+            <span class="caption">{{menu.label}}</span>
+          </a>
+          <a *ngIf="menu.subItems" class="{{menu.caption | lowercase}}" (click)="toggleCollapse(menu, null, menu.id)"
+            [ngClass]="{'collapsed': !menu.showMenu}">
+            <i *ngIf="menu?.icon === 'fas fa-file-certificate'; else menufa4" class="{{menu.icon}}"></i>
+            <ng-template #menufa4>
+              <i class="{{menu.icon}}"></i>
+            </ng-template>
+            <span class="caption">{{menu.label}}</span>
+          </a>
+
+          <ul id="{{ menu.id }}" class="collapse {{menu.caption | lowercase}}" data-parent="#sidebar-navigation"
+            *ngIf="menu.subItems" [ngClass]="{'show':menu.showMenu === true}">
+            <li>
+
+              <div class="form-group search-container">
+                <div class="input-group w-100 input-group-no-border search-border">
+                  <input 
+                    autofocus="true"
+                    type="text" 
+                    class="sidebar-search-input form-control" 
+                    #searchInput 
+                    placeholder="Search"
+                    (input)="delayAction(searchInput, searchObject, [$event, 'Company', searchResult])">
+                </div>
+
+                <search-result #searchResult></search-result>
+              </div>
+
+            </li>
+
+            <li *ngFor="let subItem of menu.subItems" [routerLinkActive]="subItem.subItems ? '' : 'active'"
+              [routerLinkActiveOptions]="{exact: true}" [class.has-sub]="subItem.subItems">
+
+              <ng-container *ngIf="!subItem.subItems">
+
+                <a [routerLink]="['/app/companies']"
+                  [queryParams]="{listId: subItem.listId || null, typeId: subItem.typeId || null}">
+                  <i *ngIf="subItem?.icon === 'fas fa-file-certificate'; else subItemfa4" class="{{getIcon(subItem.icon)}}"></i>
+                  <ng-template #subItemfa4>
+                    <i class="{{getIcon(subItem.icon)}}"></i>
+                  </ng-template>
+                  <span class="caption">{{subItem.label}} <span *ngIf="subItem.count">({{subItem.count}})</span></span>
+                </a>
+
+                <span class="globe" *ngIf="subItem.isMap" (click)="getMap(subItem)">
+                  <i class="fas fa-globe-americas"></i>
+                </span>
+                
+                <a [class]="subItem.isMap ? 'new-items-left' :'new-items'" *ngIf="subItem.countNew"
+                  [routerLink]="['/app/companies']"
+                  [queryParams]="{listId: subItem.listId || null, typeId: subItem.typeId || null, New: 1}">
+                  {{subItem.countNew}}
+                </a>
+
+              </ng-container>
+
+              <ng-container *ngIf="subItem.subItems?.length>0">
+
+                <a (click)="toggleCollapse(subItem, menu.subItems)" [ngClass]="{'collapsed': !menu.showMenu}">
+                  <i class="{{getIcon(subItem.icon)}}"></i>
+                  <span class="caption">{{subItem.label}}
+                    <span *ngIf="subItem.count">({{subItem.count}})</span>
+                  </span>
+                  
+                  <span class="new-items has-subitems" *ngIf="subItem.countNew">{{subItem.countNew}}</span>
+
+                </a>
+
+              </ng-container>
+
+              <ul id="{{ subItem.id }}" class="collapse" attr.data-parent="#{{ menu.id }}"
+                *ngIf="subItem.subItems?.length>0" [ngClass]="{'show':subItem.showMenu === true}">
+                <li [routerLinkActive]="'active'" [routerLinkActiveOptions]="{exact: true}"
+                  *ngFor="let _subItem of subItem.subItems">
+                  <a [routerLink]="[_subItem.link]">
+                    <i class="{{getIcon(_subItem.icon)}}"></i>
+                    <span class="caption">{{_subItem.label}}</span>
+                  </a>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li class="comapny-name-nav" *ngIf="isCompany && company" [routerLinkActive]="'active'"
+          [routerLinkActiveOptions]="{exact: true}">
+          <a [routerLink]="['companies/'+clientId]">
+            <i class="fa fa-group"></i>
+            {{company}}
+          </a>
+        </li>
+        <li class="add_company" *ngFor="let menu of menusList" [class.has-sub]="menu.subItems"
+          [routerLinkActive]="menu.subItems ? '' : 'active'" [routerLinkActiveOptions]="{exact: true}">          
+          <a [queryParams]="menu.queryParams" *ngIf="!menu.subItems" class="{{menu.caption | lowercase}}" [routerLink]=" [menu.link] ">
+            <i class="{{menu.icon}}"></i>
+            <span class="caption">{{menu.label}}</span>
+          </a>
+          <a *ngIf="menu.subItems" class="{{menu.caption | lowercase}}" [ngClass]="{'collapsed': !menu.showMenu}"
+            (click)="toggleCollapse(menu, null, menu.id)">
+            <i *ngIf="menu?.icon === 'fas fa-file-certificate'; else menufa4" class="{{menu.icon}}"></i>
+            <ng-template #menufa4>
+              <i class="{{menu.icon}}"></i>
+            </ng-template>
+            <span class="caption">{{menu.label}}</span>
+          </a>          
+
+          <ul id="{{ menu.id }}" class="collapse {{menu.caption | lowercase}}" data-parent="#sidebar-navigation"
+            *ngIf="menu.subItems" [ngClass]="{'show':menu.showMenu === true}">
+
+            <li *ngIf="menu.caption !== 'View Points'">
+              <div class="form-group search-container">
+                <div class="input-group w-100 input-group-no-border search-border">
+                  <input
+                    autofocus="true"
+                    type="text" 
+                    class="sidebar-search-input form-control" 
+                    #searchInput 
+                    placeholder="Search"
+                    (input)="delayAction(searchInput, searchObject, [$event, menu.searchType, searchResult])">
+                </div>
+
+                <search-result #searchResult></search-result>
+
+              </div>
+            </li>
+
+            <li *ngFor="let subItem of menu.subItems" [routerLinkActive]="subItem.subItems ? '' : 'active'"
+              [routerLinkActiveOptions]="{exact: true}" [class.has-sub]="subItem.subItems">
+
+              <ng-container *ngIf="!subItem.subItems && subItem.caption !== 'FileRepositories'">
+                <a [routerLink]="'/app/' + subItem.link" [queryParams]="subItem.queryParams">
+                  <i *ngIf="subItem?.icon === 'fas fa-file-certificate'; else subItemfa4" class="{{getIcon(subItem.icon)}}"></i>
+                  <ng-template #subItemfa4>
+                    <i class="{{getIcon(subItem.icon)}}"></i>
+                  </ng-template>
+                  <span class="caption">{{subItem.label}} <span *ngIf="subItem.count">({{subItem.count}})</span></span>
+                </a>
+                <span class="globe" *ngIf="subItem.isMap" (click)="getMap(subItem)">
+                  <i class="fas fa-globe-americas"></i>
+                </span>
+
+                <a [class]="subItem.isMap ? 'new-items-left' :'new-items'"
+                  *ngIf="subItem.countNew"
+                  [routerLink]="'/app/' + subItem.link"
+                  [queryParams]="addProp(subItem.queryParams, 'New', 1)">
+                  {{subItem.countNew}}
+                </a>
+
+              </ng-container>
+
+              <ng-container *ngIf="subItem.caption === 'FileRepositories'">
+                <a [routerLink]="[]" (click)="openExternalLink(subItem.link)">                  
+                  <i *ngIf="subItem?.icon === 'fas fa-file-certificate'; else subItemfa4" class="{{getIconFAS(subItem.icon)}}"></i>
+                  <ng-template #subItemfa4>
+                    <i class="{{getIconFAS(subItem.icon)}}"></i>
+                  </ng-template>
+                  <span class="caption">{{subItem.label}}</span>                  
+                </a>                
+              </ng-container>
+
+              <ng-container *ngIf="subItem.subItems?.length>0">
+                <a [ngClass]="{'collapsed': !subItem.showMenu}" (click)="toggleCollapse(subItem, menu.subItems)">
+                  <i class="{{getIcon(subItem.icon)}}"></i>
+                  <span class="caption">{{subItem.label}} <span *ngIf="subItem.count">({{subItem.count}})</span></span>
+                  <span class="new-items has-subitems" *ngIf="subItem.countNew">{{subItem.countNew}}</span>
+                </a>
+              </ng-container>
+
+              <ul id="{{ subItem.id }}" class="collapse" attr.data-parent="#{{ menu.id }}"
+                *ngIf="subItem.subItems?.length>0" [ngClass]="{'show':subItem.showMenu === true}">
+                <li *ngFor="let _subItem of subItem.subItems" [routerLinkActive]="'active'"
+                  [routerLinkActiveOptions]="{exact: true}">
+                  <a 
+                    [routerLink]="[_subItem.link]"
+                    [queryParams]="_subItem.queryParams">
+                    <i class="{{getIcon(_subItem.icon)}}"></i>
+                    <span class="caption">{{_subItem.label}}</span>
+                  </a>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <div class="sidebar-background" #sidebarBgImage></div>
+</section>

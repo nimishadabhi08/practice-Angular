@@ -1,0 +1,159 @@
+<div bsModal #addEditClassModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+  aria-labelledby="mySmallModalLabel" aria-hidden="true" id="EditModal">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <form [formGroup]="classGroup" name="form" (ngSubmit)="onSubmit(false)">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content" style="min-height: 500px;">
+          <div class="modal-header">
+            <h4 id="dialog-events-name"
+              class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span *ngIf="isEdit">{{'langManage' | _translate }} {{ classModel.Name }}</span>
+              <span *ngIf="!isEdit">{{'langAdd' | _translate }} {{ containerType }} {{'langClass' | _translate }}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="row">
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{ containerType }} {{'langClass' | _translate }}</label>
+                  <input formControlName="className" type="text" name="className" id="className" class="form-control"
+                         required>
+                  <div class="form-control-feedback" *ngIf="className.errors && (className.dirty || className.touched)">
+                    <small *ngIf="className.errors.required" class="text-danger"> *{{'langPleaseprovideclassname' | _translate }}</small>
+                    <small *ngIf="className.errors.maxlength" class="text-danger"> *{{'langMaximumlenghtis256' | _translate }}</small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 col-sm-12">
+                <div class="form-group">
+                  <label>{{'langDescription'| _translate }}</label>
+                  <textarea formControlName="description" class="form-control" name="description" id="description" row="5"></textarea>
+                  <div class="form-control-feedback" *ngIf="description.errors && (description.dirty || description.touched)">
+                    <small *ngIf="description.errors.maxlength" class="text-danger"> *{{'langMaximumlenghtis256' | _translate }}</small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="d-inline-flex align-items-center all-tabs-show">
+                  <label class="switch m-2">
+                    <input class="ios"
+                           type="checkbox"
+                           [checked]="ListAllInLeftMenuByDefault"
+                           (change)="changeLeftMenuByDefault($event)">
+                    <i></i>
+                  </label>
+                  <label class="ml-2">{{'langListAllInLeftMenuByDefault' | _translate }}</label>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="label">{{'langIcon' | _translate }}</label>
+                  <input (keyup)="delayAction(searchIcon, handleSearchingIcon, [$event])" #searchIcon type="text" placeholder="{{'langSearch' | _translate }} {{'langIcon' | _translate }}" name="selectedIcon" class="form-control">
+                  <!--<p-dropdown name="icon" id="selectedIcon" [options]="iconOptions" filter="true"
+      class="form-control-select" [(ngModel)]="selectedIcon"></p-dropdown>-->
+                  <div class="row ml-1 mt-2" *ngIf="selectedIcon">
+                    <b>{{'langSelectedIcon' | _translate }} </b>:  <i class="{{ 'fas mt-1 ml-2 ' + selectedIcon }}"></i>
+                  </div>
+                  <div class="row mt-3">
+                    <ng-container *ngFor="let icon of searchIconList">
+                      <div class="col-2 col-md-1 mb-2 field-icon-search" *ngIf="!checkValueisBrand(icon.id)"
+                           (click)="selectIcon('fa-solid',icon.id)">
+                        <p class="text-center mb-1"><span><i class="{{getIcon('fa-solid',icon.id)}}"></i></span></p>
+                        <p class="text-center" style="font-size: 0.9rem;">{{ icon.label }}</p>
+                      </div>
+                      <div class="col-2 col-md-1 mb-2 field-icon-search" *ngIf="!checkValueisBrand(icon.id)"
+                           (click)="selectIcon('fa-regular',icon.id)">
+                        <p class="text-center mb-1"><span><i class="{{getIcon('fa-regular',icon.id)}}"></i></span></p>
+                        <p class="text-center" style="font-size: 0.9rem;">{{ icon.label }}</p>
+                      </div>
+                      <div class="col-2 col-md-1 mb-2 field-icon-search" *ngIf="!checkValueisBrand(icon.id)"
+                           (click)="selectIcon('fa-light',icon.id)">
+                        <p class="text-center mb-1"><span><i class="{{getIcon('fa-light',icon.id)}}"></i></span></p>
+                        <p class="text-center" style="font-size: 0.9rem;">{{ icon.label }}</p>
+                      </div>
+                      <div class="col-2 col-md-1 mb-2 field-icon-search" *ngIf="!checkValueisBrand(icon.id)"
+                           (click)="selectIcon('fa-thin',icon.id)">
+                        <p class="text-center mb-1"><span><i class="{{getIcon('fa-thin',icon.id)}}"></i></span></p>
+                        <p class="text-center" style="font-size: 0.9rem;">{{ icon.label }}</p>
+                      </div>
+                      <div class="col-2 col-md-1 mb-2 field-icon-search" *ngIf="!checkValueisBrand(icon.id)"
+                           (click)="selectIcon('fa-duotone',icon.id)">
+                        <p class="text-center mb-1"><span><i class="{{getIcon('fa-duotone',icon.id)}}"></i></span></p>
+                        <p class="text-center" style="font-size: 0.9rem;">{{ icon.label }}</p>
+                      </div>
+                      <div class="col-2 col-md-1 mb-2 field-icon-search" *ngIf="!checkValueisBrand(icon.id)"
+                           (click)="selectIcon('fa-sharp fa-solid',icon.id)">
+                        <p class="text-center mb-1"><span><i class="{{getIcon('fa-sharp fa-solid',icon.id)}}"></i></span></p>
+                        <p class="text-center" style="font-size: 0.9rem;">{{ icon.label }}</p>
+                      </div>
+                      <div class="col-2 col-md-1 mb-2 field-icon-search" *ngIf="!checkValueisBrand(icon.id)"
+                           (click)="selectIcon('fa-sharp fa-regular',icon.id)">
+                        <p class="text-center mb-1"><span><i class="{{getIcon('fa-sharp fa-regular',icon.id)}}"></i></span></p>
+                        <p class="text-center" style="font-size: 0.9rem;">{{ icon.label }}</p>
+                      </div>
+                      <div class="col-2 col-md-1 mb-2 field-icon-search" *ngIf="!checkValueisBrand(icon.id)"
+                           (click)="selectIcon('fa-sharp fa-light',icon.id)">
+                        <p class="text-center mb-1"><span><i class="{{getIcon('fa-sharp fa-light',icon.id)}}"></i></span></p>
+                        <p class="text-center" style="font-size: 0.9rem;">{{ icon.label }}</p>
+                      </div>
+                      <div class="col-2 col-md-1 mb-2 field-icon-search" *ngIf="checkValueisBrand(icon.id)"
+                           (click)="selectIcon('fa-sharp fa-light',icon.id,true)">
+                        <p class="text-center mb-1"><span><i class="{{getIcon('fa-sharp fa-light',icon.id,true)}}"></i></span></p>
+                        <p class="text-center" style="font-size: 0.9rem;">{{ icon.label }}</p>
+                      </div>
+                    </ng-container>
+                  </div>
+                </div>
+              </div>
+
+
+
+              <!--<div class="col-12">
+    <div class="form-group">
+      <label class="label">{{'langIcon' | _translate }}</label>
+      <input formControlName="icon" type="text" name="icon" id="icon" class="form-control" tooltip="For example: fa-account">
+      <div class="form-control-feedback" *ngIf="icon.errors && (icon.dirty || icon.touched)">
+        <small *ngIf="icon.errors.maxlength" class="text-danger"> *{{'langMaximumlenghtis256' | _translate }}</small>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="col-12">
+    <p>
+      <a href="https://fontawesome.com/icons?d=gallery&s=solid" target="_blank">{{'langSearchiconlibrary' | _translate }}</a>
+      |
+      <a href="https://www.loom.com/share/fbca2539266942c6ac2d65d1bb1da7cd" target="_blank">{{'langInstructionsonhowtosearch' | _translate }}</a>
+    </p>
+
+  </div>
+
+  </div>-->
+              <!--<div class="col-12">
+    <p>
+      <a href="https://fontawesome.com/icons?d=gallery&s=solid" target="_blank">{{'langSearchiconlibrary' | _translate }}</a>
+    </p>
+
+  </div>-->
+
+
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" (click)="close()">{{'langBack' | _translate }}</button>
+            <button *ngIf="this.isEdit" [disabled]="!classGroup.valid" class="btn btn-success btn-fab" type="button" (click)="save(false)">{{'langSave' | _translate }}</button>
+            <button [disabled]="!classGroup.valid" class="btn btn-danger btn-fab" type="button" (click)="save(true)">{{'langSaveClose' | _translate }}</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

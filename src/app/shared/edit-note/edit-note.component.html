@@ -1,0 +1,195 @@
+<div *ngIf="draftExists"
+     class="alert alert-warning"
+     role="alert">
+  <span class="text-dark">
+    {{ discardDraftText }}
+  </span>
+  <span>
+    <a (click)="discardDraft()"
+       href="javascript:void(0)"
+       class="alert-link">
+      {{'langDiscardDraft' | _translate }}
+    </a>
+  </span>
+</div>
+
+<div *ngIf="displayGeneralNote" class="row">
+  <div class="col-12">
+    <label class="label">{{'langGeneralNotes' | _translate }}</label>
+    <small>{{ generalNoteText }}</small>
+  </div>
+</div>
+
+<div *ngIf="displayRemoteAccessNote" class="row">
+  <div class="col-12">
+    <label class="label">{{'langRemoteAccessNotes' | _translate }}</label>
+    <small>{{ remoteAccessNoteText }}</small>
+  </div>
+</div>
+
+
+
+<div class="row">
+  <div class="col-12 displayNoteBit">
+    <ng-container *ngIf="displayNoteBit">
+      <div class="d-inline-flex align-items-center all-tabs-show">
+        <label class="switch m-2">
+          <input class="ios"
+                 type="checkbox"
+                 [checked]="noteBit"
+                 (change)="notebit($event)">
+          <i></i>
+        </label>
+      </div>
+      <label>{{'langPopupNotes' | _translate }}</label>
+    </ng-container>
+    <ng-container *ngIf="displayPinToTheTop">
+      <div class="d-inline-flex align-items-center all-tabs-show">
+        <label class="switch m-2">
+          <input class="ios"
+                 type="checkbox"
+                 [checked]="pinToTheTop"
+                 (change)="changePinToTheTop($event)">
+          <i></i>
+        </label>
+      </div>
+      <label>{{'langPinToTheTop' | _translate }}</label>
+    </ng-container>
+    <label class="checkbox ml-4" *ngIf="isDocumentEditor==true">
+      <input type="checkbox" name="editor" [(ngModel)]="Editor" (change)="editorCheck()">
+      <i></i>
+      {{'langTakeMeToEditor' | _translate}}
+    </label>
+    <button *ngIf="!hideDraft && !showManualSaveDraftButton"
+            class="btn btn-success btn-fab mb-0 btn-xs"
+            type="button"
+            (click)="saveNoteDraft()"
+            tooltip="{{'langSavingDraftInNote' | _translate }}"
+            style="float: right; margin-top: 7px; margin-right:5px;">
+      <i class="fa-solid fa-hourglass"></i> {{ draftTimeString }}
+    </button>
+    <button *ngIf="showManualSaveDraftButton"
+            class="btn btn-success btn-fab mb-0 btn-xs"
+            type="button"
+            (click)="saveNoteDraft()"
+            style="float: right; margin-top: 7px; margin-right:5px;">
+      {{'langSaveDraft' | _translate }}
+    </button>
+  </div>
+</div>
+
+<div *ngIf="objectId"
+     [froalaEditor]="options"
+     (froalaInit)="initializeEditor($event)"
+     name="Notes" class="Classic"
+     [id]="objectId + '_Notes_' + prefix"
+     [(froalaModel)]="notes"
+     (froalaModelChange)="onChange()" 
+     (paste)="onPaste($event)"  [hidden]="changeMode =='Classic'?false:true">
+</div>
+
+<div *ngIf="objectId"
+     [froalaEditor]="getInlineToolBarOptions()"
+     (froalaInit)="initializeEditorInline($event)"
+     name="InlineNotes" class="Inline"
+     [id]="objectId + '_InlineNotes_' + prefix"
+     [(froalaModel)]="notes"
+     (froalaModelChange)="onChange()"
+     (paste)="onPaste($event)" [hidden]="changeMode =='Inline'?false:true">
+</div>
+
+<div *ngIf="objectId"
+     class="Document"
+     [froalaEditor]="getDocumentToolBarOptions()"
+     (froalaInit)="initializeEditorDocument($event)"
+     name="DocumentNotes"
+     [id]="objectId + '_DocumentNotes_' + prefix"
+     [(froalaModel)]="notes"
+     (froalaModelChange)="onChange()"
+     (paste)="onPaste($event)" [hidden]="changeMode =='Document Ready'?false:true">
+</div>
+
+
+<div bsModal style="z-index: 2147483631 !important" #searchPortalModal1="bs-modal" id="searchPortalModal" class="modal searchPortalModal" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true">
+  <div class="model fade in show child-popup" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog modal-xl" style="max-width:700px !important">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4>{{'langPortalLink' | _translate }}</h4>
+          <button (click)="closeModal()" type="button" class="close pull-right" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body scroll-popupbody" style="height:400px">
+          <search-bar name="search"
+                      (search)="search($event)"
+                      [results]="results"
+                      optionLabel="caption"
+                      includeCompanyInLabel = "true"
+                      (resultSelected)="onResultSelected($event)"
+                      (clearResult)="onClearSearchPortalObject()"
+                      placeholder="{{'langSearch' | _translate }} {{'langPortal' | _translate }}"
+                      [(ngModel)]="selectedObject">
+          </search-bar>
+
+          <div class="col-12 pl-0 pr-0">
+            <div class="form-group">
+              <label class="label">{{'langLinkText' | _translate }}</label>
+              <input type="text" class="form-control" [(ngModel)]="linkText">
+            </div>
+          </div>
+
+          <div class="col-12 pl-0 pr-0">
+            <form class="form-inline">
+              <div class="form-group ">
+                <input type="checkbox" class="form-control"  [checked]="openInNewTab"
+                 (change)="changeOpenInNewTab($event)">
+              </div>
+              <div class="form-group mx-sm-3">
+                <label class="label">{{'langOpenInNewTab' | _translate }}</label>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button (click)="onPortalObjectLinkAdd()" [disabled]="!selectedObject || !linkText" type="button" class="btn btn-danger btn-fab mr-2">{{'langAdd' | _translate }}</button>
+          <button (click)="closeModal()" type="button" class="btn btn-secondary">{{'langCancel' | _translate }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div style="z-index: 2147483631 !important" id="changePortalModal" class="modal" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true">
+  <div class="model fade in show child-popup" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog modal-lg changeMode" style="max-width:400px !important">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4>{{'langChangeMode' | _translate }}</h4>
+          <button (click)="close()" type="button" class="close pull-right" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body scroll-popupbody" style="height:200px">
+          <div class="form-group">
+            <div class="form ml-2 mt-2">
+              <div *ngFor="let mode of modeOption; let i = index;"
+                   class="form-check abc-radio mr-3">
+                <input class="form-check-input" type="radio" name="mode"
+                       id="{{'mode' + i}}" value="{{mode.value}}" [checked]="mode.checked" (click)="updateEditorMode(mode.value)">
+                <label class="form-check-label pt-1" for="{{'mode' + i}}">{{ mode.label }}</label>
+              </div>
+            </div>
+          </div>
+        </div>
+          <div class="modal-footer">
+            <button (click)="closeChangeModal()" type="button" class="btn btn-danger btn-fab mr-2">{{'langChange' | _translate }}</button>
+            <button (click)="close()" type="button" class="btn btn-secondary">{{'langCancel' | _translate }}</button>
+          </div>
+        </div>
+    </div>
+  </div>
+</div>
+

@@ -1,0 +1,134 @@
+<!-- Add Address -->
+<div bsModal #portalRotateUserListModal="bs-modal" class="modal fade child-overlay" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true" [config]="{backdrop: 'static',  keyboard: false}">
+  <div class="model fade in show " role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog modal-xl" style="max-width:1100px">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4>{{'langUserList' | _translate }}</h4>
+          <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="row">
+            <div class="col-12">
+              <div class="primeng-datatable-container mobile-scroll-class mt-2">
+                <div class="global-filter-container" style="margin-bottom: 10px; display: flex; align-items: center;">
+                  <!-- Search Bar -->
+                  <div style="display: flex; align-items: center; margin-bottom: 13px;" class="pl-0" [ngClass]="{'col-9':!isRecordChecked(),'col-4':isRecordChecked()}">
+                    <i class="pi pi-search" style="margin-right: 5px;"></i>
+                    <input #filter *ngIf="config.filtering" style=" width: 70% !important; flex: 1; padding: 5px 10px; border: 1px solid #dcdcdc; border-radius: 4px;" [ngTableFiltering]="config.filtering"
+                           (tableChanged)="filterPortalUser(config)" 
+                          placeholder="Search..."  type="text" />
+
+                  </div>
+                  <button type="button" (click)="rotatePasswordNow()" *ngIf="isRecordChecked()" [ngClass]="{'ml-4':isRecordChecked()}" class="btn bg-success text-white btn-sm ml-1 mr-2">{{'langRotatePasswordNow' | _translate }}</button>
+                  <button type="button" (click)="enableNightlySync()" *ngIf="isRecordChecked()" class="btn bg-success text-white btn-sm ml-1 mr-2">{{'langEnableNightlySync' | _translate }}</button>
+                  <button type="button" (click)="disableNightlySync()" *ngIf="isRecordChecked()" class="btn bg-success text-white btn-sm ml-1 mr-2">{{'langDisableNightlySync' | _translate }}</button>
+                  <button type="button" (click)="checkAll()" [ngClass]="{'ml-5':!isRecordChecked(),'ml-1':isRecordChecked()}" class="btn btn-default btn-sm float-right">{{'langChecked' | _translate }} {{'langAll' | _translate }}</button>
+                  <button type="button" (click)="uncheckAll()" class="btn btn-default btn-sm ml-2 float-right">{{'langUnChecked' | _translate }} {{'langAll' | _translate }}</button>
+                </div>
+                <p-table #dt [value]="paginatedUsers"
+                         [scrollable]="true"
+                         ScrollWidth="100%"
+                         [responsive]="true"
+                         [globalFilterFields]="['Name', 'FullName', 'Status', 'Disabled', 'NightlySync']">
+                  <ng-template pTemplate="header">
+
+                    <tr>
+                      <th style="width:56px">
+						<input class="ios portal-rotate-checkbox" type="checkbox" (change)="toggleCheckboxes($event.target.checked)" id="checkbox-ios-{{rowIndex}}"><i></i> 
+                      </th>
+                      <th style="width:175px">
+                        {{'langName' | _translate }}
+                      </th>
+                      <th style="width:265px">
+                        {{'langMapping' | _translate }}
+                      </th>
+                      <th style="width:90px">
+                        {{'langDisabled' | _translate }}
+                      <th>
+                        {{'langStatus' | _translate }}
+                      </th>
+                      <th style="width:80px">
+                        {{'langNightlySync' | _translate }}
+                      </th>
+                    </tr>
+
+                  </ng-template>
+                  <ng-template pTemplate="body" let-record="$implicit" let-rowIndex="rowIndex" let-columns="columns" let-rowData>
+                    <tr>
+                      <td style="width:56px">
+                        <p-checkbox [name]="'check'+rowIndex" class="mr-2" binary="true" [(ngModel)]="record.checked">
+                        </p-checkbox>
+                      </td>
+                      <td style="width:175px">
+                        {{ record.Name }}
+                      </td>
+                      <td style="width:265px">
+                        <i class="fas fa-edit mr-2" *ngIf="record.showDropdown==false"  (click)="editContactAccount(record)"></i>
+                        <span (click)="contactAccountLink(record)" *ngIf="record.showDropdown==false" [innerHTML]="record.FullName"> </span>
+                        
+                        <div class="input-group w-100 mb-1 pb-0 contactAccount" *ngIf="record.showDropdown==true">
+                            <p-dropdown appendTo="body" [(ngModel)]="record.typeID" (onChange)="contactAccountMapping(record,$event)"  
+                              name="diagram" [options]="contactAccount" filter="true" class="form-control-select"></p-dropdown>
+                            <span class="input-group-append">
+                              <span class="input-group-text">
+                                <i class="fas fa-close text-danger mr-2" (click)="closeContactAccount(record)"></i>
+                              </span>
+                            </span>
+                          </div>
+</td>
+                      <td style="width: 90px; text-align: center; vertical-align: middle;">
+                        <span *ngIf="record.Disabled">&#10003;</span>
+                      </td>
+                      <td>
+                        {{ record.Status }}
+                      </td>
+                      <td style="width: 80px; text-align: center; vertical-align: middle;">
+                        <div class="d-inline-flex align-items-center checkbox-ios">
+                          <label class="switch m-0 mr-2" for="checkbox-ios-{{rowIndex}}">
+                            <input class="ios" type="checkbox" (change)="changeUserStatus(record)"
+                                   [(ngModel)]="record.NightlySync" id="checkbox-ios-{{rowIndex}}"><i></i>
+                          </label>
+                        </div>
+                      </td>
+                    </tr>
+
+                  </ng-template>
+                </p-table>
+
+                <div class="primeng-no-data" *ngIf="PortalRotateUsers?.length==0">
+                  {{'langNoData' | _translate }}
+                </div>
+                <div class="primeng-paging-container">
+                  <p-paginator #paginatorUsersSyncAgents
+                               [rows]="itemsPerPageUsersSync"
+                               [totalRecords]="PortalRotateUsers?.length"
+                               (onPageChange)="changePageUsers($event)">
+                  </p-paginator>
+                  <p class="card card-block card-header flex-direction-none align-items-center d-flex justify-content-between">
+                    <span *ngIf="config.paging">{{'langPage' | _translate }}: {{pageUsersSync}} / {{numPagesUsersSync}}</span>
+                    <span>
+                      {{'langPer' | _translate }} {{'langPage' | _translate }}:
+                      <select (change)="onPageLengthChangeUsersSyncAgent($event)" [value]="itemsPerPageUsersSync">
+                        <option *ngFor="let x of perPageListUsersSync" [ngValue]="x">{{x}}</option>
+                        <option [value]="PortalRotateUsers?.length">{{'langAll' | _translate }}</option>
+                      </select>
+                    </span>
+                    <span>
+                      {{'langTotalRecords' | _translate }}: {{ PortalRotateUsers?.length }}
+                    </span>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

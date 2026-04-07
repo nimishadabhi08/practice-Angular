@@ -1,0 +1,199 @@
+<div bsModal #editSAMLModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true" id="EditModal">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <form name="form" (ngSubmit)="onSubmit()" #f="ngForm" novalidate>
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content" style="min-height: 500px;">
+
+          <div class="modal-header">
+            <h4 id="dialog-events-name"
+                class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+              <span>{{ editSAMLModel?.Heading }}</span>
+            </h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+
+          <div class="modal-body px-4" [formGroup]="editSAMLForm">
+            <div class="row">
+              <div class="col-12 col-md-6">
+                <div class="form-group pt-1">
+                  <label class="label">{{ editSAMLModel?.PostLoginUrl?.Title }}</label>
+                  <input formControlName="postLoginUrl" type="text" class="form-control" maxlength="256">
+                </div>
+              </div>
+
+              <div class="col-12 col-md-6">
+                <div class="form-group pt-1">
+                  <label class="label">{{ editSAMLModel?.PostLogoutUrl?.Title }}</label>
+                  <input formControlName="postLogoutUrl" type="text" class="form-control" maxlength="256">
+                </div>
+              </div>
+
+              <div class="col-12 col-md-6">
+                <div class="form-group pt-1">
+                  <label class="label">{{ editSAMLModel?.RedirectLoginUrl?.Title }}</label>
+                  <input formControlName="redirectLoginUrl" type="text" class="form-control" maxlength="256">
+                </div>
+              </div>
+
+              <div class="col-12 col-md-6">
+                <div class="form-group pt-1">
+                  <label class="label">{{ editSAMLModel?.RedirectLogoutUrl?.Title }}</label>
+                  <input formControlName="redirectLogoutUrl" type="text" class="form-control" maxlength="256">
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-12 col-md-6">
+                <div class="form-group">
+                  <label for="bindingType">{{ editSAMLModel?.BindingType?.Title }}</label>
+                  <div *ngFor="let item of editSAMLModel?.BindingType?.Options[0]?.RadioOptions" class="form-inline">
+                    <div class="form-check abc-radio">
+                      <input formControlName="bindingType" class="form-check-input" type="radio" name="bindingType"
+                             value="{{ item.Value }}"
+                             [checked]="editSAMLModel.BindingType.Value === item.Value ? true : false">
+                      <label class="form-check-label" for="bindingType">{{ item.Text }}</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 col-md-6">
+                <div class="form-group">
+                  <label for="bindingType">{{ editSAMLModel?.HashingAlgo?.Title }}</label>
+                  <div *ngFor="let item of editSAMLModel?.HashingAlgo?.Options[0]?.RadioOptions" class="form-inline">
+                    <div class="form-check abc-radio">
+                      <input formControlName="hashingAlgo" class="form-check-input" type="radio" name="hashingAlgo"
+                             value="{{ item.Value }}"
+                             [checked]="editSAMLModel.HashingAlgo.Value === item.Value ? true : false">
+                      <label class="form-check-label" for="hashingAlgo">{{ item.Text }}</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-12">
+                <div class="form-group">
+                  <label for="IDPSigningCertificate">{{ editSAMLModel?.IDPSigningCertificate?.Title }}</label>
+                  <p-fileUpload customUpload="true" (uploadHandler)="onUpload($event, 'IDP')" maxFileSize="640000000"
+                                [showUploadButton]="false" [showCancelButton]="false" auto="true" accept=".cer" [files]="idpFiles">
+                    <ng-template let-file pTemplate="file">
+                      <div>{{file.name}}</div>
+                    </ng-template>
+                  </p-fileUpload>
+                  <label style="font-weight:bold"
+                         *ngIf="editSAMLModel?.IDPSigningCertificate?.FileName != ''">
+                    {{ editSAMLModel?.IDPSigningCertificate?.FileName }}
+                  </label>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group">
+                  <label for="SPRequestSigningCertificate">{{ editSAMLModel?.SPRequestSigningCertificate?.Title }}</label>
+                  <p-fileUpload customUpload="true" (uploadHandler)="onUpload($event, 'SP')" maxFileSize="640000000"
+                                [showUploadButton]="false" [showCancelButton]="false" auto="true" accept=".pfx" [files]="spFiles">
+                    <ng-template let-file pTemplate="file">
+                      <div>{{file.name}}</div>
+                    </ng-template>
+                  </p-fileUpload>
+                  <label style="font-weight:bold"
+                         *ngIf="editSAMLModel?.SPRequestSigningCertificate?.FileName != ''">
+                    {{ editSAMLModel?.SPRequestSigningCertificate?.FileName }}
+                  </label>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-group pt-1">
+                  <label class="label">{{ editSAMLModel?.spCertPassword?.Title }}</label>
+                  <input formControlName="spCertPassword" type="password" class="form-control" maxlength="256">
+                </div>
+              </div>
+
+              <div class="col-12 col-md-6">
+                <div class="form-group">
+                  <label for="bindingType">{{ editSAMLModel?.SignedAssertion?.Title }}</label>
+                  <div *ngFor="let item of editSAMLModel?.SignedAssertion?.Options[0]?.RadioOptions"
+                       class="form-inline">
+                    <div class="form-check abc-radio">
+                      <input (click)="updateModel('signedAssertion', item.Value)" class="form-check-input" type="radio"
+                             name="signedAssertion" value="{{ item.Value }}"
+                             [checked]="editSAMLModel.SignedAssertion.Value === item.Value ? true : false">
+                      <label class="form-check-label" for="signedAssertion">{{ item.Text }}</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 col-md-6">
+                <div class="form-group">
+                  <label for="bindingType">{{ editSAMLModel?.SignAuthReq?.Title }}</label>
+                  <div *ngFor="let item of editSAMLModel?.SignAuthReq?.Options[0]?.RadioOptions" class="form-inline">
+                    <div class="form-check abc-radio">
+                      <input (click)="updateModel('signAuthReq', item.Value)" class="form-check-input" type="radio" name="signAuthReq"
+                             value="{{ item.Value }}"
+                             [checked]="editSAMLModel.SignAuthReq.Value === item.Value ? true : false">
+                      <label class="form-check-label" for="signAuthReq">{{ item.Text }}</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 col-md-6">
+                <div class="form-group">
+                  <label for="bindingType">{{ editSAMLModel?.SendUsername?.Title }}</label>
+                  <div *ngFor="let item of editSAMLModel?.SendUsername?.Options[0]?.RadioOptions" class="form-inline">
+                    <div class="form-check abc-radio">
+                      <input (click)="updateModel('sendUsername', item.Value)" class="form-check-input" type="radio" name="sendUsername"
+                             value="{{ item.Value }}"
+                             [checked]="editSAMLModel.SendUsername.Value === item.Value ? true : false">
+                      <label class="form-check-label" for="sendUsername">{{ item.Text }}</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+			  
+			  
+              <div class="col-12 col-md-6">
+                <div class="form-group">
+                  <label for="bindingType">{{ editSAMLModel?.AutoCreateUsers?.Title }}</label>
+                  <div *ngFor="let item of editSAMLModel?.AutoCreateUsers?.Options[0]?.RadioOptions" class="form-inline">
+                    <div class="form-check abc-radio">
+                      <input (click)="updateModel('AutoCreateUsers', item.Value)" class="form-check-input" type="radio" name="AutoCreateUsers"
+                             value="{{ item.Value }}"
+                             [checked]="editSAMLModel.AutoCreateUsers.Value === item.Value ? true : false">
+                      <label class="form-check-label" for="AutoCreateUsers">{{ item.Text }}</label>
+                    </div>
+                  </div>
+                </div>
+              </div>			  
+			  
+
+              <div class="col-12 col-md-6">
+                <div class="form-group pt-1">
+                  <label class="label">{{ editSAMLModel?.FieldNameToDefineUserNameIdentity?.Title }}</label>
+                  <input formControlName="fieldNameToDefineUserNameIdentity" type="text" class="form-control"
+                         maxlength="256">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" (click)="close()">{{'langBack' | _translate}}</button>
+            <button class="btn btn-success btn-fab" type="submit">{{'langSaveIDPSettings' | _translate }}</button>
+          </div>
+
+
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+

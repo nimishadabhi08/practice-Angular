@@ -1,0 +1,73 @@
+<div class="widget" widget>
+  <div class="widget-body">
+
+    <div class="row mx-3">
+      <header class="col-12 mb-3 overflowDropdown d-flex flex-row align-items-center justify-content-between">
+        <h2>
+          <span class="fw-semi-bold">
+            <i class="fa fa-company"></i> {{ companyInfo?.Title }}
+          </span>
+        </h2>
+        <app-help-link href="https://kb.siportal.com/?U=8nbIaTjh" tooltipContent="{{ 'langHelpCompanyInfo' | _translate }}"></app-help-link>
+      </header>
+    </div>
+
+    <div class="widget-body">
+      <form name="form" (ngSubmit)="onSubmit(form)" #form="ngForm" novalidate>
+
+        <div class="row mt-4">
+          <div class="col-12">
+            <div class="form-group">
+              <label class="label">{{ companyInfo?.CompanyID.Title }}</label>
+              <div class="form-group">
+                <company-search-bar
+                  name="company"
+                  [(selectedCompany)]="selectedCompany">
+                </company-search-bar>
+              </div>
+              <p-message *ngIf="companyInfo?.CompanyID?.Note" severity="info" text="{{ companyInfo?.CompanyID?.Note }}">
+              </p-message>
+            </div>
+          </div>
+        </div>
+
+        <div class="row mt-4">
+          <div class="col-12">
+            <div class="form-group">
+              <label class="label">{{ companyInfo?.SiteAdmin.Title }}</label>
+              <div class="form-group">
+                <p-dropdown name="{{ companyInfo?.SiteAdmin.Title }}" [options]="siteAdminList" filter="true"
+                  class="form-control-select select-type" [(ngModel)]="this.selectedSiteAdmin.UserID" *ngIf="this.selectedSiteAdmin">
+                </p-dropdown>
+              </div>
+              <p-message *ngIf="companyInfo?.SiteAdmin?.Note" severity="info" text="{{ companyInfo?.SiteAdmin?.Note }}">
+              </p-message>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="this.reportingLogoList" class="row mt-4">
+          <div class="col-12">
+            <div class="form-group">
+              <label class="label">{{ companyInfo?.Logo.Title }}</label>
+              <div class="form-group">
+                <p-dropdown name="{{ companyInfo?.Logo.Title }}" [options]="reportingLogoList" filter="true"
+                  class="form-control-select select-type" [(ngModel)]="this.selectedReportingLogo.DocumentID" *ngIf="this.selectedReportingLogo">
+                </p-dropdown>
+              </div>
+              <p-message *ngIf="companyInfo?.Logo?.Note" severity="info" text="{{ companyInfo?.Logo?.Note }}">
+              </p-message>
+            </div>
+          </div>
+        </div>
+
+        <div class="row mt-4">
+          <div class="col-12">
+            <button class="btn btn-primary btn-fab" type="submit">{{'langUpdateSettings' | _translate }}</button>
+          </div>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>

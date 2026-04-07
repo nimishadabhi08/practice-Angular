@@ -1,0 +1,648 @@
+<div *ngIf="cookieConsentAccepted" role="dialog" aria-live="polite" aria-label="cookieconsent" aria-describedby="cookieconsent:desc" class="cc-window cc-banner cc-type-info cc-theme-block cc-top cc-color-override--181917630 " style="">
+  <span id="cookieconsent:desc" class="cc-message">
+    {{'langLoginCookiesMessage' | translate }}
+    <a aria-label="learn more about cookies" role="button" tabindex="0" class="cc-link" href="http://cookiesandyou.com" target="_blank">{{'langLearnmore' | translate }}</a>
+  </span>
+  <div class="cc-compliance">
+    <a aria-label="dismiss cookie message" role="button" tabindex="0" class="cc-btn cc-dismiss" (click)="closeCookieConsentDialog()">{{'langGotit' | translate }}!</a>
+  </div>
+</div>
+
+<div class="container">
+  <main *ngIf="!DuoAuthRequired && !YubiKeyAuthRequired && !ismaintenanceError" id="content" class="widget-login-container" role="main">
+    <div class="row justify-content-center" *ngIf="logoPath">
+      <div class="col-xl-4 col-md-6 col-10 d-none d-md-block d-lg-block login-detail" *ngIf="settings?.disclaimer1 && !GAuthRequired && !RadiusRequired && !twoFAAuthRequired && portalAuth === false" style="margin-top:100px;padding:30px">
+        <header class="d-none d-md-block d-lg-block">
+          <h3>{{settings?.title}}</h3>
+        </header>
+        <span id="cookieconsent:desc" class="cc-message d-none d-md-block d-lg-block">
+          <span [innerHTML]="settings?.disclaimer1"></span>
+        </span>
+      </div>
+      <div *ngIf="!GAuthRequired && !RadiusRequired && !twoFAAuthRequired && portalAuth === false"
+           class="col-xl-4 col-md-6 col-10">
+
+        <h5 class="widget-login-logo">
+          <img class="center" src="{{logoPath}}" alt="{{settings?.title}}"
+               style="max-width:100%"
+               onerror="this.src = './assets/img/cleardot.gif';" />
+        </h5>
+
+        <section class="widget widget-login ">
+          <header *ngIf="!settings?.disclaimer1" class="d-block d-md-none d-lg-none">
+            <h3>{{settings?.title}}</h3>
+          </header>
+
+          <header *ngIf="!settings?.disclaimer1" class="d-none d-md-block d-lg-block">
+            <h3>{{settings?.title}}</h3>
+          </header>
+
+          <header *ngIf="settings?.disclaimer1" class="d-none d-md-block d-lg-block">
+            <h3>Sign in</h3>
+          </header>
+
+          <header *ngIf="settings?.disclaimer1" class="d-block d-md-none d-lg-none">
+            <h3>Sign in</h3>
+          </header>
+          <div class="widget-body">
+            <form *ngIf="!isRegister && !isForgotPassword && !isForgotUserName && !GAuthRequired && !RadiusRequired" class="login-form mt-lg" name="fLogin" #f="ngForm" (ngSubmit)="f.form.valid && submit(user)">
+
+              <div class="form-group" *ngIf="settings?.boolCompanyField">
+                <div class="input-group mb-3">
+                  <div class="input-group-prepend">
+                    <span class="input-group-text border-0" id="basic-addon1"><i class="fa fa-globe"></i></span>
+                  </div>
+                  <input id="company" class="form-control" type="text" name="company" tabindex="0" placeholder="{{'langCompany' | translate }}"
+                         [(ngModel)]="user.loginCompany" #company="ngModel" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <div class="input-group mb-3">
+                  <div class="input-group-prepend">
+                    <span class="input-group-text border-0" id="basic-addon1"><i class="fas fa-user"></i></span>
+                  </div>
+                  <input id="username" class="form-control" type="text" name="un" tabindex="0"
+                         placeholder="{{getUserNamePlaceHolder()}}"
+                         [(ngModel)]="user.usern" #un="ngModel" required [ngClass]="f.submitted&&!un.valid?'error':''"
+                         [autofocus]="user?.saveun === false" />
+                </div>
+                <small class="text-danger" *ngIf="f.submitted && un.errors?.required">
+                  *{{getUserNameErrorMessage()}}
+                </small>
+              </div>
+
+
+
+              <div class="form-group" (caps-lock)="capsLock=$event" *ngIf="displaySAML && !isDemoPortal">
+                <div class="input-group mb-3">
+                  <div class="input-group-prepend">
+                    <span class="input-group-text border-0" id="basic-addon1"><i class="fa-solid fa-lock"></i></span>
+                  </div>
+                  <input type="password" [autofocus]="user?.saveun === true || f.submitted" name="pwd" placeholder="{{'langEnter' | translate }} {{'langPassword' | translate }}" class="form-control"
+                         [(ngModel)]="user.password" #pwd="ngModel" required minlength="3" tabindex="0"
+                         [ngClass]="f.submitted && !un.valid?'error':''" />
+                </div>
+                <small *ngIf="f.submitted && pwd.errors?.required" class="password_error">
+                  *{{'langPleaseEnterYourPassword' | translate }}
+                </small>
+                <small *ngIf="pwd.errors?.minlength" class="password_error">
+                  *{{'langPasswordmustbeatleast3characterslong' | translate }}
+                </small>
+                <small *ngIf="capsLock" class="password_error" style="margin-top: 5px; display: block;"
+                       id="capsLock">*{{'langCapsLockWarning' | translate }}</small>
+              </div>
+
+              <div class="form-group" *ngIf="settings?.boolKeyField">
+                <div class="input-group mb-3">
+                  <div class="input-group-prepend">
+                    <span class="input-group-text border-0" id="basic-addon1"><i class="fa-solid fa-key"></i></span>
+                  </div>
+                  <input id="keyValue" class="form-control" type="password" name="keyValue" tabindex="0" placeholder="{{'langKey' | translate }}"
+                         [(ngModel)]="user.keyValue" #keyValue="ngModel" [autofocus]="user.usern && user.usern.length > 0 && user.password && user.password.length > 0 && f.submitted" />
+                </div>
+              </div>
+              <div class="form-group time" *ngIf="user?.savepw==false && !isKBPortal && !isDemoPortal && isTimeOutAlready">
+                <select (change)="setUserTimeOut()" tabindex="0" class="form-control" [(ngModel)]="user.timeout" name="timeout">
+                  <option *ngFor="let t of timeoutList" [value]="t.id">{{t.value}}</option>
+                </select>
+              </div>
+
+              <div class="row">
+                <div class="col-12 d-flex justify-content-between align-items-center">
+                  <div class="form-check abc-checkbox widget-login-info">
+                    <input class="form-check-input" type="checkbox" id="checkUn" [(ngModel)]="user.saveun"
+                           name="saveun" (change)="onSaveUsernameChanged($event)">
+                    <label class="form-check-label" for="checkUn">{{'langSave' | translate }} {{getUserNamePlaceHolder()}} </label>
+                  </div>
+                  <div *ngIf="settings?.boolKeyField && settings?.DisableSavePassword === true && !savePassword"
+                       class="form-check abc-checkbox widget-login-info">
+                    <input class="form-check-input" type="checkbox" id="checkKey" [(ngModel)]="user.saveKey"
+                           name="savekey">
+                    <label class="form-check-label" for="checkKey">{{ 'langSaveKey' | translate }}</label>
+                  </div>
+                  <div *ngIf="settings?.DisableSavePassword === false &&( !isKBPortal && !isDemoPortal)&& displaySAML"
+                       class="form-check abc-checkbox widget-login-info">
+                    <input class="form-check-input" type="checkbox" id="checlPwd" [(ngModel)]="user.savepw"
+                           name="savepw" (change)="user.saveun=user.savepw?user.savepw:user.saveun;saveKey($event)">
+                    <label class="form-check-label" for="checlPwd">{{'langSave' | translate }} {{'langPassword' | translate }} </label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mt-2" *ngIf="settings?.boolKeyField && settings?.DisableSavePassword === false && !savePassword">
+                <div class="col-12 d-flex justify-content-between align-items-center">
+                  <div class="form-check abc-checkbox widget-login-info">
+                    <input class="form-check-input" type="checkbox" id="checkKey" [(ngModel)]="user.saveKey"
+                           name="savekey">
+                    <label class="form-check-label" for="checkKey">{{ 'langSaveKey' | translate }}</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="clearfix">
+                <div class="btn-toolbar float-right m-t-1">
+                  <button *ngIf="false" type="button" class="btn btn-default btn-sm">{{'langCreateanAccount' | translate }}</button>
+                  <button type="submit" class="btn btn-inverse btn-sm">
+                    <!-- <a class="btn btn-inverse btn-sm" [routerLink]="['/app', 'dashboard'] ">Login</a> -->
+                    <span *ngIf="loading"> <i class="fa fa-gear fa-1x fa-spin"></i> {{'langProcessing' | translate }}</span>
+                    <span *ngIf="!loading">  {{'langLogin' | translate }}</span>
+                  </button>
+                </div>
+              </div>
+              <div class="row m-t-1 mb-20" *ngIf="!isKBPortal && !isDemoPortal">
+                <div class="col-12 d-flex justify-content-between morelinks">
+                  <a *ngIf="settings?.registerUsers" class="mr-n-lg" href="javascript:void(0)"
+                     style="float: right;position: absolute;right: 35px;" (click)="setRegister()"> {{'langRegister' | translate }} </a>
+                  <span *ngIf="settings?.boolForgotPassword">
+                    <a class="mr-n-lg" href="javascript:void(0)" (click)="setForgotPassword()">
+                      {{'langForgotPassword' | translate }}
+                    </a>
+                    <a class="mr-n-lg" href="javascript:void(0)" (click)="setForgotUserName()">
+                      {{'langForgotusername' | translate }}?
+                    </a>
+                    <a *ngIf="displaySAMLAuthenticationLink" href="javascript:void(0)"
+                       (click)="setSAMLAuthentication()">{{'langSAMLAuthentication' | translate }}?</a>
+                  </span>
+                  <span>
+                    <!-- <a *ngIf="!showAuthOption && (settings?.boolOneTimePassword || settings?.boolEnableGoogleAuth)"
+  href="javascript:void(0)" target="_blank" (click)="setAuthOption(true)">Two
+  Factor Authentication?</a> -->
+                    <a *ngIf="settings?.boolOneTimePassword" target="_blank" href="javascript:void(0)"
+                       (click)="getOneTimePassword(user.usern)">{{'langOneTimePassword' | translate }}?</a>
+                    <a *ngIf="settings?.boolEnableGoogleAuth" target="_blank" href="javascript:void(0)"
+                       (click)="setEnableGoogleAuth()">{{'langEnableGoogleAuth' | translate }}?</a>
+                    <a *ngIf="!settings?.Disable2FALoginPageOptions" href="javascript:void(0)"
+                       (click)="setEnable2FA()">{{'langEnable2FA' | translate }}</a>
+                  </span>
+                </div>
+              </div>
+
+            </form>
+
+            <form *ngIf="isForgotUserName && !GAuthRequired && !RadiusRequired" class="login-form mt-2" name="fForgotUserName">
+              <header class="mb-3" style="text-align:center">
+                <h6>{{'langForgotusername' | translate }}</h6>
+              </header>
+              <div class="form-group" *ngIf="settings?.boolCompanyField">
+                <input id="company" class="form-control" type="text" name="company" tabindex="0" placeholder="{{'langCompany' | translate }}"
+                       [(ngModel)]="user.loginCompany" #company="ngModel" />
+              </div>
+
+              <div class="form-group">
+                <input id="email" class="form-control" type="text" name="email" tabindex="0"
+                       placeholder="{{'langEmail' | translate }} {{'langAddress' | translate }}"
+                       [(ngModel)]="email" />
+              </div>
+
+              <div class="clearfix">
+                <div class="btn-toolbar float-right m-t-1">
+                  <button type="button" (click)="onSubmitForgotUserName()" class="btn btn-inverse btn-sm">
+                    <i *ngIf="loading" class="fa fa-gear fa-1x fa-spin"></i> {{'langSubmit' | translate }}
+                  </button>
+                </div>
+              </div>
+              <!--<div class="alert-div">
+              <div class="clearfix" *ngIf="!HTTPSProtocol">
+                <div class="alert alert-danger animated fadeInDown">
+                  <button class="close" data-dismiss="alert"><i class="fa-fw fa fa-times"></i></button>
+                  <i class="fa-fw fa fa-times"></i>-->
+              <!-- <i class="fa-fw fa fa-check"></i> -->
+              <!--<strong>{{'langHTTPSNotDetected' | translate }}</strong>
+                    <br>1. {{'langCredentialscanbecompromised' | translate }}!
+                    <br>2. {{'langUnsupportedasfeaturesmaynotwork' | translate }}!
+                    <br>{{'langInstallacertbeforecontactingsupport' | translate }}.
+                    <a [href]="settings?.linkKB" target="_blank" style="color: #f55d5d">
+                      <b>({{'langKB' | translate }})</b>
+                    </a>
+                  </div>
+                </div>
+
+                <div class="clearfix" *ngIf="errorMessage" #alert>
+                  <div class="alert alert-danger animated fadeInDown">
+                    <button class="close" data-dismiss="alert" (click)="closeAlert()"><i class="fa-fw fa fa-times"></i></button>
+                    <div><b>{{'langError' | translate | uppercase }}!</b> {{errorMessage}}</div>
+                  </div>
+                </div>
+
+                <div class="clearfix" *ngIf="forgotUserNameSuccess" #alert>
+                  <div class="alert alert-success animated fadeInDown">
+                    <button class="close" data-dismiss="alert" (click)="closeAlert()"><i class="fa-fw fa fa-times"></i></button>
+                    <div><b>{{'langSuccess' | translate | uppercase }}!</b> {{forgotUserNameSuccess}}</div>
+                  </div>
+                </div>
+
+
+              </div>-->
+
+              <div class="row m-t-1 mb-20">
+                <div class="col-12 d-flex justify-content-between morelinks">
+                  <span>
+                    <a class="mr-n-lg" href="javascript:void(0)" (click)="setForgotUserName()">
+                      {{'langLogin' | translate }}
+                    </a>
+                  </span>
+
+                </div>
+              </div>
+            </form>
+
+            <form *ngIf="isForgotPassword && !GAuthRequired && !RadiusRequired" class="login-form mt-2" name="fForgotPassword">
+              <header class="mb-3" style="text-align:center">
+                <h6>{{'langForgotPassword1' | translate }}</h6>
+              </header>
+              <div class="form-group" *ngIf="settings?.boolCompanyField">
+                <input id="company" class="form-control" type="text" name="company" tabindex="0" placeholder="{{'langCompany' | translate }}"
+                       [(ngModel)]="user.loginCompany" #company="ngModel" />
+              </div>
+
+              <div class="form-group">
+                <input id="email" class="form-control" type="text" name="username" tabindex="0"
+                       placeholder="{{'langUsername' | translate }}"
+                       [(ngModel)]="username" />
+              </div>
+
+              <div class="clearfix">
+                <div class="btn-toolbar float-right m-t-1">
+                  <button type="button" (click)="onSubmitForgotPassword()" class="btn btn-inverse btn-sm">
+                    <i *ngIf="loading" class="fa fa-gear fa-1x fa-spin"></i> {{'langSubmit' | translate }}
+                  </button>
+                </div>
+              </div>
+              <!--<div class="alert-div">
+              <div class="clearfix" *ngIf="!HTTPSProtocol">
+                <div class="alert alert-danger animated fadeInDown">
+                  <button class="close" data-dismiss="alert"><i class="fa-fw fa fa-times"></i></button>
+                  <i class="fa-fw fa fa-times"></i>-->
+              <!-- <i class="fa-fw fa fa-check"></i> -->
+              <!--<strong>{{'langHTTPSNotDetected' | translate }}</strong>
+                    <br>1. {{'langCredentialscanbecompromised' | translate }}!
+                    <br>2. {{'langUnsupportedasfeaturesmaynotwork' | translate }}!
+                    <br>{{'langInstallacertbeforecontactingsupport' | translate }}.
+                    <a [href]="settings?.linkKB" target="_blank" style="color: #f55d5d">
+                      <b>({{'langKB' | translate }})</b>
+                    </a>
+                  </div>
+                </div>
+
+                <div class="clearfix" *ngIf="errorMessage" #alert>
+                  <div class="alert alert-danger animated fadeInDown">
+                    <button class="close" data-dismiss="alert" (click)="closeAlert()"><i class="fa-fw fa fa-times"></i></button>
+                    <div><b>{{'langError' | translate | uppercase }}!</b> {{errorMessage}}</div>
+                  </div>
+                </div>
+
+                <div class="clearfix" *ngIf="forgotPasswordSuccess" #alert>
+                  <div class="alert alert-success animated fadeInDown">
+                    <button class="close" data-dismiss="alert" (click)="closeAlert()"><i class="fa-fw fa fa-times"></i></button>
+                    <div><b>{{'langSuccess' | translate | uppercase }}!</b> {{forgotPasswordSuccess}}</div>
+                  </div>
+                </div>
+
+
+              </div>-->
+
+              <div class="row m-t-1 mb-20">
+                <div class="col-12 d-flex justify-content-between morelinks">
+                  <span>
+                    <a class="mr-n-lg" href="javascript:void(0)" (click)="setForgotPassword()">
+                      {{'langLogin' | translate }}
+                    </a>
+                  </span>
+
+                </div>
+              </div>
+            </form>
+
+            <form *ngIf="isRegister && !GAuthRequired && !RadiusRequired" class="login-form mt-2" name="fRegister">
+              <header class="mb-3" style="text-align:center">
+                <h6>{{'langRegisterToMyPortal' | translate }}</h6>
+              </header>
+              <div class="form-group" *ngIf="settings?.boolCompanyField">
+                <input id="company" class="form-control" type="text" name="company" tabindex="0"
+                       placeholder="{{'langCompany' | translate }}"
+                       [(ngModel)]="user.loginCompany" #company="ngModel" />
+              </div>
+
+              <div class="form-group">
+                <input id="email" class="form-control" type="text" name="username" tabindex="0"
+                       placeholder="{{'langEmail' | translate }}"
+                       [(ngModel)]="email" />
+              </div>
+
+              <div class="clearfix">
+                <div class="btn-toolbar float-right m-t-1">
+                  <button type="button" (click)="onSubmitRegister()" class="btn btn-inverse btn-sm">
+                    <i *ngIf="loading" class="fa fa-gear fa-1x fa-spin"></i> {{'langSubmit' | translate }}
+                  </button>
+                </div>
+              </div>
+              <!--<div class="alert-div">
+              <div class="clearfix" *ngIf="!HTTPSProtocol">
+                <div class="alert alert-danger animated fadeInDown">
+                  <button class="close" data-dismiss="alert"><i class="fa-fw fa fa-times"></i></button>
+                  <i class="fa-fw fa fa-times"></i>-->
+              <!-- <i class="fa-fw fa fa-check"></i> -->
+              <!--<strong>{{'langHTTPSNotDetected' | translate }}</strong>
+                    <br>1. {{'langCredentialscanbecompromised' | translate }}!
+                    <br>2. {{'langUnsupportedasfeaturesmaynotwork' | translate }}!
+                    <br>{{'langInstallacertbeforecontactingsupport' | translate }}.
+                    <a [href]="settings?.linkKB" target="_blank" style="color: #f55d5d">
+                      <b>({{'langKB' | translate }})</b>
+                    </a>
+                  </div>
+                </div>
+
+                <div class="clearfix" *ngIf="errorMessage" #alert>
+                  <div class="alert alert-danger animated fadeInDown">
+                    <button class="close" data-dismiss="alert" (click)="closeAlert()"><i class="fa-fw fa fa-times"></i></button>
+                    <div><b>{{'langError' | translate | uppercase }}!</b> {{errorMessage}}</div>
+                  </div>
+                </div>
+
+                <div class="clearfix" *ngIf="registerUserNameSuccess" #alert>
+                  <div class="alert alert-success animated fadeInDown">
+                    <button class="close" data-dismiss="alert" (click)="closeAlert()"><i class="fa-fw fa fa-times"></i></button>
+                    <div><b>{{'langSuccess' | translate | uppercase }}!</b> {{registerUserNameSuccess}}</div>
+                  </div>
+                </div>
+
+
+              </div>-->
+
+              <div class="row m-t-1 mb-20">
+                <div class="col-12 d-flex justify-content-between morelinks">
+                  <span>
+                    <a class="mr-n-lg" href="javascript:void(0)" (click)="setRegister()">
+                      {{'langLogin' | translate }}
+                    </a>
+                  </span>
+
+                </div>
+              </div>
+            </form>
+
+
+          </div>
+
+        </section>
+
+        <footer class="page-footer">
+          <div [innerHTML]="settings?.disclaimer2"></div>
+          <!-- {{settings?.disclaimer2}} -->
+        </footer>
+
+      </div>
+      <div *ngIf="GAuthRequired" class="col-xl-4 col-md-6 col-10">
+        <app-gauth [gAuthModel]="gAuthModel" (_emitter)="onGAuthComplete($event)" #gAuthLogin></app-gauth>
+      </div>
+
+      <div *ngIf="RadiusRequired" class="col-xl-4 col-md-6 col-10">
+        <app-radius (_emitter)="onRadiusComplete($event)"></app-radius>
+      </div>
+
+      <div *ngIf="twoFAAuthRequired && twoFAAuthModel" class="col-xl-4 col-md-6 col-10">
+        <app-two-fa-auth [userName]="twoFAAuthModel.UserName"
+                         [twoFASetup]="twoFASetup" (_emitter)="onTwoFAAuthComplete($event)" #twoAuthLogin></app-two-fa-auth>
+      </div>
+      <div *ngIf="portalAuth === true" class="w-100">
+        <app-portal-auth (_emitter)="onPauthComplete($event)" [data]="loginResponse" [settings]="settings"></app-portal-auth>
+      </div>
+    </div>
+  </main>
+
+  <main [hidden]="!DuoAuthRequired" id="content" class="widget-login-container" role="main">
+    <div class="row justify-content-center">
+      <div class="col-xl-7 col-md-6 col-10">
+        <h5 class="widget-login-logo">
+          <img class="center" src="{{logoPath}}" alt="{{settings?.title}}"
+               onerror="this.src = './assets/img/cleardot.gif';" />
+        </h5>
+
+        <section class="widget widget-login">
+          <header>
+            <h3>{{settings?.title}}</h3>
+          </header>
+
+          <div [hidden]="!DuoAuthRequired">
+            <iframe id="duo_iframe"></iframe>
+          </div>
+
+          <div class="row mt-2">
+            <div class="col-12 pull-right" style="text-align:right">
+              <button _ngcontent-rll-c1="" class="btn btn-inverse btn-sm" (click)="logout()" type="button">
+                {{'langCancel' | translate }}
+              </button>
+            </div>
+            <div class="col-12 text-danger">
+              {{'langDuoAuthHelp' | translate }}
+            </div>
+          </div>
+
+          <div class="alert-div">
+            <div class="clearfix" *ngIf="errorMessage" #alert>
+              <div class="alert alert-danger animated fadeInDown">
+                <button class="close" data-dismiss="alert" (click)="closeAlert()"><i class="fa-fw fa fa-times"></i></button>
+                <div><b>{{'langError' | translate | uppercase }}!</b> {{errorMessage}}</div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <footer class="page-footer">
+          <div [innerHTML]="settings?.disclaimer2"></div>
+          <!-- {{settings?.disclaimer2}} -->
+        </footer>
+
+      </div>
+
+    </div>
+  </main>
+
+  <main *ngIf="YubiKeyAuthRequired" id="content" class="widget-login-container" role="main">
+    <div class="row justify-content-center">
+      <div *ngIf="!GAuthRequired && !RadiusRequired && !twoFAAuthRequired && portalAuth === false" class="col-xl-4 col-md-6 col-10">
+        <section class="widget widget-login">
+          <header class="text-center">
+            <img src="assets/images/yubikeyauth.png" width="64" height="64">
+            <span style="font-weight:bold;font-size:16px">&nbsp;{{'langYubiKeyAuth' | translate }}</span>
+          </header>
+
+          <div class="widget-body">
+            <form class="login-form mt-lg" name="fLogin" #f="ngForm">
+
+              <div class="form-group">
+                <div class="input-group mb-3">
+                  <div class="input-group-prepend">
+                    <span class="input-group-text border-0" id="basic-addon1"><i class="fa-solid fa-usb-drive"></i></span>
+                  </div>
+                  <input (keyup.enter)="submitYubiKeyAuth()" autofocus id="yubikey" class="form-control" type="password" name="un" tabindex="0"
+                         placeholder="{{'langYubiKey' | translate }}"
+                         [(ngModel)]="YubiKeyCode" />
+                </div>
+              </div>
+
+              <div class="clearfix">
+                <div class="btn-toolbar float-right m-t-1">
+                  <!--<button (click)="submitYubiKeyAuth()" type="button" class="btn btn-inverse btn-sm">
+                    {{'langSubmit' | translate }}
+                  </button>-->
+                  <button (click)="cancelYubiKeyAuthentication()" type="button" class="btn btn-inverse btn-sm ml-2">
+                    {{'langCancel' | translate }}
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <div class="alert-div">
+              <div class="clearfix" *ngIf="errorMessage" #alert>
+                <div class="alert alert-danger animated fadeInDown">
+                  <button class="close" data-dismiss="alert" (click)="closeAlert()"><i class="fa-fw fa fa-times"></i></button>
+                  <div><b>{{'langError' | translate | uppercase }}!</b> {{errorMessage}}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <footer class="page-footer">
+          <div [innerHTML]="settings?.disclaimer2"></div>
+          <!-- {{settings?.disclaimer2}} -->
+        </footer>
+
+      </div>
+    </div>
+  </main>
+
+  <main *ngIf="ismaintenanceError" id="content" class="widget-login-container" role="main">
+    <div class="mt-4">
+      <div class="row col-12 justify-content-center">
+        <h1 class="maintenanceFont">{{'langMaintenanceMode' | translate }}</h1>
+      </div>
+      <div class="row col-12 justify-content-center">
+        <h2 class="text-danger maintenanceFont">{{maintenanceTittle}} will be up soon!</h2>
+      </div>
+      <div class="row  justify-content-center">
+        <img src="../assets/images/maintenance.png" class="maintenanceImg">
+      </div>
+      <div class="col-12 mt-4 row justify-content-center">
+          <button type="button" id="btnSave"  [routerLink]="['/login']" (click)="ismaintenanceError=false "class="btn pull-right btn-try-again">Try Again</button>
+      </div>
+    </div>
+  </main>
+
+</div>
+
+<div class="alert-div">
+  <div class="clearfix" *ngIf="errorMessage" #alert>
+    <div class="alert alert-danger animated fadeInDown">
+      <button class="close" data-dismiss="alert" (click)="closeAlert()"><i class="fa-fw fa fa-times"></i></button>
+      <div><b>{{'langError' | translate | uppercase }}!</b> {{errorMessage}}</div>
+    </div>
+  </div>
+
+
+  <div class="clearfix" *ngIf="googleAuth?.strMessage">
+    <div class="alert alert-success animated fadeInDown">
+      <button class="close" data-dismiss="alert"><i class="fa-fw fa fa-times"></i></button>
+      <div [innerHTML]="googleAuth?.strMessage"></div>
+    </div>
+  </div>
+
+  <div class="clearfix" *ngIf="settings?.boolKeyField&&googleAuth?.boolValidKey=='false'">
+    <div class="alert alert-danger animated fadeInDown">
+      <button class="close" data-dismiss="alert"><i class="fa-fw fa fa-times"></i></button>
+      <div><b>{{'langError' | translate | uppercase }}!</b>{{'langInvalidKey' | translate }}</div>
+    </div>
+  </div>
+
+  <div class="clearfix" *ngIf="settings?.constUpgradeTest === true || settings?.constUpgradeDev === true">
+    <div class="alert alert-danger animated fadeInDown">
+      <button class="close" data-dismiss="alert"><i class="fa-fw fa fa-times"></i></button>
+      <i class="fa-fw fa fa-times"></i>
+      <strong>{{'langNotProduction' | translate }}</strong>
+    </div>
+  </div>
+
+  <div class="clearfix" *ngIf="settings?.beta === true">
+    <div class="alert alert-danger animated fadeInDown">
+      <button class="close" data-dismiss="alert"><i class="fa-fw fa fa-times"></i></button>
+      <i class="fa-fw fa fa-times"></i>
+      <strong>BETA VERSION!</strong>
+    </div>
+  </div>
+
+
+  <div class="clearfix" *ngIf="!HTTPSProtocol">
+    <div class="alert alert-danger animated fadeInDown">
+      <button class="close" data-dismiss="alert"><i class="fa-fw fa fa-times"></i></button>
+      <i class="fa-fw fa fa-times"></i>
+      <!-- <i class="fa-fw fa fa-check"></i> -->
+      <strong>{{'langHTTPSNotDetected' | translate }}</strong>
+      <br>1. {{'langCredentialscanbecompromised' | translate }}!
+      <br>2. {{'langUnsupportedasfeaturesmaynotwork' | translate }}!
+      <br>{{'langInstallacertbeforecontactingsupport' | translate }}.
+      <a [href]="settings?.linkKB" target="_blank" style="color: #f55d5d">
+        <b>({{'langKB' | translate }})</b>
+      </a>
+    </div>
+  </div>
+
+  <div class="clearfix" *ngIf="!DailyPortalTaskNotSetup">
+    <div class="alert alert-danger animated fadeInDown">
+      <button class="close" data-dismiss="alert"><i class="fa-fw fa fa-times"></i></button>
+      <i class="fa-fw fa fa-times"></i>
+      <!-- <i class="fa-fw fa fa-check"></i> -->
+      <strong>{{'langExpireNotificateNotGoing' | translate }}</strong>
+      <br>reference
+      <a href="https://kb.itportal.com/?U=0Kixe98D" target='_blank' style='color: #f55d5d'>
+      <b>KB - Expiring Items Email Alerting</b>
+      </a>
+    </div>
+  </div>
+
+  <div class="clearfix" *ngIf="loginError" #alert>
+    <div class="alert alert-danger animated fadeInDown">
+      <button class="close" data-dismiss="alert" (click)="closeAlert()"><i class="fa-fw fa fa-times"></i></button>
+      <div><b>{{'langError' | translate | uppercase }}!</b> {{loginError}}</div>
+    </div>
+  </div>
+
+  <div class="clearfix" *ngIf="maintenanceError" #alert>
+    <div class="alert alert-danger animated fadeInDown">
+      <button class="close" data-dismiss="alert" (click)="closeAlert()"><i class="fa-fw fa fa-times"></i></button>
+      <div><b>{{'langError' | translate | uppercase }}!</b> {{maintenanceError}}</div>
+    </div>
+  </div>
+
+  <div class="clearfix" *ngIf="encryptionKeyError" #alert>
+    <div class="alert alert-danger animated fadeInDown">
+      <button class="close" data-dismiss="alert" (click)="closeAlert()"><i class="fa-fw fa fa-times"></i></button>
+      <div><b>{{'langError' | translate | uppercase }}!</b> {{ encryptionKeyError }}</div>
+    </div>
+  </div>
+
+  <div class="clearfix" *ngIf="registerUserNameSuccess" #alert>
+    <div class="alert alert-success animated fadeInDown">
+      <button class="close" data-dismiss="alert" (click)="closeAlert()"><i class="fa-fw fa fa-times"></i></button>
+      <div><b>{{'langSuccess' | translate | uppercase }}!</b> {{registerUserNameSuccess}}</div>
+    </div>
+  </div>
+
+  <div class="clearfix" *ngIf="forgotPasswordSuccess" #alert>
+    <div class="alert alert-success animated fadeInDown">
+      <button class="close" data-dismiss="alert" (click)="closeAlert()"><i class="fa-fw fa fa-times"></i></button>
+      <div><b>{{'langSuccess' | translate | uppercase }}!</b> {{forgotPasswordSuccess}}</div>
+    </div>
+  </div>
+
+  <div class="clearfix" *ngIf="forgotUserNameSuccess" #alert>
+    <div class="alert alert-success animated fadeInDown">
+      <button class="close" data-dismiss="alert" (click)="closeAlert()"><i class="fa-fw fa fa-times"></i></button>
+      <div><b>{{'langSuccess' | translate | uppercase }}!</b> {{forgotUserNameSuccess}}</div>
+    </div>
+  </div>
+
+</div>

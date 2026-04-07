@@ -1,0 +1,191 @@
+<div class="container-fluid">
+  <pdf-header [itemType]="itemType" [title]="title">
+  </pdf-header>
+  <div class="row" *ngIf="typeCol!=''">
+    <ng-container *ngFor="let type of getDistinctType()">
+      <div class="col-12" style="padding-bottom:5px">
+        <h3 class="mb-0" style="padding-bottom:5px;margin-bottom:0px">
+          <i [class]="getIcon(type)" style="margin-right: 10px; margin-top: 20px; margin-bottom: 10px; "></i>
+          <b>{{type.type}}</b>
+        </h3>
+        <table cellspacing="0" cellpadding="0" class="table customTableBorderMain">
+          <thead>
+
+            <tr class="customTableBorder">
+              <th class="customTableBorder borderNone" *ngFor="let c of columns">
+                {{c.langKey | _translate}}   
+              </th>
+            </tr>
+          </thead>
+          <!--<tbody *ngIf="itemType!='Accounts'">
+          <tr *ngFor="let record of getFilterData(type)">
+            <ng-container *ngFor="let c of columns">
+              <td [ngStyle]="{'width': c.width}">
+                {{ record[c.field] }}
+              </td>
+            </ng-container>
+          </tr>
+        </tbody>-->
+          <tbody>
+            <tr class="customTableBorder" *ngFor="let record of getFilterData(type.type)">
+              <ng-container *ngFor="let c of columns" [ngSwitch]="c.field">
+
+                <td class="customTableBorder" [ngStyle]="{'width': c.width}" *ngSwitchCase="'LoginExists'">
+                  <span *ngIf="record.credentialID || record.LoginExists == true || record.LoginExists == 'true'">
+                    <i class="fas fa-check text-danger"></i>
+                  </span>
+                  <span *ngIf="!record.credentialID">
+                  </span>
+                </td>
+                <td class="customTableBorder" [ngStyle]="{'width': c.width}" *ngSwitchCase="'credentials'">
+                  <span *ngIf="record.credentialID">
+                    <i class="fas fa-check text-danger"></i>
+                  </span>
+                  <span *ngIf="!record.credentialID">
+                  </span>
+                </td>
+                <td class="customTableBorder" [ngStyle]="{'width': c.width}" *ngSwitchCase="'expireDate'">
+                  <span [ngClass]="sharedService.isItemNewIn7Days(record[c.field]) ? 'text-danger' : '' ">
+                    <span>{{ getDate(record[c.field]) }}</span>
+                  </span>
+                </td>
+                <td class="customTableBorder" [ngStyle]="{'width': c.width}" *ngSwitchCase="'ExpireDate'">
+                  <span [ngClass]="sharedService.isItemNewIn7Days(record[c.field]) ? 'text-danger' : '' ">
+                    <span>{{ getDate(record[c.field]) }}</span>
+                  </span>
+                </td>
+                <td class="customTableBorder" [ngStyle]="{'width': c.width}" *ngSwitchCase="'modifieddate'">
+                  <span [ngClass]="sharedService.isItemNewIn7Days(record[c.field]) ? 'text-danger' : '' ">
+                    <span>{{ getDate(record[c.field]) }}</span>
+                  </span>
+                </td>
+                <td class="customTableBorder" [ngStyle]="{'width': c.width}" *ngSwitchCase="'WarrantyExpires'">
+                  <span [ngClass]="sharedService.isItemNewIn7Days(record[c.field]) ? 'text-danger' : '' ">
+                    <span>{{ getDate(record[c.field]) }}</span>
+                  </span>
+                </td>
+                <td class="customTableBorder" [ngStyle]="{'width': c.width}" *ngSwitchCase="'PrefferedAccessDisplay'">
+                  <img *ngIf="record?.IPLink" style="height: 19px;" src="{{ record?.IPIcon }}">&nbsp;
+                  {{ getFormattedDisplayName(record) }}
+                </td>
+               <td class="customTableBorder" [ngStyle]="{'width': c.width}" *ngSwitchCase="'item'">
+                  <ng-container *ngIf="itemType=='Accounts' || itemType=='Agreements' ||itemType=='Contacts'|| itemType=='Configurations'">
+                    <i [class]="getIcon(type)" ></i>
+                    {{ record[c.field] }}
+                  </ng-container>
+                </td>
+                <td class="customTableBorder" [ngStyle]="{'width': c.width}" *ngSwitchCase="'name'">
+                  <ng-container *ngIf="itemType=='Devices' || itemType=='Sites'">
+                    <i [class]="getIcon(type)" ></i>
+                    {{ record[c.field] }}
+                  </ng-container>
+                </td>
+                <td class="customTableBorder" [ngStyle]="{'width': c.width}" *ngSwitchCase="'DocName'">
+                  <ng-container *ngIf="itemType=='Document Repositories'">
+                    <i [class]="getIcon(type)" ></i>
+                    {{ record[c.field] }}
+                  </ng-container>
+                </td>
+                <td class="customTableBorder" [ngStyle]="{'width': c.width}" *ngSwitchCase="'formname'">
+                  <ng-container *ngIf="itemType=='Form_Instances'">
+                    <i [class]="getIcon(type)" ></i>
+                    {{ record[c.field] }}
+                  </ng-container>
+                </td>
+                <td class="customTableBorder" [ngStyle]="{'width': c.width}" *ngSwitchCase="'KBCategoryName'">
+                  <ng-container *ngIf="itemType=='KBs'">
+                    <i [class]="getIcon(type)" ></i>
+                    {{ record[c.field] }}
+                  </ng-container>
+                </td>
+                <td class="customTableBorder" [ngStyle]="{'width': c.width}" *ngSwitchCase="'subnetName'">
+                  <ng-container *ngIf="itemType=='IP_Networks'">
+                    <i [class]="getIcon(type)" ></i>
+                    {{ record[c.field] }}
+                  </ng-container>
+                </td>
+                <td class="customTableBorder" [ngStyle]="{'width': c.width}" *ngSwitchCase="'Name'">
+                  <ng-container *ngIf="itemType=='Facilities' || itemType=='Cabinets'">
+                    <i [class]="getIcon(type)" ></i>
+                    {{ record[c.field] }}
+                  </ng-container>
+                </td>
+                <td class="customTableBorder" [ngStyle]="{'width': c.width}" *ngSwitchDefault>
+                  {{ record[c.field] }}
+                </td>
+              </ng-container>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </ng-container>
+  </div>
+
+  <div class="row" *ngIf="typeCol==''">
+    <table cellspacing="0" cellpadding="0" class="table customTableBorderMain">
+      <thead>
+        <tr class="customTableBorder">
+          <th class="customTableBorder borderNone" *ngFor="let c of columns">
+            {{ c.langKey | _translate }}      
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="customTableBorder" *ngFor="let record of data">
+          <ng-container *ngFor="let c of columns" [ngSwitch]="c.field">
+            <td class="customTableBorder" [ngStyle]="{'width': c.width}" *ngSwitchCase="'modifieddate'">
+              <span>{{ getDate(record[c.field]) }}</span>
+            </td>
+            <td class="customTableBorder" [ngStyle]="{'width': c.width}" *ngSwitchCase="'item'">
+              <ng-container *ngIf="itemType=='Accounts' || itemType=='Agreements' ||itemType=='Contacts'|| itemType=='Configurations'">
+                <i [class]="getIcon(itemType)" ></i>
+                <span>{{ record[c.field] }}</span>
+              </ng-container>
+            </td>
+            <td class="customTableBorder" [ngStyle]="{'width': c.width}" *ngSwitchCase="'name'">
+              <ng-container *ngIf="itemType=='Devices' || itemType=='Sites'">
+                <i [class]="getIcon(itemType)" ></i>
+                <span>{{ record[c.field] }}</span>
+              </ng-container>
+            </td>
+            <td class="customTableBorder" [ngStyle]="{'width': c.width}" *ngSwitchCase="'DocName'">
+              <ng-container *ngIf="itemType=='Document Repositories'">
+                <i [class]="getIcon(itemType)" ></i>
+                <span>{{ record[c.field] }}</span>
+              </ng-container>
+            </td>
+            <td class="customTableBorder" [ngStyle]="{'width': c.width}" *ngSwitchCase="'formname'">
+              <ng-container *ngIf="itemType=='Form_Instances'">
+                <i [class]="getIcon(itemType)" ></i>
+                <span>{{ record[c.field] }}</span>
+              </ng-container>
+            </td>
+            <td class="customTableBorder" [ngStyle]="{'width': c.width}" *ngSwitchCase="'KBCategoryName'">
+              <ng-container *ngIf="itemType=='KBs'">
+                <i [class]="getIcon(itemType)" ></i>
+                <span>{{ record[c.field] }}</span>
+              </ng-container>
+            </td>
+            <td class="customTableBorder" [ngStyle]="{'width': c.width}" *ngSwitchCase="'subnetName'">
+              <ng-container *ngIf="itemType=='IP_Networks'">
+                <i [class]="getIcon(itemType)" ></i>
+                <span>{{ record[c.field] }}</span>
+              </ng-container>
+            </td>
+            <td class="customTableBorder" [ngStyle]="{'width': c.width}" *ngSwitchCase="'Name'">
+              <ng-container *ngIf="itemType=='Facilities' || itemType=='Cabinets'">
+                <i [class]="getIcon(itemType)" ></i>
+                <span>{{ record[c.field] }}</span>
+              </ng-container>
+            </td>
+            <td class="customTableBorder" [ngStyle]="{'width': c.width}" *ngSwitchDefault>
+              {{ record[c.field] }}
+            </td>
+          </ng-container>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+<div style='page-break-after: always;'></div>

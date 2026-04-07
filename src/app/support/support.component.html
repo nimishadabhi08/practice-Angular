@@ -1,0 +1,135 @@
+<div class="d-flex flex-row align-items-center justify-content-between">
+  <div class="page-title d-flex flex-row align-items-center">
+    <h1>
+      {{ 'langSupport' | _translate }}
+    </h1>
+  </div>
+</div>
+<div class="row">
+  <div class="col-lg-12 col-12">
+    <section widget class="widget">
+      <header class="d-flex flex-row align-items-center justify-content-between">
+        <h2>
+          {{ 'langHowCanWeHelp' | _translate }}
+        </h2>
+
+        <div class="d-flex align-items-center justify-content-between float-right" *ngIf="supportPageData?.InteractiveHelp.Display">
+          <div class="input-group interactive mb-3">
+            <div class="input-group-prepend mt-2">
+              <div class="display-inline-block checkbox-ios ml-2">
+                <label class="form-check-label switch" for="checkbox">
+                  <input [(ngModel)]="hideHelp" (change)="hideUnhide($event)" class="form-check-input ios" id="checkbox" type="checkbox">
+                  <i></i>
+                </label>
+              </div>
+            </div>
+            <span class="ml-2 mt-2">{{supportPageData?.InteractiveHelp.Title}}</span>
+          </div>
+        </div>
+      </header>
+      <hr />
+      <div class="widget-body">
+        <div class="row mt-2">
+          <div class="col-12">
+
+            <div class="card" *ngIf="supportPageData?.MessageOfTheDay.Subject">
+              <div class="card-body messageCard">
+                <i class="{{supportPageData?.MessageOfTheDay.Icon}}" aria-hidden="true"></i>&nbsp;
+                <h3>
+                  <b>{{supportPageData?.MessageOfTheDay.Subject}}</b>
+                </h3>
+                <br />
+                <p class="messageBody" [innerHtml]="supportPageData?.MessageOfTheDay.Body | safeHtml"></p>
+              </div>
+            </div>
+            <br />
+            <p *ngIf="supportPageData?.SupportTicket?.Display">{{supportPageData?.SupportTicket?.Title}}</p>
+            <p *ngIf="supportPageData?.SupportTicket?.Display" [innerHtml]="supportTicketNote | safeHtml"></p>
+            <br />
+            <div class="row"> 
+              <div class="col-6 col-sm-6 ">
+            <h3 *ngIf="supportPageData?.KBSearch?.Display"><b>{{supportPageData?.KBSearch?.Title}}</b></h3>
+            <h4 *ngIf="supportPageData?.KBSearch?.Display"><b>{{supportPageData?.KBSearch?.Note}}</b></h4>
+            </div>
+            <div class="col-6 col-sm-6 ">
+              <h3><b>&nbsp;</b></h3>
+              <h4><b>{{'langAskMeAnything' | _translate}}</b></h4>
+              </div>
+            </div>
+            <div class="row"> 
+            <div class="col-6 col-sm-6 ">
+              <div class="input-group mb-3">
+                <div class="input-group-prepend mt-2">
+                  <span class="input-group-text" id="basic-addon1"><i class="fa-solid fa-magnifying-glass"></i></span>
+                </div>
+                <input #searchInput type="text" class="form-control inputKb mt-2"
+                       [(ngModel)]="searchKey" 
+                       (keyup)="delayAction(searchInput, searchKB, [$event])"
+                       placeholder="{{supportPageData?.KBSearch?.Placeholder}}">
+                       
+              </div>
+
+              <span class="text-danger" *ngIf="!KBSearchResult?.length && noRecordsFound">
+                <p>{{ 'langNoResultFound' | _translate }}</p> 
+            </span>
+            
+            <ng-container *ngIf="KBSearchResult.length > 0">
+              <h3 *ngIf="supportPageData?.HelpCenter?.Display"><b>{{supportPageData?.HelpCenter.Title}}</b></h3>
+              <p *ngIf="supportPageData?.HelpCenter?.Display" [innerHtml]="helpCenterNote | safeHtml"></p>
+              <ul>
+                <li style="display:block" *ngFor="let kb of KBSearchResult">
+                  <i class="fa {{kb?.icon}} mr-1"></i>
+                  <a href="{{getKBURL(kb)}}"
+                     target="_blank">{{kb.caption}}</a>
+                </li>
+              </ul>
+            </ng-container>
+          </div>
+            <div class="col-6 col-sm-6">
+              <app-ai-search-support></app-ai-search-support>
+            </div>
+          </div>
+            <br />
+            <h3><b>{{supportPageData?.ContactUs?.Message}}</b></h3>
+            <button type="button" class="btn btn-outline-primary" *ngIf="!contactCardShow" (click)="contactCardShow=true">{{supportPageData?.ContactUs?.Title}}</button>
+            <div class="row" *ngIf="contactCardShow">
+              <div style="margin-left:15px" *ngIf="supportPageData?.ContactUs?.Chat">
+                <div class="card contactCards" style="width: 275px; height: 200px;" >
+                  <div class="card-body">
+                    <h5 class="card-title"><i class="{{supportPageData?.ContactUs?.Chat.Icon}} contactIcon" aria-hidden="true"></i></h5>
+                    <h6 class="card-subtitle mb-2 text-muted">{{supportPageData?.ContactUs?.Chat.Title}}</h6>
+                    <p class="card-text">{{supportPageData?.ContactUs?.Chat.Meessage}}</p>
+                    <p class="card-text">From : {{supportPageData?.ContactUs?.Chat.From}}   To: {{supportPageData?.ContactUs?.Chat.To}}</p>
+                    <a href="{{supportPageData?.ContactUs?.Chat.URL}}" target="_blank" class="card-link">{{supportPageData?.ContactUs?.Chat.URL}}</a>
+                  </div>
+                </div>
+              </div>
+              <div class="ml-2" *ngIf="supportPageData?.ContactUs?.Email">
+                <div class="card contactCards" style="width: 275px; height: 200px;">
+                  <div class="card-body">
+                    <h5 class="card-title"><i class="{{supportPageData?.ContactUs?.Email.Icon}} contactIcon" aria-hidden="true"></i></h5>
+                    <h6 class="card-subtitle mb-2 text-muted">{{supportPageData?.ContactUs?.Email.Title}}</h6>
+                    <p style="padding-top:3px" class="card-text">{{supportPageData?.ContactUs?.Email.Meessage}}</p>
+                    <a href="{{supportPageData?.ContactUs?.Email.URL}}" target="_blank" class="card-link">{{supportPageData?.ContactUs?.Email.URL}}</a>
+                  </div>
+                </div>
+              </div>
+              <div class="ml-2" *ngIf="supportPageData?.ContactUs?.Phone">
+                <div class="card contactCards" style="width: 275px; height: 200px;">
+                  <div class="card-body">
+                    <h5 class="card-title"><i class="{{supportPageData?.ContactUs?.Phone.Icon}} contactIcon" aria-hidden="true"></i></h5>
+                    <h6 class="card-subtitle mb-2 text-muted">{{supportPageData?.ContactUs?.Phone.Title}}</h6>
+                    <p style="padding-top:3px" class="card-text">{{supportPageData?.ContactUs?.Phone.Meessage}}</p>
+                    <p class="card-text">From : {{supportPageData?.ContactUs?.Phone.From}}   To: {{supportPageData?.ContactUs?.Phone.To}}</p>
+                    <a href="{{supportPageData?.ContactUs?.Phone.URL}}" target="_blank" class="card-link">{{supportPageData?.ContactUs?.Phone.URL}}</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

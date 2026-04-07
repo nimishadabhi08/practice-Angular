@@ -1,0 +1,199 @@
+
+<div class="card col-12 border">
+  <div class="card-header row custom-card-header">
+    <div class="col-12">
+      <div class="row justify-content-between m-0">
+        <h2 class="m-0 interaction-icon pt-1" *ngIf="ManagementURLId == 0">{{'langAddNewManagementURL' | _translate }}</h2>
+        <h2 class="m-0 interaction-icon pt-1" *ngIf="ManagementURLId != 0">{{'langEditManagementURL' | _translate }}</h2>
+        <div>
+          <button type="button" class="btn btn-default m-1 justify-content-end align-items-center"
+                  (click)="changeMode(true)" *ngIf="!isAdd">
+            <i class="fa fa-plus" tooltip="{{'langAdd' | _translate }}"></i>
+          </button>
+          <button type="button" class="btn btn-default m-1 justify-content-end align-items-center"
+                  (click)="changeMode(false)" *ngIf="isAdd">
+            <i class="fa fa-times" tooltip="{{'langClose' | _translate }}"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card-body row" *ngIf="isAdd">
+
+    <form class="col-12 m-0 p-0" name="form" (ngSubmit)="onSubmit()" [formGroup]="managementForm">
+      <div class="col-12">
+        <div class="row mt-3">
+          <div class="col-12">
+            {{'langPreferred' | _translate }}
+            <div class="d-inline-flex checkbox-ios ml-3">
+              <label class="switch m-0 mr-2" for="checkbox-ios-default-device" style="position:absolute;top:0">
+                <input formControlName="default" class="ios" type="checkbox" [checked]="getDefaultValue()"
+                       id="checkbox-ios-default-device"><i></i>
+              </label>
+            </div>
+          </div>
+          <div class="col-12 col-sm-3 col-md-6 mt-2">
+            <label>{{'langTitle' | _translate }}</label>
+            <div class="d-flex">
+              <input type="text" name="title" formControlName="title" class="form-control mangment_border_radius">
+              <div class="btn-group" dropdown>
+                <button id="button-basic" dropdownToggle type="button"
+                        class="btn btn-sm mb-0 btn-default dropdown-toggle option-btn actions" aria-controls="dropdown-basic">
+                  <i class="fa-fw fa fa-caret-down"></i>
+                </button>
+                <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu">
+                  <li role="menuitem" *ngFor="let IPList of IPLists">
+                    <a class="dropdown-item"
+                       href="javascript:void(0)" (click)="networkInterface(IPList.value,'title')">
+                      {{IPList.label}}
+                    </a>
+                  </li>
+                </ul>
+              </div>&nbsp;
+
+            </div>
+            <div *ngIf="title.invalid && (title.dirty || title.touched)">
+              <div class="text-danger" *ngIf="title.errors.maxlength">
+                {{'langPleaseProvideTitle' | _translate }}
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-sm-3 col-md-6 mt-2">
+            <label>{{'langURL' | _translate }}</label>
+            <div class="d-flex">
+              <input type="text" name="url" formControlName="url" class="form-control mangment_border_radius">
+
+              <div class="btn-group" dropdown>
+                <button id="button-basic" dropdownToggle type="button"
+                        class="btn btn-sm mb-0 btn-default dropdown-toggle option-btn actions" aria-controls="dropdown-basic">
+                  <i class="fa-fw fa fa-caret-down"></i>
+                </button>
+                <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu">
+                  <li role="menuitem" *ngFor="let IPList of IPLists">
+                    <a class="dropdown-item"
+                       href="javascript:void(0)" (click)="networkInterface(IPList.value,'url')">
+                      {{IPList.label}}
+                    </a>
+                  </li>
+                </ul>
+              </div>&nbsp;
+
+
+            </div>
+            <div *ngIf="url.invalid && (url.dirty || url.touched)">
+              <div class="text-danger" *ngIf="url.errors.maxlength">
+                {{'langPleaseProvideURL' | _translate }}
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-sm-3 col-md-6">
+            <div class="form-group">
+              <label>{{'langNote' | _translate }}</label>
+              <textarea formControlName="notes"
+                        name="notes"
+                        class="form-control"></textarea>
+            </div>
+          </div>
+
+        </div>
+        <div class="col-12 m-0 p-0" style="text-align:right">
+          <button class="btn btn-primary btn-fab mb-2">{{'langSubmit' | _translate }}</button>
+          <button type="button" class="btn btn-primary btn-fab ml-2 mb-2"
+                  (click)="changeMode(false)">
+            {{'langClose' | _translate }}
+          </button>
+        </div>
+      </div>
+    </form>
+
+  </div>
+</div>
+<div class="row" *ngIf="ManagementURLId == 0 && ManagementList">
+
+  <div class="col-12 table-responsive">
+    <table class="table table-bordered table-striped">
+      <thead>
+        <tr>
+          <th>{{'langTitle' | _translate }}</th>
+          <th>{{'langURL' | _translate }}</th>
+          <th class="width-option">
+            {{'langNotes' | _translate }}
+          </th>
+          <th style="width:150px;text-align:center">{{'langPreferred' | _translate }}</th>
+          <th class="width-option">{{'langOptions' | _translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of parseList(ManagementList?.DMURLs)">
+          <td>{{ item.Title }}</td>
+          <td>
+            <img *ngIf="item.IPIcon && item.PreferredAccessURL" style="height: 19px;" src="{{ item.IPIcon }}">&nbsp;
+            <a [href]="sanitizeUrl(item?.PreferredAccessURL)"
+               *ngIf="item.PreferredAccessURL" target="_blank" href="{{ item?.PreferredAccessURL }}">{{ item?.URL }}</a>
+          </td>
+          <td class="width-option">
+            <a *ngIf="item.Notes" href="javascript:void(0)"  tooltip="{{'langViewNotes' | _translate }}"
+               class="m-1 text-dark"
+               (click)="showNotes(item)">
+              <i class="fas fa-eye"></i>
+            </a>
+          </td>
+          <td style="text-align:center;width:150px">
+            <img alt="DefaultURL" title="DefaultURL" *ngIf="item.DefaultURL" src="{{baseURL}}/portal3/img/in.gif" />
+            <img alt="DefaultURL" title="DefaultURL" *ngIf="!item.DefaultURL" src="{{baseURL}}/portal3/img/out-gray.gif" />
+            <!--<input type="radio" class="mr-1" [checked]="item.DefaultURL" disabled>-->
+          </td>
+          <td class="text-center width-option">
+            <a href="javascript:void(0)" class="m-1 text-dark" (click)="edit(item)"  tooltip="{{'langEdit' | _translate }}">
+              <i class="fas fa-edit"></i>
+            </a>
+            <a href="javascript:void(0)" class="m-1 text-danger" (click)="delete(item)"  tooltip="{{'langDelete' | _translate }}">
+              <i class="fas fa-trash-alt"></i>
+            </a>
+          </td>
+        </tr>
+        <tr *ngIf="ManagementList?.DMURLs?.length === 0">
+          <td colspan="5" class="text-center">{{'langNoData' | _translate }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<app-confirmation [Show]="isConfirmation" [Id]="confirmationId" [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader" (confirm)="confirmationEvent($event)" (cancel)="closeConfirmation()">
+</app-confirmation>
+
+
+<div bsModal #protocolModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true" id="protocolModal" (onHide)="close()"
+     [config]="{backdrop: 'static',  keyboard: false}">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog" >
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="d-flex w-100 flex-row flex-wrap">
+            <h4 id="dialog-events-name"
+                class="modal-title mt-0 d-flex align-items-center justify-content-between">
+              <span class="word-break-unset w-unset">{{'langSelectProtocols' | _translate}}</span>
+            </h4>
+          </div>
+          <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p-dropdown [options]="DeviceProtocolsArray" name="deviceProtocol" filter="true"
+                      class="form-control-select" [(ngModel)]="deviceProtocol">
+          </p-dropdown>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-success btn-fab"  type="button"  (click)="protocolselected()">{{'langSave' | _translate }}</button>
+          <button class="btn btn-danger btn-fab" type="button" (click)="close()">{{'langClose' | _translate }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+

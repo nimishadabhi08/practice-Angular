@@ -1,0 +1,227 @@
+<div *ngIf="displayType=='edit'" class="card col-12 border">
+  <div class="card-header row custom-card-header">
+    <div class="col-12">
+      <div class="row justify-content-between m-0 ">
+        <h2 class="m-0 pt-1">{{'langDrawings' | _translate }}</h2>
+        <div>
+          <button type="button" class="btn btn-default m-1 justify-content-end align-items-center"
+                  (click)="isAdd=true" *ngIf="current_user.addpermissions && !isAdd">
+            <i class="fa fa-plus" tooltip="{{'langAdd' | _translate }}"></i>
+          </button>
+          <button type="button" class="btn btn-default m-1 justify-content-end align-items-center"
+                  (click)="isAdd=false" *ngIf="current_user.addpermissions && isAdd ">
+            <i class="fa fa-times" tooltip="{{'langClose' | _translate }}"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card-body row" *ngIf="isAdd">
+    <div class="col-12">
+      <div class="row mt-3">
+        <div class="col-lg-4 col-sm-12 col-md-4 col-xs-12">
+          <div class="form-group">
+            <label>{{'langName' | _translate }}</label>
+            <input type="text" name="diagramName" [(ngModel)]="diagramName" class="form-control">
+          </div>
+        </div>
+        <div class="col-lg-4 col-sm-12 col-md-4 col-xs-12">
+          <div class="form-group">
+            <label>{{'langDescription' | _translate }}</label>
+            <input type="text" name="diagramDesc" [(ngModel)]="diagramDescription"
+                   class="form-control">
+          </div>
+        </div>
+        <div class="col-lg-4 col-sm-12 col-md-4">
+          <label>&nbsp;</label><br />
+          <button type="button" class="btn btn-primary btn-fab"
+                  (click)="addNewDiagram()">
+            {{'langAdd' | _translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col-12" *ngIf="(drawingValue?.length == 0 || drawingValue?.length > 1) || displayType=='edit'">
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <th>{{'langName' | _translate}}</th>
+          <th>{{'langDescription' | _translate}}</th>
+          <th *ngIf="displayType=='view'">{{'langSubmitBy' | _translate}}</th>
+          <th *ngIf="displayType=='view'">{{'langSubmitAt' | _translate}}</th>
+          <th>{{'langOptions' | _translate}}</th>
+        </tr>
+      </thead>
+      <tbody *ngIf="displayType=='edit'">
+        <ng-container *ngFor="let diagram of drawingValue; let i=index">
+          <tr>
+            <td>
+              <input type="text" [name]="'diagramName_'+i" (change)="updateDrawing('DiagramName',diagram)"
+                     [(ngModel)]="diagram.Name" class="form-control">
+            </td>
+            <td>
+              <input type="text" [name]="'folderDescription_'+i"
+                     (change)="updateDrawing('Description',diagram)" [(ngModel)]="diagram.Description"
+                     class="form-control">
+            </td>
+            <td>
+              <a class="m-1 text-danger" *ngIf="current_user.delpermissions || current_user.editpermissions"
+                 (click)="deleteDrawing(diagram)" tooltip="{{'langDelete' | _translate }}">
+                <i class="fas fa-trash-alt"></i>
+              </a>
+              <a [queryParams]="{displaytype: displayType}"
+                 [routerLink]="['/draw_drawing', getDrawingLink(diagram.DrawingId)]"
+                 target="_blank"
+                 class="btn btn-primary btn-fab m-1 p-1">
+                {{'langDrawing' | _translate }}
+              </a>
+            </td>
+          </tr>
+        </ng-container>
+
+        <tr *ngIf="drawingValue?.length == 0">
+          <td colspan="4" class="text-center">{{'langNoData' | _translate }}</td>
+        </tr>
+      </tbody>
+      <tbody *ngIf="displayType=='view'">
+        <ng-container *ngFor="let diagram of drawingValue; let i=index">
+          <tr>
+            <td>
+              {{diagram.Name}}
+            </td>
+            <td>
+              {{diagram.Description}}
+            </td>
+            <td>
+              {{diagram.SubmitBy}}
+            </td>
+            <td>
+              <span *ngIf="diagram?.SubmitDate">
+                {{ moment(diagram?.SubmitDate).format(dateFormatForMoment) }}
+                {{ diagram?.SubmitTime | date: 'HH:mm:ss a' }}
+              </span>
+            </td>
+            <td>
+              <a [queryParams]="{displaytype: 'view'}"
+                 [routerLink]="['/draw_drawing', getDrawingLink(diagram.DrawingId)]"
+                 target="_blank"
+                 class="btn btn-primary btn-fab m-1 p-1"
+                 *ngIf="current_user.addpermissions">
+                {{'langView' | _translate }}
+              </a>
+              <a [queryParams]="{displaytype: 'edit'}"
+                 [routerLink]="['/draw_drawing', getDrawingLink(diagram.DrawingId)]"
+                 target="_blank"
+                 class="btn btn-primary btn-fab m-1 p-1">
+                {{'langEdit' | _translate }}
+              </a>
+              <button type="button"
+                      class="btn btn-primary btn-fab m-1 p-1"
+                      *ngIf="diagram.RevisionCount > 0"
+                      (click)="displayRevisions(diagram)">
+                {{'langRevisions' | _translate }}
+              </button>
+            </td>
+          </tr>
+        </ng-container>
+
+        <tr *ngIf="drawingValue?.length == 0">
+          <td colspan="4" class="text-center">{{'langNoData' | _translate }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="col-12" *ngIf="drawingValue?.length == 1 && displayType=='view' && viewURL">
+    <div class="row">
+      <div class="col-12 p-0 m-0" style="text-align:right">
+        <a [queryParams]="{displaytype: 'edit'}"
+           [routerLink]="['/draw_drawing', getDrawingLink(drawingValue[0].DrawingId)]"
+           target="_blank"
+           class="btn btn-primary btn-fab m-1 p-1">
+          {{'langEdit' | _translate }}
+        </a>
+        <button type="button"
+                class="btn btn-primary btn-fab m-1 p-1"
+                *ngIf="drawingValue[0].RevisionCount > 0"
+                (click)="displayRevisions(drawingValue[0])">
+          {{'langRevisions' | _translate }}
+        </button>
+      </div>
+    </div>
+    <div class="row mt-2">
+      <iframe #designIframe [src]="viewURL | safe" style="height:500px;width:100%" (load)="onIframeLoad()"></iframe>
+    </div>
+    
+  </div>
+</div>
+
+
+<app-confirmation [Show]="isConfirmation"
+                  [Id]="confirmationId"
+                  [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader"
+                  (confirm)="confirmationEvent($event)"
+                  (cancel)="closeConfirmation()">
+</app-confirmation>
+
+<div bsModal #drawingRevisionssModal="bs-modal" class="modal fade child-overlay" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true">
+  <div class="model fade in show  child-popup" role="dialog" aria-labelledby="dialog-auto-name">
+    <form>
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4>Revisions for {{selectedDrawing?.Name}}</h4>
+            <button type="button" class="close pull-right" aria-label="Close" (click)="closeRevisionModal()">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body scroll-popupbody">
+            <table class="table table-bordered">
+              <thead>
+                <tr>
+                  <th>{{'langSubmitBy' | _translate }}</th>
+                  <th>{{'langSubmitAt' | _translate }}</th>
+                  <th>{{'langOptions' | _translate}}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <ng-container *ngFor="let revision of drawingRevisionss; let i=index">
+                  <tr>
+                    <td>
+                      {{revision.SubmitBy}}
+                    </td>
+                    <td>
+                      {{ moment(revision?.SubmitDate).format(dateFormatForMoment) }}
+                      {{ revision?.SubmitTime | date: 'HH:mm:ss a' }}
+                    </td>
+                    <td>
+                      <a [queryParams]="{displaytype: 'view',revision : true}"
+                         [routerLink]="['/draw_drawing', getDrawingLink(revision.RevisionID)]"
+                         target="_blank"
+                         class="btn btn-primary btn-fab m-1 p-1">
+                        {{'langView' | _translate }}
+                      </a>
+                      <a [queryParams]="{displaytype: 'edit',revision : true}"
+                         [routerLink]="['/draw_drawing', getDrawingLink(revision.RevisionID)]"
+                         target="_blank"
+                         class="btn btn-primary btn-fab m-1 p-1">
+                        {{'langViewInEditor' | _translate }}
+                      </a>
+                    </td>
+                  </tr>
+                </ng-container>
+              </tbody>
+            </table>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="closeRevisionModal()">{{'langCancel' | _translate }}</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,690 @@
+<div bsModal #companyAgentsModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true" id="EditModal"
+     [config]="{backdrop: 'static',  keyboard: false}">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog modal-xl" style="max-width:1300px">
+      <div class="modal-content" style="min-height: 650px;">
+        <div class="modal-header">
+          <h4 id="dialog-events-name"
+              class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+
+            <span>{{'langAgentsFor' | _translate }} {{companyName}}</span>
+          </h4>
+          <button type="button" class="close pull-right" aria-label="Close" (click)="close()">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <!--START Table Header and Rows -->
+        <div class="modal-body px-4">
+          <div class="tabbable tabs-right">
+            <ul id="tabs33" class="nav nav-tabs">
+              <li class="nav-item">
+                <a class="nav-link active" href="#tab-contactAgents" data-toggle="tab">{{'langContacts' | _translate }} | {{'langDevices' | _translate }}</a>
+              </li>
+              <li *ngIf="canShowADCredentialsAgentsTab" class="nav-item">
+                <a class="nav-link" href="#tab-activeDirectory" data-toggle="tab">{{'langSyncActiveDirectoryUsersAgentTabTitle' | _translate }}</a>
+              </li>
+              <li  class="nav-item">
+                <a class="nav-link" href="#tab-portalRotate" data-toggle="tab">{{'langPortalRotate' | _translate }}</a>
+              </li>
+            </ul>
+
+            <div class="tab-content space-mobile-remove">
+
+              <!-- User Settings -->
+              <div class="tab-pane btn-eye active show" id="tab-contactAgents">
+                <div class="primeng-datatable-container mobile-scroll-class">
+                  <p-table #dataTable [value]="paginatedAgents"
+                           [scrollable]="true"
+                           ScrollWidth="100%"
+                           [responsive]="true">
+                    <ng-template pTemplate="header">
+
+                      <tr>
+                        <th style="width:280px">
+                          {{'langAgentName' | _translate }}
+                        </th>
+                        <th>
+                          {{'langDescription' | _translate }}
+                        </th>
+                        <th style="width:120px">
+                          {{'langIPAddress' | _translate }}
+                        </th>
+                        <th style="width:180px">
+                          {{'langDataTime' | _translate }}
+                        </th>
+                        <th class="width-option">
+                          {{'langOptions' | _translate }}
+                        </th>
+                      </tr>
+
+                    </ng-template>
+                    <ng-template pTemplate="body" let-record="$implicit" let-rowIndex="rowIndex">
+
+                      <tr>
+                        <td style="width:280px">
+                          {{ record.CollectorName }}
+                        </td>
+                        <td>
+                          {{ record.Description }}
+                        </td>
+                        <td style="width:120px">
+                          {{ record.IPAddress }}
+                        </td>
+                        <td style="width:180px">
+                          <span *ngIf="record?.LastCall">
+                            {{ moment(record?.LastCall).format(dateFormatForMoment) }} {{ record?.LastCall | date: 'HH:mm:ss' }}
+                          </span>
+                        </td>
+                        <td class="width-option actions">
+                          <span class="d-flex justify-content-center align-items-center">
+                            <a href="javascript:void(0)" *ngIf="current_user.delpermissions" class="m-1 text-danger" (click)="deleteAgent(record,'Contact')">
+                              <i class="fas fa-trash-alt"></i>
+                            </a>
+                          </span>
+                        </td>
+                      </tr>
+
+                    </ng-template>
+                  </p-table>
+                  <div class="primeng-no-data" *ngIf="agents?.length==0">
+                    {{'langNoData' | _translate }}
+                  </div>
+                  <div class="primeng-paging-container">
+                    <p-paginator #paginator
+                                 [rows]="itemsPerPage"
+                                 [totalRecords]="agents?.length"
+                                 (onPageChange)="changePage($event)">
+                    </p-paginator>
+                    <p class="card card-block card-header flex-direction-none align-items-center d-flex justify-content-between">
+                      <span *ngIf="config.paging">{{'langPage' | _translate }}: {{page}} / {{numPages}}</span>
+                      <span>
+                        {{'langPer' | _translate }} {{'langPage' | _translate }}:
+                        <select (change)="onPageLengthChange($event)" [value]="itemsPerPage">
+                          <option *ngFor="let x of perPageList" [ngValue]="x">{{x}}</option>
+                          <option [value]="agents?.length">{{'langAll' | _translate }}</option>
+                        </select>
+                      </span>
+                      <span>
+                        {{'langTotalRecords' | _translate }}: {{ agents?.length }}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tab-pane btn-eye show" id="tab-activeDirectory">
+                <!--<div class="row">
+      <button class="btn btn-success btn-fab ml-2" target="_blank" (click)="downloadUninstallAgent()">
+        {{'langDownloadUnInstallAgent' | _translate }}
+      </button>
+
+    </div>
+    <div class="row ml-2">
+      <b>
+        {{'langUninstallADSyncAgentNote' | _translate }}
+      </b>
+    </div>-->
+                <div class="primeng-datatable-container mobile-scroll-class mt-2">
+                  <p-table #dataTableADSyncAgents [value]="paginatedADSyncAgents"
+                           [scrollable]="true"
+                           ScrollWidth="100%"
+                           [responsive]="true">
+                    <ng-template pTemplate="header">
+
+                      <tr>
+                        <th style="width:280px">
+                          {{'langAgentName' | _translate }}
+                        </th>
+                        <th>
+                          {{'langDescription' | _translate }}
+                        </th>
+                        <th style="width:120px">
+                          {{'langIPAddress' | _translate }}
+                        </th>
+                        <th style="width:120px">
+                          {{'langServerName' | _translate }}
+                        </th>
+                        <th style="width:160px">
+                          {{'langDataTime' | _translate }}
+                        </th>
+                        <th class="width-option">
+                          {{'langOptions' | _translate }}
+                        </th>
+                      </tr>
+
+                    </ng-template>
+                    <ng-template pTemplate="body" let-record>
+
+                      <tr>
+                        <td style="width:280px">
+                          {{ record.CollectorName }}
+                        </td>
+                        <td>
+                          {{ record.Description }}
+                        </td>
+                        <td style="width:120px">
+                          {{ record.IPAddress }}
+                        </td>
+                        <td style="width:120px">
+                          {{ record.ComputerName }}
+                        </td>
+                        <td style="width:160px">
+                          <span *ngIf="record?.LastCall">
+                            {{ moment(record?.LastCall).format(dateFormatForMoment) }} {{ record?.LastCall | date: 'HH:mm:ss' }}
+                          </span>
+                        </td>
+                        <td class="width-option actions">
+                          <span class="d-flex justify-content-center align-items-center">
+                            <a href="javascript:void(0)" *ngIf="current_user.editpermissions" (click)="editAgent(record)"
+                               class="m-1 text-dark"><i class="fas fa-edit"></i></a>
+                            <a href="javascript:void(0)" *ngIf="current_user.delpermissions" class="m-1 text-danger" (click)="deleteAgent(record,'ADPasswordSync')">
+                              <i class="fas fa-trash-alt"></i>
+                            </a>
+                          </span>
+                        </td>
+                      </tr>
+
+                    </ng-template>
+                  </p-table>
+                  <div class="primeng-no-data" *ngIf="ADSyncagents?.length==0">
+                    {{'langNoData' | _translate }}
+                  </div>
+                  <div class="primeng-paging-container">
+                    <p-paginator #paginatorADSyncAgents
+                                 [rows]="itemsPerPageADSync"
+                                 [totalRecords]="ADSyncagents?.length"
+                                 (onPageChange)="changePageADSyncAgent($event)">
+                    </p-paginator>
+                    <p class="card card-block card-header flex-direction-none align-items-center d-flex justify-content-between">
+                      <span *ngIf="config.paging">{{'langPage' | _translate }}: {{pageADSync}} / {{numPagesADSync}}</span>
+                      <span>
+                        {{'langPer' | _translate }} {{'langPage' | _translate }}:
+                        <select (change)="onPageLengthChangeADSyncAgent($event)" [value]="itemsPerPageADSync">
+                          <option *ngFor="let x of perPageList" [ngValue]="x">{{x}}</option>
+                          <option [value]="ADSyncagents?.length">{{'langAll' | _translate }}</option>
+                        </select>
+                      </span>
+                      <span>
+                        {{'langTotalRecords' | _translate }}: {{ ADSyncagents?.length }}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tab-pane btn-eye show" id="tab-portalRotate">
+                <div class="primeng-datatable-container mobile-scroll-class mt-2">
+                  <p-table #dataTableADSyncCollectors [value]="paginatedCollectors"
+                           [scrollable]="true"
+                           ScrollWidth="100%"
+                           [responsive]="true">
+                    <ng-template pTemplate="header">
+
+                      <tr>
+                        <th style="width:280px">
+                          {{'langAgentName' | _translate }}
+                        </th>
+                        <th>
+                          {{'langDescription' | _translate }}
+                        </th>
+                        <th style="width:120px">
+                          {{'langIPAddress' | _translate }}
+                        </th>
+                        <th style="width:120px">
+                          {{'langServerName' | _translate }}
+                        </th>
+                        <th style="width:160px">
+                          {{'langDataTime' | _translate }}
+                        </th>
+                        <th class="width-option">
+                          {{'langOptions' | _translate }}
+                        </th>
+                      </tr>
+
+                    </ng-template>
+                    <ng-template pTemplate="body" let-record>
+
+                      <tr>
+                        <td style="width:280px">
+                          {{ record.CollectorName }}
+                        </td>
+                        <td>
+                          {{ record.Description }}
+                        </td>
+                        <td style="width:120px">
+                          {{ record.IPAddress }}
+                        </td>
+                        <td style="width:120px">
+                          {{ record.ComputerName }}
+                        </td>
+                        <td style="width:160px">
+                          <span *ngIf="record?.LastCall">
+                            {{ moment(record?.LastCall).format(dateFormatForMoment) }} {{ record?.LastCall | date: 'HH:mm:ss' }}
+                          </span>
+                        </td>
+                        <td class="width-option actions">
+                          <span class="d-flex justify-content-center align-items-center">
+                            <a href="javascript:void(0)" *ngIf="current_user.editpermissions" (click)="editAgentPortalRotate(record)"
+                               class="m-1 text-dark"><i class="fas fa-edit"></i></a>
+
+                            <a href="javascript:void(0)" class="m-1" (click)="userList(record)">
+                              <i class="fa-solid fa-list"></i>
+                            </a>
+                            <a href="javascript:void(0)" *ngIf="current_user.delpermissions" class="m-1 text-danger" (click)="deleteAgent(record,'PortalRotate')">
+                              <i class="fas fa-trash-alt"></i>
+                            </a>
+                          </span>
+                        </td>
+                      </tr>
+
+                    </ng-template>
+                  </p-table>
+                  <div class="primeng-no-data" *ngIf="Collectors?.length==0">
+                    {{'langNoData' | _translate }}
+                  </div>
+                  <div class="primeng-paging-container">
+                    <p-paginator #paginatorCollectorsSyncAgents
+                                 [rows]="itemsPerPageCollectorsSync"
+                                 [totalRecords]="Collectors?.length"
+                                 (onPageChange)="changePagePortalRotate($event)">
+                    </p-paginator>
+                    <p class="card card-block card-header flex-direction-none align-items-center d-flex justify-content-between">
+                      <span *ngIf="config.paging">{{'langPage' | _translate }}: {{pageCollectorsSync}} / {{numPagesCollectorsSync}}</span>
+                      <span>
+                        {{'langPer' | _translate }} {{'langPage' | _translate }}:
+                        <select (change)="onPageLengthChangeCollectorsSyncAgent($event)" [value]="itemsPerPageCollectorsSync">
+                          <option *ngFor="let x of perPageList" [ngValue]="x">{{x}}</option>
+                          <option [value]="Collectors?.length">{{'langAll' | _translate }}</option>
+                        </select>
+                      </span>
+                      <span>
+                        {{'langTotalRecords' | _translate }}: {{ Collectors?.length }}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+              </div>
+              </div>
+            </div>
+
+        </div>
+        <!--END Table Header and Rows -->
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" (click)="close()">{{'langBack' | _translate }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<app-confirmation [Show]="isConfirmation"
+                  [Id]="confirmationId"
+                  [Message]="confirmationMessage"
+                  [MessageHeader]="confirmationMessageHeader"
+                  (confirm)="confirmationEvent($event)"
+                  (cancel)="closeConfirmation()">
+</app-confirmation>
+
+
+<div bsModal #companyAgentsEditModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true" id="EditModal"
+     [config]="{backdrop: 'static',  keyboard: false}">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog modal-xl" style="max-width:1300px">
+      <div class="modal-content" style="min-height: 650px;">
+        <div class="modal-header">
+          <h4 id="dialog-events-name"
+              class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+
+            <span>Edit Agent {{selectedAgent?.CollectorName}}</span>
+          </h4>
+          <button type="button" class="close pull-right" aria-label="Close" (click)="companyAgentsEditModal.hide()">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body px-4" *ngIf="selectedAgent">
+          <legend class="font-weight-bold">{{'langBasicSettings' | _translate }}</legend>
+          <div class="form-group row">
+            <div class="col-md-6">
+              <label class="form-control-label" for="number">
+                a. {{'langNametheagent' | _translate }} <span class="danger">*</span>
+              </label>
+              <div>
+                <input type="text" name="number" class="form-control" placeholder="{{'langName' | _translate }}"
+                       [(ngModel)]="selectedAgent.Configuration.AgentName">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-control-label" for="number">
+                b. {{'langAssigntheagenttoasite' | _translate }} <span class="danger">*</span>
+              </label>
+              <div>
+                <app-select-company [selectedCompany]="company"
+                                    (selected)="company = $event; getSites($event.id)">
+                </app-select-company>
+
+                <ng-select [value]="selectedSiteID" *ngIf="sites.length" title="Name"
+                         [data]="sites" (valueChanged)="selectedSiteID = $event.value"
+                         [width]="'100%'"></ng-select>
+              </div>
+            </div>
+          </div>
+
+          <legend class="font-weight-bold" style="margin-bottom:0px">{{'langUserImport' | _translate }}</legend>
+          <div class="form-group row">
+            <div class="col-md-6 mt-3">
+              <label class="form-control-label">
+                c. {{'langSetdefaultcontacttype' | _translate }} <span class="danger">*</span>
+              </label>
+              <div>
+                <ng-select *ngIf="contacts.length" title="contactTypeID"
+                         [data]="contacts"
+                         (valueChanged)="contactTypeID = $event.value" [width]="'100%'"></ng-select>
+              </div>
+            </div>
+            <div class="col-md-6 mt-3">
+              <label class="form-control-label">
+                d. {{'langSetdefaultpasswordtype' | _translate }}
+              </label>
+              <div>
+                <input type="text" class="form-control" [(ngModel)]="selectedAgent.Configuration.DefaultPasswordType">
+              </div>
+            </div>
+            <div class="col-md-6 mt-3">
+              <label class="form-control-label">
+                e. {{'langExcludeUserNames' | _translate }}
+              </label>
+              <div>
+                <input type="text" class="form-control" placeholder="{{'langExcludeUserNamesPlaceHolder' | _translate }}"
+                       [(ngModel)]="selectedAgent.Configuration.ExcludeUserNames">
+              </div>
+            </div>
+            <div class="col-md-6 mt-3">
+              <label class="form-control-label">
+                f. {{'langExcludeEmails' | _translate }}
+              </label>
+              <div>
+                <input type="text" class="form-control"
+                       placeholder="{{'langExcludeEmailsPlaceHolder' | _translate }}"
+                       [(ngModel)]="selectedAgent.Configuration.ExcludeEmailAddresses">
+              </div>
+            </div>
+            <div class="col-md-6 mt-3">
+              <label class="form-control-label">
+                g. {{'langFilterByOrganizationalUnit' | _translate }}
+              </label>
+              <div>
+                <input type="text" class="form-control"
+                       placeholder="{{'langFilterByOrganizationalUnitPlaceHolder' | _translate }}"
+                       [(ngModel)]="selectedAgent.Configuration.DistinguishedName">
+              </div>
+            </div>
+            <div class="col-md-6 mt-3">
+              <label class="form-control-label">
+                h. {{'langOptions' | _translate }}
+              </label>
+
+              <div>
+                <label class="checkbox">
+                  <input tabindex="7" type="checkbox" class="mr-1" [checked]="false"
+                         [(ngModel)]="selectedAgent.Configuration.UpdateContactTypeForExistingContact">
+                  <i></i>{{'langUpdateContactTypeForExistingPortalContacts' | _translate }}
+                </label>
+              </div>
+
+              <div>
+                <label class="checkbox">
+                  <input tabindex="6" type="checkbox" class="mr-1" [checked]="false"
+                         [(ngModel)]="selectedAgent.Configuration.AllowContactsWithoutEmails">
+                  <i></i>{{'langImportusersthatdonothaveemail' | _translate }}
+                </label>
+              </div>
+            </div>
+          </div>
+          <legend class="font-weight-bold" style="margin-bottom:0px">{{'langServiceAccountImport' | _translate }}</legend>
+          <div class="form-group row">
+            <div class="col-md-6 mt-3">
+              <label class="form-control-label">
+                i. {{'langSetdefaultaccounttype' | _translate }} <span class="danger">*</span>
+              </label>
+              <div>
+                <ng-select *ngIf="accounts.length" title="accountTypeID"
+                         [data]="accounts" (valueChanged)="accountTypeID = $event.value"
+                         [width]="'100%'"></ng-select>
+              </div>
+            </div>
+            <div class="col-md-6 mt-3">
+              <label class="form-control-label">
+                j. {{'langServiceAccountOrganizationalUnit' | _translate }}
+              </label>
+              <div>
+                <input type="text" class="form-control"
+                       placeholder="{{'langServiceAccountOrganizationalUnitPlaceHolder' | _translate }}"
+                       [(ngModel)]="selectedAgent.Configuration.ServiceAccontDistinguishedName">
+              </div>
+            </div>
+          </div>
+
+
+
+          <div class="mr-4">
+            <label class="checkbox">
+              <input tabindex="8" type="checkbox" class="mr-1" [checked]="false"
+                     [(ngModel)]="selectedAgent.Configuration.UpdateAccountTypeForExistingAccount">
+              <i></i>{{'langUpdateAccountTypeForExistingPortalAccounts' | _translate }}
+            </label>
+          </div>
+
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-success btn-fab" type="button"
+                  (click)="updateAgent()">
+            {{'langSubmit' | _translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div bsModal #portalRortateAgentsEditModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true" id="EditModal"
+     [config]="{backdrop: 'static',  keyboard: false}">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog modal-xl" style="max-width:1300px">
+      <div class="modal-content" style="min-height: 550px;">
+        <div class="modal-header">
+          <h4 id="dialog-events-name"
+              class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+
+            <span>Edit Agent {{selectedAgent?.CollectorName}}</span>
+          </h4>
+          <button type="button" class="close pull-right" aria-label="Close" (click)="portalRortateAgentsEditModal.hide()">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body px-4" *ngIf="selectedAgent">
+          <legend class="font-weight-bold">{{'langBasicSettings' | _translate }}</legend>
+          <div class="form-group row">
+            <div class="col-md-6">
+              <label class="form-control-label" for="number">
+                a. {{'langNametheagent' | _translate }} <span class="danger">*</span>
+              </label>
+              <div>
+                <input type="text" name="number" class="form-control" placeholder="{{'langName' | _translate }}"
+                       [(ngModel)]="selectedAgent.Configuration.CollectorName">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-control-label" for="number">
+                b. {{'langDescription' | _translate }} <span class="danger">*</span>
+              </label>
+              <div>
+                <input type="text" name="Description" class="form-control" placeholder="{{'langDescription' | _translate }}"
+                       [(ngModel)]="selectedAgent.Configuration.Description">
+              </div>
+            </div>
+          </div>
+          <legend class="font-weight-bold" style="margin-bottom:0px">{{'langRotateImportSettings' | _translate }}</legend>
+          <div class="form-group row">
+            <div class="col-md-6 mt-3">
+              <label class="form-control-label">
+                c. {{'langSetdefaultaccountcontacttype' | _translate }} <span class="danger">*</span>
+              </label>
+              <div>
+                <p-dropdown [ngModelOptions]="{standalone: true}"
+                            [options]="contactsAccounts"
+                            [filter]="true"
+                            *ngIf="contactsAccounts.length"
+                            class="form-control-select select-type"
+                            [(ngModel)]="contactsAccountsID">
+                </p-dropdown>
+                
+              </div>
+            </div>
+            <div class="col-md-6 mt-3">
+              <label class="form-control-label">
+                d. {{'langDomainOU' | _translate }}
+              </label>
+              <div>
+                <input type="text" class="form-control"
+                       placeholder="{{'langRotateServiceAccountOrganizationalUnitPlaceHolder' | _translate }}"
+                       [(ngModel)]="selectedAgent.Configuration.DistinguishedName">
+              </div>
+            </div>
+            <div class="col-md-6 mt-3">
+              <label class="form-control-label">
+                e. {{'langExcludeUserNames' | _translate }}
+              </label>
+              <div>
+                <input type="text" class="form-control" placeholder="{{'langExcludeUserNamesPlaceHolder' | _translate }}"
+                       [(ngModel)]="selectedAgent.Configuration.ExcludeUserNames">
+              </div>
+            </div>
+            <div class="col-md-6 mt-3">
+              <label class="form-control-label">
+                f. {{'langExcludeEmails' | _translate }}
+              </label>
+              <div>
+                <input type="text" class="form-control" placeholder="{{'langExcludeEmailsPlaceHolder' | _translate }}"
+                       [(ngModel)]="selectedAgent.Configuration.ExcludeEmailAddresses">
+              </div>
+            </div>
+            <div class="col-md-6 mt-3">
+              <label class="form-control-label">
+                g. {{'langPasswordPolicy' | _translate }}
+              </label>
+              <div>
+                <p-dropdown [ngModelOptions]="{standalone: true}"
+                            [options]="PasswordPolicys"
+                            [filter]="true"
+                            class="form-control-select select-type"
+                            [(ngModel)]="PasswordPolicy">
+                </p-dropdown>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-success btn-fab" type="button"
+                  (click)="updatePortalRotateAgent()">
+            {{'langSubmit' | _translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div bsModal #portalRortateAgents365EditModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="mySmallModalLabel" aria-hidden="true" id="EditModal"
+     [config]="{backdrop: 'static',  keyboard: false}">
+  <div class="model fade in show" role="dialog" aria-labelledby="dialog-auto-name">
+    <div class="modal-dialog modal-xl" style="max-width:1300px">
+      <div class="modal-content" style="min-height: 550px;">
+        <div class="modal-header">
+          <h4 id="dialog-events-name"
+              class="modal-title mt-0 d-flex w-100 align-items-center justify-content-between">
+
+            <span>Edit Agent {{selectedAgent?.CollectorName}}</span>
+          </h4>
+          <button type="button" class="close pull-right" aria-label="Close" (click)="portalRortateAgents365EditModal.hide()">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body px-4" *ngIf="selectedAgent">
+          <legend class="font-weight-bold">{{'langBasicSettings' | _translate }}</legend>
+          <div class="form-group row">
+            <div class="col-md-6">
+              <label class="form-control-label" for="number">
+                a. {{'langNametheagent' | _translate }} <span class="danger">*</span>
+              </label>
+              <div>
+                <input type="text" name="number" class="form-control" placeholder="{{'langName' | _translate }}"
+                       [(ngModel)]="selectedAgent.Configuration.CollectorName">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-control-label" for="number">
+                b. {{'langDescription' | _translate }} <span class="danger">*</span>
+              </label>
+              <div>
+                <input type="text" name="Description" class="form-control" placeholder="{{'langDescription' | _translate }}"
+                       [(ngModel)]="selectedAgent.Configuration.Description">
+              </div>
+            </div>
+          </div>
+          <legend class="font-weight-bold" style="margin-bottom:0px">{{'langRotateImportSettings' | _translate }}</legend>
+          <div class="form-group row">
+            <div class="col-md-6 mt-3">
+              <label class="form-control-label">
+                c. {{'langSetdefaultaccountcontacttype' | _translate }} <span class="danger">*</span>
+              </label>
+              <div>
+                <p-dropdown [ngModelOptions]="{standalone: true}"
+                            [options]="contactsAccounts"
+                            [filter]="true"
+                            *ngIf="contactsAccounts.length"
+                            class="form-control-select select-type"
+                            [(ngModel)]="contactsAccountsID">
+                </p-dropdown>
+
+              </div>
+            </div>
+            <div class="col-md-6 mt-3">
+              <label class="form-control-label">
+                d. {{'langExcludeEmails' | _translate }}
+              </label>
+              <div>
+                <input type="text" class="form-control" placeholder="{{'langExcludeEmailsPlaceHolder' | _translate }}"
+                       [(ngModel)]="selectedAgent.Configuration.ExcludeEmailAddresses">
+              </div>
+            </div>
+            <div class="col-md-6 mt-3">
+              <label class="form-control-label">
+                e. {{'langPasswordPolicy' | _translate }}
+              </label>
+              <div>
+                <p-dropdown [ngModelOptions]="{standalone: true}"
+                            [options]="PasswordPolicys"
+                            [filter]="true"
+                            class="form-control-select select-type"
+                            [(ngModel)]="PasswordPolicy">
+                </p-dropdown>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-success btn-fab" type="button"
+                  (click)="updatePortalRotateAgent365()">
+            {{'langSubmit' | _translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<portal-rotate-user-list #portalRotateUserListModal></portal-rotate-user-list>

@@ -1,0 +1,19 @@
+ <div id="lionGardMetricsModal" bsModal #lionGardMetricsModal="bs-modal" class="modal fade sub-child-overlay"
+      tabindex="-1" role="dialog"
+         aria-labelledby="mySmallModalLabel" aria-hidden="true" [config]="{backdrop: 'static',  keyboard: false}">
+      <div class="model fade in show sub-child-popup" role="dialog" aria-labelledby="dialog-auto-name">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h4>{{jsonObject?.MetricName}}</h4>
+              <button type="button" class="close" aria-label="Close" (click)="onHide()">
+                <span aria-hidden="true">&times;</span>
+              </button>
+            </div>
+            <div class="modal-body">
+              <ngx-json-viewer [json]="jsonObject?.Value" *ngIf="jsonObject"></ngx-json-viewer>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>

@@ -1,0 +1,18 @@
+<div class="row" *ngIf="relations?.length > 0">
+  <div class="col-12 table-responsive">
+    <table class="table table-bordered table-striped">
+      <thead>
+        <tr>
+          <th>{{'langRelatedTemplateObjects' | _translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr (click)="openLink($event,item)" *ngFor="let item of relations" class="cursor-pointer">
+          <td>
+            <a [routerLink]="getObjectLink(item)">{{item.Title}}</a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

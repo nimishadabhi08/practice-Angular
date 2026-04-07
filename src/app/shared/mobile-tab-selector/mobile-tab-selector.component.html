@@ -1,0 +1,24 @@
+<div class="d-lg-none">
+  <div class="btn-group" dropdown>
+    <span dropdownToggle>
+      <i class="fas fa-ellipsis-v ml-3"></i>
+      <span class="ml-2">{{ 'langSelectTab' | _translate }}</span>
+    </span>
+    <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu"
+        role="menu" aria-labelledby="button-basic">
+      <li role="menuitem" *ngFor="let tab of tabs" (click)="utilities.onTabClick(tab,isDetailTab)">
+        <ng-container *ngIf="type==''">
+          <span class="dropdown-item">  {{ tab.TabName | tabName }}</span>
+        </ng-container>
+        <ng-container *ngIf="type=='contact'">
+          <span class="dropdown-item" *ngIf="tab.TabName!='Contact Groups'  && tab.TabName !== 'Contact Info'">  {{ tab.TabName | tabName }}</span>
+          <span class="dropdown-item" *ngIf="tab.TabName=='Contact Groups' && contactGroupDisplay">  {{ tab.TabName | tabName }}</span>
+        </ng-container>
+      </li>
+      <li role="menuitem" *ngFor="let templateTab of templateTabs" (click)="utilities.onTabClick(templateTab,isDetailTab)">
+        <span class="dropdown-item">  {{ templateTab.TabName }}</span>
+      </li>
+
+    </ul>
+  </div>
+</div>

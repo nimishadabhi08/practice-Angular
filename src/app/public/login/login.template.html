@@ -1,0 +1,24 @@
+<div *ngIf="response" class="row mt-4">
+  <form (ngSubmit)="login()"
+        class="w-100">
+    <div class="col-12">
+      <div *ngIf="response.Note"
+           class="form-group">
+        <h5>{{ response.Note }}</h5>
+        <input [ngModelOptions]="{standalone: true}"
+               [(ngModel)]="password"
+               type="password"
+               class="form-control"
+               id="search" 
+               placeholder="{{ response.Placeholder }}">
+      </div>
+    </div>
+    <div class="col-12 mt-2">
+      <button class="btn btn-primary btn-fab"
+              type="submit">
+        {{'langSubmit' | _translate }}
+      </button>
+    </div>
+  </form>
+</div>
+
